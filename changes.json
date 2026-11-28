@@ -1,15 +1,128 @@
 {
  "format": 1,
- "generated": "2026-11-27T03:35:51Z",
+ "generated": "2026-11-28T22:55:57Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 572,
+ "newest_build": 574,
  "releases": [
+  {
+   "build": 574,
+   "core": "2026.11.2.574",
+   "supervisor": "2026.11.0.574",
+   "os": "18.5.574",
+   "tag": null,
+   "source": "ca155c427",
+   "date": "2026-11-28T01:16:18-05:00",
+   "previous_build": 572,
+   "changes": [
+    {
+     "sha": "ca155c427",
+     "date": "2026-11-28T01:16:18-05:00",
+     "title": "Record the late merge and cleanup pass in the handoff [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Lists what reached main, which checks ran and which did not, where the unfinished issue sweep is saved, what was removed and what was kept, and two layout defects seen in captures.",
+     "detail_yue": "寫低收咗乜、留低乜、邊啲未驗，下一手唔使靠估，亦唔使通靈。"
+    },
+    {
+     "sha": "11b5da685",
+     "date": "2026-11-27T21:08:27-05:00",
+     "title": "Correct the follow-up branch names in the handoff [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Two follow-up branch names were missing the 3 in 8d3. This corrects them in the continuation handoff. No other change.",
+     "detail_yue": "兩個 follow-up branch 名漏咗個 3，串咗做 8d 而唔係 8d3。今次改返啱，其他嘢冇郁。"
+    },
+    {
+     "sha": "c496a9011",
+     "date": "2026-11-27T21:07:19-05:00",
+     "title": "Close out merged branches and refresh the handoff [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Seven branches had already handed all their work to main and were still loitering on the remote like guests who will not take the hint. This removes them and refreshes the continuation handoff. Every unmerged branch stays: the two open pull requests still conflict, the card editor candidate is still unverified, the acceptance lanes are pinned to build 572, and channel is the update feed. No source changed beyond the two handoff files.",
+     "detail_yue": "七條 branch 早就將啲嘢交晒俾 main，仲賴死喺 remote 唔肯走，好似食完飯仲霸住張枱嘅客人。 今次請佢哋離開，順手更新交接文件。未 merge 嘅一律留低：兩個 PR 仲有衝突，card editor 未驗， acceptance lane 綁死喺 build 572，channel 就係更新頻道。除咗兩份交接文件，冇改過任何原始碼。"
+    },
+    {
+     "sha": "ddc8aea3f",
+     "date": "2026-11-26T21:36:21-05:00",
+     "title": "Preserve modified files before reinstall",
+     "areas": [
+      "deploy"
+     ]
+    },
+    {
+     "sha": "0fdb8afd0",
+     "date": "2026-11-26T21:53:13Z",
+     "title": "Exercise atlas links in setup and marketplace dialogs",
+     "areas": [
+      "interface"
+     ],
+     "detail": "The menu test now presses the button the menu actually draws. Its retired cousin can have the day off.",
+     "detail_yue": "測試而家真係撳到個選單掣，退咗休嗰個唔使再返工。"
+    },
+    {
+     "sha": "cd1210efe",
+     "date": "2026-11-26T21:52:21Z",
+     "title": "Record household experience behavior and verification scope",
+     "areas": [
+      "docs"
+     ]
+    },
+    {
+     "sha": "75f816514",
+     "date": "2026-11-26T21:51:34Z",
+     "title": "Verify briefing coverage, printer setup and household activity selection",
+     "areas": [
+      "core",
+      "docs",
+      "interface"
+     ]
+    },
+    {
+     "sha": "2e6a44149",
+     "date": "2026-11-26T21:50:53Z",
+     "title": "Link integration guides to their individual atlas pages",
+     "areas": [
+      "interface"
+     ],
+     "detail": "The guide opens on the integration already in hand. No second search party required.",
+     "detail_yue": "而家撳落去就直達嗰個整合嘅指南，唔使再開搜索隊。"
+    },
+    {
+     "sha": "185d1f119",
+     "date": "2026-11-26T21:49:55Z",
+     "title": "Show recorded household activity with filtered history links",
+     "areas": [
+      "interface"
+     ]
+    },
+    {
+     "sha": "f7affc2f3",
+     "date": "2026-11-26T21:48:44Z",
+     "title": "Discover a first printer and preview its connection during setup",
+     "areas": [
+      "core"
+     ]
+    },
+    {
+     "sha": "ca6fa6881",
+     "date": "2026-11-26T21:47:21Z",
+     "title": "Report unavailable sources in household briefings",
+     "areas": [
+      "core",
+      "docs"
+     ]
+    }
+   ]
+  },
   {
    "build": 572,
    "core": "2026.11.2.572",
    "supervisor": "2026.11.0.572",
    "os": "18.5.572",
-   "tag": null,
+   "tag": "v2026.11.2.572",
    "source": "30b46fad5",
    "date": "2026-11-27T01:43:08Z",
    "previous_build": 569,
