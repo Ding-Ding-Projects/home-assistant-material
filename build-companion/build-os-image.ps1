@@ -123,6 +123,7 @@ try {
     Write-Host "[3/4] Building the $Board image in $Mode mode"
     # Mount only the source archive, isolated work and output, and the existing build cache.
     docker run --rm --privileged -e BUILDER_UID=1000 -e BUILDER_GID=1000 `
+        --tmpfs '/build:rw,noexec,nosuid,nodev,mode=0700,size=16m,uid=1000,gid=1000' `
         --mount "type=bind,source=$sourceArchive,target=/source.tar,readonly" `
         -v /work -v ham-os-cache:/cache --mount "type=bind,source=$outputStage,target=/out" `
         $builder bash -c 'set -eo pipefail; [[ $(sha256sum /source.tar) == $1[[:space:]]* ]]; sudo chown $(id -u):$(id -g) /work /out; tar -xf /source.tar -C /work; exec bash /work/build/os-in-container.sh $2 $3 $4 $5' `

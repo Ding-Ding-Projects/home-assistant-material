@@ -6,9 +6,6 @@ defconfig=$1
 mode=$2
 reference=$3
 source=$4
-# The pinned source lives in /work, but the native signing hooks still use the
-# image's internal /build directory for the per-run development certificate.
-sudo chown -- "$(id -u):$(id -g)" /build
 cd /work/operating-system
 case "$defconfig" in
     ova|generic_x86_64|rpi3_64|rpi4_64|rpi5_64) ;;
