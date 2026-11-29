@@ -1,10 +1,10 @@
 # Continuation handoff
 
-## Resume the combined candidate at 6dbdc4185
+## Resume the combined candidate at 9e60f5798
 
-Start from local revision `6dbdc4185`. Public `main` remains `a73ba86c18fc` with 12 open issues. The sweep and speech changes are reconciled. Read the [combined handoff](HANDOFF.md#combined-local-candidate-through-6dbdc4185) for the revision map, the four checksum manifests covering 12 board images among the 29 assets in published release `v2026.11.2.574`, and the build hashes specific to the earlier `b1dc7ea100ba` revision.
+Start from local revision `9e60f5798`. Grow-light revision `99f8b6a95` is included. Grow-light history counts recorded on-time from household midnight and shows the scheduled target separately. Gaps leave the total partial; an empty follow-up retains observed time, and an interrupted refresh marks the last reading stale at its original observation time. Recorder and browser verification remain pending. Public `main` remains `a73ba86c18fc` with 12 open issues. The sweep and speech changes are reconciled. Read the [combined handoff](HANDOFF.md#combined-local-candidate-through-9e60f5798) for the revision map, the four checksum manifests covering 12 board images among the 29 assets in published release `v2026.11.2.574`, and the build hashes specific to the earlier `b1dc7ea100ba` revision.
 
-Alongside the frontend wheel at `b1dc7ea100bab2e8b6bc089c38e514e82c2d366a`, the production container build from a clean, pinned WSL checkout exited 0 with local image ID `sha256:68e2e77181b05262536cc1a02ec45eed7d1c51d77324e4de44b8071a11142c7b`. It predates `6dbdc4185`. The image was neither launched nor pushed. The OVA build is separate.
+Alongside the frontend wheel at `b1dc7ea100bab2e8b6bc089c38e514e82c2d366a`, the production container build from a clean, pinned WSL checkout exited 0 with local image ID `sha256:68e2e77181b05262536cc1a02ec45eed7d1c51d77324e4de44b8071a11142c7b`. The portable build, wheel and container image all predate the media and grow-light changes. The image was neither launched nor pushed. A standalone OVA build from `b1dc7ea100ba` was started locally using the published build-574 application image digest `sha256:72f12f1c0163cec4e24dc47ce1712b823f88af3444d1cc2663ad0281aae87566`. Boot was not attempted.
 
 Resolve the full publication check before any public update. The one-file identifier correction has only a local result. Outstanding evidence includes live world generation, device boot and installation, the update path, and interaction with the dashboard controls. Use the [roadmap](ROADMAP.md) to track them. The records below describe earlier states.
 
