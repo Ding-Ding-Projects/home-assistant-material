@@ -50,6 +50,11 @@ export const mockLovelace = (
     safeSetStored(dashboardKey(url_path), config);
   });
   hass.mockWS("lovelace/resources", () => Promise.resolve([]));
+  // The demo only supplies an empty runtime list. Advertise the same capability
+  // boundary as an older server, instead of offering a toggle it cannot save.
+  hass.mockWS("lovelace/resources/manage", () =>
+    Promise.reject({ code: "unknown_command", message: "Resource management is unavailable in this demo" })
+  );
   hass.mockWS("lovelace/dashboards/list", () =>
     dashboards.map((dashboard) => ({ ...dashboard }))
   );

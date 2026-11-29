@@ -1,5 +1,6 @@
 import type { Connection } from "home-assistant-js-websocket";
 import type { HomeAssistant } from "../../types";
+import { ERR_UNKNOWN_COMMAND } from "../websocket_api";
 
 export interface LovelaceInfo {
   resource_mode: "yaml" | "storage";
@@ -9,6 +10,7 @@ export interface LovelaceResource {
   id: string;
   type: "css" | "js" | "module" | "html";
   url: string;
+  enabled?: boolean;
   uploaded?: boolean;
   filename?: string;
 }
@@ -21,6 +23,37 @@ export interface LovelaceResourcesMutableParams {
 export const fetchResources = (conn: Connection): Promise<LovelaceResource[]> =>
   conn.sendMessagePromise({
     type: "lovelace/resources",
+  });
+
+export const fetchManagedResources = async (
+  hass: HomeAssistant
+): Promise<{ resources: LovelaceResource[]; supportsEnabled: boolean }> => {
+  if (hass.user?.is_admin) {
+    try {
+      const resources = await hass.connection.sendMessagePromise<LovelaceResource[]>({
+        type: "lovelace/resources/manage",
+      });
+      return { resources, supportsEnabled: true };
+    } catch (err) {
+      if ((err as { code?: string } | undefined)?.code !== ERR_UNKNOWN_COMMAND) {
+        throw err;
+      }
+    }
+  }
+  return { resources: await fetchResources(hass.connection), supportsEnabled: false };
+};
+
+export const setResourceEnabled = (
+  hass: HomeAssistant,
+  resource: LovelaceResource,
+  enabled: boolean
+) =>
+  hass.callWS<LovelaceResource>({
+    type: "lovelace/resources/update",
+    resource_id: resource.id,
+    enabled,
+    expected_url: resource.url,
+    expected_type: resource.type,
   });
 
 export const createResource = (

@@ -6,6 +6,10 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-11-29
+
+- Added enable and disable controls for stored dashboard resources under Settings, Extensions. Disabling preserves uploaded files and excludes the resource from future dashboard loads. Reload open tabs to clear previously loaded code. Runtime verification is pending.
+
 ## 2026-11-15
 
 - Fixed: nothing in the Marketplace asks anyone to open it and accept its warning first any more.
