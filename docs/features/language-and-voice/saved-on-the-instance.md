@@ -8,8 +8,8 @@ A personal wording import is validated in the browser. Its entries stay in this 
 
 ## Changing accounts
 
-The browser records which signed-in account owns the cached choices. On an account change, previous personal wording and appearance are cleared before restoring the new account’s choices. A cache carrying an old sync timestamp and no owner is cleared as well. A cache from before ownership was recorded, with no sync timestamps, is claimed once by the first account to sign in.
+The browser records which signed-in account owns the cached choices. On an account change, previous personal wording and appearance are cleared before restoring the new accountâ€™s choices. A cache carrying an old sync timestamp and no owner is cleared as well. A cache from before ownership was recorded, with no sync timestamps, is claimed once by the first account to sign in.
 
 ## Verification
 
-The frontend instance-sync tests use distinct synthetic accounts and wording. They check that signed-in clients subscribe to appearance and settings, that a wording import creates no server subscription or upload, and that an account switch discards the former account’s local wording.
+The frontend instance-sync tests use distinct synthetic accounts and wording. They check that signed-in clients subscribe to appearance and settings, that a wording import creates no server subscription or upload, and that an account switch discards the former accountâ€™s local wording.
