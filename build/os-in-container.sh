@@ -27,7 +27,58 @@ esac
 
 # Both the work volume and the host output directory are unique to this run.
 [[ ! -e output ]]
-make "$defconfig"
+# Keep raw build diagnostics inside the disposable work volume. Emit a bounded
+# summary without echoing arbitrary compiler, configuration, or command text.
+diagnostics=$(mktemp /work/build-stderr.XXXXXXXX)
+exec {stderr_fd}> >(tee "$diagnostics" >&2)
+stderr_pid=$!
+build_status=0
+make "$defconfig" 2>&"$stderr_fd" || build_status=$?
+exec {stderr_fd}>&-
+wait "$stderr_pid" || true
+if (( build_status != 0 )); then
+    python3 - "$diagnostics" "$build_status" <<'PY' >&2 || true
+import re
+import sys
+
+path, status = sys.argv[1:]
+stamp = re.compile(
+    r"\*\*\* \[[^\]\r\n]*?/output/build/([a-zA-Z0-9_.+-]{1,120})/"
+    r"(\.stamp_[a-z_]{1,40})\] Error [0-9]+"
+)
+categories = {
+    "root-execution check": "should not run configure as root",
+    "filesystem permission": "permission denied",
+    "tool or file missing": "no such file or directory",
+    "storage exhausted": "no space left on device",
+    "compiler or linker unavailable": "c compiler cannot create executables",
+    "download or network timeout": "connection timed out",
+    "tool process killed": "killed signal",
+    "configure failure": "configure: error:",
+}
+package_step = None
+found = set()
+with open(path, encoding="utf-8", errors="replace") as log:
+    for line in log:
+        match = stamp.search(line)
+        if match and package_step is None:
+            package_step = match.groups()
+        text = line.lower()
+        for label, marker in categories.items():
+            if marker in text:
+                found.add(label)
+
+print(f"Buildroot exited {status}.")
+if package_step:
+    print(f"Failed package: {package_step[0]} ({package_step[1]}).")
+else:
+    print("No failed package stamp was captured.")
+for label in categories:
+    if label in found:
+        print(f"Diagnostic category: {label}.")
+PY
+    exit "$build_status"
+fi
 
 shopt -s nullglob
 images=(output/images/haos_"${board}"-*)

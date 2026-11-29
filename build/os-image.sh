@@ -67,8 +67,17 @@ docker build --iidfile "$inputs/builder.id" - < "$inputs/builder.tar"
 builder=$(cat "$inputs/builder.id")
 [[ "$builder" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Missing or invalid build container ID."
 
-phase 3 "Building the $board image in $mode mode"
-docker run --rm --privileged -e BUILDER_UID="$(id -u)" -e BUILDER_GID="$(id -g)" \
+# The upstream build shell requires a regular user. WSL distributions may
+# run as root by default, but the container still needs an unprivileged builder.
+builder_uid=$(id -u)
+builder_gid=$(id -g)
+if [[ "$builder_uid" == 0 ]]; then
+    builder_uid=1000
+    builder_gid=1000
+fi
+chmod a+r "$inputs/source.tar"
+phase 3 "Building the $board image in $mode mode (builder uid:gid $builder_uid:$builder_gid)"
+docker run --rm --privileged -e BUILDER_UID="$builder_uid" -e BUILDER_GID="$builder_gid" \
     -v "$inputs/source.tar:/source.tar:ro" -v /work -v "$cache:/cache" -v "$stage:/out" \
     "$builder" bash -c '
         set -euo pipefail
