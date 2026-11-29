@@ -615,6 +615,12 @@ class HaConfigReleaseNotes extends LitElement {
           font-size: var(--ha-font-size-2xl);
           font-weight: var(--ha-font-weight-medium);
         }
+        #updates-title {
+          white-space: normal;
+          overflow-wrap: anywhere;
+          overflow: visible;
+          text-overflow: clip;
+        }
         h3 {
           margin: 0;
           font-size: var(--ha-font-size-l);

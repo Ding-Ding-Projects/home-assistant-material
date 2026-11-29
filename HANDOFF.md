@@ -1,5 +1,57 @@
 # Handoff
 
+## Combined local candidate through 9e60f5798
+
+Public `main` is at `a73ba86c18fc`; all 12 issues remain open. The local integration reconciles sweep `a3e247ab3` and speech-options fix `9f0277b55`. The latter restores provider-specific editing for `tts.speak` while preserving legacy speech actions.
+
+| Local revision | Change and outstanding verification |
+| --- | --- |
+| `ec605a2fb` | The four typography selectors use a full row in narrow Appearance editors, and the release-notes sidebar heading wraps. Verify both at the widths recorded in the roadmap. |
+| `4768c9ba6` | Administrators can pause a stored dashboard resource. Verify pause and re-enable on a running instance. |
+| `af9ba1d80` | The server manager adds bounded Java world generation for a selected official release. Live generation remains unverified. See the [server manager guide](docs/features/minecraft-server/README.md). |
+| `067603c85`, `c82fca220` | The installer entrypoint and Linux/WSL route can request standalone appliance images. Device boot, installation and update remain unconfirmed. |
+| `6dbdc4185` | The media browser docks playback controls, and the dashboard editor expands card and badge edit targets. Interaction on the integrated revision remains unverified. |
+| `99f8b6a95` | Grow-light history counts recorded on-time from household midnight and shows the scheduled target separately. Gaps leave the total partial; an empty follow-up retains observed time, and an interrupted refresh marks the last reading stale at its original observation time. Recorder and browser verification remain pending. |
+
+A one-file public identifier correction at `9998dd2a7` passed the check on that file. Its public update is pending. The full publication check still blocks transmission.
+
+**Published baseline.** Release `v2026.11.2.574` has 29 assets. The four checksum manifests cover 12 board images, and all 12 match their provider-recorded digests. The stable OS feed lists `18.5.574`. No device boot or installation was confirmed by these checks.
+
+**Earlier local build.** At `b1dc7ea100ba`, the portable build completed at 291,651,584 bytes, SHA-256 `60cae841c8b2e3319b75f8c3c23d70456d2691412230aad7113156349e69327e`. Its 60,184-file manifest and 69,085-object source pack match that revision, including the corrected design file. The production frontend wheel for the same revision has SHA-256 `291fee7321984b6731ee53b50ee138c2cf9c809ae1c8f1a34e7e77f2bd020162`. The production container build from a clean WSL checkout pinned to `b1dc7ea100bab2e8b6bc089c38e514e82c2d366a` exited 0 with local image ID `sha256:68e2e77181b05262536cc1a02ec45eed7d1c51d77324e4de44b8071a11142c7b`. The image was neither launched nor pushed. The portable build, frontend wheel and container image precede the media changes at `6dbdc4185` and the grow-light changes at `99f8b6a95`. A standalone OVA build from `b1dc7ea100ba` was started locally using the published build-574 application image digest `sha256:72f12f1c0163cec4e24dc47ce1712b823f88af3444d1cc2663ad0281aae87566`. Boot was not attempted. This pass produced no runtime test results, screenshots, new release or public source push.
+
+### Earlier handoff history
+
+## Reconciled issue-sweep candidate, 29 November 2026
+
+The integration branch combines the previous sweep at `a3e247ab3` with published `main` at `a73ba86c1`. The per-issue results below describe their original revisions. Build 574 remains the published comparison point. Integration, publication checks and runtime acceptance have separate results.
+
+## Issue and handoff sweep, 27 November 2026
+
+The sweep began on `main` at `ddc8aea3f78d5658563509616bdf5535155e5759`. The locally edited candidate still needs integrated verification and publication. All 12 issues were open at the start. Continue on `main` and record closures only after the corresponding published checks succeed.
+
+| Item | Evidence and next check |
+| --- | --- |
+| #1 appliance boot | Four build 572 manifests and their 12 listed release digests matched. The downloaded VirtualBox archive independently matched its checksum. EFI raised a general-protection exception before the kernel, so retry the isolated guest with one virtual CPU and VMSVGA. Pi emulation remains pending. |
+| #2 signed update | Verified build 569 source image and the build 572 signed update offer. Boot reached first-start services in the isolated guest. The update and post-reboot readback remain pending. |
+| #3 build entrypoints | Verified an actual nonzero build phase, installed dependency detection and invalid-board rejection on Windows. The portable build application and release attachment wiring are local. Verify the package built from the final source revision and run both supported build entrypoints against isolated targets. |
+| #4 shell | 163 focused tests passed. The published demo showed default tabs, mobile navigation, accessibility tools, Settings and Energy. First-run, dark appearance and complete design parity remain open. |
+| #5 language and personalization | 117 focused candidate tests passed for browser-local wording. The published demo exercised language, narration, focus, schedules, identity and wording persistence. Rebuild and verify local-only storage and clearing, and diagnose the Dim Sum toggle that returned to enabled. |
+| #6 appearance | 67 focused tests passed. The published demo verified keyboard typography and colour controls. Rebuild and verify the new underline, strikethrough and small-capital controls and the remaining appearance boards. |
+| #7 navigation | Existing checks passed 569 tests. The demo shortcut preference and dashboard starting points changed locally. Verify the updated shortcut and editor flows in the built candidate and complete the extension and pattern-workbench checklist. |
+| #8 safety and sign-in | The published demo reproduced immediate support-ticket deletion. The local repair uses the existing two-key confirmation. Authenticator enrollment cancellation and retry also changed. Verify the updated flows on a built instance with a synthetic enrollment module. |
+| #9 records | 179 focused checks passed, including confirmation and selection stability for notification dismissal. The published Changelog route showed release entries. Verify the rebuilt notifications workflow and finish the History, Export, Bulk, Docs and About checks. |
+| #10 tools | 269 existing focused checks and three editor-handoff checks passed. The candidate opens an available configuration editor or edits a selected local text copy. Built acceptance, forge handoff and world generation remain open. |
+| #11 appliance and add-on | The synthetic appliance runner passed startup, update, unhealthy-update recovery and rollback. Supervisor Store discovery after the fixture renames, add-on ingress and actual board boot remain pending. The ingress panel currently covers account setup, sign-in and entity viewing. |
+| #12 editors | The published demo reproduced loss of the Audio format selector at 390 px. The candidate restores the existing rich field route for speech options. Rebuild and replay the speech, named to-do and dashboard save/reload cases. |
+
+Published synthetic checks passed for camera row filtering and full-day timeline dragging, the printer dashboard cards and Stop confirmation, and the phone card editor across 20 card and viewport combinations. The camera recording repair passed 45 Core tests and a real FFmpeg fixture. The SSH repair passed a real isolated key, bind and revocation check and a loopback connection through the selected port. Playback and hardware proof, the installed SSH Settings flow and full startup restore remain open. Rebuild the integrated candidate once all edits are settled and run the publication scan before transmission.
+
+## Speech action options
+
+The visual editor leaves `tts.speak` options to the service field. The legacy
+`tts.say` editor still handles its own options. The focused test expectations
+were updated. Tests and runtime verification were skipped for this change.
+
 ## Issue sweep pause, 29 November 2026
 
 The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the

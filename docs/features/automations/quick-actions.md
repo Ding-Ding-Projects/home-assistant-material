@@ -71,3 +71,9 @@ All are administrator only.
 - Interface tests: `frontend/test/data/quick-action.test.ts` (server run
   states, the running list, label length, a wait that can be stopped).
 - Not yet seen in a running build.
+
+## Configure speech options
+
+For a `tts.speak` action, select the speech engine and open **Options** in the
+visual action editor. The service field supplies the controls for the selected
+provider. Legacy `tts.say` actions continue to use the quick options editor.

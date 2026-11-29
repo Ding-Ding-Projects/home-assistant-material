@@ -13,17 +13,28 @@ is being verified; `docs/feature-status.md` is the older row-by-row record up to
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
+## Minecraft world generation
+
+- [ ] Verify official-release discovery, typed registry controls, English and Cantonese help, real chunk generation, cancellation and both verified export formats in a running build. The server manager now contains the source implementation.
+- [ ] Open an exported world on a fresh matching Java server. Check basic 1.17–1.18.x generation and modern data packs separately. Snapshots and Bedrock have no generation route here.
+
+## Speech action verification
+
+- [ ] Verify provider-specific options on a new and a saved `tts.speak` action
+  in the visual editor, including retention of custom option values.
+
 ## Layout defects seen in captures, 27 November 2026
 
-- [ ] Appearance editor at 360 px wide: the Typeface, Weight, Capitals and Alignment menus show
-      only the start of their value. Seen in a capture of an earlier demo build; not yet fixed.
-- [ ] Release notes page on a wide window: the side column heading about update notes is cut off.
-      Seen in a capture of an earlier demo build; not yet fixed.
+- [ ] Verify the Appearance editor at 360 px. At section widths of 20 rem or less, the source now
+      gives Typeface, Weight, Capitals and Alignment a full row each, with lock and reset below.
+      The current build still needs a runtime check.
+- [ ] Verify the release-notes sidebar on a wide window. The source now allows its update-notes
+      heading to wrap in the available column width. The current build still needs a runtime check.
 
 ## Camera recording, printer cards, SSH and restore during startup
 
 - [ ] Camera recording rows and timeline (canvas 48). At 390 × 844 in Chromium, two simulated cameras each had a disclosure, expansion survived a reload, filtering selected the correct camera, and clearing zero matches restored both rows. A pointer drag moved the time readout from 04:48 to 19:12 while the 24-hour window stayed fixed, then emitted one seek. Playback on the published build remains open.
-- [ ] Printer status and control cards (canvas 49). The built components displayed a simulated H2D printer at 32% in the same phone viewport. Stop requested confirmation, cancel sent no service call, and confirm sent one call targeting the selected printer. Check the cards again in the published dashboard.
+- [ ] Printer status and control cards (canvas 49). The published dashboard at `ddc8aea3` showed a synthetic printer at 32% at 390 × 844. Selecting Sport sent exactly the selected speed. Cancel sent no Stop call, and completing the confirmation sent exactly one Stop call. Physical equipment remains unverified.
 - [ ] Camera recording diagnostics. Check the published build with a camera that produces segments and one that supplies no recording data.
 - [ ] Key-only SSH (canvas 50). Verify adding and removing a disposable client key and termination of the connected session on a fresh full-mode instance.
 - [ ] Restore while preparing (canvas 51). Upload a disposable backup during startup and follow it through restoration on a fresh full-mode instance.
@@ -43,18 +54,17 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 ## Scroll fixes and polish, canvases 46 and 47, 25 November 2026
 
 - [ ] Canvas 46 fixes ([`design/canvases/46-scroll-fixes-and-polish`](design/canvases/46-scroll-fixes-and-polish/README.md)):
-      55 of 56 surveyed scroll, clipping and dated-look problems fixed across the page frame and
-      lists, dialogs, pickers and filters, settings pages, dashboards and the other pages. The media
-      player bar is partly done: the page end clears it, but its docked rounded-card look is not
-      built. Merged in `64b88d012`; full type check passes; not yet seen in a browser.
+      The earlier 55 fixes landed in `64b88d012`. The media player now uses an inset,
+      rounded dock with inline progress and reserved space after the last track. Desktop
+      and phone verification in the running frontend is pending.
 - [ ] One shared filter menu (icons, a pinned search with the pattern workbench, a match count, a
       no-match state, the chosen rows first) on the Entities, Automations and Devices pages,
       replacing three separate menus. Merged in `9ba297e71`; type check and 161 search tests pass;
       not yet seen in a browser.
 - [ ] Canvas 47 fixes ([`design/canvases/47-scroll-fixes-round-two`](design/canvases/47-scroll-fixes-round-two/README.md)):
-      all 48 problems from the second survey round. The edit-mode menu buttons on badges and cards
-      reach a 40 px hit area instead of 48 px, and the wider gaps between them are not built.
-      Merged in `a2a8360bd`; full type check passes; not yet seen in a browser.
+      The earlier fixes landed in `a2a8360bd`. Badge and card edit menus now have 48 px
+      buttons with compact visible circles. Badge and section grid spacing expands in edit
+      mode. Touch, keyboard and layout verification in the running frontend is pending.
 - [ ] Every search field drawn on canvases 46 and 47 carries the pattern workbench, and the real
       app's searches were checked to all render it through the shared search field.
 - [ ] Marketplace tests: six failures came from a test machine without the frontend package; the
@@ -135,8 +145,8 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       printer's local MQTT, with door events and an event when the door opens during a print
       ([`printer-door.md`](docs/features/integrations/printer-door.md)). Tests pass on Linux with a
       mocked connection; not yet tried against a real printer.
-- [ ] PC screen layout from the Desktop board: "Light today" total and the recent changes list
-      need history reading; not built.
+- [~] The grow light cards now read recorded plug on-time since household midnight. The detail
+      card lists recent plug and schedule changes. Runtime and visual verification are pending.
 
 ## Fixes from the home problem log, 23 November 2026
 
@@ -812,8 +822,9 @@ was dispatched and is not yet verified or live. Feature documentation:
 ## Hosting
 
 - [ ] Build and boot the release-pinned Raspberry Pi 3, 4, and 5 appliance images with
-      Core preloaded. Source and mocked platform selection are in the recovery branch.
-      Verify the actual packaged size, unattended service startup, and normal owner setup.
+      Core preloaded. The installer can select a standalone image and writes separate board
+      outputs with checksum receipts. Verify the first image build, packaged size, unattended
+      startup and owner setup on each board.
 - [x] `compose.yaml` that runs the published image, with the port and storage mapped
 - [~] `host.sh` and `host.bat`: pull, start, wait for health, print the address; a detached mode
       and a live log view. `host.sh` was run for real on Linux; `host.bat --detached` was run on
@@ -1129,7 +1140,7 @@ Design canvases 23 to 31. Details and the state of each feature are in
 - [ ] Help page, guidance notes, progress with recovery for app jobs, Extensions page with
       consent. Built in batch 48; not yet seen
 - [ ] Resuming an app job part way. Not built (the Supervisor cannot)
-- [ ] Enabling or disabling a dashboard resource from the Extensions page. Not built (no such field)
+- [ ] Enable or disable a stored dashboard resource from Extensions. Implemented in Core and the frontend; persistence, consent and browser reload behavior still need runtime verification.
 - [ ] Select by rule in every settings list. Built in batch 50; not yet seen
 - [~] Add from a file (ZIP) in the Marketplace. The server endpoint was run for real on a
       throwaway instance (batch 51); the dialog is not seen and the refusal before the

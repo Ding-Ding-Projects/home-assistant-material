@@ -3,6 +3,21 @@
 Every edit to a vendored subfolder is listed here so it can be re-applied when that
 subfolder moves to a newer upstream release.
 
+## Local integration through 9e60f5798
+
+The local candidate adds provider-aware speech options, responsive typography and
+release-note controls, stored dashboard resource pausing, bounded Java world
+generation, standalone appliance build routes, docked media controls and expanded
+dashboard edit targets. Public source remains at `a73ba86c18fc`. The
+[combined handoff](../HANDOFF.md#combined-local-candidate-through-9e60f5798)
+records the owning revisions, earlier build results and outstanding runtime checks.
+
+Grow-light revision `99f8b6a95` spans `core/homeassistant/components/grow_light/sensor.py`,
+the history and formatting helpers in `frontend/src/panels/lovelace/cards/grow-light/`,
+and the detail and overview cards in `frontend/src/panels/lovelace/cards/`.
+See [recorded light history](features/automations/grow-light.md#read-todays-light-history)
+for how missing intervals and stale readings are displayed.
+
 ## Updates come from this repository
 
 | File | Change |

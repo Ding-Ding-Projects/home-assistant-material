@@ -6,6 +6,18 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-11-29
+
+- Added recorded light-on duration and recent plug and schedule changes to the grow light dashboard.
+
+- Updated the media browser playback dock and enlarged dashboard badge and card edit-menu touch targets.
+
+- The OS installer can build standalone images from a tagged or digest-pinned application, with separate board images and checksum receipts. Image builds and boot verification are pending.
+
+- Narrow Appearance editors give type choices a full row, and the release-notes sidebar heading wraps to fit its column.
+- Added enable and disable controls for stored dashboard resources under Settings, Extensions. Disabling preserves uploaded files and excludes the resource from future dashboard loads. Reload open tabs to clear previously loaded code. Runtime verification is pending.
+- Added a Java world generator to the Minecraft server manager. It reads official release data, supports typed terrain settings and bounded chunk selection, and produces SHA-256-verified host folders or ZIP files. Live server and browser verification are pending.
+
 ## 2026-11-15
 
 - Fixed: nothing in the Marketplace asks anyone to open it and accept its warning first any more.

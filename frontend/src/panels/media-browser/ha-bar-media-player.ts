@@ -1,20 +1,16 @@
 import {
   mdiChevronDown,
+  mdiDotsVertical,
   mdiMonitor,
-  mdiPause,
-  mdiPlay,
-  mdiPlayPause,
-  mdiStop,
+  mdiMusicNote,
   mdiVolumeHigh,
 } from "@mdi/js";
 import type { PropertyValues } from "lit";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
-import { classMap } from "lit/directives/class-map";
 import { until } from "lit/directives/until";
 import { fireEvent } from "../../common/dom/fire_event";
 import type {
-  HASSDomCurrentTargetEvent,
   HASSDomEvent,
   HASSDomTargetEvent,
 } from "../../common/dom/fire_event";
@@ -27,6 +23,8 @@ import { VolumeSliderController } from "../../common/util/volume-slider";
 import "../../components/ha-button";
 import "../../components/ha-domain-icon";
 import "../../components/ha-dropdown";
+import type { HaDropdownSelectEvent } from "../../components/ha-dropdown";
+import "../../components/ha-dropdown-item";
 import "../../components/ha-icon-button";
 import "../../components/ha-slider";
 import type { HaSlider } from "../../components/ha-slider";
@@ -35,7 +33,6 @@ import "../../components/ha-state-icon";
 import "../../components/ha-svg-icon";
 import "../../components/media-player/ha-media-player-picker";
 import type {
-  ControlButton,
   MediaPlayerEntity,
   MediaPlayerItem,
 } from "../../data/media-player";
@@ -53,7 +50,6 @@ import type { ResolvedMediaSource } from "../../data/media_source";
 import { showAlertDialog } from "../../dialogs/generic/show-dialog-box";
 import { SubscribeMixin } from "../../mixins/subscribe-mixin";
 import type { HomeAssistant } from "../../types";
-import "../lovelace/components/hui-marquee";
 import { BrowserMediaPlayer } from "./browser-media-player";
 
 declare global {
@@ -73,8 +69,6 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
   @query(".progress-slider") private _progressBar?: HaSlider;
 
   @query(".volume-slider") private _volumeSlider?: HaSlider;
-
-  @state() private _marqueeActive = false;
 
   @state() private _newMediaExpected = false;
 
@@ -169,35 +163,17 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
       return this._renderChoosePlayer(stateObj, this._volumeValue);
     }
 
-    const controls: ControlButton[] | undefined = !this.narrow
-      ? computeMediaControls(stateObj, true)
-      : (stateObj.state === "playing" &&
-            (supportsFeature(stateObj, MediaPlayerEntityFeature.PAUSE) ||
-              supportsFeature(stateObj, MediaPlayerEntityFeature.STOP))) ||
-          ((stateObj.state === "paused" || stateObj.state === "idle") &&
-            supportsFeature(stateObj, MediaPlayerEntityFeature.PLAY)) ||
-          (stateObj.state === "on" &&
-            (supportsFeature(stateObj, MediaPlayerEntityFeature.PLAY) ||
-              supportsFeature(stateObj, MediaPlayerEntityFeature.PAUSE)))
-        ? [
-            {
-              icon:
-                stateObj.state === "on"
-                  ? mdiPlayPause
-                  : stateObj.state !== "playing"
-                    ? mdiPlay
-                    : supportsFeature(stateObj, MediaPlayerEntityFeature.PAUSE)
-                      ? mdiPause
-                      : mdiStop,
-              action:
-                stateObj.state !== "playing"
-                  ? "media_play"
-                  : supportsFeature(stateObj, MediaPlayerEntityFeature.PAUSE)
-                    ? "media_pause"
-                    : "media_stop",
-            },
-          ]
-        : undefined;
+    const availableControls = computeMediaControls(stateObj, true) || [];
+    const primaryAction = availableControls.find(({ action }) =>
+      ["media_play", "media_pause", "media_stop", "turn_on"].includes(action)
+    );
+    const controls = this.narrow
+      ? availableControls.filter((control) => control === primaryAction ||
+          control.action === "media_next_track")
+      : availableControls;
+    const overflow = this.narrow
+      ? availableControls.filter((control) => !controls.includes(control))
+      : [];
     const mediaDescription = computeMediaDescription(stateObj);
     const mediaDuration = formatMediaTime(stateObj.attributes.media_duration);
     const mediaTitleClean = cleanupMediaTitle(
@@ -206,38 +182,19 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     const mediaArt =
       stateObj.attributes.entity_picture_local ||
       stateObj.attributes.entity_picture;
+    const title = mediaTitleClean || mediaDescription ||
+      this.hass.localize("ui.card.media_player.nothing_playing");
+    const subtitle = stateObj.attributes.media_artist || (mediaTitleClean ? mediaDescription : "");
     return html`
-      <div
-        class=${classMap({
-          info: true,
-          pointer: !isBrowser,
-          app: this._browserPlayer?.item.media_class === "app",
-        })}
-        @click=${this._openMoreInfo}
-      >
-        ${
-          mediaArt
-            ? html`<img alt="" src=${this.hass.hassUrl(mediaArt)} />`
-            : ""
-        }
-        <div class="media-info">
-          <hui-marquee
-            .text=${
-              mediaTitleClean ||
-              mediaDescription ||
-              (stateObj.state !== "playing" && stateObj.state !== "on"
-                ? this.hass.localize(`ui.card.media_player.nothing_playing`)
-                : "")
-            }
-            .active=${this._marqueeActive}
-            @mouseover=${this._marqueeMouseOver}
-            @mouseleave=${this._marqueeMouseLeave}
-          ></hui-marquee>
-          <span class="secondary">
-            ${mediaTitleClean ? mediaDescription : ""}
-          </span>
-        </div>
-      </div>
+      <button class="info" ?disabled=${isBrowser} @click=${this._openMoreInfo}>
+        ${mediaArt
+          ? html`<img class="art" alt="" src=${this.hass.hassUrl(mediaArt)} />`
+          : html`<span class="art fallback"><ha-svg-icon .path=${mdiMusicNote}></ha-svg-icon></span>`}
+        <span class="media-info">
+          <span class="title" title=${title}>${title}</span>
+          <span class="secondary" title=${subtitle}>${subtitle}</span>
+        </span>
+      </button>
       <div
         class="controls-progress ${
           stateObj.state === "buffering" ? "buffering" : ""
@@ -248,26 +205,29 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
             ? html`<ha-spinner></ha-spinner> `
             : html`
                 <div class="controls">
-                  ${
-                    controls === undefined
-                      ? ""
-                      : controls.map(
-                          (control) => html`
-                            <ha-icon-button
-                              .label=${this.hass.localize(
-                                `ui.card.media_player.${control.action}`
-                              )}
-                              .path=${control.icon}
-                              action=${control.action}
-                              @click=${this._handleControlClick}
-                            >
-                            </ha-icon-button>
-                          `
-                        )
-                  }
+                  ${controls.map((control) => html`
+                    <ha-icon-button
+                      .label=${this.hass.localize(`ui.card.media_player.${control.action}`)}
+                      .path=${control.icon}
+                      @click=${() => this._handleControl(control.action)}
+                    ></ha-icon-button>
+                  `)}
+                  ${overflow.length ? html`
+                    <ha-dropdown placement="top-end" @wa-select=${this._selectOverflowAction}>
+                      <ha-icon-button slot="trigger" .path=${mdiDotsVertical}
+                        .label=${this.hass.localize("ui.dialogs.restart.more_options")}
+                      ></ha-icon-button>
+                      ${overflow.map((control) => html`
+                        <ha-dropdown-item .value=${control.action}>
+                          <ha-svg-icon slot="icon" .path=${control.icon}></ha-svg-icon>
+                          ${this.hass.localize(`ui.card.media_player.${control.action}`)}
+                        </ha-dropdown-item>
+                      `)}
+                    </ha-dropdown>
+                  ` : nothing}
                 </div>
                 ${
-                  stateObj.attributes.media_duration === Infinity
+                  !Number.isFinite(stateObj.attributes.media_duration) || !stateObj.attributes.media_duration || stateObj.state === "unavailable"
                     ? nothing
                     : this.narrow
                       ? html`<ha-slider
@@ -328,13 +288,13 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     return html`
     <div class="choose-player ${isBrowser ? "browser" : ""}">
       ${
-        !this.narrow &&
-        stateObj &&
+        stateObj && stateObj.state !== "unavailable" &&
         supportsFeature(stateObj, MediaPlayerEntityFeature.VOLUME_SET)
           ? html`
               <ha-dropdown class="volume-menu" placement="top" .distance=${8}>
                 <ha-icon-button
                   slot="trigger"
+                  .label=${this.hass.localize("ui.components.siren.volume")}
                   .path=${mdiVolumeHigh}
                 ></ha-icon-button>
                 <div
@@ -367,10 +327,13 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
             .value=${this.entityId}
             @value-changed=${this._handlePlayerSelect}
           >
-            <ha-button slot="field">
-              <span slot="start">${this._renderIcon(isBrowser, stateObj)}</span>
+            <ha-button slot="field" .accessibleLabel=${isBrowser
+              ? this.hass.localize("ui.components.media-browser.web-browser")
+              : stateObj?.attributes.friendly_name || this.entityId}>
+              ${this.narrow ? this._renderIcon(isBrowser, stateObj)
+                : html`<span slot="start">${this._renderIcon(isBrowser, stateObj)}</span>`}
               ${
-                isBrowser
+                this.narrow ? nothing : isBrowser
                   ? this.hass.localize(
                       "ui.components.media-browser.web-browser"
                     )
@@ -402,7 +365,7 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
                       })()
                     : this.entityId
               }
-              <ha-svg-icon slot="end" .path=${mdiChevronDown}></ha-svg-icon>
+              ${this.narrow ? nothing : html`<ha-svg-icon slot="end" .path=${mdiChevronDown}></ha-svg-icon>`}
             </ha-button>
           </ha-media-player-picker>
         </div>
@@ -508,16 +471,17 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     this._volumeSlider.value = this._volumeValue;
   }
 
-  private _handleControlClick(
-    e: MouseEvent & HASSDomCurrentTargetEvent<HTMLElement>
-  ): void {
-    const action = e.currentTarget.getAttribute("action")!;
+  private _selectOverflowAction(ev: HaDropdownSelectEvent): void {
+    this._handleControl(ev.detail.item.value);
+  }
+
+  private _handleControl(action: string): void {
+    const player = this._stateObj;
+    if (!player || !computeMediaControls(player, true)?.some((control) => control.action === action)) {
+      return;
+    }
     if (!this._browserPlayer) {
-      handleMediaControlClick(
-        this.hass!,
-        this._stateObj!,
-        e.currentTarget.getAttribute("action")!
-      );
+      handleMediaControlClick(this.hass, player, action);
       return;
     }
     if (action === "media_pause") {
@@ -546,18 +510,6 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     });
   }
 
-  private _marqueeMouseOver(): void {
-    if (!this._marqueeActive) {
-      this._marqueeActive = true;
-    }
-  }
-
-  private _marqueeMouseLeave(): void {
-    if (this._marqueeActive) {
-      this._marqueeActive = false;
-    }
-  }
-
   private _handlePlayerSelect(ev: HASSDomEvent<{ value: string }>): void {
     ev.stopPropagation();
     const { value: entityId } = ev.detail;
@@ -580,54 +532,49 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
   static styles = css`
     :host {
       display: flex;
-      height: 100px;
+      height: var(--dock-height);
       box-sizing: border-box;
-      /* Same height as before, so the browse heights in the panel still fit. */
-      background: var(
-        --md-sys-color-surface-container,
-        var(--ha-card-background, var(--card-background-color))
-      );
-      border-start-start-radius: var(--ha-border-radius-4xl);
-      border-start-end-radius: var(--ha-border-radius-4xl);
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 28px;
+      background: var(--md-sys-color-surface-container, var(--card-background-color));
       box-shadow: var(--ha-box-shadow-l);
-      margin-right: var(--safe-area-inset-right);
-      transition:
-        width var(--ha-animation-duration-normal) ease,
-        margin-left var(--ha-animation-duration-normal) ease,
-        margin-right var(--ha-animation-duration-normal) ease;
-    }
-    :host([narrow]) {
-      margin-left: var(--safe-area-inset-left);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :host {
-        transition: 1ms;
-      }
-    }
-
-    ha-slider {
-      width: 100%;
-      min-width: 100%;
-      --ha-slider-thumb-color: var(--primary-color);
-      --ha-slider-indicator-color: var(--primary-color);
     }
 
     .info {
-      flex: 1;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      min-width: 0;
       display: flex;
       align-items: center;
-      width: 100%;
-      margin-right: var(--ha-space-4);
-      margin-inline-end: var(--ha-space-4);
-      margin-inline-start: initial;
-
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
+      gap: 10px;
+      flex: 1;
     }
-
-    .pointer {
-      cursor: pointer;
+    .info:enabled { cursor: pointer; }
+    .info:focus-visible { outline: 2px solid var(--primary-color); }
+    .art {
+      width: 56px;
+      height: 56px;
+      flex: none;
+      border-radius: 14px;
+      object-fit: cover;
+    }
+    .fallback {
+      display: grid;
+      place-items: center;
+      background: var(--secondary-background-color);
+    }
+    .media-info { min-width: 0; }
+    .title, .secondary {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     .secondary,
@@ -660,7 +607,7 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      padding: 16px;
+      min-width: 0;
       gap: var(--ha-space-2);
     }
 
@@ -675,7 +622,7 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      direction: ltr;
+      min-width: 0;
     }
 
     .progress {
@@ -685,14 +632,16 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     }
 
     .progress > div:first-child {
-      margin-right: var(--ha-space-2);
+      margin-inline-end: var(--ha-space-2);
     }
 
     .progress > div:last-child {
-      margin-left: var(--ha-space-2);
+      margin-inline-start: var(--ha-space-2);
     }
 
     .progress ha-slider {
+      flex: 1;
+      min-width: 0;
       margin: 0 4px;
     }
 
@@ -713,80 +662,29 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
       }
     }
 
-    .media-info {
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-      padding-left: 16px;
-      padding-inline-start: 16px;
-      padding-inline-end: initial;
-      width: 100%;
-    }
-
-    hui-marquee {
-      font-size: 1.2em;
-      margin: 0px 0 4px;
-    }
-
-    img {
-      height: 100%;
-    }
-
-    .app img {
-      height: 68px;
-      margin: var(--ha-space-4) 0 var(--ha-space-4) var(--ha-space-4);
-      border-radius: var(--ha-border-radius-lg);
-    }
-
-    :host([narrow]) {
-      height: 57px;
-      border-start-start-radius: var(--ha-border-radius-xl);
-      border-start-end-radius: var(--ha-border-radius-xl);
-    }
-
-    :host([narrow]) .controls-progress {
-      flex: unset;
-      min-width: 48px;
-    }
-
-    :host([narrow]) .controls-progress.buffering {
-      flex: 1;
-    }
-
-    :host([narrow]) .media-info {
-      padding-left: 8px;
-      padding-inline-start: 8px;
-      padding-inline-end: initial;
-    }
-
-    :host([narrow]) .controls {
+    .controls {
       display: flex;
-      padding-bottom: 0;
-      --mdc-icon-size: 30px;
+      max-width: 100%;
+      flex-shrink: 0;
+      overflow-x: auto;
     }
-
-    :host([narrow]) .choose-player {
-      padding-left: 0;
-      padding-right: 8px;
-      padding-inline-start: 0;
-      padding-inline-end: 8px;
-      min-width: 48px;
-      flex: unset;
-      justify-content: center;
+    :host([narrow]) {
+      padding: 4px 8px 8px;
+      gap: 4px;
     }
-
-    :host([narrow]) .choose-player.browser {
-      justify-content: flex-end;
-    }
-
-    :host([narrow]) ha-slider {
+    :host([narrow]) .art { width: 44px; height: 44px; }
+    :host([narrow]) .controls-progress,
+    :host([narrow]) .choose-player { flex: 0 1 auto; }
+    :host([narrow]) .controls { padding: 0; }
+    :host([narrow]) .choose-player { gap: 0; }
+    :host([narrow]) ha-button[slot=field] { --wa-form-control-padding-inline: 8px; }
+    :host([narrow]) .controls-progress:only-child { flex: 1; }
+    :host([narrow]) .progress-slider {
       position: absolute;
-      top: -6px;
-      left: var(--ha-space-3);
-      right: var(--ha-space-3);
+      inset-inline: 24px;
+      bottom: 0;
+      height: 12px;
       width: auto;
-      /* The wide rule's min-width: 100% would push it past the right edge. */
-      min-width: 0;
     }
   `;
 }

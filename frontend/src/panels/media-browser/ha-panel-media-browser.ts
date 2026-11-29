@@ -506,33 +506,21 @@ class PanelMediaBrowser extends LitElement {
           border-bottom: 1px solid var(--divider-color);
         }
 
-        /* The tabs take 48 px of the height the browser is given. */
+        :host {
+          --dock-height: 88px;
+          --dock-bottom: calc(var(--ha-page-footer-height, 40px) + var(--safe-area-inset-bottom, 0px) + 12px);
+          --dock-clearance: calc(var(--dock-height) + var(--dock-bottom) + 12px);
+        }
+        :host([narrow]) {
+          --dock-height: 64px;
+          --dock-bottom: calc(var(--ha-bottom-tabs-height, 0px) + var(--safe-area-inset-bottom, 0px) + 12px);
+        }
         ha-media-player-browse.with-tabs {
-          height: calc(
-            100vh -
-              (
-                148px + var(--ha-page-footer-height, 40px) +
-                  var(--total-top-app-bar-height, var(--header-height, 0px)) +
-                  var(--safe-area-inset-top, 0px) +
-                  var(--safe-area-inset-bottom, 0px)
-              )
-          );
+          --media-tabs-height: 48px;
         }
-
-        :host([narrow]) ha-media-player-browse.with-tabs {
-          height: calc(
-            100vh -
-              (
-                116px +
-                  var(--total-top-app-bar-height, var(--header-height, 0px)) +
-                  var(--safe-area-inset-top, 0px) +
-                  var(--safe-area-inset-bottom, 0px)
-              )
-          );
-        }
-
         ha-linked-media {
-          padding-bottom: 100px;
+          display: block;
+          padding-bottom: var(--dock-clearance);
         }
 
         ha-media-manage-button {
@@ -542,27 +530,9 @@ class PanelMediaBrowser extends LitElement {
         /* The header is as tall as its title needs, so the page is sized from
            the measured height the bar publishes. */
         ha-media-player-browse {
-          height: calc(
-            100vh -
-              (
-                100px + var(--ha-page-footer-height, 40px) +
-                  var(--total-top-app-bar-height, var(--header-height, 0px)) +
-                  var(--safe-area-inset-top, 0px) +
-                  var(--safe-area-inset-bottom, 0px)
-              )
-          );
-        }
-
-        :host([narrow]) ha-media-player-browse {
-          height: calc(
-            100vh -
-              (
-                68px +
-                  var(--total-top-app-bar-height, var(--header-height, 0px)) +
-                  var(--safe-area-inset-top, 0px) +
-                  var(--safe-area-inset-bottom, 0px)
-              )
-          );
+          height: calc(100dvh - var(--dock-clearance) - var(--media-tabs-height, 0px)
+            - var(--total-top-app-bar-height, var(--header-height, 0px))
+            - var(--safe-area-inset-top, 0px));
         }
 
         .page-title {
@@ -581,28 +551,9 @@ class PanelMediaBrowser extends LitElement {
 
         ha-bar-media-player {
           position: fixed;
-          bottom: var(--safe-area-inset-bottom, 0px);
-          width: calc(
-            var(--ha-top-app-bar-width, 100%) - var(
-                --safe-area-inset-right,
-                0px
-              )
-          );
-        }
-        /* Wide pages draw a footer line; the player sits on top of it, not over it. */
-        :host(:not([narrow])) ha-bar-media-player {
-          bottom: calc(
-            var(--ha-page-footer-height, 40px) +
-              var(--safe-area-inset-bottom, 0px)
-          );
-        }
-        :host([narrow]) ha-bar-media-player {
-          width: calc(
-            var(--ha-top-app-bar-width, 100%) - var(
-                --safe-area-inset-left,
-                0px
-              ) - var(--safe-area-inset-right, 0px)
-          );
+          bottom: var(--dock-bottom);
+          margin-inline: 12px;
+          width: calc(var(--ha-top-app-bar-width, 100%) - 24px - var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px));
         }
       `,
     ];

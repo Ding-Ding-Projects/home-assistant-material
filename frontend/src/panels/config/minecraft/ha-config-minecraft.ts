@@ -31,12 +31,13 @@ import { haStyle } from "../../../resources/styles";
 import type { HomeAssistant } from "../../../types";
 import { showToast } from "../../../util/toast";
 import "./ha-minecraft-hosts";
+import "./ha-minecraft-world";
 import "./ha-minecraft-server";
 import "./ha-minecraft-wizard";
 
 const STATE_TIMEOUT_MS = 12000;
 
-type View = "list" | "create" | "hosts" | "server";
+type View = "world" | "list" | "create" | "hosts" | "server";
 
 @customElement("ha-config-minecraft")
 class HaConfigMinecraft extends LitElement {
@@ -238,6 +239,9 @@ class HaConfigMinecraft extends LitElement {
   }
 
   private _renderView(): TemplateResult {
+    if (this._view === "world") {
+      return html`<div class="content"><ha-button appearance="plain" @click=${this._closeSubview}>${this._l("back_to_servers")}</ha-button><ha-minecraft-world .hass=${this.hass}></ha-minecraft-world></div>`;
+    }
     if (this._view === "create") {
       return html`<ha-minecraft-wizard
         .hass=${this.hass}
@@ -313,6 +317,7 @@ class HaConfigMinecraft extends LitElement {
               </ha-button>`
             : nothing
         }
+        <ha-button @click=${()=>this._show("world")}>${this._l("world_generator")}</ha-button>
         <ha-button appearance="plain" @click=${this._openHosts}
           >${this._l("hosts_manage", { count: this._hosts.length })}</ha-button
         >

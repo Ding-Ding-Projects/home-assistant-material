@@ -120,6 +120,17 @@
       }
     },
     "card": {
+      "grow_light": {
+        "today": "今日照燈時間",
+        "scheduled": "預定照燈時間",
+        "partial": "（記錄唔完整）",
+        "loading": "載入緊記錄…",
+        "unavailable": "暫時冇照燈時數記錄",
+        "stale": "更新唔到，顯示上次讀到嘅記錄。",
+        "through": "記錄截至",
+        "recent": "今日最近嘅變化",
+        "none": "冇錄到變化。"
+      },
       "alarm_control_panel": {
         "arm": "佈防",
         "arm_away": "離家佈防",
@@ -668,6 +679,279 @@
         }
       },
       "config": {
+        "minecraft": {
+          "world_generator": "世界產生器",
+          "world": {
+            "text": {
+              "a_file_cannot_be_copied_safely_in_this": "瀏覽器未能安全複製此檔案，請使用主機副本。",
+              "add_layer": "新增地層",
+              "block": "方塊",
+              "blocks": "格",
+              "browse_and_copy_verified_folder": "瀏覽並複製已驗證嘅資料夾",
+              "cancel_generation": "取消產生",
+              "chunks": "區塊",
+              "customize_terrain_and_rules": "自訂地形同規則",
+              "default_block": "預設方塊",
+              "default_fluid": "預設流體",
+              "depth_chunks": "深度（區塊）",
+              "difficulty": "難度",
+              "dimension": "維度",
+              "discover_official_releases": "讀取官方版本",
+              "download_and_inspect_official_server": "下載並檢查官方伺服器",
+              "download_basic_settings": "下載基本設定",
+              "earlier": "向前",
+              "features": "地形特徵",
+              "find_a_rule": "搜尋規則",
+              "fit_border_to_square_selection": "以正方形選區設定邊界",
+              "fixed_threshold": "固定上限",
+              "flat_preset_starter": "平坦地形範本",
+              "folder_browsing_requires_a_supported_browser_and_secure": "揀資料夾需要支援嘅瀏覽器同安全連線，主機仍然保留已驗證資料夾。",
+              "folder_copy_did_not_match_the_verified_host": "資料夾副本同主機已驗證嘅檔案不符。",
+              "folder_host_copy_and_optional_browser_copy": "資料夾（主機副本，可複製到本機）",
+              "game_mode": "遊戲模式",
+              "game_rules": "遊戲規則",
+              "generate_a_new_java_world_on_this_host": "喺呢部主機建立 Java 世界。伺服器只用本機連線，匯出前會檢查每個區塊。",
+              "generate_structures": "產生建築物",
+              "generate_world": "產生世界",
+              "generation_area": "產生範圍",
+              "generation_area_arrows_move_shift_and_arrows_resize": "產生範圍：方向鍵移動，Shift 加方向鍵調整大小",
+              "generation_job": "產生工作",
+              "hardcore": "極限模式",
+              "i_accept_the": "本人接受",
+              "java_release": "Java 版本",
+              "lakes": "湖泊",
+              "later": "向後",
+              "layer_height": "地層高度",
+              "layers_from_bottom_to_top": "由下至上嘅地層",
+              "legacy_world_type_support_varies_by_release": "舊版世界類型（視乎版本支援）",
+              "maximum_threshold": "最高上限",
+              "minimum_threshold": "最低上限",
+              "noise_terrain": "噪聲地形",
+              "off": "關",
+              "on": "開",
+              "output": "輸出",
+              "random_seed": "隨機種子",
+              "remove": "移除",
+              "retained_staging_directory": "保留嘅暫存資料夾",
+              "save_zip": "儲存 ZIP",
+              "sea_level": "海平面",
+              "seed": "種子",
+              "seed_blank_for_random": "種子（留空隨機）",
+              "single_or_flat_biome": "單一或平坦生態域",
+              "spawn_and_border": "出生點同邊界",
+              "starting_x": "起點 X",
+              "starting_z": "起點 Z",
+              "structure_sets": "建築物組合",
+              "superflat_terrain": "超平坦地形",
+              "the_selected_folder_already_contains_this_world": "揀咗嘅資料夾已經有呢個世界。",
+              "this_release_has_no_vanilla_forceload_command_or": "呢個版本冇原生強制載入區塊指令，或者需要額外嘅官方記錄設定。你可以下載基本設定畀自行管理嘅伺服器用。",
+              "this_version_specific_field_is_inherited_unchanged_its": "呢個版本專用欄位會沿用原有設定，未支援編輯。",
+              "uniform_range": "均勻分布範圍",
+              "unsupported_parser": "未支援嘅解析器",
+              "use_a_browser_with_a_save_picker_for": "超過 128 MiB 嘅壓縮檔需要支援儲存選擇器嘅瀏覽器，或者直接喺主機複製。",
+              "use_preset": "使用預設",
+              "verified_folder_copy": "已驗證資料夾副本",
+              "width_chunks": "闊度（區塊）",
+              "world_generator": "世界產生器",
+              "world_preset": "世界預設",
+              "peaceful": "和平",
+              "easy": "簡單",
+              "normal": "普通",
+              "hard": "困難",
+              "survival": "生存",
+              "creative": "創造",
+              "adventure": "冒險",
+              "spectator": "旁觀",
+              "game_rule": "遊戲規則",
+              "phase_starting": "啟動伺服器",
+              "phase_generating": "產生區塊",
+              "phase_saving": "儲存同驗證",
+              "phase_complete": "匯出完成",
+              "phase_failed": "產生失敗",
+              "phase_cancelling": "取消緊",
+              "phase_cancelled": "已取消",
+              "folder_atomic_unavailable": "呢個瀏覽器唔支援一次過完成已驗證資料夾。你可以使用主機副本，或者產生 ZIP 下載。"
+            },
+            "fields": {
+              "ambient_light": {
+                "label": "環境光度",
+                "help": "選擇由 0（暗）至 1（光）嘅基本亮度。"
+              },
+              "aquifers_enabled": {
+                "label": "產生含水層",
+                "help": "喺噪聲地形產生地下水體。"
+              },
+              "bed_works": {
+                "label": "可用床瞓覺",
+                "help": "選擇床喺呢個維度可唔可以正常使用。"
+              },
+              "biome": {
+                "label": "生態域",
+                "help": "以所選單一生態域取代主世界生態域來源。"
+              },
+              "border": {
+                "label": "世界邊界",
+                "help": "原版邊界只可以跟隨正方形選區。"
+              },
+              "coordinate_scale": {
+                "label": "座標比例",
+                "help": "影響跨維度移動時嘅水平距離換算。"
+              },
+              "default_block": {
+                "label": "地形方塊",
+                "help": "選擇用嚟填充實體噪聲地形嘅方塊。"
+              },
+              "default_fluid": {
+                "label": "地形流體",
+                "help": "選擇噪聲產生器嘅預設流體方塊。"
+              },
+              "disable_mob_generation": {
+                "label": "停用地形生物生成",
+                "help": "停用建立地形時放置嘅生物，之後嘅正常生成另計。"
+              },
+              "effects": {
+                "label": "天空同霧氣效果",
+                "help": "選擇呢個版本維度使用嘅效果識別碼。"
+              },
+              "features": {
+                "label": "裝飾平坦地形",
+                "help": "啟用所選平坦生態域嘅地形特徵。"
+              },
+              "fixed_time": {
+                "label": "固定時間",
+                "help": "用 0 至 23999 刻將日夜循環固定喺一個時間。"
+              },
+              "has_ceiling": {
+                "label": "有頂部",
+                "help": "選擇維度會唔會當成有基岩頂部。"
+              },
+              "has_raids": {
+                "label": "允許突襲",
+                "help": "選擇呢個維度會唔會出現突襲。"
+              },
+              "has_skylight": {
+                "label": "天空光照",
+                "help": "決定光線會唔會由天空照入。"
+              },
+              "height": {
+                "label": "維度高度",
+                "help": "由 16 至 4064 格揀 16 嘅倍數。"
+              },
+              "infiniburn": {
+                "label": "持續燃燒方塊",
+                "help": "選擇版本維度範本引用嘅方塊標籤。"
+              },
+              "lakes": {
+                "label": "產生湖泊",
+                "help": "允許平坦地形產生湖泊。"
+              },
+              "logical_height": {
+                "label": "邏輯高度",
+                "help": "設定傳送門使用嘅垂直範圍，不可超過維度高度。"
+              },
+              "min_y": {
+                "label": "最低建造高度",
+                "help": "請揀 16 嘅倍數。底部加高度不可超過 2032。"
+              },
+              "monster_spawn_block_light_limit": {
+                "label": "怪物生成方塊光度上限",
+                "help": "怪物生成時會以呢個 0 至 15 嘅數值檢查方塊光度。"
+              },
+              "monster_spawn_light_level": {
+                "label": "怪物生成光度門檻",
+                "help": "可用固定光度，或者喺 0 至 15 之間用包含兩端嘅均勻範圍。"
+              },
+              "natural": {
+                "label": "自然維度",
+                "help": "選擇維度會唔會使用主世界嘅自然行為。"
+              },
+              "ore_veins_enabled": {
+                "label": "產生礦脈",
+                "help": "產生噪聲預設指定嘅大型礦脈。"
+              },
+              "piglin_safe": {
+                "label": "豬布林安全",
+                "help": "決定豬布林喺呢度會唔會避免殭屍化。"
+              },
+              "respawn_anchor_works": {
+                "label": "可用重生錨",
+                "help": "選擇充能重生錨可唔可以設定重生點。"
+              },
+              "sea_level": {
+                "label": "海平面",
+                "help": "選擇噪聲地形嘅水位高度。"
+              },
+              "starter": {
+                "label": "平坦地層範本",
+                "help": "由所選版本嘅原版範本開始，再套用修改。"
+              },
+              "ultrawarm": {
+                "label": "極熱環境",
+                "help": "控制水蒸發等高溫行為。"
+              },
+              "x": {
+                "label": "出生點 X",
+                "help": "請一齊設定三個出生座標，X 以格計算。"
+              },
+              "y": {
+                "label": "出生點 Y",
+                "help": "選擇維度垂直範圍以內嘅格數。"
+              },
+              "z": {
+                "label": "出生點 Z",
+                "help": "請一齊設定三個出生座標，Z 以格計算。"
+              }
+            },
+            "help": {
+              "discover": "即時向 Mojang 讀取正式 Java 版本清單。",
+              "release": "揀要使用伺服器同登錄資料嘅確實版本。",
+              "inspect": "驗證官方下載並讀取預設，呢步唔會產生世界。",
+              "seed": "留空會隨機建立世界，或者輸入最多 64 個英文字母、數字、空格、連字號或底線。",
+              "preset": "選擇呢個確實版本使用嘅地形產生器。",
+              "structures": "允許所選產生器放置村莊等建築物。",
+              "hardcore": "開啟世界嘅永久死亡生存設定。",
+              "difficulty": "揀伺服器設定保存嘅世界難度。",
+              "gamemode": "選擇玩家進入呢個世界時嘅預設模式。",
+              "x": "設定首個區塊嘅 X 座標，負數喺原點以西。",
+              "z": "設定首個區塊嘅 Z 座標，負數喺原點以北。",
+              "width": "設定 X 軸方向嘅區塊數量，範圍由 1 至 128。",
+              "depth": "設定 Z 軸方向嘅區塊數量，範圍由 1 至 128。",
+              "rectangle": "由空白格拖曳嚟畫選區，拖選區本身可移動，拖右下角可改大小。",
+              "output": "以新路徑喺主機儲存已驗證嘅資料夾或 ZIP，完成後可複製到你嘅裝置。",
+              "eula": "請閱讀連結入面嘅 Minecraft 協議。只喺你本人同意今次執行先好剔選。",
+              "start": "喺呢部主機啟動所選官方版本，產生指定範圍。",
+              "random": "用隨機數字取代種子欄內容。",
+              "properties": "下載畀獨立管理伺服器用嘅設定，呢步唔會啟動 Java。",
+              "cancel": "停止今次產生工作，已完成嘅主機匯出會保留。",
+              "zip": "將已完成嘅壓縮檔儲存到瀏覽器所選位置。",
+              "folder": "喺所選位置暫存新資料夾，核對檔案後先完成。",
+              "rule": "用指定開關或整數範圍覆寫呢個版本嘅指定遊戲規則。",
+              "layer_block": "選擇用嚟鋪滿呢層嘅已登錄方塊。",
+              "layer_height": "以格設定呢層嘅厚度，所有地層合計不可超過 384 格。",
+              "earlier": "將呢層向底部移一格。",
+              "later": "將呢層向表面移一格。",
+              "remove": "移除呢層，移除最後一層會還原預設地層。",
+              "add": "用所選版本嘅方塊新增最頂地層。",
+              "structure_sets": "選擇平坦地形允許嘅建築物組合，可用裝置嘅多選操作揀幾個。",
+              "find_rule": "輸入文字即可篩選呢個版本指令報告入面嘅規則識別碼。",
+              "advanced": "編輯版本專用地形、維度、出生點同規則覆寫。"
+            }
+          }
+        },
+        "editor_handoff": {
+          "title": "開啟設定檔編輯器",
+          "intro": "搵出呢個主機上運行緊嘅 File editor 或 Studio Code Server。",
+          "unsupported": "主機要有 Supervisor 先可以開啟附加元件編輯器。",
+          "find": "搵編輯器",
+          "checking": "搜尋緊…",
+          "unavailable": "查詢唔到部分編輯器。",
+          "empty": "冇支援嘅編輯器運行緊。",
+          "local": "開啟本機文字檔",
+          "save": "下載編輯後嘅副本",
+          "replace": "要用所選檔案取代已編輯嘅文字嗎？",
+          "file_error": "請揀一個最多 1 MiB 嘅 UTF-8 文字檔。",
+          "draft": "檔案內容"
+        },
         "ttc": {
           "add_dashboard": "加入交通儀表板",
           "add_dashboard_failed": "加唔到儀表板，請再試。",
@@ -6105,7 +6389,14 @@
           "no_resources": "冇加任何儀表板資源。",
           "no_panels": "冇設定任何自訂面板。",
           "no_match": "冇擴充功能符合。",
-          "no_switch": "資源喺度冇開關。要閂佢就移除佢；要再開就再加返。",
+          "state_reload": "設定會喺下次載入控制面板時生效。請重新載入已開啟嘅分頁，清除之前載入嘅程式碼。",
+          "enable": "啟用",
+          "disable": "停用",
+          "enable_named": "啟用{name}",
+          "disable_named": "停用{name}",
+          "enabled_result": "已啟用資源。請重新載入其他已開啟嘅分頁。",
+          "disabled_result": "已停用資源。請重新載入已開啟嘅分頁，清除之前載入嘅程式碼同樣式。",
+          "state_failed": "更改資源狀態失敗。請檢查目前設定再試。",
           "panel_chip": "自訂面板",
           "unknown_person": "唔知係邊個",
           "edit": "編輯 {name}",
@@ -7496,9 +7787,14 @@
       "place_image_folder": "圖片，資料夾 {folder}",
       "images_added_folder": "已加入 {count} 張圖片到資料夾 {folder}"
     },
+    "appearance_editor": {
+      "field_underline": "底線",
+      "field_strikethrough": "刪除線",
+      "field_smallCaps": "小型大寫字母"
+    },
     "personal_wording": {
       "title": "你嘅私人用字",
-      "description": "載入你自己嘅私人用字檔案，將介面稱呼改成你慣用嘅講法。檔案只會留喺呢部裝置，載入前會先完整檢查。",
+      "description": "載入你自己嘅私人用字檔案，將介面稱呼改成你慣用嘅講法。呢個瀏覽器會先完整檢查檔案，再套用。",
       "drop_title": "將用字檔案拖到呢個視窗任何位置",
       "drop_format": "JSON，最大 256 KiB，UTF-8，結構版本 1",
       "choose": "揀檔案",
@@ -7507,13 +7803,13 @@
       "none": "未載入任何用字檔案，顯示預設用字。",
       "loaded": "正在使用 {count} 個項目，結構版本 1。",
       "loaded_label": "而家載入咗",
-      "saved_where": "會儲存喺呢個實例入面你嘅帳戶，所以其他裝置都會跟住用；實例嘅備份會包括佢。登入頁面唔會用。最大約 0.75 MB。",
+      "saved_where": "用字會儲存喺呢個瀏覽器入面你嘅帳戶。登入頁面唔會用。最大約 0.75 MB。",
       "clear_confirm_title": "清除你嘅用字？",
-      "clear_confirm": "呢個動作會將你嘅用字喺呢個帳戶所有裝置上刪走，所有標籤返回預設用字。",
-      "clear_note": "清除會將你嘅用字喺呢個實例同呢個瀏覽器刪走，所有裝置都會冇咗，所有標籤返回預設用字。",
+      "clear_confirm": "呢個動作會刪除儲存喺呢個瀏覽器嘅私人用字，所有標籤會還原做預設用字。",
+      "clear_note": "清除呢個瀏覽器儲存嘅私人用字，還原預設標籤。",
       "overlay_title": "已套用個人用字",
       "overlay_count": "{count} 個標籤而家用你嘅講法。",
-      "overlay_everywhere": "呢份用字會取代你其他裝置上已儲存嘅用字。",
+      "overlay_everywhere": "呢份用字會喺呢個瀏覽器套用。",
       "cleared": "已經還原做預設用字。",
       "not_applied": "檔案未有套用，你而家嘅用字冇變。",
       "error": {
@@ -11157,6 +11453,19 @@
         "draft": "草稿"
       },
       "starting_points": {
+        "home_title": "住宅預設版面",
+        "home_description": "從住宅總覽嘅區段開始。",
+        "room_title": "一個房間",
+        "room_description": "揀一個房間，使用佢嘅住宅版面。",
+        "tablet_title": "牆上平板",
+        "tablet_description": "為可用嘅燈、開關同冷氣暖氣加入大按鈕。",
+        "energy_title": "只顯示能源",
+        "energy_description": "為功率同用電量感應器加入方塊。",
+        "empty_title": "空白",
+        "empty_description": "唔加入任何資訊卡，繼續編輯。",
+        "choose_room": "揀一個房間",
+        "starter_empty": "呢個起點暫時冇合適嘅內容。",
+        "starter_failed": "未能套用呢個起點，請再試。",
         "heading": "由範例開始",
         "automation_heading": "呢個自動化係空嘅。揀其中一個開始。",
         "script_heading": "呢個腳本係空嘅。揀其中一個開始。",

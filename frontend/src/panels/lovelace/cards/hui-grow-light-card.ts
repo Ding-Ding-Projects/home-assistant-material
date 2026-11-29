@@ -2,6 +2,7 @@ import type { PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import "../../../components/ha-card";
+import { GrowLightHistory } from "./grow-light/grow-light-history";
 import type { HomeAssistant } from "../../../types";
 import { findEntities } from "../common/find-entities";
 import { createEntityNotFoundWarning } from "../components/hui-warning";
@@ -57,6 +58,8 @@ export class HuiGrowLightCard extends LitElement implements LovelaceCard {
     this._config = config;
   }
 
+  private _history = new GrowLightHistory(this);
+
   public getCardSize(): number {
     return 6;
   }
@@ -84,6 +87,17 @@ export class HuiGrowLightCard extends LitElement implements LovelaceCard {
     if (!oldHass) {
       return true;
     }
+    if (
+      oldHass.connection !== this.hass.connection ||
+      oldHass.connected !== this.hass.connected ||
+      oldHass.user !== this.hass.user ||
+      oldHass.language !== this.hass.language ||
+      oldHass.locale !== this.hass.locale ||
+      oldHass.config !== this.hass.config ||
+      oldHass.entities !== this.hass.entities
+    ) return true;
+    const plug = this.hass.states[this._entities.status]?.attributes.plug_entity_id;
+    if (plug && !!oldHass.states[plug] !== !!this.hass.states[plug]) return true;
     return Object.values(this._entities).some(
       (id) => id && oldHass.states[id] !== this.hass!.states[id]
     );
@@ -95,13 +109,14 @@ export class HuiGrowLightCard extends LitElement implements LovelaceCard {
     }
     const entities =
       this._entities ?? findGrowLightEntities(this.hass, this._config.entity);
+    this._history.update([entities.status]);
     if (!this.hass.states[entities.status]) {
       return html`<hui-warning>
         ${createEntityNotFoundWarning(this.hass.localize, this.hass.config)}
       </hui-warning>`;
     }
     return html`<ha-card>
-      ${renderGrowLight(this.hass, entities, { name: this._config.name })}
+      ${renderGrowLight(this.hass, entities, { name: this._config.name, history: this._history })}
     </ha-card>`;
   }
 

@@ -16,7 +16,9 @@ The appearance editor (pick any element, then edit its look) has a Text section 
 | Alignment | select | start, centre, end, justified | yes |
 | Maximum lines | slider | 1 to 10 | yes |
 
-A reset button appears beside a field once it has a value. Resetting returns that field to the theme. "Reset this" clears every choice for the element, and Undo steps back.
+In a narrow editor, Typeface, Weight, Capitals and Alignment each use the full row for the selected value. Lock and reset controls appear below it.
+
+A reset button appears for a field once it has a value. Resetting returns that field to the theme. "Reset this" clears every choice for the element, and Undo steps back.
 
 The typeface list is read from the list the fonts dialog uses, so a typeface added there appears here. Only bundled or device typefaces are offered; nothing is fetched from the internet.
 

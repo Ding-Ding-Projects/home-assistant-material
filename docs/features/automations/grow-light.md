@@ -202,3 +202,19 @@ Each stage is shown as its length in days, the grow-light hours and the days bet
   soil reminder without a pump, energy and cost from the light power, no energy sensor without a
   power source, the sowing reminder, and the Sown again button.
 - Not yet seen in a running build with a real plug, door sensor, pump or soil sensor.
+
+## Read today's light history
+
+Open a grow light card to compare its recorded on-time with its current scheduled hours.
+The total starts at midnight in Home Assistant's configured time zone. It includes the
+part of an on interval recorded through the displayed time. The card refreshes once a minute.
+An unknown or unavailable interval makes the total partial. A missing plug, inaccessible
+history, or a day with no known state shows an unavailable duration. If a later
+query returns no records for a plug, already observed time is retained and the
+new interval is unknown. If a refresh is interrupted, the card labels the last
+successful reading as stale and keeps its original observation time. Changing
+the account, light configuration, or household day clears that reading.
+
+The detail card lists the five latest recorded changes to the plug and schedule status,
+newest first. Each row identifies the entity and its recorded state. The overview shows
+the duration and target for each light. Reading these records sends no device commands.

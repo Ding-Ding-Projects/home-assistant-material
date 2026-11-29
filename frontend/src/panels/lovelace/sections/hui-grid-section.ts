@@ -294,6 +294,11 @@ export class GridSection extends LitElement implements LovelaceSectionElement {
           grid-column: span min(var(--column-size, 1), var(--grid-column-count));
         }
 
+        .container.edit-mode {
+          --row-gap: max(14px, var(--ha-section-grid-row-gap, 8px));
+          --column-gap: max(12px, var(--ha-section-grid-column-gap, 8px));
+        }
+
         .container.edit-mode .card {
           min-height: calc((var(--row-height) - var(--row-gap)) / 2);
         }
