@@ -13,6 +13,7 @@ from .const import DOMAIN, LOG_LINES_DEFAULT, LOG_LINES_MAX, TARGET_SSH_DOCKER
 from .manager import DATA_MANAGER, MinecraftManager
 from .targets import async_detect_targets
 from .validation import validate_server
+from .world_api import register_world_commands
 from .websocket_hosts import async_register_host_commands
 
 
@@ -33,6 +34,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_remove_container)
     websocket_api.async_register_command(hass, ws_delete_data)
     async_register_host_commands(hass)
+    register_world_commands(hass)
 
 
 @websocket_api.websocket_command({probatio.Required("type"): f"{DOMAIN}/targets"})

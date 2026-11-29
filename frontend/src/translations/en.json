@@ -21505,6 +21505,263 @@
           }
         },
         "minecraft": {
+          "world": {
+            "text": {
+              "a_file_cannot_be_copied_safely_in_this": "A file cannot be copied safely in this browser. The host folder is available.",
+              "add_layer": "Add layer",
+              "block": "Block",
+              "blocks": "blocks",
+              "browse_and_copy_verified_folder": "Browse and copy verified folder",
+              "cancel_generation": "Cancel generation",
+              "chunks": "chunks",
+              "customize_terrain_and_rules": "Customize terrain and rules",
+              "default_block": "Default block",
+              "default_fluid": "Default fluid",
+              "depth_chunks": "Depth (chunks)",
+              "difficulty": "Difficulty",
+              "dimension": "Dimension",
+              "discover_official_releases": "Discover official releases",
+              "download_and_inspect_official_server": "Download and inspect official server",
+              "download_basic_settings": "Download basic settings",
+              "earlier": "Earlier",
+              "features": "Features",
+              "find_a_rule": "Find a rule",
+              "fit_border_to_square_selection": "Fit border to square selection",
+              "fixed_threshold": "Fixed threshold",
+              "flat_preset_starter": "Flat preset starter",
+              "folder_browsing_requires_a_supported_browser_and_secure": "Folder browsing requires a supported browser and secure connection. The verified folder remains on the host.",
+              "folder_copy_did_not_match_the_verified_host": "Folder copy did not match the verified host export.",
+              "folder_host_copy_and_optional_browser_copy": "Folder (host copy and optional browser copy)",
+              "game_mode": "Game mode",
+              "game_rules": "Game rules",
+              "generate_a_new_java_world_on_this_host": "Generate a new Java world on this host. The server listens on loopback and verifies each requested chunk before exporting.",
+              "generate_structures": "Generate structures",
+              "generate_world": "Generate world",
+              "generation_area": "Generation area",
+              "generation_area_arrows_move_shift_and_arrows_resize": "Generation area: arrows move, Shift and arrows resize",
+              "generation_job": "Generation job",
+              "hardcore": "Hardcore",
+              "i_accept_the": "I accept the",
+              "java_release": "Java release",
+              "lakes": "Lakes",
+              "later": "Later",
+              "layer_height": "Layer height",
+              "layers_from_bottom_to_top": "Layers from bottom to top",
+              "legacy_world_type_support_varies_by_release": "Legacy world type (support varies by release)",
+              "maximum_threshold": "Maximum threshold",
+              "minimum_threshold": "Minimum threshold",
+              "noise_terrain": "Noise terrain",
+              "off": "Off",
+              "on": "On",
+              "output": "Output",
+              "random_seed": "Random seed",
+              "remove": "Remove",
+              "retained_staging_directory": "Retained staging directory",
+              "save_zip": "Save ZIP",
+              "sea_level": "Sea level",
+              "seed": "Seed",
+              "seed_blank_for_random": "Seed (blank for random)",
+              "single_or_flat_biome": "Single or flat biome",
+              "spawn_and_border": "Spawn and border",
+              "starting_x": "Starting X",
+              "starting_z": "Starting Z",
+              "structure_sets": "Structure sets",
+              "superflat_terrain": "Superflat terrain",
+              "the_selected_folder_already_contains_this_world": "The selected folder already contains this world.",
+              "this_release_has_no_vanilla_forceload_command_or": "This release has no vanilla forceload command or needs a separate vendor logging configuration. Download basic settings for a separately managed server.",
+              "this_version_specific_field_is_inherited_unchanged_its": "This version-specific field is inherited unchanged; its editor is unavailable.",
+              "uniform_range": "Uniform range",
+              "unsupported_parser": "Unsupported parser",
+              "use_a_browser_with_a_save_picker_for": "Use a browser with a save picker for archives over 128 MiB, or copy the file from the host.",
+              "use_preset": "Use preset",
+              "verified_folder_copy": "Verified folder copy",
+              "width_chunks": "Width (chunks)",
+              "world_generator": "World generator",
+              "world_preset": "World preset",
+              "peaceful": "Peaceful",
+              "easy": "Easy",
+              "normal": "Normal",
+              "hard": "Hard",
+              "survival": "Survival",
+              "creative": "Creative",
+              "adventure": "Adventure",
+              "spectator": "Spectator",
+              "game_rule": "Game rule",
+              "phase_starting": "Starting server",
+              "phase_generating": "Generating chunks",
+              "phase_saving": "Saving and verifying",
+              "phase_complete": "Export complete",
+              "phase_failed": "Generation failed",
+              "phase_cancelling": "Cancelling",
+              "phase_cancelled": "Cancelled",
+              "folder_atomic_unavailable": "This browser cannot finalize a verified directory atomically. The host folder is available, or generate a ZIP for download."
+            },
+            "fields": {
+              "ambient_light": {
+                "label": "Ambient light",
+                "help": "Choose a base brightness from 0 (dark) to 1 (bright)."
+              },
+              "aquifers_enabled": {
+                "label": "Generate aquifers",
+                "help": "Enable underground water bodies in noise-generated terrain."
+              },
+              "bed_works": {
+                "label": "Beds allow sleeping",
+                "help": "Choose whether beds function normally in this dimension."
+              },
+              "biome": {
+                "label": "Biome",
+                "help": "Replace the overworld biome source with the selected single biome."
+              },
+              "border": {
+                "label": "World border",
+                "help": "A vanilla border follows a square selection only."
+              },
+              "coordinate_scale": {
+                "label": "Coordinate scale",
+                "help": "Controls horizontal distances when travelling between dimensions."
+              },
+              "default_block": {
+                "label": "Terrain block",
+                "help": "Choose the block that fills solid noise-generated terrain."
+              },
+              "default_fluid": {
+                "label": "Terrain fluid",
+                "help": "Choose the default fluid block in the noise generator."
+              },
+              "disable_mob_generation": {
+                "label": "Disable terrain mob generation",
+                "help": "Disable mobs placed by terrain generation; normal later spawning is separate."
+              },
+              "effects": {
+                "label": "Sky and fog effects",
+                "help": "Choose an effects identifier present in this release’s dimensions."
+              },
+              "features": {
+                "label": "Decorate flat terrain",
+                "help": "Enable features belonging to the selected flat biome."
+              },
+              "fixed_time": {
+                "label": "Fixed time of day",
+                "help": "Use ticks from 0 to 23999 to hold the daylight cycle at one time."
+              },
+              "has_ceiling": {
+                "label": "Has a ceiling",
+                "help": "Select whether the dimension is treated as having a bedrock ceiling."
+              },
+              "has_raids": {
+                "label": "Allow raids",
+                "help": "Choose whether raids may occur in this dimension."
+              },
+              "has_skylight": {
+                "label": "Skylight",
+                "help": "Control whether light arrives from the sky."
+              },
+              "height": {
+                "label": "Dimension height",
+                "help": "Choose a multiple of 16 from 16 to 4064 blocks."
+              },
+              "infiniburn": {
+                "label": "Perpetually burning blocks",
+                "help": "Select a block tag referenced by the release’s dimension templates."
+              },
+              "lakes": {
+                "label": "Generate lakes",
+                "help": "Allow lakes in the flat terrain generator."
+              },
+              "logical_height": {
+                "label": "Logical height",
+                "help": "Sets the vertical range used for portals; it cannot exceed the dimension height."
+              },
+              "min_y": {
+                "label": "Lowest build elevation",
+                "help": "Choose a multiple of 16. Bottom plus height may not exceed 2032."
+              },
+              "monster_spawn_block_light_limit": {
+                "label": "Monster block-light ceiling",
+                "help": "Monster spawning checks block light against this value from 0 to 15."
+              },
+              "monster_spawn_light_level": {
+                "label": "Monster spawning light threshold",
+                "help": "Use a fixed light value or a uniformly sampled inclusive range within 0–15."
+              },
+              "natural": {
+                "label": "Natural dimension",
+                "help": "Select whether the dimension has natural overworld behaviour."
+              },
+              "ore_veins_enabled": {
+                "label": "Generate ore veins",
+                "help": "Generate the noise preset’s large ore veins."
+              },
+              "piglin_safe": {
+                "label": "Safe for piglins",
+                "help": "Control whether piglins avoid zombification here."
+              },
+              "respawn_anchor_works": {
+                "label": "Respawn anchors work",
+                "help": "Choose whether a charged respawn anchor can set a respawn point."
+              },
+              "sea_level": {
+                "label": "Sea level",
+                "help": "Select the target water elevation for noise terrain."
+              },
+              "starter": {
+                "label": "Flat-layer template",
+                "help": "Start from an exact-version vanilla template before applying overrides."
+              },
+              "ultrawarm": {
+                "label": "Ultra-warm environment",
+                "help": "Enable heat-related behaviour such as water evaporating."
+              },
+              "x": {
+                "label": "Spawn X",
+                "help": "Set all three spawn coordinates together. X is measured in blocks."
+              },
+              "y": {
+                "label": "Spawn Y",
+                "help": "Choose a block inside the configured dimension’s vertical range."
+              },
+              "z": {
+                "label": "Spawn Z",
+                "help": "Set all three spawn coordinates together. Z is measured in blocks."
+              }
+            },
+            "help": {
+              "discover": "Read the list of numbered Java releases from Mojang on request.",
+              "release": "Choose the exact version whose server and registries will be used.",
+              "inspect": "Verify the official download and inspect its presets before starting a world.",
+              "seed": "Leave blank for a random world or enter up to 64 letters, numbers, spaces, hyphens or underscores.",
+              "preset": "Select the terrain generator for this exact release.",
+              "structures": "Allow the selected generator to place structures such as villages.",
+              "hardcore": "Enable the world’s permanent-death survival setting.",
+              "difficulty": "Choose the world's difficulty saved in server properties.",
+              "gamemode": "Choose the default mode for players joining this world.",
+              "x": "Set the first chunk's X coordinate. Negative values extend west of the origin.",
+              "z": "Set the first chunk's Z coordinate. Negative values extend north of the origin.",
+              "width": "Set the number of chunks along the X axis, from 1 to 128.",
+              "depth": "Set the number of chunks along the Z axis, from 1 to 128.",
+              "rectangle": "Drag an empty grid cell to draw. Drag the selection to move or its lower-right corner to resize.",
+              "output": "Save a verified folder or a verified ZIP in a new host path. After generation you can copy it to your device.",
+              "eula": "Read the linked Minecraft agreement. Only select this if you personally accept it for this run.",
+              "start": "Launch the selected official release on this host and generate the requested region.",
+              "random": "Replace the seed field with a random number.",
+              "properties": "Download settings for a separately managed server; this does not launch Java.",
+              "cancel": "Stop this generation job. Completed host exports are left intact.",
+              "zip": "Save the completed archive to a browser-selected destination.",
+              "folder": "Stage a new directory in the selected location and verify files before finalizing it.",
+              "rule": "Override this release’s named game rule with the indicated boolean value or integer range.",
+              "layer_block": "Choose the exact registered block placed throughout this layer.",
+              "layer_height": "Set this layer's thickness in blocks. Combined layers cannot exceed 384 blocks.",
+              "earlier": "Move this layer one position closer to the bottom.",
+              "later": "Move this layer one position closer to the surface.",
+              "remove": "Remove this layer. Removing the last layer restores the preset stack.",
+              "add": "Add a new top layer using a block from the selected release.",
+              "structure_sets": "Choose the structure sets allowed in flat terrain; select several using your platform’s multi-select control.",
+              "find_rule": "Filter rule identifiers from this release's command report as you type.",
+              "advanced": "Edit version-specific terrain, dimension, spawn and rule overrides."
+            }
+          },
+          "world_generator": "World generator",
           "caption": "Minecraft servers",
           "description": "Create and manage Minecraft servers",
           "title": "Minecraft servers",

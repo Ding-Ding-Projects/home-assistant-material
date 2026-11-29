@@ -13,6 +13,11 @@ is being verified; `docs/feature-status.md` is the older row-by-row record up to
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
+## Minecraft world generation
+
+- [ ] Verify official-release discovery, typed registry controls, English and Cantonese help, real chunk generation, cancellation and both verified export formats in a running build. The server manager now contains the source implementation.
+- [ ] Open an exported world on a fresh matching Java server. Check basic 1.17–1.18.x generation and modern data packs separately. Snapshots and Bedrock have no generation route here.
+
 ## Speech action verification
 
 - [ ] Verify provider-specific options on a new and a saved `tts.speak` action
