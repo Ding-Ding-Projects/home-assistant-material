@@ -30,12 +30,8 @@ esac
 # Keep raw build diagnostics inside the disposable work volume. Emit a bounded
 # summary without echoing arbitrary compiler, configuration, or command text.
 diagnostics=$(mktemp /work/build-stderr.XXXXXXXX)
-exec {stderr_fd}> >(tee "$diagnostics" >&2)
-stderr_pid=$!
 build_status=0
-make "$defconfig" 2>&"$stderr_fd" || build_status=$?
-exec {stderr_fd}>&-
-wait "$stderr_pid" || true
+make "$defconfig" 2>"$diagnostics" || build_status=$?
 if (( build_status != 0 )); then
     python3 - "$diagnostics" "$build_status" <<'PY' >&2 || true
 import re
