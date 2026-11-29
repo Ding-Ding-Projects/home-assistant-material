@@ -818,8 +818,9 @@ was dispatched and is not yet verified or live. Feature documentation:
 ## Hosting
 
 - [ ] Build and boot the release-pinned Raspberry Pi 3, 4, and 5 appliance images with
-      Core preloaded. Source and mocked platform selection are in the recovery branch.
-      Verify the actual packaged size, unattended service startup, and normal owner setup.
+      Core preloaded. The installer can select a standalone image and writes separate board
+      outputs with checksum receipts. Verify the first image build, packaged size, unattended
+      startup and owner setup on each board.
 - [x] `compose.yaml` that runs the published image, with the port and storage mapped
 - [~] `host.sh` and `host.bat`: pull, start, wait for health, print the address; a detached mode
       and a live log view. `host.sh` was run for real on Linux; `host.bat --detached` was run on
