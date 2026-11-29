@@ -209,9 +209,13 @@ class ResourceStorageCollection(collection.DictStorageCollection):
     @override
     async def _update_data(self, item: dict, update_data: dict) -> dict:
         """Return a new updated data object."""
-        if item.get("uploaded"):
-            raise ValueError("Uploaded resources must be replaced by uploading a new file")
         update_data = self.UPDATE_SCHEMA(update_data)
+        if update_data.pop("expected_url", item[CONF_URL]) != item[CONF_URL] or (
+            update_data.pop("expected_type", item[CONF_TYPE]) != item[CONF_TYPE]
+        ):
+            raise ValueError("This resource changed. Refresh the list before enabling it")
+        if item.get("uploaded") and set(update_data) != {"enabled"}:
+            raise ValueError("Uploaded resources must be replaced by uploading a new file")
         if CONF_RESOURCE_TYPE_WS in update_data:
             update_data[CONF_TYPE] = update_data.pop(CONF_RESOURCE_TYPE_WS)
 

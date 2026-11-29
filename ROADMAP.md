@@ -1135,7 +1135,7 @@ Design canvases 23 to 31. Details and the state of each feature are in
 - [ ] Help page, guidance notes, progress with recovery for app jobs, Extensions page with
       consent. Built in batch 48; not yet seen
 - [ ] Resuming an app job part way. Not built (the Supervisor cannot)
-- [ ] Enabling or disabling a dashboard resource from the Extensions page. Not built (no such field)
+- [ ] Enable or disable a stored dashboard resource from Extensions. Implemented in Core and the frontend; persistence, consent and browser reload behavior still need runtime verification.
 - [ ] Select by rule in every settings list. Built in batch 50; not yet seen
 - [~] Add from a file (ZIP) in the Marketplace. The server endpoint was run for real on a
       throwaway instance (batch 51); the dialog is not seen and the refusal before the

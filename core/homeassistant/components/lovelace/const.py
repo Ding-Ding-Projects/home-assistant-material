@@ -51,6 +51,9 @@ RESOURCE_CREATE_FIELDS: VolDictType = {
 RESOURCE_UPDATE_FIELDS: VolDictType = {
     probatio.Optional(CONF_RESOURCE_TYPE_WS): probatio.In(RESOURCE_TYPES),
     probatio.Optional(CONF_URL): cv.string,
+    probatio.Optional("enabled"): bool,
+    probatio.Optional("expected_url"): cv.string,
+    probatio.Optional("expected_type"): probatio.In(RESOURCE_TYPES),
 }
 
 SERVICE_RELOAD_RESOURCES = "reload_resources"

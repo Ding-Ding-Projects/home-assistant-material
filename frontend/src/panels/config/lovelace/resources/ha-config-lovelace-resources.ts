@@ -36,7 +36,7 @@ import {
   uploadResource,
   deleteResource,
   fetchLovelaceInfo,
-  fetchResources,
+  fetchManagedResources,
   updateResource,
 } from "../../../../data/lovelace/resource";
 import {
@@ -372,11 +372,11 @@ export class HaConfigLovelaceResources extends LitElement {
   }
 
   private async _fetchData() {
-    const [resources, lovelaceInfo] = await Promise.all([
-      fetchResources(this.hass.connection),
+    const [inventory, lovelaceInfo] = await Promise.all([
+      fetchManagedResources(this.hass),
       fetchLovelaceInfo(this.hass),
     ]);
-    this._resources = resources;
+    this._resources = inventory.resources;
     this._lovelaceInfo = lovelaceInfo;
     this._loaded = true;
   }

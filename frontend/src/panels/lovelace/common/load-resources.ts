@@ -14,6 +14,8 @@ const _loadLovelaceResource = (
   resource: LovelaceResource,
   hass: HomeAssistant
 ): Promise<unknown> | undefined => {
+  if (resource.enabled === false) return undefined;
+
   const normalizedUrl = new URL(
     resource.url,
     hass.auth.data.hassUrl

@@ -9,6 +9,7 @@ day can hold several releases. The interface shows this list under Settings, Abo
 ## 2026-11-29
 
 - Narrow Appearance editors give type choices a full row, and the release-notes sidebar heading wraps to fit its column.
+- Added enable and disable controls for stored dashboard resources under Settings, Extensions. Disabling preserves uploaded files and excludes the resource from future dashboard loads. Reload open tabs to clear previously loaded code. Runtime verification is pending.
 
 ## 2026-11-15
 

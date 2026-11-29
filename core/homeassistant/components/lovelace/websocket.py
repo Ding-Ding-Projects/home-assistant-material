@@ -100,7 +100,21 @@ async def websocket_lovelace_resources_impl(
         connection.send_result(msg["id"], [])
         return
 
-    connection.send_result(msg["id"], await resources.async_get_items())
+    items = await resources.async_get_items()
+    connection.send_result(msg["id"], [item for item in items if item.get("enabled", True)])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({"type": "lovelace/resources/manage"})
+@websocket_api.async_response
+async def websocket_manage_resources(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """List all configured resources, including disabled storage entries."""
+    resources = hass.data[LOVELACE_DATA].resources
+    connection.send_result(
+        msg["id"], [] if hass.config.safe_mode else await resources.async_get_items()
+    )
 
 
 @websocket_api.websocket_command({"type": "lovelace/info"})

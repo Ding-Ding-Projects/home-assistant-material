@@ -30,6 +30,7 @@ import "../../../components/ha-button";
 import "../../../components/ha-icon-button";
 import "../../../components/ha-spinner";
 import "../../../components/ha-svg-icon";
+import type { WindowWithPreloads } from "../../../data/preloads";
 import type { CustomPanelConfig } from "../../../data/panel_custom";
 import type {
   LovelaceInfo,
@@ -40,7 +41,8 @@ import {
   uploadResource,
   deleteResource,
   fetchLovelaceInfo,
-  fetchResources,
+  fetchManagedResources,
+  setResourceEnabled,
   updateResource,
 } from "../../../data/lovelace/resource";
 import {
@@ -94,6 +96,10 @@ class HaConfigExtensions extends LitElement {
 
   @state() private _consents: ExtensionConsent[] = loadExtensionConsents();
 
+  @state() private _supportsEnabled = false;
+
+  @state() private _changingResource?: string;
+
   @state() private _filter = "";
 
   protected firstUpdated(): void {
@@ -102,11 +108,13 @@ class HaConfigExtensions extends LitElement {
 
   private async _load(): Promise<void> {
     try {
-      const [resources, info] = await Promise.all([
-        fetchResources(this.hass.connection),
+      const [inventory, info] = await Promise.all([
+        fetchManagedResources(this.hass),
         fetchLovelaceInfo(this.hass),
       ]);
-      this._resources = resources;
+      this._resources = inventory.resources;
+      this._supportsEnabled = inventory.supportsEnabled;
+      this._failed = false;
       this._info = info;
     } catch (_err) {
       this._failed = true;
@@ -143,7 +151,7 @@ class HaConfigExtensions extends LitElement {
   }
 
   private get _editable(): boolean {
-    return this._info?.resource_mode === "storage";
+    return this._info?.resource_mode === "storage" && !!this.hass.user?.is_admin;
   }
 
   protected render(): TemplateResult {
@@ -218,7 +226,7 @@ class HaConfigExtensions extends LitElement {
         </ha-button>
       </div>
       ${
-        this._editable
+        this._info?.resource_mode !== "yaml"
           ? nothing
           : html`<p class="note">${this._l("yaml_mode")}</p>`
       }
@@ -238,8 +246,8 @@ class HaConfigExtensions extends LitElement {
                 </p>`
           }
           ${
-            this._editable
-              ? html`<p class="note">${this._l("no_switch")}</p>`
+            this._editable && this._supportsEnabled
+              ? html`<p class="note">${this._l("state_reload")}</p>`
               : nothing
           }
         </section>
@@ -329,7 +337,12 @@ class HaConfigExtensions extends LitElement {
         }
         ${
           this._editable
-            ? html`<ha-icon-button
+            ? html`${this._supportsEnabled ? html`<ha-button
+                  .ariaLabel=${this._l(resource.enabled === false ? "enable_named" : "disable_named", { name: title })}
+                  ?disabled=${this._changingResource !== undefined}
+                  @click=${() => this._toggleResource(resource)}
+                >${this._l(resource.enabled === false ? "enable" : "disable")}</ha-button>` : nothing}
+                <ha-icon-button
                   .path=${mdiPencil}
                   .label=${this._l("edit", { name: title })}
                   .resource=${resource}
@@ -394,6 +407,39 @@ class HaConfigExtensions extends LitElement {
         extensionKey("resource", resource.id),
         resource.url
       );
+    }
+  }
+
+  private async _toggleResource(resource: LovelaceResource): Promise<void> {
+    if (!this._editable || !this._supportsEnabled || this._changingResource !== undefined) return;
+    this._changingResource = resource.id;
+    const enable = resource.enabled === false;
+    try {
+      if (enable) {
+        const allowed = await requestExtensionConsent(this, this.hass, {
+          url: resource.url,
+          abilities: resourceAbilities(resource.type),
+        });
+        if (!allowed) return;
+      }
+      const updated = await setResourceEnabled(this.hass, resource, enable);
+      (window as WindowWithPreloads).llResProm = undefined;
+      this._resources = this._resources?.map((row) =>
+        row.id === updated.id ? updated : row
+      );
+      if (enable) {
+        recordResourceConsent(this.hass, updated);
+        this._consents = loadExtensionConsents();
+        loadLovelaceResources([updated], this.hass);
+      }
+      showAlertDialog(this, {
+        text: this._l(enable ? "enabled_result" : "disabled_result"),
+      });
+    } catch {
+      await this._load();
+      showAlertDialog(this, { text: this._l("state_failed") });
+    } finally {
+      this._changingResource = undefined;
     }
   }
 
