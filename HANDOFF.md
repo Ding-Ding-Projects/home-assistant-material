@@ -25,6 +25,12 @@ The sweep began on `main` at `ddc8aea3f78d5658563509616bdf5535155e5759`. The loc
 
 Published synthetic checks passed for camera row filtering and full-day timeline dragging, the printer dashboard cards and Stop confirmation, and the phone card editor across 20 card and viewport combinations. The camera recording repair passed 45 Core tests and a real FFmpeg fixture. The SSH repair passed a real isolated key, bind and revocation check and a loopback connection through the selected port. Playback and hardware proof, the installed SSH Settings flow and full startup restore remain open. Rebuild the integrated candidate once all edits are settled and run the publication scan before transmission.
 
+## Speech action options
+
+The visual editor leaves `tts.speak` options to the service field. The legacy
+`tts.say` editor still handles its own options. The focused test expectations
+were updated. Tests and runtime verification were skipped for this change.
+
 ## Issue sweep pause, 29 November 2026
 
 The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the

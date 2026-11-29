@@ -4,6 +4,23 @@
 
 On 29 November, `ai/integration/20261129-issue-sweep` brought the recovered changes from `a3e247ab3` forward onto the published baseline `a73ba86c1`. The two handoff conflicts are resolved here. All 12 issues remain open. The original evidence and outstanding checks for each issue are in [HANDOFF.md](HANDOFF.md). Use [ROADMAP.md](ROADMAP.md) for the full inventory. Build 574 remains the published baseline.
 
+## Speech options candidate
+
+Branch `ai/fix/20261129-speech-options` starts from
+`a73ba86c18fcb5ae5e85d50502d1197979d593b9`. The candidate leaves options for
+`tts.speak` to the provider-aware service field and retains the existing
+`tts.say` quick editor. The five implementation and documentation paths are:
+
+- `frontend/src/components/action-editors/domains/media.ts`
+- `frontend/test/components/action-editors/rich-editors.test.ts`
+- `docs/features/automations/quick-actions.md`
+- `ROADMAP.md`
+- `HANDOFF.md`
+
+The modern and legacy demos compiled from `9f0277b55`. Runtime acceptance remains open. The complete
+public-source check reports 8,906 unreviewed candidate or encoding findings.
+Transmission is blocked until those findings are adjudicated.
+
 ### Previous handoff, 29 November
 
 Updated 29 November 2026. The issue sweep was requested and paused before any code change
