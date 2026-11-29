@@ -123,7 +123,11 @@ export class HuiBadgeEditMode extends LitElement {
           @opened=${this._handleOpened}
           @closed=${this._handleClosed}
         >
-          <ha-icon-button slot="trigger" .path=${mdiDotsVertical}>
+          <ha-icon-button
+            slot="trigger"
+            .label=${this._localize("ui.dialogs.restart.more_options")}
+            .path=${mdiDotsVertical}
+          >
           </ha-icon-button>
           <ha-dropdown-item value="edit">
             <ha-svg-icon slot="icon" .path=${mdiPencil}></ha-svg-icon>
@@ -290,26 +294,21 @@ export class HuiBadgeEditMode extends LitElement {
         }
         .more ha-icon-button {
           position: absolute;
-          right: -8px;
-          top: -8px;
-          inset-inline-end: -10px;
-          inset-inline-start: initial;
+          inset-block-start: 0;
+          inset-inline-end: 0;
+          z-index: 1;
+          width: 48px;
+          height: 48px;
+          display: grid;
+          place-items: center;
+          background: radial-gradient(circle at center,
+            var(--secondary-background-color) 14px, transparent 14px);
+          --ha-icon-button-size: 48px;
+          --mdc-icon-size: 18px;
+          --ha-icon-button-padding-inline: 15px;
         }
-        .more ha-icon-button {
-          cursor: pointer;
-          border-radius: var(--ha-border-radius-circle);
-          background: var(--secondary-background-color);
-          --ha-icon-button-size: 24px;
-          --mdc-icon-size: 16px;
-        }
-        @media (pointer: coarse) {
-          /* Keep the small visible circle with a 40 px touch area that stays
-             inside the gap between badges so it never steals a neighbour's tap */
-          .more ha-icon-button::after {
-            content: "";
-            position: absolute;
-            inset: -8px;
-          }
+        .edit {
+          padding-inline-end: 48px;
         }
       `,
     ];

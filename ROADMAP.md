@@ -54,18 +54,17 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 ## Scroll fixes and polish, canvases 46 and 47, 25 November 2026
 
 - [ ] Canvas 46 fixes ([`design/canvases/46-scroll-fixes-and-polish`](design/canvases/46-scroll-fixes-and-polish/README.md)):
-      55 of 56 surveyed scroll, clipping and dated-look problems fixed across the page frame and
-      lists, dialogs, pickers and filters, settings pages, dashboards and the other pages. The media
-      player bar is partly done: the page end clears it, but its docked rounded-card look is not
-      built. Merged in `64b88d012`; full type check passes; not yet seen in a browser.
+      The earlier 55 fixes landed in `64b88d012`. The media player now uses an inset,
+      rounded dock with inline progress and reserved space after the last track. Desktop
+      and phone verification in the running frontend is pending.
 - [ ] One shared filter menu (icons, a pinned search with the pattern workbench, a match count, a
       no-match state, the chosen rows first) on the Entities, Automations and Devices pages,
       replacing three separate menus. Merged in `9ba297e71`; type check and 161 search tests pass;
       not yet seen in a browser.
 - [ ] Canvas 47 fixes ([`design/canvases/47-scroll-fixes-round-two`](design/canvases/47-scroll-fixes-round-two/README.md)):
-      all 48 problems from the second survey round. The edit-mode menu buttons on badges and cards
-      reach a 40 px hit area instead of 48 px, and the wider gaps between them are not built.
-      Merged in `a2a8360bd`; full type check passes; not yet seen in a browser.
+      The earlier fixes landed in `a2a8360bd`. Badge and card edit menus now have 48 px
+      buttons with compact visible circles. Badge and section grid spacing expands in edit
+      mode. Touch, keyboard and layout verification in the running frontend is pending.
 - [ ] Every search field drawn on canvases 46 and 47 carries the pattern workbench, and the real
       app's searches were checked to all render it through the shared search field.
 - [ ] Marketplace tests: six failures came from a test machine without the frontend package; the

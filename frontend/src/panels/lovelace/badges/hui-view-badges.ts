@@ -219,11 +219,15 @@ export class HuiViewBadges extends LitElement {
       min-width: fit-content;
     }
 
+    .badges.edit-mode {
+      gap: 16px 14px;
+    }
+
     hui-badge-edit-mode {
       display: block;
       position: relative;
-      min-width: 36px;
-      min-height: 36px;
+      min-width: 80px;
+      min-height: 48px;
     }
 
     .add {

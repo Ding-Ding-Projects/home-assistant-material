@@ -226,7 +226,11 @@ export class HuiCardEditMode extends LitElement {
           placement="bottom-end"
           @wa-select=${this._handleDropdownSelect}
         >
-          <ha-icon-button slot="trigger" .path=${mdiDotsVertical}>
+          <ha-icon-button
+            slot="trigger"
+            .label=${this._localize("ui.dialogs.restart.more_options")}
+            .path=${mdiDotsVertical}
+          >
           </ha-icon-button>
           ${
             this.noEdit
@@ -495,23 +499,21 @@ export class HuiCardEditMode extends LitElement {
         }
         .more ha-icon-button {
           position: absolute;
-          right: -6px;
-          top: -6px;
-          inset-inline-end: -6px;
-          inset-inline-start: initial;
-          cursor: pointer;
-          border-radius: var(--ha-border-radius-circle);
-          background: var(--secondary-background-color);
-          --ha-icon-button-size: 32px;
+          inset-block-start: 0;
+          inset-inline-end: 0;
+          z-index: 1;
+          width: 48px;
+          height: 48px;
+          display: grid;
+          place-items: center;
+          background: radial-gradient(circle at center,
+            var(--secondary-background-color) 18px, transparent 18px);
+          --ha-icon-button-size: 48px;
           --mdc-icon-size: 20px;
+          --ha-icon-button-padding-inline: 14px;
         }
-        @media (pointer: coarse) {
-          /* Keep the small visible circle, answer to a 48 px touch area */
-          .more ha-icon-button::after {
-            content: "";
-            position: absolute;
-            inset: -8px;
-          }
+        .control {
+          padding-inline-end: 48px;
         }
       `,
     ];
