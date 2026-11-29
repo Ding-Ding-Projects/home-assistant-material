@@ -48,7 +48,11 @@ using `O=`, pass a fresh relative directory from `operating-system/`. The
 Makefile prefixes it with the source directory, so an absolute value does
 not select the intended location. For a WSL checkout under `/mnt/c`, use the
 Docker entrypoint above. It builds from a Linux work volume with a fixed path
-and its own fresh default output directory.
+and its own fresh default output directory. For Ubuntu WSL, run the command
+inside the distribution with its local Docker engine running. The OS build
+uses the host's nonzero user and group IDs in the build container. If Ubuntu
+starts as UID 0 or GID 0, the builder substitutes 1000 for that ID inside
+the container.
 
 The standalone variant preloads only the chosen application for the board
 architecture and masks the Supervisor boot service.

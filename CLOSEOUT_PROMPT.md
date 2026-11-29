@@ -1,5 +1,11 @@
 # Continuation handoff
 
+## Resume the local build and publication work
+
+Start from the local integration that includes the WSL appliance launcher changes through `81f664e23e8fef38b8d24d3cb8fe60133ec3f475`. The preceding product snapshot `ad64dd431be08a6206afc287e91e45fa1d38b47c` produced the Windows portable, the unsigned deployment installer and the Linux production image. Its portable embedded source and the Linux image source record were read back. See [the build handoff](HANDOFF.md#local-linux-and-windows-builds-29-november-2026) for their exact hashes.
+
+Check the standalone OVA build pinned to `466326a38724` and preserve its actual result. The first OVA build stopped before producing an image. Keep appliance packaging, device boot, installation, update and interface acceptance as separate results. Public `main` was `a73ba86c18fc` and all 12 issues remained open. Resolve the outstanding publication check and verify the exact remote reference before publishing any new release or retiring its branches.
+
 ## Resume the combined candidate at 9e60f5798
 
 Start from local revision `9e60f5798`. Grow-light revision `99f8b6a95` is included. Grow-light history counts recorded on-time from household midnight and shows the scheduled target separately. Gaps leave the total partial; an empty follow-up retains observed time, and an interrupted refresh marks the last reading stale at its original observation time. Recorder and browser verification remain pending. Public `main` remains `a73ba86c18fc` with 12 open issues. The sweep and speech changes are reconciled. Read the [combined handoff](HANDOFF.md#combined-local-candidate-through-9e60f5798) for the revision map, the four checksum manifests covering 12 board images among the 29 assets in published release `v2026.11.2.574`, and the build hashes specific to the earlier `b1dc7ea100ba` revision.
