@@ -3,6 +3,15 @@
 Every edit to a vendored subfolder is listed here so it can be re-applied when that
 subfolder moves to a newer upstream release.
 
+## Local integration through 6dbdc4185
+
+The local candidate adds provider-aware speech options, responsive typography and
+release-note controls, stored dashboard resource pausing, bounded Java world
+generation, standalone appliance build routes, docked media controls and expanded
+dashboard edit targets. Public source remains at `a73ba86c18fc`. The
+[combined handoff](../HANDOFF.md#combined-local-candidate-through-6dbdc4185)
+records the owning revisions, earlier build results and outstanding runtime checks.
+
 ## Updates come from this repository
 
 | File | Change |

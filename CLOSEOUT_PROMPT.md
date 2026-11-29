@@ -1,5 +1,15 @@
 # Continuation handoff
 
+## Resume the combined candidate at 6dbdc4185
+
+Start from local revision `6dbdc4185`. Public `main` remains `a73ba86c18fc` with 12 open issues. The sweep and speech changes are reconciled. Read the [combined handoff](HANDOFF.md#combined-local-candidate-through-6dbdc4185) for the revision map, the four checksum manifests covering 12 board images among the 29 assets in published release `v2026.11.2.574`, and the build hashes specific to the earlier `b1dc7ea100ba` revision.
+
+Alongside the frontend wheel at `b1dc7ea100bab2e8b6bc089c38e514e82c2d366a`, the production container build from a clean, pinned WSL checkout exited 0 with local image ID `sha256:68e2e77181b05262536cc1a02ec45eed7d1c51d77324e4de44b8071a11142c7b`. It predates `6dbdc4185`. The image was neither launched nor pushed. The OVA build is separate.
+
+Resolve the full publication check before any public update. The one-file identifier correction has only a local result. Outstanding evidence includes live world generation, device boot and installation, the update path, and interaction with the dashboard controls. Use the [roadmap](ROADMAP.md) to track them. The records below describe earlier states.
+
+### Earlier continuation history
+
 ## Current integration candidate
 
 On 29 November, `ai/integration/20261129-issue-sweep` brought the recovered changes from `a3e247ab3` forward onto the published baseline `a73ba86c1`. The two handoff conflicts are resolved here. All 12 issues remain open. The original evidence and outstanding checks for each issue are in [HANDOFF.md](HANDOFF.md). Use [ROADMAP.md](ROADMAP.md) for the full inventory. Build 574 remains the published baseline.

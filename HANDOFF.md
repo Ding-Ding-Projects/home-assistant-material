@@ -1,5 +1,25 @@
 # Handoff
 
+## Combined local candidate through 6dbdc4185
+
+Public `main` is at `a73ba86c18fc`; all 12 issues remain open. The local integration reconciles sweep `a3e247ab3` and speech-options fix `9f0277b55`. The latter restores provider-specific editing for `tts.speak` while preserving legacy speech actions.
+
+| Local revision | Change and outstanding verification |
+| --- | --- |
+| `ec605a2fb` | The four typography selectors use a full row in narrow Appearance editors, and the release-notes sidebar heading wraps. Verify both at the widths recorded in the roadmap. |
+| `4768c9ba6` | Administrators can pause a stored dashboard resource. Verify pause and re-enable on a running instance. |
+| `af9ba1d80` | The server manager adds bounded Java world generation for a selected official release. Live generation remains unverified. See the [server manager guide](docs/features/minecraft-server/README.md). |
+| `067603c85`, `c82fca220` | The installer entrypoint and Linux/WSL route can request standalone appliance images. Device boot, installation and update remain unconfirmed. |
+| `6dbdc4185` | The media browser docks playback controls, and the dashboard editor expands card and badge edit targets. Interaction on the integrated revision remains unverified. |
+
+A one-file public identifier correction at `9998dd2a7` passed the check on that file. Its public update is pending. The full publication check still blocks transmission.
+
+**Published baseline.** Release `v2026.11.2.574` has 29 assets. The four checksum manifests cover 12 board images, and all 12 match their provider-recorded digests. The stable OS feed lists `18.5.574`. No device boot or installation was confirmed by these checks.
+
+**Earlier local build.** At `b1dc7ea100ba`, the portable build completed at 291,651,584 bytes, SHA-256 `60cae841c8b2e3319b75f8c3c23d70456d2691412230aad7113156349e69327e`. Its 60,184-file manifest and 69,085-object source pack match that revision, including the corrected design file. The production frontend wheel for the same revision has SHA-256 `291fee7321984b6731ee53b50ee138c2cf9c809ae1c8f1a34e7e77f2bd020162`. The production container build from a clean WSL checkout pinned to `b1dc7ea100bab2e8b6bc089c38e514e82c2d366a` exited 0 with local image ID `sha256:68e2e77181b05262536cc1a02ec45eed7d1c51d77324e4de44b8071a11142c7b`. The image was neither launched nor pushed. The OVA build is separate. These builds precede the dashboard changes at `6dbdc4185`. This pass produced no runtime test results, screenshots, new release or public source push.
+
+### Earlier handoff history
+
 ## Reconciled issue-sweep candidate, 29 November 2026
 
 The integration branch combines the previous sweep at `a3e247ab3` with published `main` at `a73ba86c1`. The per-issue results below describe their original revisions. Build 574 remains the published comparison point. Integration, publication checks and runtime acceptance have separate results.
