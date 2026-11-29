@@ -1,5 +1,13 @@
 # Handoff
 
+## Portable source restoration and add-on catalog
+
+The Windows build application from `dd3c69ab0cf1c5128c672fd58fb997abe1e74782` is 291,663,524 bytes, SHA-256 `04592222f0d6f826adaff6e33b83e09f1cf76d50d8d7a5fbfea0d71c195953aa`. Its packaged helper restored 60,185 paths into an independent checkout with zero local changes and zero configured remotes. The same helper migrated an earlier untouched source cache. All 195 symlink target files retained their bytes, and all 195 apparent type changes cleared. A second run of `build.bat --build-companion /s` from the restored source exited 0 and produced a 291,663,427-byte executable, SHA-256 `86c5cee948230f481098cb0788715beb2d1fedbe0af44a8b1da4800d1f2a0e55`. The two digests identify separate builds. [Portable build record](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/3#issuecomment-7264579396)
+
+The add-on catalog from `0b5498bc90995074a685364be048565c3350eb9c` is 4,940 bytes, SHA-256 `2896629ef7934a1650794135522d66e6c2a9866276d5f2b585f23e60ffb7e695`. All seven files restored byte for byte. Both declared architectures built using the configured build 53 base. The x86-64 standalone appliance at the same revision used the published build 574 application image. Ubuntu WSL 2 built that appliance locally. [Catalog and image records](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/11#issuecomment-7263696117)
+
+The live build controls, native Windows appliance build, Supervisor installation and authenticated add-on ingress remain open. Docker Desktop reported an initialization error on this host. All twelve tracked items remain open. The configured source-publication check has 8,923 unresolved results, including unread formats. The public source integration and a new release are pending.
+
 ## Verified local standalone appliance and desktop packages
 
 On 29 November 2026 Ubuntu WSL 2 completed `./build.sh os --standalone ova` at `0b5498bc90995074a685364be048565c3350eb9c`, using the published build 574 application image. The corrected signing directory was a private 16 MiB tmpfs owned by the build user. The OVA contains an OVF, a VMDK and their manifest. Each of the four finished files was copied to the Windows build-output directory and checked against its original SHA-256. Each split archive also restored the original bytes. The eight parts are at most 1,342,177,280 bytes each.

@@ -1,5 +1,11 @@
 # Changes made to the vendored upstream sources
 
+## Portable source cache and add-on catalog
+
+The embedded fallback in the Windows build application records its checkout settings locally and verifies cached source before starting a build. This keeps Windows symlink placeholders consistent with the stored source and preserves actual user edits. An explicitly selected `--repo` checkout and a source folder beside the portable remain editable. The packaged helper restored all 60,185 paths from `dd3c69ab0` and migrated an earlier cache without rewriting its symlink targets.
+
+The standalone appliance and Supervisor add-on have different configured application images. The x86-64 standalone appliance from `0b5498bc9` used the published build 574 image. The version 1.0.0 add-on from the same source retains its build 53 base and built for both declared architectures. Its seven-file catalog includes the dedicated ingress entrypoint on port 8099. First boot and Supervisor store acceptance remain open. [Catalog package and image evidence](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/11#issuecomment-7263696117)
+
 Every edit to a vendored subfolder is listed here so it can be re-applied when that
 subfolder moves to a newer upstream release.
 

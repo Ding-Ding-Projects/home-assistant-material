@@ -1,10 +1,10 @@
 # Continuation handoff
 
-## Resume from the verified local release source
+## Resume the portable and appliance work
 
-Use `0b5498bc90995074a685364be048565c3350eb9c` for release packaging. An Ubuntu WSL 2 build produced the standalone x86-64 OVA plus the VDI, VHDX and VMDK forms using the published build 574 application image. The source-matched production container, Windows portable and unsigned deployment installer also built. All four appliance originals and their eight split download parts passed SHA-256 reconstruction readback. The post-build integration handoff is documentation only. See the [verified local output record](HANDOFF.md#verified-local-standalone-appliance-and-desktop-packages) for byte counts, digests, public evidence comments and the acceptance still owed.
+Use `dd3c69ab0cf1c5128c672fd58fb997abe1e74782` for the repaired Windows portable and `0b5498bc90995074a685364be048565c3350eb9c` for the verified standalone appliance, production container, deployment installer and add-on catalog. The portable restored all 60,185 source paths and rebuilt from its own bundled source. The add-on catalog restored all seven files and produced local AMD64 and ARM64 images. Ubuntu WSL 2 built the x86-64 OVA, VDI, VHDX and VMDK. The [current build handoff](HANDOFF.md#portable-source-restoration-and-add-on-catalog) identifies the exact build outputs and their distinct source revisions.
 
-Public `main` was `a73ba86c18fcb5ae5e85d50502d1197979d593b9` at this handoff. The source publication check, public integration, a new release, boot and device acceptance remain open. Preserve the local outputs and recovery branches. The single-file design correction is available at `9998dd2a73e48c20e093bbbcfc88e72b706dd7d3`. Verify the approved publication destination and remote revision before retiring branches or treating a release as shipped.
+Public `main` was `a73ba86c18fcb5ae5e85d50502d1197979d593b9`. The full publication check remains at 8,923 findings. Keep all eleven local task branches and the original build outputs until public integration is verified. The reviewed single-file correction is `9998dd2a73e48c20e093bbbcfc88e72b706dd7d3`. Resolve the publication check before transmitting candidates. The twelve issues remain open. Outstanding checks include native Windows appliance packaging, interaction with the portable controls, first boot and device update, and Supervisor installation and ingress. Build 574 remains the last verified public release.
 
 ## Earlier handoff records
 

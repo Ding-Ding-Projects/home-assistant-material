@@ -12,6 +12,12 @@ evidence and the code in more detail than anywhere else. For the current state r
 
 Where a row below and those files disagree, those files are newer.
 
+## Local build evidence, 29 November 2026
+
+The appliance and portable build application have separate source records. The standalone x86-64 appliance at `0b5498bc9` built in Ubuntu WSL 2. The add-on catalog from that revision reproduced all seven source files and built its version 1.0.0 image for both AMD64 and ARM64 using its configured build 53 base. Store installation and authenticated ingress remain to be verified. [Add-on catalog evidence](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/11#issuecomment-7263696117)
+
+The later portable at `dd3c69ab0` restored its 60,185 bundled source paths into a new checkout without an external Git remote. It also migrated a prior untouched cache without altering any of the 195 symlink target files that previously appeared changed. Both checkouts reported zero local changes afterward. Running `build.bat --build-companion /s` in the newly restored source produced another portable. Live button interaction and the native Docker Desktop appliance build remain open. [Portable rebuild evidence](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/3#issuecomment-7264579396)
+
 ## Current state at a glance, 18 November 2026
 
 - The hosted instance runs build 2026.11.1.524, built from `c9e3a5e67`. It was verified before it
