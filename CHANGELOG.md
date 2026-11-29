@@ -12,6 +12,7 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 - Narrow Appearance editors give type choices a full row, and the release-notes sidebar heading wraps to fit its column.
 - Added enable and disable controls for stored dashboard resources under Settings, Extensions. Disabling preserves uploaded files and excludes the resource from future dashboard loads. Reload open tabs to clear previously loaded code. Runtime verification is pending.
+- Added a Java world generator to the Minecraft server manager. It reads official release data, supports typed terrain settings and bounded chunk selection, and produces SHA-256-verified host folders or ZIP files. Live server and browser verification are pending.
 
 ## 2026-11-15
 
