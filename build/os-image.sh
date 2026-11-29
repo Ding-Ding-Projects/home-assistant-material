@@ -80,6 +80,7 @@ fi
 chmod a+r "$inputs/source.tar"
 phase 3 "Building the $board image in $mode mode (builder uid:gid $builder_uid:$builder_gid)"
 docker run --rm --privileged -e BUILDER_UID="$builder_uid" -e BUILDER_GID="$builder_gid" \
+    --tmpfs "/build:rw,noexec,nosuid,nodev,mode=0700,size=16m,uid=$builder_uid,gid=$builder_gid" \
     -v "$inputs/source.tar:/source.tar:ro" -v /work -v "$cache:/cache" -v "$stage:/out" \
     "$builder" bash -c '
         set -euo pipefail

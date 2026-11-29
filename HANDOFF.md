@@ -2,6 +2,10 @@
 
 ## Local Linux and Windows builds, 29 November 2026
 
+At `eb1f5b8bf9515ed082236ae7bdf0009841c25a10`, the production container built in Ubuntu WSL 2 and its embedded source record matched that revision. The image ID is `sha256:12d82b3364d097047c2b21099c2e87baaaabad527ca170962f30a566e17c3e51`. The Windows portable, SHA-256 `eea9c3f1619742c11f110eb3308edfffa603ebf8425b75d231ca8d8f3f096581`, contains all 60,185 source files. The unsigned deployment installer has SHA-256 `aa167e9bf299cefefa1d98cd8851be2e270333d5a8219d46c1ec58f309149e9d`. The full package matches its update index.
+
+The OVA build at that revision used the published build 574 application image. It installed the target packages, then exited 2 at the development signing step. The actual builder ran as `1000:1000`, and its internal `/build` directory belonged to `0:0` with mode `0755`. The preceding retry had stopped while downloading `kbd-2.9.0`; the official archive was subsequently verified against the committed SHA-256 and successfully built. The fix at `f0d37ed03` mounts a private 16 MiB tmpfs at `/build` for each local build. The production signing workflow and mounted release credentials use their existing route. A complete OVA, boot and device update require separate verification.
+
 Revision `ad64dd431be08a6206afc287e91e45fa1d38b47c` includes the dashboard, media, grow-light and server-manager changes. Ubuntu on WSL 2 built the production container through `./build.sh container`. The image ID is `sha256:5a05b19b18a77756b6e8a296d59eb157eba5c4b304ece5f6f62e2c6e7770fe02`. Its embedded source record matches that revision. The frontend wheel is 119,966,811 bytes with SHA-256 `d37a1a0fc34574c7da0b95c40291352ac69b42ab8ed715ac4d56cc2a11e54af7`.
 
 | Windows output from that revision | Bytes | SHA-256 |
