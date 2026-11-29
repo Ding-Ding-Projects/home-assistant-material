@@ -1,5 +1,21 @@
 # Handoff
 
+## Local Linux and Windows builds, 29 November 2026
+
+Revision `ad64dd431be08a6206afc287e91e45fa1d38b47c` includes the dashboard, media, grow-light and server-manager changes. Ubuntu on WSL 2 built the production container through `./build.sh container`. The image ID is `sha256:5a05b19b18a77756b6e8a296d59eb157eba5c4b304ece5f6f62e2c6e7770fe02`. Its embedded source record matches that revision. The frontend wheel is 119,966,811 bytes with SHA-256 `d37a1a0fc34574c7da0b95c40291352ac69b42ab8ed715ac4d56cc2a11e54af7`.
+
+| Windows output from that revision | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Portable build application | 291,663,156 | `1ea740348e3cb5d953f4ef31ab0338222f80b0e8c42837fa1b9099a565c90174` |
+| Deployment installer | 117,716,480 | `4d69192d7323fd24f6214b18465d838bb0954c77407aaed7fe3c16ba71ade36d` |
+| Deployment full package, version 1.6.0 | 116,868,764 | `aa7a094e8250e8c6bdf74ceda9dd63a539770ddf7ce6e84c144ee9b93c3234d7` |
+
+The portable contains all 60,185 expected paths and 69,086 expected Git objects. Its embedded manifest hashes match all 58,997 distinct source blobs. The corrected design file is present. The deployment installer passed the unsigned-package check and produced its Squirrel release index. Installation, service startup and interface interaction remain unverified.
+
+An independent standalone OVA build from `b1dc7ea100ba` exited 2 during Buildroot and produced no image. The original build did not retain its fatal diagnostic. The Ubuntu WSL environment supplied user and group zero, while the upstream build shell requires both to be nonzero. The subsequent launcher change uses a regular user and group inside the build container. The diagnostic summary preserves the build exit code and reports package and phase without printing arbitrary configuration errors. An OVA build using `466326a38724` verified both IDs as 1000 and reached the host CMake build. Device boot, installation and over-the-air update still need separate evidence.
+
+Public `main` was `a73ba86c18fc` at this handoff. The full publication check is unresolved, and the twelve open issues retain their outstanding acceptance work. The outputs above were built locally. The most recent verified published release is `v2026.11.2.574`.
+
 ## Combined local candidate through 9e60f5798
 
 Public `main` is at `a73ba86c18fc`; all 12 issues remain open. The local integration reconciles sweep `a3e247ab3` and speech-options fix `9f0277b55`. The latter restores provider-specific editing for `tts.speak` while preserving legacy speech actions.
