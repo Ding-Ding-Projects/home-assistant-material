@@ -1,8 +1,13 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { spawn, spawnSync } = require("node:child_process");
+const { execFile, spawn, spawnSync } = require("node:child_process");
 const { once } = require("node:events");
+const { setTimeout: delay } = require("node:timers/promises");
+const { promisify } = require("node:util");
+
+const execFileAsync = promisify(execFile);
+const gitOptions = { windowsHide: true, maxBuffer: 64 * 1024 * 1024 };
 
 const checkoutConfig = [
   ["core.protectNTFS", "true"],
@@ -13,10 +18,17 @@ const checkoutConfig = [
 const checkoutOverrides = checkoutConfig.flatMap(([key, value]) => ["-c", `${key}=${value}`]);
 
 function git(cwd, args, options = {}) {
-  const result = spawnSync("git", args, { cwd, windowsHide: true, maxBuffer: 64 * 1024 * 1024, ...options });
+  const result = spawnSync("git", args, { cwd, ...gitOptions, ...options });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(result.stderr?.toString().trim() || "Git operation failed");
   return result.stdout;
+}
+
+async function readGit(cwd, args) {
+  const { stdout } = await execFileAsync("git", args, {
+    cwd, ...gitOptions, env: { ...process.env, LC_ALL: "C" },
+  });
+  return stdout;
 }
 
 function entries(cwd, revision) {
@@ -90,27 +102,45 @@ function cacheEntry(target) {
   return fs.lstatSync(target, { throwIfNoEntry: false });
 }
 
-function saveCheckoutConfig(work) {
-  const existing = git(work, ["config", "--local", "--null", "--list"]).toString().split("\0");
-  for (const [key, value] of checkoutConfig) {
-    const field = key.toLowerCase() + "\n";
-    const values = existing.filter(entry => entry.startsWith(field));
-    if (values.length !== 1 || values[0] !== field + value) {
-      git(work, ["config", "--local", "--replace-all", key, value]);
+async function saveCheckoutConfig(work) {
+  for (const retryDelay of [0, 25, 75]) {
+    await delay(retryDelay);
+    const existing = (await readGit(work, ["config", "--local", "--null", "--list"])).split("\0");
+    try {
+      for (const [key, value] of checkoutConfig) {
+        const field = key.toLowerCase() + "\n";
+        const values = existing.filter(entry => entry.startsWith(field));
+        if (values.length !== 1 || values[0] !== field + value) {
+          await readGit(work, ["config", "--local", "--replace-all", key, value]);
+        }
+      }
+      return;
+    } catch (error) {
+      if (!/could not lock config file .*: File exists/.test(error.stderr || "")) throw error;
     }
   }
+  throw new Error("The embedded source cache configuration is busy. Retry after the other process finishes.");
 }
 
-function reuseCache(target, revision) {
+async function verifyRestoredSource(target) {
+  const revision = path.basename(target);
   if (!cacheEntry(target)?.isDirectory() || !cacheEntry(path.join(target, ".git"))?.isDirectory()) {
     throw new Error("The embedded source cache is not a standalone checkout.");
   }
-  if (git(target, ["rev-parse", "HEAD"]).toString().trim() !== revision) {
+  const topLevel = (await readGit(target, ["rev-parse", "--show-toplevel"])).trimEnd();
+  const [resolvedTarget, resolvedTopLevel] = await Promise.all([
+    fs.promises.realpath(target),
+    fs.promises.realpath(topLevel),
+  ]);
+  if (path.relative(resolvedTarget, resolvedTopLevel)) {
+    throw new Error("Git resolved a different checkout than the embedded source cache.");
+  }
+  if ((await readGit(target, ["rev-parse", "HEAD"])).trim() !== revision) {
     throw new Error("Cached source revision changed. Use --repo to build from an editable checkout.");
   }
   // Apply the original extraction semantics while checking a cache from an older app.
-  const indexEntries = git(target, [...checkoutOverrides, "ls-files", "-v", "-z"]).toString().split("\0");
-  const status = git(target, [
+  const indexEntries = (await readGit(target, [...checkoutOverrides, "ls-files", "-v", "-z"])).split("\0");
+  const status = await readGit(target, [
     ...checkoutOverrides, "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
     "--no-optional-locks", "--no-replace-objects", "status", "--porcelain=v1",
     "--untracked-files=all", "--ignore-submodules=none",
@@ -118,7 +148,7 @@ function reuseCache(target, revision) {
   if (indexEntries.some(entry => entry && !entry.startsWith("H ")) || status.length) {
     throw new Error("The embedded source cache has local changes. The files are preserved. Use --repo to build from an editable checkout.");
   }
-  saveCheckoutConfig(target);
+  await saveCheckoutConfig(target);
   return target;
 }
 
@@ -127,30 +157,30 @@ async function restore(resources, cache) {
   const revision = manifest.revision;
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Invalid embedded revision");
   const target = path.join(cache, revision);
-  if (cacheEntry(target)) return reuseCache(target, revision);
+  if (cacheEntry(target)) return verifyRestoredSource(target);
   fs.mkdirSync(cache, { recursive: true });
   const work = fs.mkdtempSync(path.join(cache, "extract-"));
   try {
     git(work, ["init", "--quiet"]);
-    saveCheckoutConfig(work);
+    await saveCheckoutConfig(work);
     fs.writeFileSync(path.join(work, ".git", "shallow"), revision + "\n");
     const fd = fs.openSync(path.join(resources, "source.pack"), "r");
     try { git(work, ["index-pack", "--stdin"], { stdio: [fd, "pipe", "pipe"] }); }
     finally { fs.closeSync(fd); }
     if (JSON.stringify(await inventory(work, revision)) !== JSON.stringify(manifest.files)) throw new Error("Embedded file manifest mismatch");
     git(work, ["checkout", "--detach", revision]);
-    if (cacheEntry(target)) return reuseCache(target, revision);
+    if (cacheEntry(target)) return verifyRestoredSource(target);
     try {
       fs.renameSync(work, target);
     } catch (error) {
-      if (cacheEntry(target)) return reuseCache(target, revision);
+      if (cacheEntry(target)) return verifyRestoredSource(target);
       throw error;
     }
     return target;
   } finally { fs.rmSync(work, { force: true, recursive: true }); }
 }
 
-module.exports = { inventory, pack, restore };
+module.exports = { inventory, pack, restore, verifyRestoredSource };
 if (require.main === module && process.argv[2] === "pack") {
   pack(path.resolve(__dirname, ".."), path.join(__dirname, ".snapshot")).catch(err => { console.error(err.message); process.exitCode = 1; });
 }
