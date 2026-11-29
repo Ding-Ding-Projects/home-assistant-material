@@ -1,8 +1,22 @@
 # Continuation handoff
 
+## Current integration candidate
+
+On 29 November, `ai/integration/20261129-issue-sweep` brought the recovered changes from `a3e247ab3` forward onto the published baseline `a73ba86c1`. The two handoff conflicts are resolved here. All 12 issues remain open. The original evidence and outstanding checks for each issue are in [HANDOFF.md](HANDOFF.md). Use [ROADMAP.md](ROADMAP.md) for the full inventory. Build 574 remains the published baseline.
+
+### Previous handoff, 29 November
+
 Updated 29 November 2026. The issue sweep was requested and paused before any code change
 because the account was at its weekly usage limit threshold. Previous pass: 27 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
 The authoritative state is [ROADMAP.md](ROADMAP.md).
+
+### Previous handoff, 27 November
+
+Continue the 12 open issues and six handoff items on `main` in the primary checkout. The verified baseline is `ddc8aea3f78d5658563509616bdf5535155e5759`. The current edits and their remaining checks are summarized at the top of `HANDOFF.md`. Use one assigned worker per item, keep overlapping writes serialized, and preserve the existing edits. Published checks for the camera list and timeline, printer cards, and phone card editor used synthetic fixtures.
+
+The account boundary stopped new work before an integrated build, the final publication scan, release and issue closures. Reverify the remote tip, finish and verify the candidate on isolated targets, then push `main` and check the exact remote SHA. Close each issue only once its resolution is verified. Complete the goal after all 12 closures and all six handoff items have verified results.
+
+Updated 27 November 2026. The five features and both follow-ups reached main at `1fe47b5db`. Chromium component checks and the remaining published-build acceptance steps are recorded in [the roadmap](ROADMAP.md). The branch list below describes the original pause on 25 November. Longer record: [HANDOFF.md](HANDOFF.md).
 
 ## Objective
 
@@ -27,8 +41,7 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 ## Next steps
 
-1. Bring `ai/wip/20261127-issue-sweep` up to date with `main`, resolve conflicts, finish each
-   issue, run the focused tests, an integrated build and the publication scan, then merge.
+1. Build the reconciled candidate and address the remaining work for each issue. Review publication findings before any public transfer. Keep runtime checks pending until they can run.
 2. Fix the two layout defects listed at the top of the roadmap.
 3. Start one release build from the verified `main`, check it on throwaway copies, and tick
    roadmap rows only with that evidence.
