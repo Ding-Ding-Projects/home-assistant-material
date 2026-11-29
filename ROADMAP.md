@@ -1300,9 +1300,9 @@ matches its board, checked side by side.
 
 ## Later
 
-- [ ] Appliance variant of the operating system that boots straight into a single container application
+- [ ] Appliance variant of the operating system that boots straight into a single container application. The local x86-64 OVA and three disk formats built with the published build 574 application image. First boot and service health remain open. [Build evidence](HANDOFF.md#verified-local-standalone-appliance-and-desktop-packages)
 - [ ] Add-on repository for the owner's own container applications
-- [ ] Dedicated build application
+- [ ] Dedicated build application. The Windows portable built with all 60,185 source paths verified. First-run actions and release delivery remain open. [Packaging evidence](HANDOFF.md#verified-local-standalone-appliance-and-desktop-packages)
 - [~] Project website with one article per feature: the site is published; one article per
       feature is not
 - [ ] Dark theme boards for every screen

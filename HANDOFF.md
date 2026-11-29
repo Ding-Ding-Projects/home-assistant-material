@@ -1,5 +1,22 @@
 # Handoff
 
+## Verified local standalone appliance and desktop packages
+
+On 29 November 2026 Ubuntu WSL 2 completed `./build.sh os --standalone ova` at `0b5498bc90995074a685364be048565c3350eb9c`, using the published build 574 application image. The corrected signing directory was a private 16 MiB tmpfs owned by the build user. The OVA contains an OVF, a VMDK and their manifest. Each of the four finished files was copied to the Windows build-output directory and checked against its original SHA-256. Each split archive also restored the original bytes. The eight parts are at most 1,342,177,280 bytes each.
+
+| Output | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Standalone OVA | 2,438,256,640 | `f0bc73e3751c87ac1f1b438accb87fb70f17070f10eba2c7c2cba4a649b1802b` |
+| VDI ZIP | 2,345,726,360 | `827e5fd369bbf7cc12e92610cd2f9f7401ef597db78d3c9b32afce1f2a4bf23d` |
+| VHDX ZIP | 2,345,951,123 | `73f426ae6ce11e532ca2632ec1c3be7af5b1454d90f13e5c4714bfd8d91e9941` |
+| VMDK ZIP | 2,345,968,780 | `ae49e923550c0bed1a82d568887e5d5ba4e1f031ec466813e4e425f144c09a27` |
+| Portable Windows build application | 291,661,833 | `4ab407e13b2dbe773be747095ffd068f2618b307cb6cc3efcba80b7af156a917` |
+| Windows deployment installer | 117,716,992 | `98bc5fcf1d0246fa8828d746d3223d535f29a912288036eaf242c7d199da383c` |
+
+The production container at the same revision built in all five phases. Its local image ID is `sha256:8a146fc9a31c01a4c8b9ba78bda1022f62e5536874318c9fd3d204666083bff9`. The embedded source record matched. The portable contained all 60,185 expected source paths and 69,086 Git objects. The unsigned deployment installer and its full package matched their update index. The evidence belongs to the named build revision. This subsequent handoff changes documentation only. [Windows packaging record](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/3#issuecomment-7263107349) · [Standalone appliance record](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/11#issuecomment-7263106877)
+
+RAUC 1.15.1 accepted the published build 574 Pi 5 update using build 572's stock public trust store, with signature and certificate-time checks enabled. A physical upgrade and post-reboot version readback remain open. The standalone x86-64 appliance also needs first-boot, application-health and add-on store acceptance. Source publication and a new release remain pending. [Pi 5 signature evidence](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/2#issuecomment-7262674560)
+
 ## Local Linux and Windows builds, 29 November 2026
 
 At `eb1f5b8bf9515ed082236ae7bdf0009841c25a10`, the production container built in Ubuntu WSL 2 and its embedded source record matched that revision. The image ID is `sha256:12d82b3364d097047c2b21099c2e87baaaabad527ca170962f30a566e17c3e51`. The Windows portable, SHA-256 `eea9c3f1619742c11f110eb3308edfffa603ebf8425b75d231ca8d8f3f096581`, contains all 60,185 source files. The unsigned deployment installer has SHA-256 `aa167e9bf299cefefa1d98cd8851be2e270333d5a8219d46c1ec58f309149e9d`. The full package matches its update index.

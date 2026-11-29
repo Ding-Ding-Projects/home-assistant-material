@@ -1,10 +1,14 @@
 # Continuation handoff
 
-## Resume the local build and publication work
+## Resume from the verified local release source
 
-Start from the local candidate that includes `f0d37ed039900cdf6f4b6f219a7cc2b23e20fc4e`, the private per-run signing directory fix for both appliance launchers. The previous candidate, `eb1f5b8bf9515ed082236ae7bdf0009841c25a10`, built the Linux production image, Windows portable and unsigned deployment installer. Its OVA attempt installed the target packages and stopped during development signing. See the [build handoff](HANDOFF.md#local-linux-and-windows-builds-29-november-2026) for source identities and verified hashes.
+Use `0b5498bc90995074a685364be048565c3350eb9c` for release packaging. An Ubuntu WSL 2 build produced the standalone x86-64 OVA plus the VDI, VHDX and VMDK forms using the published build 574 application image. The source-matched production container, Windows portable and unsigned deployment installer also built. All four appliance originals and their eight split download parts passed SHA-256 reconstruction readback. The post-build integration handoff is documentation only. See the [verified local output record](HANDOFF.md#verified-local-standalone-appliance-and-desktop-packages) for byte counts, digests, public evidence comments and the acceptance still owed.
 
-Build the corrected standalone OVA through the normal entrypoint and verify the board, source, application image reference and emitted checksums. Preserve the verified upstream downloads and earlier build evidence. Boot, installation, updates and interface acceptance remain separate. Public `main` was `a73ba86c18fc`; all twelve issues were open. Resolve the publication check and verify the remote reference before shipping or retiring any branches.
+Public `main` was `a73ba86c18fcb5ae5e85d50502d1197979d593b9` at this handoff. The source publication check, public integration, a new release, boot and device acceptance remain open. Preserve the local outputs and recovery branches. The single-file design correction is available at `9998dd2a73e48c20e093bbbcfc88e72b706dd7d3`. Verify the approved publication destination and remote revision before retiring branches or treating a release as shipped.
+
+## Earlier handoff records
+
+The following entries describe preceding candidates. The verified release source and current outstanding acceptance are recorded above.
 
 ## Resume the combined candidate at 9e60f5798
 
