@@ -2,40 +2,55 @@
 
 ## Build the appliance
 
-The Windows installer entrypoint builds a standalone operating system image
-from committed source. In PowerShell, select a version tag or a pinned SHA-256
-digest and the target board:
+The Windows and Linux/WSL build entrypoints both build from the exact committed
+OS source. Set `HAOS_APPLIANCE_IMAGE` and select a board to build the standalone
+variant.
+
+On Windows, from PowerShell:
 
 ```powershell
 $env:HAOS_APPLIANCE_IMAGE = 'ghcr.io/ding-ding-projects/home-assistant-material:2026.11.1.53'
 .\build-installer.bat --standalone rpi5-64
 ```
 
-Use `ova` for virtual machines, `generic-x86-64` for generic UEFI x86-64, or
-`rpi3-64`, `rpi4-64`, and `rpi5-64` for the matching Raspberry Pi. References
-need a registry hostname and an explicit version tag or @sha256:<digest>.
-The standalone build rejects :latest.
-Each successful standalone run writes `haos-standalone_*` flashable images,
-`SHA256SUMS` and `build-info.txt` under `dist\os\standalone` in a unique
-board-and-source directory after the host independently verifies their checksums and build identity. The ordinary invocation without `--standalone`
-builds the Supervisor image in `dist\os` and ignores the image selection.
-The standalone output is for a fresh installation. It includes no published
-over-the-air update bundle.
-
-In the existing native Linux builder, use a fresh output directory and set the
-same validated image reference for the board build. For example, from
-`operating-system/`:
+On Linux or WSL, with a running Docker engine:
 
 ```sh
-image=ghcr.io/ding-ding-projects/home-assistant-material:2026.11.1.53
-sh material-appliance/validate-image.sh "$image" --build &&
-  output=$(mktemp -d standalone-generic.XXXXXXXX) &&
-  HAOS_APPLIANCE_IMAGE="$image" make generic_x86_64 O="$output"
+HAOS_APPLIANCE_IMAGE=ghcr.io/ding-ding-projects/home-assistant-material:2026.11.1.53 \
+  ./build.sh os --standalone rpi5-64
 ```
 
-Direct Make builds use the normal upstream filenames in the selected output
-directory. Use a new output directory for every board, mode and image. The
-standalone variant preloads only the chosen application for the board
+Use `ova` for virtual machines, `generic-x86-64` for generic UEFI x86-64, or
+`rpi3-64`, `rpi4-64`, and `rpi5-64` for the matching Raspberry Pi. Use a fully
+qualified image with a version tag or `@sha256:<digest>`. Standalone builds
+reject `:latest`.
+
+Each successful standalone invocation writes flashable `haos-standalone_*`
+images, `SHA256SUMS`, and `build-info.txt` to a unique board-and-source
+directory under `dist/os/standalone`. The host checks the build identity and
+every output checksum before the result is moved into place. These flashable
+images are for fresh installations. Standalone builds publish no over-the-air
+update bundle.
+
+The ordinary invocation without `--standalone` selects Supervisor and ignores
+`HAOS_APPLIANCE_IMAGE`. Windows writes images to `dist\os`. Linux and WSL
+keep a unique build-identity and checksum receipt directory under
+`dist/os/supervisor`. They also make the verified images available under the
+traditional `operating-system/output/images` path. An existing identical image
+is retained after a checksum check. If a same-named image differs, or the
+traditional path is unsafe or unavailable, the command exits unsuccessfully
+and prints the retained per-run result path. Prior files remain available and
+the per-run checksum receipt identifies which images came from this invocation.
+
+For direct Buildroot work on a native Linux filesystem, use a case-sensitive
+checkout with a path free of spaces and the build toolchain installed. If
+using `O=`, pass a fresh relative directory from `operating-system/`. The
+Makefile prefixes it with the source directory, so an absolute value does
+not select the intended location. For a WSL checkout under `/mnt/c`, use the
+Docker entrypoint above. It builds from a Linux work volume with a fixed path
+and its own fresh default output directory.
+
+The standalone variant preloads only the chosen application for the board
 architecture and masks the Supervisor boot service.
 LAN port 8123 reaches the application after boot.
 Keep it on a trusted LAN and complete the application's own first-run sign-in.
@@ -45,8 +60,8 @@ implement their own authentication.
 
 ## Update or restore an application generation
 
-From the appliance console run material-appliance update REGISTRY/NAME:TAG or
-pass the same fully qualified name with a pinned @sha256:<digest>.
+From the appliance console run `material-appliance update REGISTRY/NAME:TAG` or
+pass the same fully qualified name with a pinned `@sha256:<digest>`.
 The updater pulls the image first, stops the old application, copies its
 quiescent configuration into a new generation and verifies the new service. A
 successful readiness probe commits the switch. A failed change restores the
