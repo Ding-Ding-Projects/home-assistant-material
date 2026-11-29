@@ -1,5 +1,24 @@
 # Continuation handoff
 
+## Speech options candidate
+
+Branch `ai/fix/20261129-speech-options` starts from
+`a73ba86c18fcb5ae5e85d50502d1197979d593b9`. The candidate leaves options for
+`tts.speak` to the provider-aware service field and retains the existing
+`tts.say` quick editor. The five implementation and documentation paths are:
+
+- `frontend/src/components/action-editors/domains/media.ts`
+- `frontend/test/components/action-editors/rich-editors.test.ts`
+- `docs/features/automations/quick-actions.md`
+- `ROADMAP.md`
+- `HANDOFF.md`
+
+Tests and runtime checks have not run on this candidate. The complete
+public-source check reports 8,906 unreviewed candidate or encoding findings.
+Transmission is blocked until those findings are adjudicated.
+
+## Earlier continuation record
+
 Updated 29 November 2026. The issue sweep was requested and paused before any code change
 because the account was at its weekly usage limit threshold. Previous pass: 27 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
 The authoritative state is [ROADMAP.md](ROADMAP.md).

@@ -13,6 +13,11 @@ is being verified; `docs/feature-status.md` is the older row-by-row record up to
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
+## Speech action verification
+
+- [ ] Verify provider-specific options on a new and a saved `tts.speak` action
+  in the visual editor, including retention of custom option values.
+
 ## Layout defects seen in captures, 27 November 2026
 
 - [ ] Appearance editor at 360 px wide: the Typeface, Weight, Capitals and Alignment menus show

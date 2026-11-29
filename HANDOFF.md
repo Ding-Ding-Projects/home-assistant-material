@@ -1,5 +1,11 @@
 # Handoff
 
+## Speech action options
+
+The visual editor leaves `tts.speak` options to the service field. The legacy
+`tts.say` editor still handles its own options. The focused test expectations
+were updated. Tests and runtime verification were skipped for this change.
+
 ## Issue sweep pause, 29 November 2026
 
 The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the
