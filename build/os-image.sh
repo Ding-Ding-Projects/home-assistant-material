@@ -67,12 +67,14 @@ docker build --iidfile "$inputs/builder.id" - < "$inputs/builder.tar"
 builder=$(cat "$inputs/builder.id")
 [[ "$builder" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Missing or invalid build container ID."
 
-# The upstream build shell requires a regular user. WSL distributions may
-# run as root by default, but the container still needs an unprivileged builder.
+# The upstream build shell requires nonzero user and group IDs. Replace
+# zero IDs from WSL while retaining each nonzero host ID.
 builder_uid=$(id -u)
 builder_gid=$(id -g)
 if [[ "$builder_uid" == 0 ]]; then
     builder_uid=1000
+fi
+if [[ "$builder_gid" == 0 ]]; then
     builder_gid=1000
 fi
 chmod a+r "$inputs/source.tar"
