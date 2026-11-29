@@ -1,5 +1,13 @@
 # Handoff
 
+## Issue sweep pause, 29 November 2026
+
+The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the
+weekly usage limit threshold. That branch is unchanged at `a3e247ab3`; a trial merge with `main`
+reports conflicts only in `CLOSEOUT_PROMPT.md` and `HANDOFF.md`. Build 574 was published from
+`ca155c427` as a normal release with 29 assets, so published-build checks should use it. All 12
+issues were still open.
+
 ## Merge and cleanup pass, 27 November 2026 (late)
 
 Merged into `main` at `de762baa7`:

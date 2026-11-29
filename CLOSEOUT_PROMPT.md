@@ -1,6 +1,7 @@
 # Continuation handoff
 
-Updated 27 November 2026 (late merge and cleanup pass). Longer record: [HANDOFF.md](HANDOFF.md).
+Updated 29 November 2026. The issue sweep was requested and paused before any code change
+because the account was at its weekly usage limit threshold. Previous pass: 27 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
 The authoritative state is [ROADMAP.md](ROADMAP.md).
 
 ## Objective
@@ -11,9 +12,10 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 ## State on the remote
 
 - `main` contains pull requests #14 and #15 (merge tip `de762baa7`, followed by this handoff).
-  The last published release is build 572, built from `30b46fad5`. Nothing newer was released.
-- On the merged tree the frontend type check, 85 frontend tests and 56 backend tests passed. No
-  full suite, product build, browser check or release ran.
+  Build 574 was published on 29 November from `ca155c427` as a normal release with 29 assets.
+  Its contents have not been checked on a running system.
+- On the merged tree the frontend type check, 85 frontend tests and 56 backend tests passed. The
+  release run for build 574 succeeded; no local full suite or browser check ran.
 - `ai/wip/20261127-issue-sweep` (`a3e247ab3`): unfinished, unverified edits for the issue sweep.
   Not merged. Its handoff lists what each issue still needs.
 - `worktree-wf_d6ee1ac0-504-1` (`3eafb6dcd`): unverified card editor candidate, second commit
