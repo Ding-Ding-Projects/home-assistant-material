@@ -147,6 +147,17 @@
       }
     },
     "card": {
+      "grow_light": {
+        "today": "Light today",
+        "scheduled": "Scheduled target",
+        "partial": "(partial records)",
+        "loading": "Loading history…",
+        "unavailable": "Recorded duration unavailable",
+        "stale": "Refresh unavailable. Showing the last recorded reading.",
+        "through": "Recorded through",
+        "recent": "Recent changes today",
+        "none": "No recorded changes."
+      },
       "common": {
         "turn_on": "Turn on",
         "turn_off": "Turn off",

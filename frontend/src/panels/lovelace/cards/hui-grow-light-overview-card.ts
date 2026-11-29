@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import "../../../components/ha-card";
+import { GrowLightHistory } from "./grow-light/grow-light-history";
 import type { HomeAssistant } from "../../../types";
 import type {
   LovelaceCard,
@@ -37,6 +38,8 @@ export class HuiGrowLightOverviewCard
     this._config = config;
   }
 
+  private _history = new GrowLightHistory(this);
+
   public getCardSize(): number {
     return 8;
   }
@@ -51,6 +54,7 @@ export class HuiGrowLightOverviewCard
     }
     const hass = this.hass;
     const lights = listGrowLights(hass);
+    this._history.update(lights);
     return html`
       ${
         this._config.title
@@ -63,6 +67,7 @@ export class HuiGrowLightOverviewCard
             html`<ha-card
               >${renderGrowLight(hass, findGrowLightEntities(hass, entityId), {
                 compact: true,
+                history: this._history,
               })}</ha-card
             >`
         )}

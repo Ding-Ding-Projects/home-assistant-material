@@ -145,8 +145,8 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       printer's local MQTT, with door events and an event when the door opens during a print
       ([`printer-door.md`](docs/features/integrations/printer-door.md)). Tests pass on Linux with a
       mocked connection; not yet tried against a real printer.
-- [ ] PC screen layout from the Desktop board: "Light today" total and the recent changes list
-      need history reading; not built.
+- [~] The grow light cards now read recorded plug on-time since household midnight. The detail
+      card lists recent plug and schedule changes. Runtime and visual verification are pending.
 
 ## Fixes from the home problem log, 23 November 2026
 
