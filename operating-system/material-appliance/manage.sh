@@ -54,7 +54,10 @@ case "${1:-}" in
     start)
         if [ ! -f "$state/active" ]; then
             ref=$(cat /usr/lib/material-appliance-image)
-            image=$(docker image inspect -f '{{.Id}}' "$ref")
+            # Docker loads the local seed tag, while the original source reference
+            # is recorded separately. Older tagged appliance images used the source tag.
+            image=$(docker image inspect -f '{{.Id}}' material-appliance-seed:preloaded 2>/dev/null) ||
+                image=$(docker image inspect -f '{{.Id}}' "$ref")
             initial=$(new_generation "$image")
             activate "$initial"
         fi
@@ -65,7 +68,7 @@ case "${1:-}" in
     update|rollback)
         previous=$(cat "$state/active")
         if [ "$1" = update ]; then
-            [ "$#" -eq 2 ] || { echo "Specify a fully qualified image:tag" >&2; exit 2; }
+            [ "$#" -eq 2 ] || { echo "Specify a fully qualified image tag or SHA-256 digest" >&2; exit 2; }
             /usr/libexec/material-validate-image "$2"
             docker pull "$2"
             image=$(docker image inspect -f '{{.Id}}' "$2")
@@ -91,5 +94,5 @@ case "${1:-}" in
         fi
         exit 1
         ;;
-    *) echo "Usage: material-appliance start|stop|update IMAGE:TAG|rollback" >&2; exit 2 ;;
+    *) echo "Usage: material-appliance start|stop|update IMAGE_REFERENCE|rollback" >&2; exit 2 ;;
 esac
