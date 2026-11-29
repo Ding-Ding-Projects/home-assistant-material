@@ -187,7 +187,8 @@ The only requirement is Docker.
 | Linux, macOS, WSL | `./build.sh --run` | The same |
 | Windows | `.\build-installer.bat` | Builds the VirtualBox image into `dist\os` |
 | Windows | `.\build-installer.bat --standalone rpi5-64` | Preloads the selected application in a separate flashable image. See [image selection and build output](hosting/appliance/README.md#build-the-appliance). |
-| Linux | `./build.sh os rpi5-64` | Builds an operating system image |
+| Linux/WSL | `./build.sh os rpi5-64` | Builds a Supervisor image under `dist/os/supervisor` and verifies the matching image at `operating-system/output/images` |
+| Linux/WSL | `./build.sh os --standalone rpi5-64` | Preloads the selected application in a separate flashable image. See [image selection and build output](hosting/appliance/README.md#build-the-appliance). |
 | Windows | `deploy-assistant\build.bat` | Builds the Deploy Assistant's `HAM-Deploy-Assistant-Setup.exe` into `deploy-assistant\out\make` |
 | Windows | `deploy-assistant\build.bat run` | Builds and starts the Deploy Assistant desktop app from source |
 

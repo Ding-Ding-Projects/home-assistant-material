@@ -4,7 +4,9 @@
 #   ./build.sh                 build the container image home-assistant-material:local
 #   ./build.sh --run           build, then start it on http://localhost:8123
 #   ./build.sh demo            build the interactive Pages demo in frontend/demo/dist
-#   ./build.sh os <board>      build an operating system image (rpi5-64, rpi4-64, rpi3-64, ova)
+#   ./build.sh os <board>             build the Supervisor operating system image
+#   ./build.sh os --standalone <board> preload the selected HAOS_APPLIANCE_IMAGE
+#   Boards: ova, generic-x86-64, rpi3-64, rpi4-64, rpi5-64
 #
 # Every phase reports its real result and the script stops at the first failure.
 set -euo pipefail
@@ -13,17 +15,24 @@ cd "$(dirname "$0")"
 run=false
 target=container
 board=ova
+mode=supervisor
 for arg in "$@"; do
   case "${arg}" in
     --run) run=true ;;
+    --standalone) mode=standalone ;;
     os) target=os ;;
     demo) target=demo ;;
     container) target=container ;;
-    rpi5-64|rpi4-64|rpi3-64|ova) board="${arg}" ;;
-    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
+    rpi5-64|rpi4-64|rpi3-64|generic-x86-64|ova) board="${arg}" ;;
+    -h|--help) sed -n 2,11p "$0"; exit 0 ;;
     *) echo "Unknown argument: ${arg}" >&2; exit 2 ;;
   esac
 done
+
+if [[ "$mode" == standalone && "$target" != os ]]; then
+  echo '--standalone requires the os target.' >&2
+  exit 2
+fi
 
 phase() { printf '\n[%s] %s\n' "$1" "$2"; }
 value() { sed -n "s/.*\"$1\": *\"\([^\"]*\)\".*/\1/p" versions.json | head -1; }
@@ -47,6 +56,10 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 docker version --format 'Docker {{.Server.Version}}' || { echo "Docker is installed but not running." >&2; exit 3; }
 
+if [[ "$target" == os ]]; then
+  exec bash build/os-image.sh "$board" "$mode"
+fi
+
 core_base="$(value core)"
 base_image="$(value core_base_image)"
 case "$(uname -m)" in
@@ -54,22 +67,6 @@ case "$(uname -m)" in
   aarch64|arm64) arch=aarch64 ;;
   *) echo "Unsupported processor: $(uname -m)" >&2; exit 4 ;;
 esac
-
-if [ "${target}" = "os" ]; then
-  defconfig="${board//-/_}"
-  phase 2 "Building the operating system build container"
-  docker build --tag haos-builder operating-system
-  phase 3 "Building the ${board} operating system image (this takes hours on the first run)"
-  mkdir -p operating-system/output .cache/haos
-  docker run --rm --privileged \
-    -e BUILDER_UID="$(id -u)" -e BUILDER_GID="$(id -g)" \
-    -v "$(pwd)/operating-system:/build" -v "$(pwd)/.cache/haos:/cache" \
-    haos-builder make "${defconfig}"
-  phase 4 "Result"
-  ls -l operating-system/output/images/haos_*
-  ( cd operating-system/output/images && sha256sum haos_* )
-  exit 0
-fi
 
 phase 2 "Building the frontend wheel (English only; release builds add all languages)"
 rm -f core/home_assistant_frontend-*.whl
