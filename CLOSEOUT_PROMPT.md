@@ -2,9 +2,9 @@
 
 ## Resume the local build and publication work
 
-Start from the local integration that includes the WSL appliance launcher changes through `81f664e23e8fef38b8d24d3cb8fe60133ec3f475`. The preceding product snapshot `ad64dd431be08a6206afc287e91e45fa1d38b47c` produced the Windows portable, the unsigned deployment installer and the Linux production image. Its portable embedded source and the Linux image source record were read back. See [the build handoff](HANDOFF.md#local-linux-and-windows-builds-29-november-2026) for their exact hashes.
+Start from the local candidate that includes `f0d37ed039900cdf6f4b6f219a7cc2b23e20fc4e`, the private per-run signing directory fix for both appliance launchers. The previous candidate, `eb1f5b8bf9515ed082236ae7bdf0009841c25a10`, built the Linux production image, Windows portable and unsigned deployment installer. Its OVA attempt installed the target packages and stopped during development signing. See the [build handoff](HANDOFF.md#local-linux-and-windows-builds-29-november-2026) for source identities and verified hashes.
 
-Check the standalone OVA build pinned to `466326a38724` and preserve its actual result. The first OVA build stopped before producing an image. Keep appliance packaging, device boot, installation, update and interface acceptance as separate results. Public `main` was `a73ba86c18fc` and all 12 issues remained open. Resolve the outstanding publication check and verify the exact remote reference before publishing any new release or retiring its branches.
+Build the corrected standalone OVA through the normal entrypoint and verify the board, source, application image reference and emitted checksums. Preserve the verified upstream downloads and earlier build evidence. Boot, installation, updates and interface acceptance remain separate. Public `main` was `a73ba86c18fc`; all twelve issues were open. Resolve the publication check and verify the remote reference before shipping or retiring any branches.
 
 ## Resume the combined candidate at 9e60f5798
 
