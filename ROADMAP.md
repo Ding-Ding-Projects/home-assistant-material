@@ -20,10 +20,11 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 
 ## Layout defects seen in captures, 27 November 2026
 
-- [ ] Appearance editor at 360 px wide: the Typeface, Weight, Capitals and Alignment menus show
-      only the start of their value. Seen in a capture of an earlier demo build; not yet fixed.
-- [ ] Release notes page on a wide window: the side column heading about update notes is cut off.
-      Seen in a capture of an earlier demo build; not yet fixed.
+- [ ] Verify the Appearance editor at 360 px. At section widths of 20 rem or less, the source now
+      gives Typeface, Weight, Capitals and Alignment a full row each, with lock and reset below.
+      The current build still needs a runtime check.
+- [ ] Verify the release-notes sidebar on a wide window. The source now allows its update-notes
+      heading to wrap in the available column width. The current build still needs a runtime check.
 
 ## Camera recording, printer cards, SSH and restore during startup
 

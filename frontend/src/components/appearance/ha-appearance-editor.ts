@@ -1082,7 +1082,7 @@ export class HaAppearanceEditor extends LitElement {
   private _renderText() {
     const { lineHeight, letterSpacing, maxLines } = TYPE_RANGES;
     return html`
-      <section>
+      <section class="type-fields">
         <span class="label">${this._l("text")}</span>
         ${this._scalarColor("textColor")}
         ${this._selectRow(
@@ -1798,6 +1798,19 @@ export class HaAppearanceEditor extends LitElement {
     }
     .row ha-slider {
       min-width: 100px;
+    }
+    .type-fields {
+      container: appearance-type / inline-size;
+    }
+    @container appearance-type (max-width: 20rem) {
+      .row:has(> ha-select) {
+        flex-wrap: wrap;
+      }
+      .row:has(> ha-select) > span:first-child,
+      .row > ha-select {
+        flex: 0 0 100%;
+        overflow-wrap: anywhere;
+      }
     }
     .row.colour {
       flex-wrap: wrap;
