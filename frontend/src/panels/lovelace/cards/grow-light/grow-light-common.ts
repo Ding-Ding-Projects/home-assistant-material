@@ -14,6 +14,8 @@ import "../../../../components/ha-relative-time";
 import "../../../../components/ha-svg-icon";
 import type { HomeAssistant } from "../../../../types";
 
+import type { GrowLightHistory } from "./grow-light-history";
+
 export const GROW_LIGHT_DOMAIN = "grow_light";
 
 export interface GrowLightEntities {
@@ -183,11 +185,60 @@ const renderTimestamp = (
     </span>
   </div>`;
 
+const renderRecordedDay = (
+  hass: HomeAssistant,
+  status: HassEntity | undefined,
+  history: GrowLightHistory,
+  compact: boolean
+) => {
+  const label = (key: string) => hass.localize(`ui.card.grow_light.${key}`);
+  const plug = status?.attributes.plug_entity_id;
+  const reading = history.reading;
+  const actual = history.summary(plug);
+  const schedule = !compact && status ? history.summary(status.entity_id) : undefined;
+  const minutes = actual ? Math.floor(actual.on / 60_000) : 0;
+  const units = (value: number, unit: "hour" | "minute") =>
+    new Intl.NumberFormat(hass.locale.language, { style: "unit", unit, unitDisplay: "short" }).format(value);
+  const clock = new Intl.DateTimeFormat(hass.locale.language, {
+    timeZone: hass.config.time_zone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
+  const recent = reading && status && !compact
+    ? [
+        ...(actual?.changes ?? []).map((change) => ({ ...change, id: plug })),
+        ...(schedule?.changes ?? []).map((change) => ({ ...change, id: status.entity_id })),
+      ].sort((a, b) => b.time - a.time).slice(0, 5)
+    : [];
+  return html`
+    <section class="recorded-day">
+      <strong>${label("today")}</strong>
+      <div>${actual?.known
+        ? html`${units(Math.floor(minutes / 60), "hour")} ${units(minutes % 60, "minute")}
+            ${actual.partial ? label("partial") : nothing}`
+        : label(history.loading ? "loading" : "unavailable")}</div>
+      ${typeof status?.attributes.scheduled_hours === "number"
+        ? html`<div>${label("scheduled")} Ãƒâ€šÃ‚Â· ${units(status.attributes.scheduled_hours, "hour")}</div>`
+        : nothing}
+      ${history.stale ? html`<div role="status">${label("stale")}</div>` : nothing}
+      ${reading && (actual?.known || history.stale)
+        ? html`<small>${label("through")} ${clock.format(reading.through)}</small>`
+        : nothing}
+      ${!compact && (actual?.known || schedule)
+        ? html`<h4>${label("recent")}</h4>${recent.length
+            ? html`<ul>${recent.map(({ time, state, id }) => html`<li>
+                <time datetime=${new Date(time).toISOString()}>${clock.format(time)}</time>
+                Ãƒâ€šÃ‚Â· ${hass.states[id]?.attributes.friendly_name ?? id} Ãƒâ€šÃ‚Â·
+                ${hass.states[id] ? hass.formatEntityState(hass.states[id], state) : state}
+              </li>`)}</ul>`
+            : label("none")}`
+        : nothing}
+    </section>`;
+};
+
 /** Render one grow light. `compact` is the overview tile. */
 export const renderGrowLight = (
   hass: HomeAssistant,
   entities: GrowLightEntities,
-  options: { compact?: boolean; name?: string }
+  options: { compact?: boolean; name?: string; history: GrowLightHistory }
 ): TemplateResult => {
   const status = hass.states[entities.status];
   const stage = entities.stage ? hass.states[entities.stage] : undefined;
@@ -244,7 +295,7 @@ export const renderGrowLight = (
                 ? html`<span class="stage-name"
                     >${hass.formatEntityState(stage)}${
                       attrs.day_in_stage != null
-                        ? html` · ${attrs.day_in_stage + 1}/${attrs.stage_days}`
+                        ? html` Ãƒâ€šÃ‚Â· ${attrs.day_in_stage + 1}/${attrs.stage_days}`
                         : nothing
                     }</span
                   >`
@@ -273,20 +324,13 @@ export const renderGrowLight = (
             : nothing
         }
         ${
-          stageKnown && attrs.light_hours != null
-            ? html`<div class="today">
-                ${attrs.light_hours} h
-                ${
-                  attrs.total_days
-                    ? html`<span class="muted">
-                        ·
-                        ${attrs.days_since_planting + 1}/${attrs.total_days}</span
-                      >`
-                    : nothing
-                }
+          stageKnown && attrs.total_days
+            ? html`<div class="today muted">
+                ${attrs.days_since_planting + 1}/${attrs.total_days}
               </div>`
             : nothing
         }
+        ${renderRecordedDay(hass, status, options.history, !!options.compact)}
         <div class="facts">
           ${renderTimestamp(
             hass,
@@ -517,6 +561,16 @@ export const growLightStyles = css`
   }
   .compact .stage-names {
     display: none;
+  }
+  .recorded-day {
+    margin-block: var(--ha-space-3, 12px);
+    overflow-wrap: anywhere;
+  }
+  .recorded-day h4, .recorded-day ul {
+    margin-block: var(--ha-space-2, 8px);
+  }
+  .recorded-day ul {
+    padding-inline-start: 1.25em;
   }
   .today {
     font-size: var(--ha-font-size-s);

@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-11-29
 
+- Added recorded light-on duration and recent plug and schedule changes to the grow light dashboard.
+
 - Updated the media browser playback dock and enlarged dashboard badge and card edit-menu touch targets.
 
 - The OS installer can build standalone images from a tagged or digest-pinned application, with separate board images and checksum receipts. Image builds and boot verification are pending.

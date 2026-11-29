@@ -120,6 +120,17 @@
       }
     },
     "card": {
+      "grow_light": {
+        "today": "今日照燈時間",
+        "scheduled": "預定照燈時間",
+        "partial": "（記錄唔完整）",
+        "loading": "載入緊記錄…",
+        "unavailable": "暫時冇照燈時數記錄",
+        "stale": "更新唔到，顯示上次讀到嘅記錄。",
+        "through": "記錄截至",
+        "recent": "今日最近嘅變化",
+        "none": "冇錄到變化。"
+      },
       "alarm_control_panel": {
         "arm": "佈防",
         "arm_away": "離家佈防",

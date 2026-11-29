@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import GrowLightConfigEntry
 from .const import STATUSES
@@ -62,9 +63,13 @@ class GrowLightStatusSensor(GrowLightEntity, SensorEntity):
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, list[str]]:
-        """Doors that are open right now."""
-        return {"open_doors": self.controller.open_doors()}
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Sources and schedule used by the status card."""
+        return {
+            "open_doors": self.controller.open_doors(),
+            "plug_entity_id": self.controller.plug,
+            "scheduled_hours": self.controller.on_hours(dt_util.now()).hours,
+        }
 
 
 class GrowLightNextChangeSensor(GrowLightEntity, SensorEntity):
