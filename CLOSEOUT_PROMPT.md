@@ -14,12 +14,14 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 - `main` contains pull requests #14 and #15 (merge tip `de762baa7`) and the upstream move of
   30 November (core `2026.11.3`, frontend `20261028.8`, supervisor `2026.11.1`). Build 574 was
-  published on 29 November from `ca155c427` as a normal release with 29 assets; the build after
-  the move is the first of the moved tree and has not been checked on a running system.
+  published on 29 November from `ca155c427` as a normal release with 29 assets. Release run
+  576 ([run](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870))
+  is the first build of the moved tree and is not verified yet.
 - On the merged tree the frontend type check, 85 frontend tests and 56 backend tests passed. The
   release run for build 574 succeeded; no local full suite or browser check ran.
-- `ai/wip/20261127-issue-sweep` (`a3e247ab3`): unfinished, unverified edits for the issue sweep.
-  Not merged. Its handoff lists what each issue still needs.
+- `ai/wip/20261127-issue-sweep` (`442a7cf47`): unfinished, unverified edits for the issue
+  sweep, refreshed with `main` on 30 November. Not merged into `main`. Its handoff lists what
+  each issue still needs.
 - `worktree-wf_d6ee1ac0-504-1` (`3eafb6dcd`): unverified card editor candidate, second commit
   stopped partway. Remove the scratch probes under
   `frontend/test/panels/lovelace/editor/scratch/` before any merge. A later check could not
@@ -29,8 +31,8 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 ## Next steps
 
-1. Bring `ai/wip/20261127-issue-sweep` up to date with `main`, resolve conflicts, finish each
-   issue, run the focused tests, an integrated build and the publication scan, then merge.
+1. Finish each issue on the refreshed `ai/wip/20261127-issue-sweep` branch, run the focused
+   tests, an integrated build and the publication scan, then merge it.
 2. Fix the two layout defects listed at the top of the roadmap.
 3. Start one release build from the verified `main`, check it on throwaway copies, and tick
    roadmap rows only with that evidence.

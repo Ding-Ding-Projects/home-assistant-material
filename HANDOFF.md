@@ -21,14 +21,15 @@ plugin registration helper is taken, this project's `cloud_host` API and the rem
 `UPSTREAM.md`, `versions.json` and `docs/material-changes.md` record the move. The core
 and supervisor patches were applied with no rejected hunks. Python syntax was not compiled
 locally because this checkout has Python 3.13 and the sources use 3.14 syntax. The frontend
-type check, tests and the product build were not run before the dew; the release run is the
-first build of this tree.
+type check, tests and the product build were not run before the dew; release run
+[46358328870](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870)
+(run 576, tag `v2026.11.3.576`) is the first build of this tree.
 
 ## Issue sweep pause, 29 November 2026
 
 The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the
-weekly usage limit threshold. That branch is unchanged at `a3e247ab3`; a trial merge with `main`
-reports conflicts only in `CLOSEOUT_PROMPT.md` and `HANDOFF.md`. Build 574 was published from
+weekly usage limit threshold. That branch was at `a3e247ab3` at the pause; it was refreshed with
+`main` on 30 November as `442a7cf47` and remains unfinished. Build 574 was published from
 `ca155c427` as a normal release with 29 assets, so published-build checks should use it. All 12
 issues were still open.
 
