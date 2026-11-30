@@ -159,6 +159,16 @@ observer images are unchanged upstream images.
 | `frontend/src/panels/config/automation/ha-automation-picker.ts` | Category group actions are passed as `renderGroupActions`, as upstream; the filter chip menus stay. |
 | `frontend/src/panels/config/scene/ha-scene-dashboard.ts` | Unchanged: this page is drawn by this project without the grouped table, so the upstream category group actions do not apply to it. |
 
+## Notes from the move to core 2026.11.3, frontend 20261028.8 and supervisor 2026.11.1 (30 November 2026)
+
+| File | Change |
+| --- | --- |
+| `frontend/src/components/ha-web-rtc-player.ts` | Upstream now cleans the stream up at once when a companion app is hidden, using `isExternal`. That behaviour and its import are kept; this project's own state panel (buttons in place of the upstream alert) stays. |
+| `frontend/src/panels/config/integrations/integration-panels/mqtt/mqtt-subscribe-card.ts` | Upstream narrowed and centred the card and changed the form padding. This project's card is laid out by its own page, so its own rules stay; only `direction: ltr` remains. |
+| `supervisor/supervisor/api/__init__.py` | Upstream registers the CLI, Observer, Multicast, DNS and Audio plugins through one helper, so the `APICli` import is gone. The helper and plugin imports are taken; this project's `cloud_host` API is unchanged. |
+| `supervisor/supervisor/api/backups.py` | Upstream schedules a location reload as a job. Its `JobSchedulerOptions` import is added; this project's backup exceptions and `LANDINGPAGE` import stay. |
+| `supervisor/supervisor/backups/manager.py` | Upstream moved the backup job names to constants and schedules reloads as jobs. Its imports are added; this project's `LANDINGPAGE` handling stays. |
+
 ## Build-time stamping (not committed)
 
 `scripts/ci/set-versions.py` writes the build number into `core/homeassistant/const.py`,

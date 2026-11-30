@@ -1,7 +1,8 @@
 # Continuation handoff
 
-Updated 29 November 2026. The issue sweep was requested and paused before any code change
-because the account was at its weekly usage limit threshold. Previous pass: 27 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
+Updated 30 November 2026. The vendored sources moved to core `2026.11.3`, frontend
+`20261028.8` and supervisor `2026.11.1`; the landing page and version files moved to their
+default-branch heads. Previous pass: 29 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
 The authoritative state is [ROADMAP.md](ROADMAP.md).
 
 ## Objective
@@ -11,9 +12,10 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 ## State on the remote
 
-- `main` contains pull requests #14 and #15 (merge tip `de762baa7`, followed by this handoff).
-  Build 574 was published on 29 November from `ca155c427` as a normal release with 29 assets.
-  Its contents have not been checked on a running system.
+- `main` contains pull requests #14 and #15 (merge tip `de762baa7`) and the upstream move of
+  30 November (core `2026.11.3`, frontend `20261028.8`, supervisor `2026.11.1`). Build 574 was
+  published on 29 November from `ca155c427` as a normal release with 29 assets; the build after
+  the move is the first of the moved tree and has not been checked on a running system.
 - On the merged tree the frontend type check, 85 frontend tests and 56 backend tests passed. The
   release run for build 574 succeeded; no local full suite or browser check ran.
 - `ai/wip/20261127-issue-sweep` (`a3e247ab3`): unfinished, unverified edits for the issue sweep.

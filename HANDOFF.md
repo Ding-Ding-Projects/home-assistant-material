@@ -1,5 +1,29 @@
 # Handoff
 
+## Upstream move, 30 November 2026
+
+The vendored sources moved: `core/` from `2026.11.2` to `2026.11.3`, `frontend/` from
+`20261028.6` to `20261028.8`, `supervisor/` from `2026.11.0` to `2026.11.1`, and
+`landingpage/` and `version/` to the head of their default branches. `operating-system/`
+and `operating-system/buildroot/` were already at the newest stable release and did not move.
+
+Each move applied the upstream difference with a three-way merge, so this project's own
+changes stay in place. Five files needed a hand merge: in `frontend/`,
+`src/components/ha-web-rtc-player.ts` (upstream's `isExternal` clean-up is kept, this
+project's own state panel stays) and
+`src/panels/config/integrations/integration-panels/mqtt/mqtt-subscribe-card.ts` (this
+project's card layout stays); in `supervisor/`, `supervisor/api/__init__.py` (upstream's
+plugin registration helper is taken, this project's `cloud_host` API and the removal of
+`APICli` are kept) plus `supervisor/api/backups.py` and `supervisor/backups/manager.py`
+(upstream's scheduled reloads and job-name constants are taken, this project's
+`LANDINGPAGE` handling stays). No conflict marker remains.
+
+`UPSTREAM.md`, `versions.json` and `docs/material-changes.md` record the move. The core
+and supervisor patches were applied with no rejected hunks. Python syntax was not compiled
+locally because this checkout has Python 3.13 and the sources use 3.14 syntax. The frontend
+type check, tests and the product build were not run before the dew; the release run is the
+first build of this tree.
+
 ## Issue sweep pause, 29 November 2026
 
 The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the
