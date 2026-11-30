@@ -23,7 +23,17 @@ and supervisor patches were applied with no rejected hunks. Python syntax was no
 locally because this checkout has Python 3.13 and the sources use 3.14 syntax. The frontend
 type check, tests and the product build were not run before the dew; release run
 [46358328870](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870)
-(run 576, tag `v2026.11.3.576`) is the first build of this tree.
+(run 576) was the first build of this tree.
+
+Release `v2026.11.3.576` is published as a normal release, not a draft and not a
+prerelease, targeting `3920174d1`. Every job of run 576 succeeded, including publishing the
+container image, all four operating system boards and the offline update packs. The release
+carries 29 assets: the four board images, their update bundles, four offline packs, the
+frontend wheel `20261028.8`, the Deploy Assistant files and checksums. The stable feed now
+offers Core `2026.11.3.576` and Supervisor `2026.11.1.576`; the container image pulls
+anonymously. The operating system feed entries did not move because the board builds used the
+one-time signing key, so their images are attached to the release rather than offered over
+the air. Nothing here has been run on a device.
 
 ## Issue sweep pause, 29 November 2026
 

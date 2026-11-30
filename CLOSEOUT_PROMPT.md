@@ -14,9 +14,12 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 - `main` contains pull requests #14 and #15 (merge tip `de762baa7`) and the upstream move of
   30 November (core `2026.11.3`, frontend `20261028.8`, supervisor `2026.11.1`). Build 574 was
-  published on 29 November from `ca155c427` as a normal release with 29 assets. Release run
-  576 ([run](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870))
-  is the first build of the moved tree and is not verified yet.
+  published on 29 November from `ca155c427` as a normal release with 29 assets. Release run 576
+  finished with every job succeeded and published `v2026.11.3.576` as a normal release
+  targeting `3920174d1`, with 29 assets
+  ([run](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870)).
+  The stable feed offers Core `2026.11.3.576` and Supervisor `2026.11.1.576`; the container
+  image pulls anonymously. It has not been run on a device.
 - On the merged tree the frontend type check, 85 frontend tests and 56 backend tests passed. The
   release run for build 574 succeeded; no local full suite or browser check ran.
 - `ai/wip/20261127-issue-sweep` (`442a7cf47`): unfinished, unverified edits for the issue
