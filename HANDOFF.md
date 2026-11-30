@@ -1,5 +1,43 @@
 # Handoff
 
+## Upstream move, 30 November 2026
+
+The vendored sources moved: `core/` from `2026.11.2` to `2026.11.3`, `frontend/` from
+`20261028.6` to `20261028.8`, `supervisor/` from `2026.11.0` to `2026.11.1`, and
+`landingpage/` and `version/` to the head of their default branches. `operating-system/`
+and `operating-system/buildroot/` were already at the newest stable release and did not move.
+
+Each move applied the upstream difference with a three-way merge, so this project's own
+changes stay in place. Five files needed a hand merge: in `frontend/`,
+`src/components/ha-web-rtc-player.ts` (upstream's `isExternal` clean-up is kept, this
+project's own state panel stays) and
+`src/panels/config/integrations/integration-panels/mqtt/mqtt-subscribe-card.ts` (this
+project's card layout stays); in `supervisor/`, `supervisor/api/__init__.py` (upstream's
+plugin registration helper is taken, this project's `cloud_host` API and the removal of
+`APICli` are kept) plus `supervisor/api/backups.py` and `supervisor/backups/manager.py`
+(upstream's scheduled reloads and job-name constants are taken, this project's
+`LANDINGPAGE` handling stays). No conflict marker remains.
+
+`UPSTREAM.md`, `versions.json` and `docs/material-changes.md` record the move. The core
+and supervisor patches were applied with no rejected hunks. Python syntax was not compiled
+locally because this checkout has Python 3.13 and the sources use 3.14 syntax. The frontend
+type check, tests and the product build were not run before the dew; the release run is the
+first build of this tree.
+
+## Issue sweep branch refreshed, 30 November 2026
+
+`ai/wip/20261127-issue-sweep` was merged up to this `main`; the only conflicts were in
+`HANDOFF.md` and `CLOSEOUT_PROMPT.md`, and both records were kept. The per-issue table
+under "Issue and handoff sweep, 27 November 2026" is unchanged and remains the checklist.
+
+## Issue sweep pause, 29 November 2026
+
+The sweep on `ai/wip/20261127-issue-sweep` was requested and paused before any code change at the
+weekly usage limit threshold. That branch was at `a3e247ab3` at the pause; it was refreshed with
+`main` on 30 November. Build 574 was published from
+`ca155c427` as a normal release with 29 assets, so published-build checks should use it. All 12
+issues were still open.
+
 ## Issue and handoff sweep, 27 November 2026
 
 The sweep began on `main` at `ddc8aea3f78d5658563509616bdf5535155e5759`. The locally edited candidate still needs integrated verification and publication. All 12 issues were open at the start. Continue on `main` and record closures only after the corresponding published checks succeed.
@@ -20,6 +58,52 @@ The sweep began on `main` at `ddc8aea3f78d5658563509616bdf5535155e5759`. The loc
 | #12 editors | The published demo reproduced loss of the Audio format selector at 390 px. The candidate restores the existing rich field route for speech options. Rebuild and replay the speech, named to-do and dashboard save/reload cases. |
 
 Published synthetic checks passed for camera row filtering and full-day timeline dragging, the printer dashboard cards and Stop confirmation, and the phone card editor across 20 card and viewport combinations. The camera recording repair passed 45 Core tests and a real FFmpeg fixture. The SSH repair passed a real isolated key, bind and revocation check and a loopback connection through the selected port. Playback and hardware proof, the installed SSH Settings flow and full startup restore remain open. Rebuild the integrated candidate once all edits are settled and run the publication scan before transmission.
+
+## Merge and cleanup pass, 27 November 2026 (late)
+
+Merged into `main` at `de762baa7`:
+
+- Pull request #14, integration documentation atlas links. One conflict in the data entry flow test
+  kept the typed click call.
+- Pull request #15, household briefings, printer discovery and Home activity. One conflict in
+  `ROADMAP.md` kept both sections.
+
+Checks on the merged tree: the frontend type check passed; 85 tests in six frontend files passed;
+the 56 Morning Briefing and Printer Door tests passed under Linux with Python 3.14.4. No full test
+suite, product build, browser check or release ran. Pushes used `[skip ci]`.
+
+The uncommitted issue sweep from the primary checkout is saved on
+`ai/wip/20261127-issue-sweep` at `a3e247ab3`. It is unfinished and is **not** in `main`. Its own
+`HANDOFF.md` has the per-issue table for issues #1 to #12 and the checks each one still needs.
+That branch edits `HANDOFF.md`, `CLOSEOUT_PROMPT.md`, `ROADMAP.md` and the translation files, so
+expect conflicts when it is brought up to date with `main`.
+
+Two layout defects are visible in the captures saved on that branch under `docs/screenshots/`,
+which show an earlier demo build. They are listed as open in [ROADMAP.md](ROADMAP.md).
+
+Removed after proving each tip is an ancestor of the pushed `main`: eight linked worktrees with
+their local branches (`ai/integration/20261125-five-lanes` and seven `worktree-wf_*` branches),
+and the remote branches `feature/household-experience` and `feature/integration-atlas-about`.
+A complete dated archive of the repository and every worktree was verified first.
+
+Kept: `channel` (update feed), `ai/wip/20261127-issue-sweep`, `worktree-wf_d6ee1ac0-504-1` with
+its worktree (unverified card editor candidate), and `ai/prepare-restore-acceptance-571` and
+`-572` (unmerged acceptance lanes pinned to build 572). The primary checkout also keeps an
+untracked `build-companion/` folder holding only rebuildable output; the ignore file for it is on
+the work-in-progress branch.
+
+## Branch closeout, 27 November 2026
+
+Seven branches whose tips were already ancestors of `main` were removed from the remote
+(`ai/finish-20261127`, `ai/integration/20261125-five-lanes`, `ai/wip/20261125-ui-batch`, and the
+four `worktree-wf_*` follow-up branches). Nothing unmerged was deleted.
+
+Kept on purpose: `channel` (the update feed, own history), `feature/household-experience`
+(PR #15) and `feature/integration-atlas-about` (PR #14), both still conflicting with `main` and
+needing a rebase and review; `ai/prepare-restore-acceptance-571` and `-572`, disposable acceptance
+lanes pinned to build 572; and `worktree-wf_d6ee1ac0-504-1`, the unverified card editor candidate
+with two scratch probes to remove before any merge. See [CLOSEOUT_PROMPT.md](CLOSEOUT_PROMPT.md)
+for the current next steps.
 
 ## Phone card editor check, 27 November 2026
 

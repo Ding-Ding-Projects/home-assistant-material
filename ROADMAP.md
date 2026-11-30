@@ -13,6 +13,13 @@ is being verified; `docs/feature-status.md` is the older row-by-row record up to
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
+## Layout defects seen in captures, 27 November 2026
+
+- [ ] Appearance editor at 360 px wide: the Typeface, Weight, Capitals and Alignment menus show
+      only the start of their value. Seen in a capture of an earlier demo build; not yet fixed.
+- [ ] Release notes page on a wide window: the side column heading about update notes is cut off.
+      Seen in a capture of an earlier demo build; not yet fixed.
+
 ## Camera recording, printer cards, SSH and restore during startup
 
 - [ ] Camera recording rows and timeline (canvas 48). At 390 × 844 in Chromium, two simulated cameras each had a disclosure, expansion survived a reload, filtering selected the correct camera, and clearing zero matches restored both rows. A pointer drag moved the time readout from 04:48 to 19:12 while the 24-hour window stayed fixed, then emitted one seek. Playback on the published build remains open.
@@ -20,6 +27,18 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 - [ ] Camera recording diagnostics. Check the published build with a camera that produces segments and one that supplies no recording data.
 - [ ] Key-only SSH (canvas 50). Verify adding and removing a disposable client key and termination of the connected session on a fresh full-mode instance.
 - [ ] Restore while preparing (canvas 51). Upload a disposable backup during startup and follow it through restoration on a fresh full-mode instance.
+
+## Household experience, 26 November 2026
+
+- [~] Morning briefing names missing, unknown and unavailable selections, reports when none
+      could be checked, and adds entity shortcuts on companion app notifications.
+- [~] Printer Door can listen for ten seconds during first-time setup. Manual setup can
+      test the address and access code, then wait for confirmation before creating an entry.
+      The flow and error handling were tested with a simulated printer.
+- [~] Expand Recent changes on Home for the last five recorded state changes in the previous
+      hour across lights, locks, switches, covers, climate and binary sensors. Each row opens
+      a focused History interval and identifies a visible automation when the record supplies it.
+      Selection and filtering were unit-tested. Physical printer and live dashboard checks remain open.
 
 ## Scroll fixes and polish, canvases 46 and 47, 25 November 2026
 
