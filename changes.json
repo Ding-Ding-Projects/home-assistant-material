@@ -1,19 +1,29 @@
 {
  "format": 1,
- "generated": "2026-12-01T02:25:16Z",
+ "generated": "2026-12-01T04:11:11Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 577,
+ "newest_build": 579,
  "releases": [
   {
-   "build": 577,
-   "core": "2026.11.3.577",
-   "supervisor": "2026.11.1.577",
-   "os": "18.5.577",
+   "build": 579,
+   "core": "2026.11.3.579",
+   "supervisor": "2026.11.1.579",
+   "os": "18.5.579",
    "tag": null,
-   "source": "e1dfe5c80",
-   "date": "2026-11-30T20:57:00-05:00",
+   "source": "ed3a41561",
+   "date": "2026-11-30T20:59:13-05:00",
    "previous_build": 576,
    "changes": [
+    {
+     "sha": "ed3a41561",
+     "date": "2026-11-30T20:59:13-05:00",
+     "title": "Add the on/off switch to automation rows on phones",
+     "areas": [
+      "interface"
+     ],
+     "detail": "On narrow screens the State column became plain \"Disabled\" text, so turning an automation on or off meant opening the row menu. Phone rows now carry the same switch as the wide table, beside the row menu, with an accessible name and disabled while the automation is unavailable.",
+     "detail_yue": "手機睇自動化，開關一早變咗一行「已停用」字，想開想熄要撳入選單， 行多兩步。而家手機每行都有返個開關，就喺選單隔籬，一撳就搞掂； 自動化唔可用嗰陣個開關會灰咗，唔會亂撳。"
+    },
     {
      "sha": "e1dfe5c80",
      "date": "2026-11-30T20:57:00-05:00",
