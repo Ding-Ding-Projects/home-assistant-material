@@ -16,9 +16,9 @@ Longer record: [HANDOFF.md](HANDOFF.md). The authoritative state is [ROADMAP.md]
   [docs/features/dashboards/tabbed-card-editor.md](docs/features/dashboards/tabbed-card-editor.md)).
   Verified from source against tabbed card v0.3.3 on a throwaway instance (every option saved,
   read back, and shown by the real card); not yet seen in a published build.
-- Release run `46595666053` (workflow dispatch on `72cd0478f`) was queued behind the push run
-  for `3f8da96e7` at handoff. When it succeeds it publishes the next normal release and moves
-  the feed.
+- A release run (workflow dispatch on the `main` tip that carries this handoff) was queued
+  behind the push run for `3f8da96e7` at handoff. When it succeeds it publishes the next normal
+  release and moves the feed; check the latest `workflow_dispatch` run of `release.yml`.
 - Not done: no design canvas board was drawn for the tabbed card editor before it was built.
   Draw one under `design/canvases/` and check the editor against it.
 - The owner's instance was not reachable during this pass and was not updated.
@@ -56,7 +56,7 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 ## Next steps
 
-0. Check the published build after run `46595666053` with the real tabbed card on a throwaway
+0. Check the next published build with the real tabbed card on a throwaway
    copy, then tick the tabbed card row in the roadmap. Draw its design board.
 1. Finish each issue on the refreshed `ai/wip/20261127-issue-sweep` branch, run the focused
    tests, an integrated build and the publication scan, then merge it.
