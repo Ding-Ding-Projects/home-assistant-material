@@ -1,0 +1,30 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T12:00:00Z" },
+  "title": "Tabbed card editor",
+  "launch": { "view": "canvas", "page": "editor" },
+  "pages": [
+    { "id": "editor", "name": "Editor" },
+    { "id": "result", "name": "On the dashboard" },
+    { "id": "stages", "name": "Stages" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 900, "title": "Editor and live preview", "page": "editor", "is_interactive": true },
+    "TabPhone.dc.html": { "x": 1760, "y": 0, "w": 390, "h": 844, "title": "Phone: this tab's look", "page": "editor", "is_interactive": true },
+    "CardResult.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 640, "title": "Saved card on the dashboard", "page": "result", "is_interactive": true },
+    "AddTab.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 900, "title": "Adding a tab: card picker", "page": "stages", "is_interactive": true },
+    "NotLoaded.dc.html": { "x": 1760, "y": 0, "w": 1280, "h": 900, "title": "Card file not loaded", "page": "stages", "is_interactive": true }
+  },
+  "order": ["Main.dc.html", "TabPhone.dc.html", "CardResult.dc.html", "AddTab.dc.html", "NotLoaded.dc.html"],
+  "notes": {
+    "title-editor": { "x": 0, "y": -300, "text": "Tabbed card editor", "kind": "title1", "maxW": 2550, "page": "editor" },
+    "title-result": { "x": 0, "y": -300, "text": "On the dashboard", "kind": "title1", "maxW": 1680, "page": "result" },
+    "title-stages": { "x": 0, "y": -300, "text": "Stages", "kind": "title1", "maxW": 3440, "page": "stages" },
+    "sticky-main": { "x": 1320, "y": 0, "w": 360, "fill": "orange", "page": "editor", "text": "Editor and live preview (desktop). Design of the shipped Tabbed card configuration dialog: Tab shown first, All tabs switches, Colors and size for all tabs, tab chips and the selected tab section, with the live tabbed card preview on the right.\n\nTry: flip the four switches (icon above label, compact, indicator under the label, fade), change Tab shown first, click the chips or the preview tabs, type in Tab label or the Markdown content. Tweaks: accent, motion, dark, stacked, fade.\n\nNot built here: Style and Visibility panes, move/duplicate/copy/cut/delete actions, the colour fields, the real inner card editor (shown as one Markdown content field). The 4/4 count on This tab's look counts values that follow All tabs. Nothing on this board is verified against a running build." },
+    "sticky-phone": { "x": 2190, "y": 0, "w": 360, "fill": "blue", "page": "editor", "text": "Phone bottom sheet at 390 px, scrolled to the selected tab. This tab's look is open: each of the four switches becomes a Same as all tabs / On / Off dropdown, and Icon above label is set to On.\n\nTry: open and close both expanders, change a dropdown (the count and the On badge follow), switch chips. Tweaks: accent, motion, dark.\n\nNot built: the Style and Visibility panes, the search bar and the toolbar actions. Layout copied from the 390 px capture of the shipped editor; not re-checked on a device." },
+    "sticky-result": { "x": 1320, "y": 0, "w": 360, "fill": "orange", "page": "result", "text": "The saved tabbed card on a dashboard: Lamps, Heat, Copy and Tab 4, icons above labels, Heat selected in the accent colour with taller tabs.\n\nTry: click a tab. The indicator slides (or fades with the fade Tweak) and a soft accent glow sweeps under the new tab. Tweaks: accent, motion, dark, tabCount (2 to 6), fade.\n\nThe glow sweep is a design proposal, not in the shipped community card. The orange default label on white is below 4.5:1 contrast, as in the real card. Sidebar is a simplified stand-in." },
+    "sticky-addtab": { "x": 1320, "y": 0, "w": 360, "fill": "blue", "page": "stages", "text": "Add-tab stage: the + is pressed, the hint Pick the card for the new tab. shows, and the card picker search holds Markdown, leaving the Markdown and Manual cards.\n\nTry: type in the search (Manual always stays, as in the real picker), click a card to select it. Tweaks: accent, motion, dark.\n\nNot built: the real card previews inside the picker (shown as short descriptions) and the step after picking. The four-card list is a sample, not the full picker." },
+    "sticky-notloaded": { "x": 3080, "y": 0, "w": 360, "fill": "orange", "page": "stages", "text": "Stage where the community card file has not loaded: the preview shows Configuration error, Custom element doesn't exist: tabbed-card, while the editor on the left keeps working (switches, chips and the tab section).\n\nThe error card pulses twice to draw the eye, then stays still. Tweaks: accent (not used on this board), motion, dark.\n\nThis matches the described shipped behaviour; it has not been re-checked against a build on this board." }
+  },
+  "designSystems": []
+}

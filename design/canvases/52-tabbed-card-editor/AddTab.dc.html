@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add tab picker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700;8..144,800&amp;display=swap">
+<style>
+body{margin:0}
+.col>*{flex-shrink:0}
+.picker,.cardopt{flex-shrink:0}
+.t-light{--scrim:#9ea2ab;--surface:#ffffff;--low:#f3f4f8;--field:#e8ecf6;--group:#e9edf7;--on:#1b1c20;--onv:#44474f;--outline:#c4c6d0;--outline2:#dfe1e8;--primary:#1f53d6;--onprimary:#ffffff;--tonal:#e2e3e8;--card:#ffffff;--shadow:0 2px 10px rgba(20,24,40,.08)}
+.t-dark{--scrim:#05060a;--surface:#1b1c20;--low:#121318;--field:#2a2d36;--group:#22252e;--on:#e3e2e9;--onv:#c4c6d0;--outline:#5b5e68;--outline2:#34373f;--primary:#b3c5ff;--onprimary:#00287a;--tonal:#34373f;--card:#2a2c33;--shadow:0 2px 10px rgba(0,0,0,.4)}
+.root{font-family:"Roboto Flex",Roboto,system-ui,sans-serif;color:var(--on);background:var(--scrim);box-sizing:border-box}
+.root *{box-sizing:border-box}
+.dialog{background:var(--surface);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;animation:rise .55s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+.picker{animation:open .45s .15s cubic-bezier(.2,0,0,1) both;transform-origin:top center}
+@keyframes open{from{opacity:0;transform:translateY(-10px) scaleY(.96)}to{opacity:1;transform:none}}
+.pcardA{animation:fadeup .4s cubic-bezier(.2,0,0,1) both}
+.pcardB{animation:fadeup .4s .08s cubic-bezier(.2,0,0,1) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ibtn{width:48px;height:48px;border:0;border-radius:24px;background:transparent;color:var(--on);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,transform .25s}
+.ibtn svg{width:26px;height:26px}
+.ibtn.pressed{background:var(--tonal);width:64px;height:64px;border-radius:32px;transform:rotate(90deg)}
+.chip{height:52px;border:0;border-radius:26px;background:transparent;color:var(--on);display:inline-flex;align-items:center;gap:8px;padding:0 20px 0 16px;font:500 18px/1 'Roboto Flex',Roboto,system-ui,sans-serif}
+.chip svg{width:20px;height:20px}
+.exphead{width:100%;min-height:72px;border:1.5px solid var(--outline2);border-radius:24px;background:transparent;color:var(--on);display:flex;align-items:center;gap:14px;padding:0 20px;font-family:inherit;text-align:left}
+.exphead .t{font:700 19px/1.2 'Roboto Flex',Roboto,system-ui,sans-serif}
+.exphead .c{font-size:15px;color:var(--onv)}
+.cardopt{width:100%;border:2px solid transparent;border-radius:20px;background:var(--card);color:var(--on);padding:16px 18px 18px;text-align:left;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,box-shadow .25s}
+.cardopt.sel{border-color:var(--primary);box-shadow:var(--shadow)}
+.cardopt .nm{font:700 18px/1.2 'Roboto Flex',Roboto,system-ui,sans-serif;text-align:center}
+.mini{background:var(--low);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45;color:var(--on)}
+.ptab{border:0;background:transparent;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;letter-spacing:1.4px;font:500 15px/1 'Roboto Flex',Roboto,system-ui,sans-serif;text-transform:uppercase;height:76px;flex:1}
+.ptab svg{width:24px;height:24px}
+.btn{height:48px;border:0;border-radius:24px;padding:0 24px;font:500 17px/1 'Roboto Flex',Roboto,system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--primary)}
+.btn.fill{background:var(--primary);color:var(--onprimary)}
+.m-off *,.m-off{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.root *,.root{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="root {{ themeClass }} {{ motionClass }}" style="width: 1280px; height: 900px; padding: 20px; display: flex;">
+  <div class="dialog" style="flex: 1;" role="dialog" aria-label="Tabbed card configuration">
+    <div style="display: flex; align-items: center; gap: 16px; padding: 22px 28px 10px 20px;">
+      <button class="ibtn" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/></svg></button>
+      <h1 style="margin: 0; font: 800 40px/1.1 'Roboto Flex',Roboto,system-ui,sans-serif; letter-spacing: -0.5px;">Tabbed card configuration</h1>
+    </div>
+    <div style="flex: 1; display: flex; gap: 20px; min-height: 0; padding: 8px 20px 0 16px;">
+      <div class="col" style="width: 580px; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 0 4px 24px;">
+        <div class="exphead"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M19,19H5V5H12V9H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z"/></svg><span class="t">All tabs</span><span class="c">1/5 · 5 options</span></div>
+        <div style="display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--outline2); padding-bottom: 6px;">
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ bulb }}"/></svg>Lamps</span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ fire }}"/></svg>Heat</span>
+          <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ bulb }}"/></svg>Copy</span>
+          <button class="ibtn pressed" style="margin-left: auto;" aria-label="Add tab" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg></button>
+        </div>
+        <div class="picker" style="border: 1.5px solid var(--outline2); border-radius: 24px; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 16px;">
+          <p style="margin: 0; font-size: 17px;">Pick the card for the new tab.</p>
+          <label style="display: flex; align-items: center; gap: 12px; height: 56px; border: 1.5px solid var(--outline2); border-radius: 14px; padding: 0 16px; color: var(--onv);">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"/></svg>
+            <input type="text" value="{{ query }}" aria-label="Search cards" placeholder="Search cards" onInput="{{ onQuery }}" style="border: 0; background: transparent; flex: 1; font: 17px 'Roboto Flex',Roboto,system-ui,sans-serif; color: var(--on); outline: none;">
+          </label>
+          <div class="col" style="background: var(--group); border-radius: 24px; padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 6px; font-size: 18px;">Core cards <span style="color: var(--onv); font-size: 15px;">{{ matchText }}</span></div>
+            <sc-for list="{{ cards }}" as="c" hint-placeholder-count="2">
+              <button class="cardopt {{ c.cls }}" aria-pressed="{{ c.sel }}" onClick="{{ c.pick }}">
+                <span class="nm">{{ c.name }}</span>
+                <span class="mini">{{ c.desc }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1; background: var(--low); border-radius: 20px 20px 0 0; padding: 20px;">
+        <div style="display: flex; border-bottom: 1px solid var(--outline2); position: relative;">
+          <span class="ptab" style="color: var(--onv);"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ bulb }}"/></svg>Lamps</span>
+          <span class="ptab" style="color: {{ accent }};"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ fire }}"/></svg>Heat</span>
+          <span class="ptab" style="color: var(--onv);"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ bulb }}"/></svg>Copy</span>
+          <span style="position: absolute; bottom: -1px; left: 33.33%; width: 33.33%; height: 3px; border-radius: 3px 3px 0 0; background: {{ accent }};" aria-hidden="true"></span>
+        </div>
+        <div style="background: var(--card); border-radius: 24px; box-shadow: var(--shadow); padding: 20px 24px; margin-top: 6px;">
+          <h3 style="margin: 0; font: 700 26px/1.2 'Roboto Flex',Roboto,system-ui,sans-serif;">Heat tab content</h3>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; border-top: 1px solid var(--outline2);">
+      <button class="btn">Show code editor</button>
+      <span style="flex: 1;"></span>
+      <button class="btn">Cancel</button>
+      <button class="btn fill">Save</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#ff9800","options":["#ff9800","#1f53d6","#0f9d58","#c2185b"]},"motion":{"editor":"boolean","default":true},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":900}}'>
+var CARDS = [
+  { name: "Markdown", desc: "This card shows text written in Markdown, like a heading, a list or a link." },
+  { name: "Entities", desc: "A list of entities with their current state." },
+  { name: "Button", desc: "A button that runs an action when pressed." },
+  { name: "Manual", desc: "Need a custom card, or want to write the card code yourself?" }
+];
+class Component extends DCLogic {
+  st() {
+    if (!this.state || !this.state.ready) { this.state = { ready: true, query: "Markdown", pick: "" }; }
+    return this.state;
+  }
+  set(p) {
+    if (this.setState) { this.setState(p); }
+    else { Object.assign(this.state, p); if (this.forceUpdate) { this.forceUpdate(); } }
+  }
+  renderVals() {
+    var s = this.st();
+    var self = this;
+    var pr = this.props || {};
+    var q = (s.query || "").toLowerCase();
+    var shown = CARDS.filter(function (c) { return c.name === "Manual" || !q || c.name.toLowerCase().indexOf(q) >= 0 || c.desc.toLowerCase().indexOf(q) >= 0; });
+    return {
+      themeClass: pr.dark ? "t-dark" : "t-light",
+      motionClass: pr.motion === false ? "m-off" : "m-on",
+      accent: pr.accent || "#ff9800",
+      bulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
+      fire: "M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2Z",
+      query: s.query,
+      onQuery: function (e) { self.set({ query: e && e.target ? e.target.value : s.query }); },
+      matchText: shown.length + (shown.length === 1 ? " card" : " cards"),
+      cards: shown.map(function (c, i) {
+        return { name: c.name, desc: c.desc, sel: s.pick === c.name,
+          cls: (s.pick === c.name ? "sel " : "") + (i === 0 ? "pcardA" : "pcardB"),
+          pick: function () { self.set({ pick: c.name }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

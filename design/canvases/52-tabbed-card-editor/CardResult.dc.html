@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabbed card result</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700;8..144,800&amp;display=swap">
+<style>
+body{margin:0}
+.col>*{flex-shrink:0}
+.picker,.cardopt{flex-shrink:0}
+.t-light{--bg:#eef0f5;--surface:#f6f7fb;--side:#ffffff;--on:#1b1c20;--onv:#44474f;--outline2:#dfe1e8;--navsel:#dfe5fb;--onnavsel:#1a3a9c;--card:#ffffff;--shadow:0 2px 12px rgba(20,24,40,.08)}
+.t-dark{--bg:#05060a;--surface:#121318;--side:#1b1c20;--on:#e3e2e9;--onv:#c4c6d0;--outline2:#34373f;--navsel:#2c3a66;--onnavsel:#dbe1ff;--card:#23252c;--shadow:0 2px 12px rgba(0,0,0,.45)}
+.root{font-family:"Roboto Flex",Roboto,system-ui,sans-serif;color:var(--on);background:var(--bg);box-sizing:border-box}
+.root *{box-sizing:border-box}
+.panel{animation:fadeup .5s cubic-bezier(.2,0,0,1) both}
+.panel2{animation:fadeup .5s .12s cubic-bezier(.2,0,0,1) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.nav{height:48px;display:flex;align-items:center;gap:16px;padding:0 18px;border-radius:24px;font-size:16px;color:var(--on)}
+.nav.sel{background:var(--navsel);color:var(--onnavsel)}
+.nav svg{width:22px;height:22px}
+.ptab{border:0;background:transparent;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;letter-spacing:1.5px;font:500 16px/1 'Roboto Flex',Roboto,system-ui,sans-serif;text-transform:uppercase;transition:color .3s;position:relative;height:80px}
+.ptab svg{width:26px;height:26px}
+.slider{position:absolute;bottom:0;height:3px;border-radius:3px 3px 0 0;transition:left .4s cubic-bezier(.2,0,0,1)}
+.fadeind{position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;transition:opacity .4s}
+.glow{position:absolute;bottom:0;height:40px;pointer-events:none;border-radius:20px 20px 0 0;opacity:0}
+.glowA{animation:sweepA .9s cubic-bezier(.2,0,0,1) both}
+.glowB{animation:sweepB .9s cubic-bezier(.2,0,0,1) both}
+@keyframes sweepA{0%{opacity:0;transform:scaleX(.2)}35%{opacity:.35;transform:scaleX(1.1)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes sweepB{0%{opacity:0;transform:scaleX(.2)}35%{opacity:.35;transform:scaleX(1.1)}100%{opacity:0;transform:scaleX(1)}}
+.cA{animation:inA .4s cubic-bezier(.2,0,0,1) both}
+.cB{animation:inB .4s cubic-bezier(.2,0,0,1) both}
+@keyframes inA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.m-off *,.m-off{animation:none!important;transition:none!important}
+.m-off .glow{display:none}
+@media (prefers-reduced-motion: reduce){.root *,.root{animation:none!important;transition:none!important}.glow{display:none}}
+</style>
+</helmet>
+<div class="root {{ themeClass }} {{ motionClass }}" style="width: 1280px; height: 640px; padding: 16px; display: flex; gap: 16px;">
+  <nav class="panel" aria-label="Sidebar" style="width: 256px; background: var(--side); border-radius: 28px; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;">
+    <div style="display: flex; align-items: center; gap: 14px; padding: 4px 6px 14px;">
+      <span style="width: 48px; height: 48px; border-radius: 16px; background: var(--navsel); display: flex; align-items: center; justify-content: center; color: var(--onnavsel);"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg></span>
+      <span style="font: 700 21px/1 'Roboto Flex',Roboto,system-ui,sans-serif;">Home</span>
+    </div>
+    <div class="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>Overview</div>
+    <div class="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15,19L9,16.89V5L15,7.11M20.5,3C20.44,3 20.39,3 20.34,3L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21C3.55,21 3.61,21 3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3Z"/></svg>Map</div>
+    <div class="nav sel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z"/></svg>Verify tabs</div>
+    <div class="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11,15H6L13,1V9H18L11,23V15Z"/></svg>Energy</div>
+    <div class="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3,4H7V8H3V4M9,5V7H21V5H9M3,10H7V14H3V10M9,11V13H21V11H9M3,16H7V20H3V16M9,17V19H21V17H9"/></svg>Activity</div>
+  </nav>
+  <main class="panel2 col" style="flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); border-radius: 28px; padding: 26px 40px; display: flex; flex-direction: column;">
+    <div style="font-size: 15px; color: var(--onv);">Verify tabs</div>
+    <h1 style="margin: 2px 0 26px; font: 700 34px/1.1 'Roboto Flex',Roboto,system-ui,sans-serif;">Verify</h1>
+    <div style="align-self: center; width: {{ cardW }};">
+      <div role="tablist" aria-label="Tabbed card" style="position: relative; display: flex;">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button class="ptab" role="tab" aria-selected="{{ t.sel }}" style="width: {{ t.w }}; color: {{ t.color }};" onClick="{{ t.pick }}">
+            <sc-if value="{{ t.hasIcon }}" hint-placeholder-val="{{ true }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{ t.icon }}"/></svg>
+            </sc-if>
+            <span>{{ t.label }}</span>
+            <sc-if value="{{ t.fade }}" hint-placeholder-val="{{ false }}">
+              <span class="fadeind" style="background: {{ t.accent }}; opacity: {{ t.op }};"></span>
+            </sc-if>
+          </button>
+        </sc-for>
+        <span class="glow {{ glowClass }}" style="left: {{ sliderL }}; width: {{ tabW }}; background: radial-gradient(ellipse at 50% 100%, {{ accent }} 0%, transparent 70%);" aria-hidden="true"></span>
+        <sc-if value="{{ slide }}" hint-placeholder-val="{{ true }}">
+          <span class="slider" style="left: {{ sliderL }}; width: {{ tabW }}; background: {{ accent }};"></span>
+        </sc-if>
+      </div>
+      <div class="{{ contentClass }}" style="background: var(--card); border-radius: 28px; box-shadow: var(--shadow); padding: 24px 28px; margin-top: 4px;">
+        <h2 style="margin: 0; font: 700 30px/1.2 'Roboto Flex',Roboto,system-ui,sans-serif;">{{ content }}</h2>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#ff9800","options":["#ff9800","#1f53d6","#0f9d58","#c2185b"]},"motion":{"editor":"boolean","default":true},"dark":{"editor":"boolean","default":false},"tabCount":{"editor":"int","default":4,"min":2,"max":6},"fade":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":640}}'>
+var ICONS = {
+  bulb: "M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z",
+  fire: "M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2Z"
+};
+var ALL = [
+  { label: "Lamps", icon: "bulb" }, { label: "Heat", icon: "fire" }, { label: "Copy", icon: "bulb" },
+  { label: "Tab 4", icon: "" }, { label: "Tab 5", icon: "" }, { label: "Tab 6", icon: "" }
+];
+class Component extends DCLogic {
+  st() {
+    if (!this.state || !this.state.ready) { this.state = { ready: true, sel: 1, flips: 0 }; }
+    return this.state;
+  }
+  set(p) {
+    if (this.setState) { this.setState(p); }
+    else { Object.assign(this.state, p); if (this.forceUpdate) { this.forceUpdate(); } }
+  }
+  renderVals() {
+    var s = this.st();
+    var self = this;
+    var pr = this.props || {};
+    var accent = pr.accent || "#ff9800";
+    var count = Math.max(2, Math.min(6, parseInt(pr.tabCount, 10) || 4));
+    var sel = Math.min(s.sel, count - 1);
+    var tabW = Math.min(188, Math.floor(880 / count));
+    var fade = pr.fade === true;
+    var list = ALL.slice(0, count);
+    return {
+      themeClass: pr.dark ? "t-dark" : "t-light",
+      motionClass: pr.motion === false ? "m-off" : "m-on",
+      accent: accent,
+      cardW: Math.max(tabW * count, 560) + "px",
+      tabW: tabW + "px",
+      tabs: list.map(function (t, i) {
+        return { label: t.label, hasIcon: !!t.icon, icon: t.icon ? ICONS[t.icon] : "", sel: i === sel, w: tabW + "px",
+          color: i === sel ? accent : "var(--onv)", fade: fade, accent: accent, op: i === sel ? 1 : 0,
+          pick: function () { if (i !== sel) { self.set({ sel: i, flips: s.flips + 1 }); } } };
+      }),
+      slide: !fade,
+      sliderL: (sel * tabW) + "px",
+      glowClass: s.flips === 0 ? "" : (s.flips % 2 ? "glowA" : "glowB"),
+      contentClass: s.flips % 2 ? "cA" : "cB",
+      content: list[sel].label + " tab content"
+    };
+  }
+}
+</script>
+</body>
+</html>
