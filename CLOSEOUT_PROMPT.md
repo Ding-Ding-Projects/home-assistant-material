@@ -1,9 +1,27 @@
 # Continuation handoff
 
-Updated 30 November 2026. The vendored sources moved to core `2026.11.3`, frontend
-`20261028.8` and supervisor `2026.11.1`; the landing page and version files moved to their
-default-branch heads. Previous pass: 29 November 2026. Longer record: [HANDOFF.md](HANDOFF.md).
-The authoritative state is [ROADMAP.md](ROADMAP.md).
+Updated 1 December 2026. Build `2026.11.3.579` was published as a normal release and moved the
+stable feed. Since then `main` gained the tabbed card visual editor (`3f8da96e7`, `72cd0478f`);
+its release run was dispatched and was still queued at handoff. Previous pass: 30 November 2026.
+Longer record: [HANDOFF.md](HANDOFF.md). The authoritative state is [ROADMAP.md](ROADMAP.md).
+
+## Work of 1 December 2026
+
+- Automations list: a narrow-width enable switch on each row (`ed3a41561`). Verified on a
+  throwaway copy of build `2026.11.3.579` at 390 px: the switch turned an automation off and on,
+  confirmed through the API.
+- Tabbed card (`custom:tabbed-card`, a community card): its own editor opens as an empty pane
+  here, so this interface now always uses a built-in editor for that type (`3f8da96e7`), and
+  that editor now covers every documented option (`72cd0478f`, see
+  [docs/features/dashboards/tabbed-card-editor.md](docs/features/dashboards/tabbed-card-editor.md)).
+  Verified from source against tabbed card v0.3.3 on a throwaway instance (every option saved,
+  read back, and shown by the real card); not yet seen in a published build.
+- Release run `46595666053` (workflow dispatch on `72cd0478f`) was queued behind the push run
+  for `3f8da96e7` at handoff. When it succeeds it publishes the next normal release and moves
+  the feed.
+- Not done: no design canvas board was drawn for the tabbed card editor before it was built.
+  Draw one under `design/canvases/` and check the editor against it.
+- The owner's instance was not reachable during this pass and was not updated.
 
 ## Objective
 
@@ -29,11 +47,17 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
   stopped partway. Remove the scratch probes under
   `frontend/test/panels/lovelace/editor/scratch/` before any merge. A later check could not
   reproduce the empty Config tab for one tile card at 390 x 844; other cards were not checked.
+- Eleven branches from the 29 November session (`ai/feature/20261129-*`, `ai/fix/20261129-*`,
+  `ai/integration/20261129-issue-sweep`, `ai/release/20261129-material-candidate`) existed only
+  on one machine; on 1 December they were pushed unchanged to the remote for safekeeping. None
+  is merged into `main`. Their worktrees remain on that machine.
 - `ai/prepare-restore-acceptance-571` and `-572`: acceptance lanes pinned to build 572.
 - `channel`: the release update feed. It has its own history and is never merged into `main`.
 
 ## Next steps
 
+0. Check the published build after run `46595666053` with the real tabbed card on a throwaway
+   copy, then tick the tabbed card row in the roadmap. Draw its design board.
 1. Finish each issue on the refreshed `ai/wip/20261127-issue-sweep` branch, run the focused
    tests, an integrated build and the publication scan, then merge it.
 2. Fix the two layout defects listed at the top of the roadmap.
