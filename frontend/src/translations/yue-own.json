@@ -6681,6 +6681,12 @@
       "lovelace": {
         "editor": {
           "card": {
+            "tabbed": {
+              "defaultTabIndex": "第一個顯示嘅分頁",
+              "label": "分頁名",
+              "icon": "分頁圖示",
+              "new_tab": "分頁 {number}"
+            },
             "ttc-vehicles": {
               "name": "TTC 站牌附近嘅車",
               "description": "你啲路線嘅車最後報告喺邊度。"

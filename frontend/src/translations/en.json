@@ -25194,6 +25194,12 @@
                 "vertical": "Vertical"
               }
             },
+            "tabbed": {
+              "defaultTabIndex": "Tab shown first",
+              "label": "Tab label",
+              "icon": "Tab icon",
+              "new_tab": "Tab {number}"
+            },
             "vertical-stack": {
               "name": "Vertical stack",
               "title": "[%key:ui::panel::lovelace::editor::card::grid::title%]",

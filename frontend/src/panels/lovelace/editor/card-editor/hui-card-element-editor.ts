@@ -35,6 +35,12 @@ export class HuiCardElementEditor extends HuiTypedElementEditor<LovelaceCardConf
       return elClass.getConfigElement();
     }
 
+    // The community tabbed card has no visual editor of its own.
+    if (this.configElementType === "custom:tabbed-card") {
+      await import("../config-elements/hui-tabbed-card-editor");
+      return document.createElement("hui-tabbed-card-editor");
+    }
+
     return undefined;
   }
 
