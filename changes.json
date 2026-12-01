@@ -1,19 +1,50 @@
 {
  "format": 1,
- "generated": "2026-12-01T07:04:52Z",
+ "generated": "2026-12-01T09:02:07Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 580,
+ "newest_build": 587,
  "releases": [
   {
-   "build": 580,
-   "core": "2026.11.3.580",
-   "supervisor": "2026.11.1.580",
-   "os": "18.5.580",
+   "build": 587,
+   "core": "2026.11.3.587",
+   "supervisor": "2026.11.1.587",
+   "os": "18.5.587",
    "tag": null,
-   "source": "3f8da96e7",
-   "date": "2026-12-01T01:35:40-05:00",
+   "source": "8fa5860e9",
+   "date": "2026-12-01T02:12:07-05:00",
    "previous_build": 579,
    "changes": [
+    {
+     "sha": "8fa5860e9",
+     "date": "2026-12-01T02:12:07-05:00",
+     "title": "Point the handoff at the latest release dispatch, not a run number",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Each new push replaces the waiting release run, so the run number written a minute earlier was already cancelled. The handoff now says which run to look for instead of naming one.",
+     "detail_yue": "頭先寫低嘅出版編號，一 push 就俾新嗰個頂咗，即刻變咗張過期戲飛。 而家改成講明要搵邊一個，唔再寫死號碼。"
+    },
+    {
+     "sha": "ab2434e5c",
+     "date": "2026-12-01T02:11:34-05:00",
+     "title": "Update the continuation handoff for 1 December",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Records the automation switch, the tabbed card editor and its blank-pane fix, the queued release run, the eleven 29 November branches now kept on the remote, and the design board that still has to be drawn.",
+     "detail_yue": "今日嘅交更紙：自動化開關、tabbed card 全套 editor、仲排緊隊嘅出版， 同埋十一條本來淨係喺一部機嘅分支，而家都放咗上去保住。設計板未畫， 寫明咗，唔准扮完成。"
+    },
+    {
+     "sha": "72cd0478f",
+     "date": "2026-12-01T02:06:03-05:00",
+     "title": "Give the tabbed card a full visual editor",
+     "areas": [
+      "docs",
+      "interface"
+     ],
+     "detail": "The tabbed card editor now covers everything the card documents instead of just a label, an icon and the first tab. The whole card gets the tab shown first (picked by name), an icon and four switches for all tabs, and colors and sizes through the card's CSS custom properties, plus any other style. Each tab gets its label and icon, its own look where every switch can follow all tabs or be on or off, its own colors and sizes, and move, duplicate, copy, cut and delete. The tab chips show each tab's icon and name instead of 1, 2, 3, and a new tab is picked from the card picker. Empty fields stay out of the saved YAML and unknown keys are kept, so hand-written configs survive a round trip.\n\nTried against the real tabbed card v0.3.3 from local source: every field saved, read back, and the real card showed it.",
+     "detail_yue": "以前個 editor 得個名、個圖示同第一頁，好似間餐廳得張餐牌得三樣嘢。 而家成張卡同每個分頁嘅嘢全部有得揀：圖示企喺名上面、窄身分頁、 淡入淡出嘅指示線、顏色、高度、字大細，仲有其他樣式任你加。分頁 可以搬、複製、剪同刪，分頁晶片仲會顯示圖示同名，唔再係 1、2、3 咁冇性格。用真嘅 tabbed card v0.3.3 試過，存完讀返出嚟，張卡乖乖照做。"
+    },
     {
      "sha": "3f8da96e7",
      "date": "2026-12-01T01:35:40-05:00",
