@@ -1,15 +1,37 @@
 {
  "format": 1,
- "generated": "2026-12-01T05:49:03Z",
+ "generated": "2026-12-01T07:04:52Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 579,
+ "newest_build": 580,
  "releases": [
+  {
+   "build": 580,
+   "core": "2026.11.3.580",
+   "supervisor": "2026.11.1.580",
+   "os": "18.5.580",
+   "tag": null,
+   "source": "3f8da96e7",
+   "date": "2026-12-01T01:35:40-05:00",
+   "previous_build": 579,
+   "changes": [
+    {
+     "sha": "3f8da96e7",
+     "date": "2026-12-01T01:35:40-05:00",
+     "title": "Use the built-in tabbed card editor even when the card ships one",
+     "areas": [
+      "interface"
+     ],
+     "detail": "The community tabbed card (v0.3.3) does define getConfigElement, but the editor it returns paints an empty Config pane in this frontend. The earlier fix only stepped in when the card had no editor at all, so with the real card installed nothing changed and the pane stayed blank. The tabbed card type is now matched before the card class is asked, so the built-in editor always wins, and it no longer waits on the card's lookup.",
+     "detail_yue": "社區嗰張 tabbed card 自己帶住個 editor，但喺呢度一開就係一片空白， 好似間屋得個門牌冇人住。上次修嘅只係「冇 editor 先幫手」，真卡一裝 就照舊吉嘅。而家一見 tabbed card 就直接用我哋自己個 editor，唔使等 佢慢慢搵，空白嘢收工。"
+    }
+   ]
+  },
   {
    "build": 579,
    "core": "2026.11.3.579",
    "supervisor": "2026.11.1.579",
    "os": "18.5.579",
-   "tag": null,
+   "tag": "v2026.11.3.579",
    "source": "ed3a41561",
    "date": "2026-11-30T20:59:13-05:00",
    "previous_build": 576,
