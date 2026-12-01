@@ -1,19 +1,29 @@
 {
  "format": 1,
- "generated": "2026-12-01T13:29:34Z",
+ "generated": "2026-12-01T15:26:55Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 589,
+ "newest_build": 591,
  "releases": [
   {
-   "build": 589,
-   "core": "2026.11.3.589",
-   "supervisor": "2026.11.1.589",
-   "os": "18.5.589",
+   "build": 591,
+   "core": "2026.11.3.591",
+   "supervisor": "2026.11.1.591",
+   "os": "18.5.591",
    "tag": null,
-   "source": "7c1d5fdec",
-   "date": "2026-12-01T08:06:47-05:00",
+   "source": "d39e2ea31",
+   "date": "2026-12-01T08:27:12-05:00",
    "previous_build": 587,
    "changes": [
+    {
+     "sha": "d39e2ea31",
+     "date": "2026-12-01T08:27:12-05:00",
+     "title": "Record the tabbed card editor as seen in build 2026.11.3.587",
+     "areas": [
+      "docs"
+     ],
+     "detail": "The full editor was driven in the published build against the real tabbed card v0.3.3 on a throwaway instance: every option saved, read back and shown by the card. The roadmap row is ticked, the section-count change gets its own row until a build carries it, and the handoff drops the two items that are now done.",
+     "detail_yue": "真卡、真 build 587、真係逐個掣撳過，存完讀返出嚟張卡照做，先剔路線圖。 計數嗰個修正未入 build，另開一行寫明，唔偷步。"
+    },
     {
      "sha": "7c1d5fdec",
      "date": "2026-12-01T08:06:47-05:00",
