@@ -11,4 +11,5 @@
 | [`light-sliders-energy-colours-and-colour-picker.md`](light-sliders-energy-colours-and-colour-picker.md) | Light card sliders, energy colours, rainbow colour picker | Energy colours run on a throwaway instance; cards not yet seen |
 | [`../dashboard-history/README.md`](../dashboard-history/README.md) | History per dashboard and per tab, with remote and push | Built, exercised on a running copy |
 | [`resource-upload.md`](resource-upload.md) | Add a dashboard module or stylesheet from a local file | Verified in an isolated instance of build 429 |
+| [`tabbed-card-editor.md`](tabbed-card-editor.md) | Visual editor for the community tabbed card: first tab, all-tab and per-tab look, colors and size, tab list actions | Seen from source with the real card on a throwaway instance; not yet in a published build |
 | [`visual-configuration.md`](visual-configuration.md) | Edit Repairs and dashboard configuration with visual controls | See the guide and sample dashboard |
