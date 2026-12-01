@@ -392,7 +392,10 @@ export const countFilledFields = (
       continue;
     }
     total++;
-    if (isFilled(data?.[item.name])) {
+    const value = data?.[item.name];
+    // A value that only repeats the field's declared default is not a choice.
+    const isDefault = item.default !== undefined && value === item.default;
+    if (isFilled(value) && !isDefault) {
       filled++;
     }
   }

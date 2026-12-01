@@ -39,7 +39,13 @@ the card or on a tab, are kept as they are.
   configuration can be edited.
 - Colors and sizes are plain CSS values (for example `#ff9800`, `rgba(255, 255, 255, 0.6)`,
   `48px`). The editor does not check them; an invalid value is ignored by the browser.
-- The count on **This tab's look** counts every switch, including those that follow all tabs.
+- The counts on the sections show only options that are set: a value that repeats the field's
+  default (such as "Same as all tabs") is not counted.
+
+## Design
+
+The editor's boards are on design canvas 52:
+[`design/canvases/52-tabbed-card-editor/`](../../../design/canvases/52-tabbed-card-editor/README.md).
 
 ## Verification
 

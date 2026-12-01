@@ -300,4 +300,15 @@ describe("countFilledFields", () => {
       )
     ).toEqual({ filled: 2, total: 4 });
   });
+
+  it("does not count a value that equals the field's default", () => {
+    const schema = [
+      { name: "a", default: "inherit", selector: { text: {} } },
+      { name: "b", default: "inherit", selector: { text: {} } },
+    ] as const;
+    expect(countFilledFields(schema, { a: "inherit", b: "on" })).toEqual({
+      filled: 1,
+      total: 2,
+    });
+  });
 });

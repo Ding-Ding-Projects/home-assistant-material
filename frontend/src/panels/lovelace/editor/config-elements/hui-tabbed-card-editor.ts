@@ -264,6 +264,8 @@ export class HuiTabbedCardEditor
   private _tabSchema = memoizeOne((): readonly HaFormSchema[] => {
     const choice = (name: string): HaFormSchema => ({
       name,
+      // Following all tabs is the default, so it is not counted as set.
+      default: "inherit",
       selector: {
         select: {
           mode: "dropdown",
