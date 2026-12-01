@@ -1,15 +1,57 @@
 {
  "format": 1,
- "generated": "2026-11-30T08:54:44Z",
+ "generated": "2026-12-01T02:25:16Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 576,
+ "newest_build": 577,
  "releases": [
+  {
+   "build": 577,
+   "core": "2026.11.3.577",
+   "supervisor": "2026.11.1.577",
+   "os": "18.5.577",
+   "tag": null,
+   "source": "e1dfe5c80",
+   "date": "2026-11-30T20:57:00-05:00",
+   "previous_build": 576,
+   "changes": [
+    {
+     "sha": "e1dfe5c80",
+     "date": "2026-11-30T20:57:00-05:00",
+     "title": "Add a visual editor for the tabbed dashboard card",
+     "areas": [
+      "interface"
+     ],
+     "detail": "The community tabbed card ships no visual editor, so every edit meant hand-written YAML. The card editor now offers a built-in visual editor for custom:tabbed-card: add, pick, move, copy, cut and delete tab cards with the full nested card editor, set each tab's label and icon, and choose which tab shows first. Unknown keys on the card and its tabs are kept as they were.",
+     "detail_yue": "分頁卡以前一個圖形編輯器都冇，改少少都要手打 YAML，好似返咗石器時代。 而家卡片編輯器自帶分頁卡編輯器：加卡、揀卡、搬位、複製、剪、刪， 每個分頁嘅名同圖示都可以改，仲揀到邊個分頁行先。唔識嘅設定原封不動， 一粒字都唔郁。"
+    },
+    {
+     "sha": "93c90922f",
+     "date": "2026-11-30T03:57:00-05:00",
+     "title": "Record the verified build 576 release [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Release v2026.11.3.576 is a normal release targeting 3920174d1 and carries 29 assets. Every job of run 576 succeeded, the stable feed offers Core 2026.11.3.576 and Supervisor 2026.11.1.576, and the container image pulls anonymously. Nothing has been run on a device.",
+     "detail_yue": "記低驗證咗嘅 build 576：正常 release、29 個附件、feed 已經指去新版本、 鏡像匿名可拉。未喺裝置上面行過。"
+    },
+    {
+     "sha": "7e67e8c01",
+     "date": "2026-11-30T00:16:45-05:00",
+     "title": "Record the refreshed issue sweep and release run 576 [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "The issue sweep branch now sits on main at 442a7cf47, and release run 576 (tag v2026.11.3.576) is the first build of the moved tree. Both records say plainly that the sweep is still unfinished and the release is not verified.",
+     "detail_yue": "記低更新咗嘅 issue sweep 同 release run 576。分支而家喺 442a7cf47，release run 576 係搬遷後嘅第一個 build；兩份記錄都寫明 sweep 未完成、release 未驗證。"
+    }
+   ]
+  },
   {
    "build": 576,
    "core": "2026.11.3.576",
    "supervisor": "2026.11.1.576",
    "os": "18.5.576",
-   "tag": null,
+   "tag": "v2026.11.3.576",
    "source": "3920174d1",
    "date": "2026-11-30T00:14:58-05:00",
    "previous_build": null,
