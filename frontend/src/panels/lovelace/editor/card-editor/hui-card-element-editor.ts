@@ -28,17 +28,19 @@ export class HuiCardElementEditor extends HuiTypedElementEditor<LovelaceCardConf
   @state() private _currTab: (typeof tabs)[number] = tabs[0];
 
   protected async getConfigElement(): Promise<LovelaceCardEditor | undefined> {
+    // The community tabbed card ships an editor element that renders an empty
+    // pane here, so its own editor is replaced. Checked before the class
+    // lookup, which also keeps the editor usable while the card loads.
+    if (this.configElementType === "custom:tabbed-card") {
+      await import("../config-elements/hui-tabbed-card-editor");
+      return document.createElement("hui-tabbed-card-editor");
+    }
+
     const elClass = await getCardElementClass(this.configElementType!);
 
     // Check if a GUI editor exists
     if (elClass && elClass.getConfigElement) {
       return elClass.getConfigElement();
-    }
-
-    // The community tabbed card has no visual editor of its own.
-    if (this.configElementType === "custom:tabbed-card") {
-      await import("../config-elements/hui-tabbed-card-editor");
-      return document.createElement("hui-tabbed-card-editor");
     }
 
     return undefined;
