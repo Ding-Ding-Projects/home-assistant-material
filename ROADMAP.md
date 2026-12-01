@@ -1052,9 +1052,13 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ## Dashboards
 
-- [~] Visual editor for the community tabbed card (first tab, all-tab and per-tab look, colors
-      and size, add, move, duplicate, copy, cut and delete tabs). Seen from source with tabbed
-      card v0.3.3 on a throwaway instance, saved and read back; not yet seen in a published build
+- [x] Visual editor for the community tabbed card (first tab, all-tab and per-tab look, colors
+      and size, add, move, duplicate, copy, cut and delete tabs). Seen in published build
+      2026.11.3.587 with tabbed card v0.3.3 on a throwaway instance: every option saved, read back
+      and shown by the real card. Design: canvas 52
+- [~] Folded form sections no longer count a value equal to the field's default (the tabbed card's
+      "This tab's look" read 4/4 with nothing set). Unit test, fails without the change; not yet
+      seen in a published build
 - [ ] Built-in pages such as Overview have "Edit cards and layout", which makes an editable copy.
       Seen at phone width (confirmation, default-page question, the copy opening); opening the
       copy straight in edit mode and the welcome banner over the Overview header at phone width

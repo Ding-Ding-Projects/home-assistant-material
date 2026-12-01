@@ -19,8 +19,11 @@ Longer record: [HANDOFF.md](HANDOFF.md). The authoritative state is [ROADMAP.md]
 - A release run (workflow dispatch on the `main` tip that carries this handoff) was queued
   behind the push run for `3f8da96e7` at handoff. When it succeeds it publishes the next normal
   release and moves the feed; check the latest `workflow_dispatch` run of `release.yml`.
-- Not done: no design canvas board was drawn for the tabbed card editor before it was built.
-  Draw one under `design/canvases/` and check the editor against it.
+- The tabbed card editor's design is on canvas 52 (`design/canvases/52-tabbed-card-editor/`,
+  five interactive boards with rendered frames). Published build 2026.11.3.587 was checked with
+  the real tabbed card on a throwaway instance: every option saved, read back and shown by the
+  card. Folded form sections now skip values equal to the field's default (`7c1d5fdec`, unit
+  tested); that change is in the next release run, not in 587.
 - The owner's instance was not reachable during this pass and was not updated.
 
 ## Objective
@@ -56,8 +59,6 @@ Finish, verify and ship the 12 open issues and the work drawn on the design canv
 
 ## Next steps
 
-0. Check the next published build with the real tabbed card on a throwaway
-   copy, then tick the tabbed card row in the roadmap. Draw its design board.
 1. Finish each issue on the refreshed `ai/wip/20261127-issue-sweep` branch, run the focused
    tests, an integrated build and the publication scan, then merge it.
 2. Fix the two layout defects listed at the top of the roadmap.

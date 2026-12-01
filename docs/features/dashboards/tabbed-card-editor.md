@@ -53,4 +53,6 @@ Seen on a throwaway instance with tabbed card v0.3.3 loaded, using this source s
 build 2026.11.3.579: every field above was changed and saved, the stored configuration was read
 back, and the real card then showed the new labels, icons above labels, the selected color, the
 taller tabs, the new and duplicated tabs, and opened on the chosen first tab. The phone-width
-(390 px) layout was checked. Not yet seen in a published build.
+(390 px) layout was checked. The same run passed against published build 2026.11.3.587 on a
+throwaway instance with the real card. The section-count change came after that build and is
+covered by a unit test.
