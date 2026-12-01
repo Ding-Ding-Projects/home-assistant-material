@@ -516,6 +516,29 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
           ),
           this
         ),
+        // Phone rows: the wide State column turns into "Disabled" text, so
+        // the quick on/off switch sits beside the row's menu instead.
+        enabled_switch: {
+          title: "",
+          label: this._modeLocalize("ui.panel.config.automation.picker.state"),
+          type: "icon-button",
+          showNarrow: true,
+          hidden: !narrow,
+          template: (automation) => html`
+            <ha-switch
+              @click=${stopPropagation}
+              @change=${this._handleSwitchToggle}
+              .automation=${automation}
+              .checked=${automation.state === "on"}
+              .disabled=${automation.state === "unavailable"}
+              aria-label=${this._modeLocalize(
+                automation.state === "on"
+                  ? "ui.panel.config.automation.editor.disable"
+                  : "ui.panel.config.automation.editor.enable"
+              )}
+            ></ha-switch>
+          `,
+        },
         actions: {
           lastFixed: true,
           title: "",
