@@ -1,15 +1,48 @@
 {
  "format": 1,
- "generated": "2026-12-01T10:58:04Z",
+ "generated": "2026-12-01T13:29:34Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 587,
+ "newest_build": 589,
  "releases": [
+  {
+   "build": 589,
+   "core": "2026.11.3.589",
+   "supervisor": "2026.11.1.589",
+   "os": "18.5.589",
+   "tag": null,
+   "source": "7c1d5fdec",
+   "date": "2026-12-01T08:06:47-05:00",
+   "previous_build": 587,
+   "changes": [
+    {
+     "sha": "7c1d5fdec",
+     "date": "2026-12-01T08:06:47-05:00",
+     "title": "Count only real choices in folded form sections",
+     "areas": [
+      "docs",
+      "interface"
+     ],
+     "detail": "A folded section shows how many of its options are set, but it counted a value that only repeats the field's default as set, so the tabbed card's \"This tab's look\" read 4/4 while every dropdown still followed all tabs. A value equal to the field's declared default no longer counts, and the per-tab dropdowns declare \"Same as all tabs\" as their default. A test covers it and fails without the change.",
+     "detail_yue": "以前四個下拉選單全部「跟所有分頁」，佢都話 4/4 揀晒，好似食晒自助餐 其實一碟都未拎。而家同預設值一樣嘅唔再計數，加咗測試，冇改嘅時候 測試會紅。"
+    },
+    {
+     "sha": "94c91c338",
+     "date": "2026-12-01T08:06:47-05:00",
+     "title": "Draw the tabbed card editor on design canvas 52",
+     "areas": [
+      "design"
+     ],
+     "detail": "Five interactive boards for the tabbed card editor that already ships in source: the wide dialog with a live preview, the phone sheet with the per-tab dropdowns, the card on a dashboard, adding a tab, and the card file not loaded. Each board has accent, motion and dark Tweaks, a note beside it, and motion that the motion Tweak or reduced motion stops. Rendered frames are in frames/; the first render caught squeezed and clipped sections and dropped font rules, all fixed before this commit.",
+     "detail_yue": "個 editor 先起好屋後畫圖則，次序係倒轉咗，但而家補返齊：五塊板，闊屏、 手機、儀表板上嘅成品、加分頁同張卡未載入，個個都識郁、有 Tweak 同 貼紙。第一次出圖見到啲格仔俾人壓扁、字型被瀏覽器丟咗，修好先入。"
+    }
+   ]
+  },
   {
    "build": 587,
    "core": "2026.11.3.587",
    "supervisor": "2026.11.1.587",
    "os": "18.5.587",
-   "tag": null,
+   "tag": "v2026.11.3.587",
    "source": "8fa5860e9",
    "date": "2026-12-01T02:12:07-05:00",
    "previous_build": 579,
