@@ -21,10 +21,12 @@ observer images are unchanged upstream images.
 
 | File | Change |
 | --- | --- |
-| `core/homeassistant/components/hassio/update.py` | Core, Supervisor and operating-system update entities link to this project's public updates log. Only platform-shaped versions with a positive numeric build suffix open a build page; other versions use the index. |
+| `core/homeassistant/components/hassio/update.py` | Core, Supervisor and operating-system update entities link to this project's public updates log. Both parsers normalize the same ASCII whitespace; every component must be ASCII decimal, the count must match the platform, and the suffix is bounded to 64 characters and JavaScript's safe integer range before conversion. Malformed versions use the index. |
 | `frontend/src/data/update.ts` | Identifies the three built-in system update kinds from their stable titles. |
-| `frontend/src/data/build-notes.ts` | Uses platform-specific version component counts and falls back to the updates index when a project build is not present. |
+| `frontend/src/data/build-notes.ts` | Uses platform-specific version component counts; it trims the same ASCII whitespace as the backend, validates each ASCII decimal component, and bounds the suffix before numeric conversion. Invalid versions fall back to the updates index. |
 | `frontend/src/panels/config/core/ha-config-section-updates.ts` | Routes offered and completed system update links through the project build-notes helper. |
+| `frontend/src/panels/config/core/updates/ha-update-queue-card.ts` | Completed system updates use stable system IDs and saved target versions, recover legacy roles from stable entity IDs, and use the updates index when the target is absent; other update types keep their entity URL. |
+| `frontend/src/panels/config/core/updates/update-queue.ts` | Resolves built-in update roles from stable entity IDs and titles using own-property checks, including records saved before the role field existed. |
 | `frontend/src/dialogs/more-info/controls/more-info-fan.ts` | Keeps the current stable accessible label without the duplicate Material binding. |
 | `frontend/src/panels/config/backup/dialogs/dialog-backup-onboarding.ts` | Preserves mode-aware copy wording and the upstream wrapping row without a duplicate label binding. |
 | `frontend/test/data/build-notes.test.ts` | Updates the expected fallback for system versions without a project build. |

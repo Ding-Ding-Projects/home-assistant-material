@@ -53,16 +53,23 @@ OS_UPDATE_REBOOT_NOTICE = (
 _UPDATE_NOTES_ORIGIN = (
     "https://ding-ding-projects.github.io/home-assistant-material-updates/"
 )
+_UPDATE_NOTES_MAX_BUILD_LENGTH = 64
+_UPDATE_NOTES_MAX_BUILD = (2**53) - 1
 
 
 def _update_notes_url(version: str | None, expected_components: int) -> str:
-    """Return this project's build notes when the version has its build suffix."""
+    """Return build notes only for a valid platform version with a safe suffix."""
     if version is not None:
-        parts = version.strip().split(".")
-        build_part = parts[-1] if len(parts) == expected_components else ""
-        if build_part.isascii() and build_part.isdecimal():
+        parts = version.strip(" \t\n\r\v\f").split(".")
+        if (
+            len(parts) == expected_components
+            and all(part.isascii() and part.isdecimal() for part in parts)
+            and len(parts[-1]) <= _UPDATE_NOTES_MAX_BUILD_LENGTH
+        ):
+            # Keep the integer range aligned with the frontend's Number.isSafeInteger.
+            build_part = parts[-1]
             build = int(build_part)
-            if build > 0:
+            if 0 < build <= _UPDATE_NOTES_MAX_BUILD:
                 return f"{_UPDATE_NOTES_ORIGIN}releases/{build}/"
     return _UPDATE_NOTES_ORIGIN
 

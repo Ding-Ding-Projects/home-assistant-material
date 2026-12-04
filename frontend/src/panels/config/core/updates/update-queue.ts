@@ -92,13 +92,31 @@ const SYSTEM_TITLES: Record<string, UpdateRole> = {
   "Home Assistant Operating System": "os",
 };
 
+/** What kind of update an identity describes: one of the three system ones, or other. */
+export const updateRoleForIdentity = (
+  entityId: string,
+  title?: string | null
+): UpdateRole => {
+  const systemId = Object.prototype.hasOwnProperty.call(
+    SYSTEM_ENTITY_IDS,
+    entityId
+  )
+    ? SYSTEM_ENTITY_IDS[entityId]
+    : undefined;
+  const normalizedTitle = title || "";
+  const systemTitle = Object.prototype.hasOwnProperty.call(
+    SYSTEM_TITLES,
+    normalizedTitle
+  )
+    ? SYSTEM_TITLES[normalizedTitle]
+    : undefined;
+  return systemId ?? systemTitle ?? "other";
+};
+
 /** What kind of update an entity is: one of the three system ones, or other. */
 export const updateRole = (
   entity: Pick<UpdateEntity, "entity_id" | "attributes">
-): UpdateRole =>
-  SYSTEM_ENTITY_IDS[entity.entity_id] ??
-  SYSTEM_TITLES[entity.attributes?.title || ""] ??
-  "other";
+): UpdateRole => updateRoleForIdentity(entity.entity_id, entity.attributes?.title);
 
 /** The time one step may take before the queue stops. */
 export const STEP_TIMEOUT_MS = 30 * 60 * 1000;

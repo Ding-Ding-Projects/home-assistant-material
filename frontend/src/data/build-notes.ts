@@ -148,7 +148,9 @@ export const notesPageUrlForVersion = (
   version: string | null | undefined,
   kind?: SystemUpdateKind
 ): string | undefined => {
-  const parts = version?.trim().split(".");
+  const parts = version
+    ?.replace(/^[\t\n\v\f\r ]+|[\t\n\v\f\r ]+$/g, "")
+    .split(".");
   if (!parts) {
     return undefined;
   }
@@ -159,11 +161,15 @@ export const notesPageUrlForVersion = (
       : parts.length === 3 && /^\d+$/.test(parts[0]) && Number(parts[0]) < 100
         ? "os"
         : undefined);
-  if (!resolvedKind || parts.length !== (resolvedKind === "os" ? 3 : 4)) {
+  if (
+    !resolvedKind ||
+    parts.length !== (resolvedKind === "os" ? 3 : 4) ||
+    !parts.every((part) => /^[0-9]+$/.test(part))
+  ) {
     return undefined;
   }
   const buildPart = parts[parts.length - 1];
-  if (!buildPart || !/^[0-9]+$/.test(buildPart)) {
+  if (!buildPart || buildPart.length > 64) {
     return undefined;
   }
   const build = Number(buildPart);

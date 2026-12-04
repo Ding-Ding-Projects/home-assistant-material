@@ -32,7 +32,10 @@ import {
   clearUpdateRun,
   formatAutoUpdateTime,
 } from "../../../../data/auto-update";
-import { notesPageUrlForVersion } from "../../../../data/build-notes";
+import {
+  notesIndexUrl,
+  notesPageUrlForVersion,
+} from "../../../../data/build-notes";
 import type { UpdateEntity } from "../../../../data/update";
 import { haMotionKeyframes } from "../../../../resources/motion-styles";
 import { haStyle } from "../../../../resources/styles";
@@ -43,6 +46,7 @@ import {
   queueProgress,
   queueRunTime,
   roleRestartsSystem,
+  updateRoleForIdentity,
 } from "./update-queue";
 import { ringFromSteps, ringOffset } from "./update-glance";
 import { queueOrderOf, queuePositionOf } from "./update-progress-model";
@@ -912,10 +916,11 @@ class HaUpdateQueueCard extends LitElement {
     const entity = this.hass.states[step.entityId] as UpdateEntity | undefined;
     const to = step.targetVersion ?? entity?.attributes.installed_version;
     const from = step.fromVersion;
+    const role = updateRoleForIdentity(step.entityId);
     const url =
-      (step.role === "other" ? undefined : notesPageUrlForVersion(to)) ||
-      entity?.attributes.release_url ||
-      undefined;
+      role === "other"
+        ? entity?.attributes.release_url || undefined
+        : notesPageUrlForVersion(step.targetVersion, role) ?? notesIndexUrl();
     if (!to && !url) {
       return nothing;
     }
