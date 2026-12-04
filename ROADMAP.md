@@ -22,12 +22,15 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 
 ## System update destinations and site mirrors, 4 December 2026
 
-- [ ] Route Core, Supervisor and operating-system update detail rows, offered-update buttons and
+- [~] Route Core, Supervisor and operating-system update detail rows, offered-update buttons and
       completed-update links to this project's public updates log. Source changes use the
       platform-specific build suffix and fall back to the updates index when the version does not
-      contain a recognized project build; product runtime verification remains open.
-- [ ] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
-      workflow. The workflow source is updated; the production deployment and its live URL remain
+      contain a recognized project build. Product runtime verification remains open. The first
+      Pages and Release builds found duplicate accessible-label bindings in two imported templates;
+      the current main change removes those duplicates.
+- [~] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
+      workflow. The workflow source is updated, but the first demo build stopped before publication.
+      The fix is in the current main change; production deployment and its live URL remain
       unverified.
 - [ ] Add a `Canvas` page that shows every checked-in board with a working link to its live design
       project. The existing gallery renders local previews, but the current source contains no live

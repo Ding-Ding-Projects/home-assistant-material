@@ -202,11 +202,6 @@ class MoreInfoFan extends LitElement {
                         : "ui.card.common.turn_on"
                     )}
                     .disabled=${this.stateObj.state === UNAVAILABLE}
-                    .label=${this._localize(
-                      this.stateObj.state === "on"
-                        ? "ui.dialogs.more_info_control.frame.turn_off"
-                        : "ui.dialogs.more_info_control.frame.turn_on"
-                    )}
                     @click=${this._toggle}
                   >
                     <ha-svg-icon .path=${mdiPower}></ha-svg-icon>

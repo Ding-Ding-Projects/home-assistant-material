@@ -25,6 +25,8 @@ observer images are unchanged upstream images.
 | `frontend/src/data/update.ts` | Identifies the three built-in system update kinds from their stable titles. |
 | `frontend/src/data/build-notes.ts` | Uses platform-specific version component counts and falls back to the updates index when a project build is not present. |
 | `frontend/src/panels/config/core/ha-config-section-updates.ts` | Routes offered and completed system update links through the project build-notes helper. |
+| `frontend/src/dialogs/more-info/controls/more-info-fan.ts` | Keeps the current stable accessible label without the duplicate Material binding. |
+| `frontend/src/panels/config/backup/dialogs/dialog-backup-onboarding.ts` | Preserves mode-aware copy wording and the upstream wrapping row without a duplicate label binding. |
 | `frontend/test/data/build-notes.test.ts` | Updates the expected fallback for system versions without a project build. |
 
 ## Material Design 3 interface
