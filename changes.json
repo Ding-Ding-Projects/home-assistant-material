@@ -1,165 +1,17 @@
 {
  "format": 1,
- "generated": "2026-12-01T17:03:42Z",
+ "generated": "2026-12-04T21:23:31Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 591,
+ "newest_build": 594,
  "releases": [
   {
-   "build": 591,
-   "core": "2026.11.3.591",
-   "supervisor": "2026.11.1.591",
-   "os": "18.5.591",
+   "build": 594,
+   "core": "2026.12.0.594",
+   "supervisor": "2026.12.0.594",
+   "os": "18.5.594",
    "tag": null,
-   "source": "d39e2ea31",
-   "date": "2026-12-01T08:27:12-05:00",
-   "previous_build": 587,
-   "changes": [
-    {
-     "sha": "d39e2ea31",
-     "date": "2026-12-01T08:27:12-05:00",
-     "title": "Record the tabbed card editor as seen in build 2026.11.3.587",
-     "areas": [
-      "docs"
-     ],
-     "detail": "The full editor was driven in the published build against the real tabbed card v0.3.3 on a throwaway instance: every option saved, read back and shown by the card. The roadmap row is ticked, the section-count change gets its own row until a build carries it, and the handoff drops the two items that are now done.",
-     "detail_yue": "真卡、真 build 587、真係逐個掣撳過，存完讀返出嚟張卡照做，先剔路線圖。 計數嗰個修正未入 build，另開一行寫明，唔偷步。"
-    },
-    {
-     "sha": "7c1d5fdec",
-     "date": "2026-12-01T08:06:47-05:00",
-     "title": "Count only real choices in folded form sections",
-     "areas": [
-      "docs",
-      "interface"
-     ],
-     "detail": "A folded section shows how many of its options are set, but it counted a value that only repeats the field's default as set, so the tabbed card's \"This tab's look\" read 4/4 while every dropdown still followed all tabs. A value equal to the field's declared default no longer counts, and the per-tab dropdowns declare \"Same as all tabs\" as their default. A test covers it and fails without the change.",
-     "detail_yue": "以前四個下拉選單全部「跟所有分頁」，佢都話 4/4 揀晒，好似食晒自助餐 其實一碟都未拎。而家同預設值一樣嘅唔再計數，加咗測試，冇改嘅時候 測試會紅。"
-    },
-    {
-     "sha": "94c91c338",
-     "date": "2026-12-01T08:06:47-05:00",
-     "title": "Draw the tabbed card editor on design canvas 52",
-     "areas": [
-      "design"
-     ],
-     "detail": "Five interactive boards for the tabbed card editor that already ships in source: the wide dialog with a live preview, the phone sheet with the per-tab dropdowns, the card on a dashboard, adding a tab, and the card file not loaded. Each board has accent, motion and dark Tweaks, a note beside it, and motion that the motion Tweak or reduced motion stops. Rendered frames are in frames/; the first render caught squeezed and clipped sections and dropped font rules, all fixed before this commit.",
-     "detail_yue": "個 editor 先起好屋後畫圖則，次序係倒轉咗，但而家補返齊：五塊板，闊屏、 手機、儀表板上嘅成品、加分頁同張卡未載入，個個都識郁、有 Tweak 同 貼紙。第一次出圖見到啲格仔俾人壓扁、字型被瀏覽器丟咗，修好先入。"
-    }
-   ]
-  },
-  {
-   "build": 587,
-   "core": "2026.11.3.587",
-   "supervisor": "2026.11.1.587",
-   "os": "18.5.587",
-   "tag": "v2026.11.3.587",
-   "source": "8fa5860e9",
-   "date": "2026-12-01T02:12:07-05:00",
-   "previous_build": 579,
-   "changes": [
-    {
-     "sha": "8fa5860e9",
-     "date": "2026-12-01T02:12:07-05:00",
-     "title": "Point the handoff at the latest release dispatch, not a run number",
-     "areas": [
-      "docs"
-     ],
-     "detail": "Each new push replaces the waiting release run, so the run number written a minute earlier was already cancelled. The handoff now says which run to look for instead of naming one.",
-     "detail_yue": "頭先寫低嘅出版編號，一 push 就俾新嗰個頂咗，即刻變咗張過期戲飛。 而家改成講明要搵邊一個，唔再寫死號碼。"
-    },
-    {
-     "sha": "ab2434e5c",
-     "date": "2026-12-01T02:11:34-05:00",
-     "title": "Update the continuation handoff for 1 December",
-     "areas": [
-      "docs"
-     ],
-     "detail": "Records the automation switch, the tabbed card editor and its blank-pane fix, the queued release run, the eleven 29 November branches now kept on the remote, and the design board that still has to be drawn.",
-     "detail_yue": "今日嘅交更紙：自動化開關、tabbed card 全套 editor、仲排緊隊嘅出版， 同埋十一條本來淨係喺一部機嘅分支，而家都放咗上去保住。設計板未畫， 寫明咗，唔准扮完成。"
-    },
-    {
-     "sha": "72cd0478f",
-     "date": "2026-12-01T02:06:03-05:00",
-     "title": "Give the tabbed card a full visual editor",
-     "areas": [
-      "docs",
-      "interface"
-     ],
-     "detail": "The tabbed card editor now covers everything the card documents instead of just a label, an icon and the first tab. The whole card gets the tab shown first (picked by name), an icon and four switches for all tabs, and colors and sizes through the card's CSS custom properties, plus any other style. Each tab gets its label and icon, its own look where every switch can follow all tabs or be on or off, its own colors and sizes, and move, duplicate, copy, cut and delete. The tab chips show each tab's icon and name instead of 1, 2, 3, and a new tab is picked from the card picker. Empty fields stay out of the saved YAML and unknown keys are kept, so hand-written configs survive a round trip.\n\nTried against the real tabbed card v0.3.3 from local source: every field saved, read back, and the real card showed it.",
-     "detail_yue": "以前個 editor 得個名、個圖示同第一頁，好似間餐廳得張餐牌得三樣嘢。 而家成張卡同每個分頁嘅嘢全部有得揀：圖示企喺名上面、窄身分頁、 淡入淡出嘅指示線、顏色、高度、字大細，仲有其他樣式任你加。分頁 可以搬、複製、剪同刪，分頁晶片仲會顯示圖示同名，唔再係 1、2、3 咁冇性格。用真嘅 tabbed card v0.3.3 試過，存完讀返出嚟，張卡乖乖照做。"
-    },
-    {
-     "sha": "3f8da96e7",
-     "date": "2026-12-01T01:35:40-05:00",
-     "title": "Use the built-in tabbed card editor even when the card ships one",
-     "areas": [
-      "interface"
-     ],
-     "detail": "The community tabbed card (v0.3.3) does define getConfigElement, but the editor it returns paints an empty Config pane in this frontend. The earlier fix only stepped in when the card had no editor at all, so with the real card installed nothing changed and the pane stayed blank. The tabbed card type is now matched before the card class is asked, so the built-in editor always wins, and it no longer waits on the card's lookup.",
-     "detail_yue": "社區嗰張 tabbed card 自己帶住個 editor，但喺呢度一開就係一片空白， 好似間屋得個門牌冇人住。上次修嘅只係「冇 editor 先幫手」，真卡一裝 就照舊吉嘅。而家一見 tabbed card 就直接用我哋自己個 editor，唔使等 佢慢慢搵，空白嘢收工。"
-    }
-   ]
-  },
-  {
-   "build": 579,
-   "core": "2026.11.3.579",
-   "supervisor": "2026.11.1.579",
-   "os": "18.5.579",
-   "tag": "v2026.11.3.579",
-   "source": "ed3a41561",
-   "date": "2026-11-30T20:59:13-05:00",
-   "previous_build": 576,
-   "changes": [
-    {
-     "sha": "ed3a41561",
-     "date": "2026-11-30T20:59:13-05:00",
-     "title": "Add the on/off switch to automation rows on phones",
-     "areas": [
-      "interface"
-     ],
-     "detail": "On narrow screens the State column became plain \"Disabled\" text, so turning an automation on or off meant opening the row menu. Phone rows now carry the same switch as the wide table, beside the row menu, with an accessible name and disabled while the automation is unavailable.",
-     "detail_yue": "手機睇自動化，開關一早變咗一行「已停用」字，想開想熄要撳入選單， 行多兩步。而家手機每行都有返個開關，就喺選單隔籬，一撳就搞掂； 自動化唔可用嗰陣個開關會灰咗，唔會亂撳。"
-    },
-    {
-     "sha": "e1dfe5c80",
-     "date": "2026-11-30T20:57:00-05:00",
-     "title": "Add a visual editor for the tabbed dashboard card",
-     "areas": [
-      "interface"
-     ],
-     "detail": "The community tabbed card ships no visual editor, so every edit meant hand-written YAML. The card editor now offers a built-in visual editor for custom:tabbed-card: add, pick, move, copy, cut and delete tab cards with the full nested card editor, set each tab's label and icon, and choose which tab shows first. Unknown keys on the card and its tabs are kept as they were.",
-     "detail_yue": "分頁卡以前一個圖形編輯器都冇，改少少都要手打 YAML，好似返咗石器時代。 而家卡片編輯器自帶分頁卡編輯器：加卡、揀卡、搬位、複製、剪、刪， 每個分頁嘅名同圖示都可以改，仲揀到邊個分頁行先。唔識嘅設定原封不動， 一粒字都唔郁。"
-    },
-    {
-     "sha": "93c90922f",
-     "date": "2026-11-30T03:57:00-05:00",
-     "title": "Record the verified build 576 release [skip ci]",
-     "areas": [
-      "docs"
-     ],
-     "detail": "Release v2026.11.3.576 is a normal release targeting 3920174d1 and carries 29 assets. Every job of run 576 succeeded, the stable feed offers Core 2026.11.3.576 and Supervisor 2026.11.1.576, and the container image pulls anonymously. Nothing has been run on a device.",
-     "detail_yue": "記低驗證咗嘅 build 576：正常 release、29 個附件、feed 已經指去新版本、 鏡像匿名可拉。未喺裝置上面行過。"
-    },
-    {
-     "sha": "7e67e8c01",
-     "date": "2026-11-30T00:16:45-05:00",
-     "title": "Record the refreshed issue sweep and release run 576 [skip ci]",
-     "areas": [
-      "docs"
-     ],
-     "detail": "The issue sweep branch now sits on main at 442a7cf47, and release run 576 (tag v2026.11.3.576) is the first build of the moved tree. Both records say plainly that the sweep is still unfinished and the release is not verified.",
-     "detail_yue": "記低更新咗嘅 issue sweep 同 release run 576。分支而家喺 442a7cf47，release run 576 係搬遷後嘅第一個 build；兩份記錄都寫明 sweep 未完成、release 未驗證。"
-    }
-   ]
-  },
-  {
-   "build": 576,
-   "core": "2026.11.3.576",
-   "supervisor": "2026.11.1.576",
-   "os": "18.5.576",
-   "tag": "v2026.11.3.576",
-   "source": "3920174d1",
-   "date": "2026-11-30T00:14:58-05:00",
+   "source": "c0d1913cc",
+   "date": "2026-12-04T15:59:05-05:00",
    "previous_build": null,
    "changes": []
   }
