@@ -1,5 +1,51 @@
 # Handoff
 
+## Update notes routing and stable source work, 4 December 2026
+
+The `main` branch contains the update-note routing and current stable-source changes at
+`47590fb3ff1cd540311e5eafac11dc42fe74a880`, `9fcd95e0ec9202606d54730cdb3f772c71c2c2a8`,
+`c0d1913cc29205763e7d5f56fd0854f0b58a27eb` and
+`1587f2c48ee1da410bd3d446229121becfaf19db`. Core, Supervisor and operating-system update links
+use the project updates log, with recognized build pages and an index fallback. Completed system
+records use the stable entity ID and saved target version. Other update records keep their own URL.
+The frontend and backend version parsers now share ASCII whitespace, numeric-component,
+suffix-length and safe-integer checks. The `1587f2c` update also gives each Pages workflow attempt a
+unique package name and waits for exactly one matching upload.
+
+Pages run [47426218643](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47426218643)
+completed successfully from `1587f2c48ee1da410bd3d446229121becfaf19db`. The public outputs are
+[GitHub Pages](https://ding-ding-projects.github.io/home-assistant-material/) and
+[Cloudflare Pages](https://b022dfe5.home-assistant-material.pages.dev). The update notes log is at
+https://ding-ding-projects.github.io/home-assistant-material-updates/. Its index previously returned
+HTTP 200; a complete browser check of the update-note links remains open. The latest browser audit
+of the project home page found one 404 for
+https://ding-ding-projects.github.io/favicon.ico. The page rendered without JavaScript exceptions
+or horizontal body overflow. An explicit project icon reference and a fresh browser check remain
+unfinished.
+
+Release run [47424084265](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47424084265)
+targets `c0d1913cc29205763e7d5f56fd0854f0b58a27eb`. Its latest readback showed four operating-system
+image jobs in progress and no failed jobs. No normal release has been read back for this candidate,
+and no installed product or device has been updated. Product-runtime checks for the new update-note
+routes remain open. No local tests were run for this task.
+
+The checked-in design previews still have no owner-provided live project URLs, so the required
+Canvas page remains unfinished. Task issue [#21](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/21)
+and the rolling progress Discussion [#22](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/22)
+carry the current handoff.
+
+Next steps:
+
+1. Let release run 47424084265 finish. Read back its normal release, immutable tag, source, assets
+   and downloadability before claiming delivery.
+2. Verify the Core, Supervisor and operating-system update links in the built product, including
+   offered, completed, legacy and fallback records.
+3. Add the project icon reference, redeploy the documentation output, and verify the favicon request
+   and update notes page in the complete browser check.
+4. Obtain the live design project URLs, create the complete Canvas page, and verify every board link.
+5. Apply the accepted release only to the matching existing installation through its supported safe
+   update route, then read back its version and health state.
+
 ## Upstream move, 30 November 2026
 
 The vendored sources moved: `core/` from `2026.11.2` to `2026.11.3`, `frontend/` from
@@ -21,7 +67,7 @@ plugin registration helper is taken, this project's `cloud_host` API and the rem
 `UPSTREAM.md`, `versions.json` and `docs/material-changes.md` record the move. The core
 and supervisor patches were applied with no rejected hunks. Python syntax was not compiled
 locally because this checkout has Python 3.13 and the sources use 3.14 syntax. The frontend
-type check, tests and the product build were not run before the dew; release run
+type check, tests and the product build were not run before the push; release run
 [46358328870](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/46358328870)
 (run 576) was the first build of this tree.
 

@@ -1,9 +1,32 @@
 # Continuation handoff
 
-Updated 1 December 2026. Build `2026.11.3.579` was published as a normal release and moved the
-stable feed. Since then `main` gained the tabbed card visual editor (`3f8da96e7`, `72cd0478f`);
-its release run was dispatched and was still queued at handoff. Previous pass: 30 November 2026.
-Longer record: [HANDOFF.md](HANDOFF.md). The authoritative state is [ROADMAP.md](ROADMAP.md).
+Updated 4 December 2026. The requested update-note routing and stable-source work are on `main`
+through product-source commits `47590fb3ff1cd540311e5eafac11dc42fe74a880`,
+`9fcd95e0ec9202606d54730cdb3f772c71c2c2a8` and `c0d1913cc29205763e7d5f56fd0854f0b58a27eb`.
+The Pages workflow retry fix is in `1587f2c48ee1da410bd3d446229121becfaf19db`.
+Core, Supervisor and operating-system update links use the project updates log, with a build-specific
+page where the target is valid and the index as fallback. Completed system records use stable entity
+IDs and saved target versions. The backend and frontend parsers use matching validation rules.
+
+Pages run [47426218643](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47426218643)
+completed successfully and deployed the generated documentation output to
+[GitHub Pages](https://ding-ding-projects.github.io/home-assistant-material/) and
+[Cloudflare Pages](https://b022dfe5.home-assistant-material.pages.dev). The updates log is at
+https://ding-ding-projects.github.io/home-assistant-material-updates/. The latest product Release run
+[47424084265](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47424084265)
+was still building operating-system images at the last readback. No release or installed update has
+been verified for this candidate.
+
+The project home page loaded in the live browser audit, but its default favicon request returned 404.
+The icon fix and a complete browser audit of the homepage, Cloudflare copy and update-note routes are
+unfinished. No local tests were run for this task. The checked-in design previews still need owner
+URLs before the Canvas page can be completed. The existing public image gallery remains linked from
+the source README; this task captured no new images.
+
+Continue from issue [#21](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/21),
+the rolling Discussion [#22](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/22),
+[HANDOFF.md](HANDOFF.md) and [ROADMAP.md](ROADMAP.md). Previous detailed continuation notes begin
+below; the newest state above controls.
 
 ## Work of 1 December 2026
 

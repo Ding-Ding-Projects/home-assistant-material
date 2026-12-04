@@ -28,11 +28,19 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       index when the target or version is missing or malformed. Completed records no
       longer inherit the next offer's URL. Product runtime verification remains open. Current source
       changes remove duplicate template labels, reject inherited identity keys, and keep backend and
-      frontend version parsing aligned; Pages and Release verification remains open.
+      frontend version parsing aligned. The latest product Release run
+      [47424084265](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47424084265)
+      was still building operating-system images at the last readback. The update-note links have not
+      yet been exercised in an installed product.
 - [~] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
-      workflow. The source now uses an attempt-specific artifact name and a bounded metadata wait.
-      Earlier deployments stopped during minification or artifact lookup; the fresh deployment and
-      its live URL remain unverified.
+      workflow. The attempt-specific artifact name and bounded metadata wait are on `main`. Pages run
+      [47426218643](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47426218643)
+      completed successfully from `1587f2c48ee1da410bd3d446229121becfaf19db` and deployed to both
+      [GitHub Pages](https://ding-ding-projects.github.io/home-assistant-material/) and
+      [Cloudflare Pages](https://b022dfe5.home-assistant-material.pages.dev). A live browser audit
+      loaded the home page but found a 404 for
+      [the default favicon request](https://ding-ding-projects.github.io/favicon.ico); a complete
+      browser audit and a fix remain open.
 - [ ] Add a `Canvas` page that shows every checked-in board with a working link to its live design
       project. The existing gallery renders local previews, but the current source contains no live
       project URLs; owner-provided URLs are pending.
