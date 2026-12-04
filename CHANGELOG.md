@@ -17,8 +17,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Updated: legacy completed records recover system identity from stable entity IDs, and use the
   updates index when the saved target version is missing.
 - Hardened: backend and frontend Notes URL builders trim the same ASCII whitespace, validate every
-  component, and bound suffixes to 64 characters and JavaScript's safe integer range. Built-in role
-  role lookup uses own-property checks for its known system identifiers and titles.
+  component, and bound suffixes to 64 characters and JavaScript's safe integer range. Role lookup
+  uses own-property checks for its known system identifiers and titles.
+- Updated: Pages publication uses an attempt-specific artifact name and waits for its metadata before
+  deployment; the new deployment remains under verification.
 - Source update: Home Assistant Core 2026.12.0, Frontend 20261125.5 and Supervisor 2026.12.0.
   The upstream version catalogue was refreshed. Home Assistant OS remains on 18.5 with
   Buildroot advanced on its maintained 2025.02.x-haos branch.

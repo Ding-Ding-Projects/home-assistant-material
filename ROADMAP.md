@@ -30,9 +30,9 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       changes remove duplicate template labels, reject inherited identity keys, and keep backend and
       frontend version parsing aligned; Pages and Release verification remains open.
 - [~] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
-      workflow. The source is updated. The first deployment stopped during demo minification, and
-      its retry stopped because two pages artifacts shared one run. A fresh run is needed; the
-      production deployment and its live URL remain unverified.
+      workflow. The source now uses an attempt-specific artifact name and a bounded metadata wait.
+      Earlier deployments stopped during minification or artifact lookup; the fresh deployment and
+      its live URL remain unverified.
 - [ ] Add a `Canvas` page that shows every checked-in board with a working link to its live design
       project. The existing gallery renders local previews, but the current source contains no live
       project URLs; owner-provided URLs are pending.
