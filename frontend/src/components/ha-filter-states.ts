@@ -1,32 +1,50 @@
+import type { ContextType } from "@lit/context";
 import { mdiFilterVariantRemove } from "@mdi/js";
 import type { CSSResultGroup } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property } from "lit/decorators";
+import { customElement, property, state } from "lit/decorators";
 import { ifDefined } from "lit/directives/if-defined";
 import { createRef, ref } from "lit/directives/ref";
 import {
   FilterPanelController,
   filterPanelStyles,
 } from "../common/controllers/filter-panel-controller";
+import { arrayWith, arrayWithout } from "../common/array/array-with";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent,
+} from "../common/dom/fire_event";
 import { fireEvent } from "../common/dom/fire_event";
-import { haStyleScrollbar } from "../resources/styles";
+import { consume } from "../common/decorators/consume";
+import { internationalizationContext } from "../data/context";
 import "./ha-expansion-panel";
 import "./ha-icon";
 import "./ha-icon-button";
+import "./ha-svg-icon";
 import "./item/ha-list-item-option";
 import "./list/ha-list-selectable";
+import type { HaListSelectable } from "./list/ha-list-selectable";
+
+export interface FilterStateOption {
+  value: any;
+  label?: string;
+  /** An icon name, like `mdi:eye` */
+  icon?: string;
+  /** An icon path, like `mdiEye` */
+  iconPath?: string;
+}
 
 @customElement("ha-filter-states")
 export class HaFilterStates extends LitElement {
+  @state()
+  @consume({ context: internationalizationContext, subscribe: true })
+  protected _i18n!: ContextType<typeof internationalizationContext>;
+
   @property() public label?: string;
 
   @property({ attribute: false }) public value?: string[];
 
-  @property({ attribute: false }) public states?: {
-    value: any;
-    label?: string;
-    icon?: string;
-  }[];
+  @property({ attribute: false }) public states?: FilterStateOption[];
 
   @property({ type: Boolean }) public narrow = false;
 
@@ -53,6 +71,9 @@ export class HaFilterStates extends LitElement {
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._i18n.localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -66,10 +87,9 @@ export class HaFilterStates extends LitElement {
                 <ha-list-selectable
                   multi
                   controlled
-                  class="ha-scrollbar"
                   aria-label=${ifDefined(this.label)}
-                  @ha-list-item-selected=${this._stateToggled}
-                  @ha-list-item-deselected=${this._stateToggled}
+                  @ha-list-item-selected=${this._handleItemToggled}
+                  @ha-list-item-deselected=${this._handleItemToggled}
                 >
                   ${this.states.map(
                     (item) =>
@@ -80,12 +100,17 @@ export class HaFilterStates extends LitElement {
                         .selected=${this.value?.includes(item.value) ?? false}
                       >
                         ${
-                          item.icon
-                            ? html`<ha-icon
+                          item.iconPath
+                            ? html`<ha-svg-icon
                                 slot="start"
-                                .icon=${item.icon}
-                              ></ha-icon>`
-                            : nothing
+                                .path=${item.iconPath}
+                              ></ha-svg-icon>`
+                            : item.icon
+                              ? html`<ha-icon
+                                  slot="start"
+                                  .icon=${item.icon}
+                                ></ha-icon>`
+                              : nothing
                         }
                         <span slot="headline">${item.label}</span>
                       </ha-list-item-option>`
@@ -102,16 +127,19 @@ export class HaFilterStates extends LitElement {
     this.expanded = ev.detail.expanded;
   }
 
-  private _stateToggled(ev: CustomEvent<number>) {
+  private _handleItemToggled(
+    ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
+  ) {
     const item = this.states?.[ev.detail];
     if (!item) {
       return;
     }
-    const value = new Set<string>(this.value || []);
-    if (!value.delete(item.value)) {
-      value.add(item.value);
-    }
-    this.value = [...value];
+    const itemValue = item.value;
+
+    this.value =
+      ev.type === "ha-list-item-selected"
+        ? arrayWith(this.value, itemValue)
+        : arrayWithout(this.value, itemValue);
 
     fireEvent(this, "data-table-filter-changed", {
       value: this.value,
@@ -130,7 +158,6 @@ export class HaFilterStates extends LitElement {
 
   static get styles(): CSSResultGroup {
     return [
-      haStyleScrollbar,
       filterPanelStyles,
       css`
         ha-list-selectable {

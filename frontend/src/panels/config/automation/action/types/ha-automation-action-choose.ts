@@ -126,6 +126,7 @@ export class HaChooseAction extends LitElement implements ActionElement {
     return html`
       ${this._renderToolbar()}
       <ha-automation-option
+        path-key="choose"
         .options=${options}
         .unreachable=${this._unreachable(options)}
         .disabled=${this.disabled}

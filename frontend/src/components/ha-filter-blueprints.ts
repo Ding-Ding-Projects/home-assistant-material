@@ -2,7 +2,7 @@ import type { ContextType } from "@lit/context";
 import { mdiFilterVariantRemove } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, query, state } from "lit/decorators";
+import { customElement, property, state } from "lit/decorators";
 import { createRef, ref } from "lit/directives/ref";
 import memoizeOne from "memoize-one";
 import { normalizeSearchText, searchMatcher } from "../common/regex/filter";
@@ -13,6 +13,11 @@ import {
 import { consume } from "../common/decorators/consume";
 import { consumeLocalize } from "../common/decorators/consume-context-entry";
 import type { LocalizeFunc } from "../common/translations/localize";
+import { arrayWith, arrayWithout } from "../common/array/array-with";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent,
+} from "../common/dom/fire_event";
 import { fireEvent } from "../common/dom/fire_event";
 import { deepEqual } from "../common/util/deep-equal";
 import type { Blueprint, Blueprints } from "../data/blueprint";
@@ -20,7 +25,6 @@ import { fetchBlueprints } from "../data/blueprint";
 import { apiContext } from "../data/context";
 import type { RelatedResult } from "../data/search";
 import { findRelated } from "../data/search";
-import { haStyleScrollbar } from "../resources/styles";
 import "./ha-expansion-panel";
 import "./ha-filter-empty";
 import "./ha-filter-hidden-count";
@@ -53,13 +57,20 @@ export class HaFilterBlueprints extends LitElement {
 
   @state() private _filter?: string;
 
-  @query("ha-list-selectable") private _list?: HaListSelectable;
-
   private _content = createRef<HTMLElement>();
 
   private _panel = new FilterPanelController(this, this._content);
 
   private _relatedRequestId = 0;
+
+  public connectedCallback() {
+    super.connectedCallback();
+    // The config pages are cached, so an item may have been edited while this
+    // filter was not on screen
+    if (this.hasUpdated && this.value?.length) {
+      this._findRelated();
+    }
+  }
 
   public willUpdate(properties: PropertyValues<this>) {
     super.willUpdate(properties);
@@ -86,6 +97,9 @@ export class HaFilterBlueprints extends LitElement {
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -142,8 +156,8 @@ export class HaFilterBlueprints extends LitElement {
         multi
         controlled
         aria-label=${this._localize("ui.panel.config.blueprint.caption")}
-        @ha-list-item-selected=${this._blueprintToggled}
-        @ha-list-item-deselected=${this._blueprintToggled}
+        @ha-list-item-selected=${this._handleItemToggled}
+        @ha-list-item-deselected=${this._handleItemToggled}
       >
         ${shown.map(
           ([id, blueprint]) =>
@@ -186,33 +200,24 @@ export class HaFilterBlueprints extends LitElement {
     this.expanded = ev.detail.expanded;
   }
 
-  private _blueprintToggled(ev: CustomEvent<number>) {
-    const option = this._list?.items[ev.detail] as HaListItemOption | undefined;
-    const blueprintId = option?.value;
+  private _clearSearch() {
+    this._filter = undefined;
+  }
+
+  private _handleItemToggled(
+    ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
+  ) {
+    const blueprintId = (
+      ev.currentTarget.items[ev.detail] as HaListItemOption | undefined
+    )?.value;
     if (!blueprintId) {
       return;
     }
 
-    // Blueprints chosen earlier that the search hides stay chosen.
-    const value = new Set(this.value || []);
-    if (!value.delete(blueprintId)) {
-      value.add(blueprintId);
-    }
-
-    if (!value.size) {
-      fireEvent(this, "data-table-filter-changed", {
-        value: [],
-        items: undefined,
-      });
-      this.value = [];
-      return;
-    }
-
-    this.value = [...value];
-  }
-
-  private _clearSearch() {
-    this._filter = undefined;
+    this.value =
+      ev.type === "ha-list-item-selected"
+        ? arrayWith(this.value, blueprintId)
+        : arrayWithout(this.value, blueprintId);
   }
 
   private async _findRelated() {
@@ -267,7 +272,6 @@ export class HaFilterBlueprints extends LitElement {
 
   static get styles(): CSSResultGroup {
     return [
-      haStyleScrollbar,
       filterPanelStyles,
       css`
         ha-list-selectable {

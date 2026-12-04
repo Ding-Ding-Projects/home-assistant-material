@@ -375,6 +375,9 @@ export class HaManualScriptEditor extends ManualEditorMixin<ScriptConfig>(
           @value-changed=${this._sequenceChanged}
         ></ha-automation-continue-on-error-all>
         <ha-automation-action
+          role="region"
+          path-key="sequence"
+          aria-labelledby="sequence-heading"
           .actions=${this.config.sequence || []}
           .highlightedActions=${this.pastedConfig?.sequence}
           @value-changed=${this._sequenceChanged}

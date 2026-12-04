@@ -22,6 +22,7 @@ import { UNAVAILABLE } from "../../data/entity/entity";
 import { DOMAIN_ATTRIBUTES_UNITS } from "../../data/entity/entity_attributes";
 import type { FanEntity, FanSpeed } from "../../data/fan";
 import {
+  computeDefaultFanSpeedStyle,
   computeFanSpeedIcon,
   computeFanSpeeds,
   fanPercentageToSpeed,
@@ -119,7 +120,10 @@ export class HaStateControlFanSpeed extends LitElement {
       : stateColor;
     const background = this.board ? "var(--secondary-text-color)" : stateColor;
 
-    const speeds = computeFanSpeeds(this.stateObj);
+    const speeds =
+      computeDefaultFanSpeedStyle(this.stateObj) === "buttons"
+        ? computeFanSpeeds(this.stateObj)
+        : undefined;
 
     if (speeds) {
       const options = speeds.map<ControlSelectOption>((speed) =>

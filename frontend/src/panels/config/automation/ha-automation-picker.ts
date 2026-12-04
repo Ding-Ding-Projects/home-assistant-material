@@ -73,7 +73,6 @@ import {
   entityRowDetailsRenderer,
 } from "../../../components/entity/entity-row-details";
 import "../../../components/ha-button";
-import "../../../components/ha-checkbox";
 import "../../../components/ha-dropdown";
 import type {
   HaDropdown,
@@ -502,6 +501,7 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
                 : nothing
               : html`
                   <ha-switch
+                    .accessibleLabel=${automation.name}
                     @click=${stopPropagation}
                     @change=${this._handleSwitchToggle}
                     .automation=${automation}
@@ -1163,6 +1163,18 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
                   </ha-button>
                   ${this._renderAreaItems()}
                 </ha-dropdown>
+                <ha-button
+                  slot="actions"
+                  size="s"
+                  appearance="outlined"
+                  variant="danger"
+                  @click=${this._deleteSelected}
+                >
+                  <ha-svg-icon slot="start" .path=${mdiDelete}></ha-svg-icon>
+                  ${this.hass.localize(
+                    "ui.panel.config.automation.picker.bulk_actions.delete_selected.button"
+                  )}
+                </ha-button>
               </ha-bulk-bar>
             </div>`
           : nothing
@@ -1709,7 +1721,7 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           categories: { automation: category },
         })
       );
@@ -1748,7 +1760,7 @@ ${rejected
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           labels:
             action === "add"
               ? this.hass.entities[entityId].labels.concat(label)
@@ -1793,7 +1805,7 @@ ${rejected
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           area_id: area,
         })
       );
@@ -1926,12 +1938,10 @@ ${rejected
           .slot=${slot}
           .value=${`label_${label.label_id}`}
           .action=${selected ? "remove" : "add"}
+          type="checkbox"
+          .checked=${selected}
+          .indeterminate=${partial}
         >
-          <ha-checkbox
-            slot="icon"
-            .checked=${selected}
-            .indeterminate=${partial}
-          ></ha-checkbox>
           <ha-label .color=${label.color} .description=${label.description}>
             ${
               label.icon
@@ -1978,6 +1988,50 @@ ${rejected
     key: string,
     values?: Record<string, string | number>
   ): string => this._modeLocalize(key as any, values);
+
+  private _deleteSelected = () => {
+    // Only rows with an entity registry entry are selectable, so every selected
+    // automation has an ID. The backend still refuses the ones that aren't
+    // stored in automations.yaml, those end up in the failure alert.
+    const automations = this.automations.filter((automation) =>
+      this._selected.includes(automation.entity_id)
+    );
+    let failedCount = 0;
+
+    showConfirmationDialog(this, {
+      title: this.hass.localize(
+        "ui.panel.config.automation.picker.bulk_actions.delete_selected.confirm_title"
+      ),
+      text: this.hass.localize(
+        "ui.panel.config.automation.picker.bulk_actions.delete_selected.confirm_text",
+        { count: automations.length }
+      ),
+      confirmText: this.hass.localize("ui.common.delete"),
+      dismissText: this.hass.localize("ui.common.cancel"),
+      destructive: true,
+      action: async () => {
+        const results = await Promise.allSettled(
+          automations.map((automation) =>
+            deleteAutomation(this.hass, automation.attributes.id!)
+          )
+        );
+        failedCount = rejectedItems(results).length;
+        this._dataTable?.clearSelection();
+      },
+    }).then((confirmed) => {
+      if (confirmed && failedCount) {
+        showAlertDialog(this, {
+          title: this.hass.localize(
+            "ui.panel.config.automation.picker.bulk_actions.delete_selected.failed_title"
+          ),
+          text: this.hass.localize(
+            "ui.panel.config.automation.picker.bulk_actions.delete_selected.failed",
+            { count: failedCount }
+          ),
+        });
+      }
+    });
+  };
 
   private _filteredRowsChanged = () => {
     if (this._selected.length) {

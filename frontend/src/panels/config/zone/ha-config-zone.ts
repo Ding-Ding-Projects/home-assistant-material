@@ -7,7 +7,7 @@ import { styleMap } from "lit/directives/style-map";
 import memoizeOne from "memoize-one";
 import { computeStateDomain } from "../../../common/entity/compute_state_domain";
 import { addDistanceToCoord } from "../../../common/location/add_distance_to_coord";
-import { shouldHandleRequestSelectedEvent } from "../../../common/mwc/handle-request-selected-event";
+import type { HASSDomCurrentTargetEvent } from "../../../common/dom/fire_event";
 import { navigate } from "../../../common/navigate";
 import { stringCompare } from "../../../common/string/compare";
 import { slugify } from "../../../common/string/slugify";
@@ -15,8 +15,8 @@ import "../../../components/ha-button";
 import "../../../components/ha-card";
 import "../../../components/ha-form/ha-form";
 import "../../../components/ha-icon-button";
-import "../../../components/ha-list";
-import "../../../components/ha-list-item";
+import "../../../components/item/ha-list-item-button";
+import "../../../components/list/ha-list-base";
 import "../../../components/entity/ha-entity-quick-row-actions";
 import "../../../components/ha-svg-icon";
 import "../../../components/ha-tooltip";
@@ -176,15 +176,12 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
   private _renderStorageItem(entry: Zone) {
     const hass = this.hass;
     return html`
-      <ha-list-item
+      <ha-list-item-button
         .entry=${entry}
         .id=${this.narrow ? entry.id : ""}
-        graphic="avatar"
-        twoline
-        .hasMeta=${!this.narrow}
         ?activated=${this._selectedId === entry.id}
-        @request-selected=${this._itemClicked}
-        .value=${entry.id}
+        @click=${this._itemClicked}
+        data-value=${entry.id}
       >
         ${this._renderZoneGraphic(
           this._zoneEntityIds[entry.id] ?? `zone.${entry.id}`,
@@ -192,8 +189,8 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
           entry.icon,
           entry.name
         )}
-        <span>${entry.name}</span>
-        <span slot="secondary">
+        <span slot="headline">${entry.name}</span>
+        <span slot="supporting-text">
           ${this._zoneSubtitle(
             this._zoneEntityIds[entry.id] ?? `zone.${entry.id}`,
             entry.radius,
@@ -203,7 +200,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
         ${
           !this.narrow
             ? html`
-                <div slot="meta">
+                <div slot="end">
                   <ha-icon-button
                     .id=${entry.id}
                     .entry=${entry}
@@ -217,7 +214,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
               `
             : ""
         }
-      </ha-list-item>
+      </ha-list-item-button>
       ${this._renderZoneDetails(
         this._zoneEntityIds[entry.id] ?? `zone.${entry.id}`
       )}
@@ -239,14 +236,11 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
     const hass = this.hass;
     const name = hass.formatEntityName(stateObject) || stateObject.entity_id;
     return html`
-      <ha-list-item
-        graphic="avatar"
-        twoline
+      <ha-list-item-button
         ?activated=${this._selectedId === stateObject.entity_id}
         .id=${this.narrow ? stateObject.entity_id : ""}
-        .hasMeta=${!this.narrow || stateObject.entity_id !== "zone.home"}
-        .value=${stateObject.entity_id}
-        @request-selected=${this._stateItemClicked}
+        data-value=${stateObject.entity_id}
+        @click=${this._stateItemClicked}
         .noEdit=${stateObject.entity_id !== "zone.home" || !this._canEditCore}
       >
         ${this._renderZoneGraphic(
@@ -255,8 +249,8 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
           stateObject.attributes.icon,
           name
         )}
-        <span>${name}</span>
-        <span slot="secondary">
+        <span slot="headline">${name}</span>
+        <span slot="supporting-text">
           ${this._zoneSubtitle(
             stateObject.entity_id,
             stateObject.attributes.radius,
@@ -283,7 +277,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
                     name: hass.config.location_name,
                   })}
                   @click=${this._editHomeZone}
-                  slot="meta"
+                  slot="end"
                 ></ha-icon-button>
                 <ha-tooltip
                   .for="zone-${slugify(stateObject.entity_id)}"
@@ -294,7 +288,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
                   ${hass.localize("ui.panel.config.zone.configured_in_yaml")}
                 </ha-tooltip>`
         }
-      </ha-list-item>
+      </ha-list-item-button>
       ${this._renderZoneDetails(stateObject.entity_id)}
     `;
   }
@@ -337,7 +331,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
     );
     return html`
       <div
-        slot="graphic"
+        slot="start"
         class="zone-avatar"
         style=${styleMap({
           background: color,
@@ -451,13 +445,13 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
             ></ha-input-search>`
           : nothing
       }
-      <ha-list>
+      <ha-list-base>
         ${shown.map((item) =>
           "entry" in item
             ? this._renderStorageItem(item.entry)
             : this._renderStateItem(item.stateObject)
         )}
-      </ha-list>
+      </ha-list-base>
       ${
         hidden
           ? html`<p class="hidden-count" role="status">
@@ -1093,25 +1087,17 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
     }
   }
 
-  private _itemClicked(ev: CustomEvent) {
-    if (!shouldHandleRequestSelectedEvent(ev)) {
-      return;
-    }
-
+  private _itemClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
     if (this.narrow) {
       this._openEditEntry(ev);
       return;
     }
-    this._select((ev.currentTarget! as any).value);
-    this._zoomZone((ev.currentTarget! as any).value);
+    this._select(ev.currentTarget.dataset.value!);
+    this._zoomZone(ev.currentTarget.dataset.value!);
   }
 
-  private _stateItemClicked(ev: CustomEvent) {
-    if (!shouldHandleRequestSelectedEvent(ev)) {
-      return;
-    }
-
-    const entryId: string = (ev.currentTarget! as any).value;
+  private _stateItemClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
+    const entryId: string = ev.currentTarget.dataset.value!;
 
     if (this.narrow && entryId === HOME_ZONE_ENTITY_ID) {
       this._editHomeZone(ev);
@@ -1249,7 +1235,7 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
       padding-block: 0 var(--ha-space-2);
       padding-inline: calc(var(--ha-space-4) + 56px) var(--ha-space-4);
     }
-    ha-list-item {
+    ha-list-item-button {
       --mdc-list-item-meta-size: 48px;
     }
     a {
@@ -1319,14 +1305,14 @@ export class HaConfigZone extends SubscribeMixin(LitElement) {
     ha-locations-editor {
       height: 100%;
     }
-    .overflow ha-list {
+    .overflow ha-list-base {
       padding: 0;
     }
-    .overflow ha-list-item {
+    .overflow ha-list-item-button {
       border-radius: var(--ha-border-radius-xl);
       margin-bottom: var(--ha-space-1);
     }
-    .overflow ha-list-item[activated] {
+    .overflow ha-list-item-button[activated] {
       background: var(
         --primary-container-color,
         var(--secondary-background-color)

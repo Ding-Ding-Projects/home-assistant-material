@@ -97,6 +97,8 @@ import "../ha-icon-button";
 import "../ha-spinner";
 import "../ha-svg-icon";
 import "../ha-tip";
+import "../item/ha-list-item-option";
+import "../list/ha-list-selectable";
 import "./ha-media-upload-button";
 import { showMediaConvertDialog } from "./show-media-convert-dialog";
 import type { MediaManageDialogParams } from "./show-media-manage-dialog";
@@ -256,9 +258,14 @@ class DialogMediaManage extends LitElement {
       return nothing;
     }
 
+    const title = this._localize(
+      "ui.components.media-browser.file_management.title"
+    );
+
     return html`
       <ha-dialog
         .open=${this._open}
+        .accessibleLabel=${title}
         ?prevent-scrim-close=${this._busy}
         @closed=${this._dialogClosed}
       >
@@ -274,11 +281,7 @@ class DialogMediaManage extends LitElement {
                 ></slot>`
               : nothing
           }
-          <h1 class="title" slot="title" id="dialog-box-title">
-            ${this._localize(
-              "ui.components.media-browser.file_management.title"
-            )}
-          </h1>
+          <h1 class="title" slot="title" id="dialog-box-title">${title}</h1>
         </ha-dialog-header>
         ${this._moving ? this._renderPicker() : this._renderManager()}
         ${
@@ -527,7 +530,8 @@ class DialogMediaManage extends LitElement {
           })}</span
         >
         <div class="download-actions">
-          <ha-button @click=${this._saveReadyDownload}>
+          <ha-button @click=${this._saveReadyDownload}
+            >
             ${this._localize(`${strings}.save_download`)}
           </ha-button>
           ${

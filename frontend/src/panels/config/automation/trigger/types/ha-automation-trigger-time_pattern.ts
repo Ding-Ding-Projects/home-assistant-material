@@ -14,6 +14,7 @@ import {
   toTimePatternFormData,
 } from "../time-pattern-model";
 import type { TimePatternUnit } from "../time-pattern-model";
+import { AutomationFieldErrorsController } from "../../automation-field-errors";
 
 const FALLBACK_LABELS: Record<string, string> = {
   hours: "Hours",
@@ -30,6 +31,10 @@ const FALLBACK_LABELS: Record<string, string> = {
 
 @customElement("ha-automation-trigger-time_pattern")
 export class HaTimePatternTrigger extends LitElement implements TriggerElement {
+  private readonly _fieldErrors = new AutomationFieldErrorsController(this, {
+    inlineFields: ["hours", "minutes", "seconds"],
+  });
+
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @property({ attribute: false }) public trigger!: TimePatternTrigger;
@@ -99,7 +104,9 @@ export class HaTimePatternTrigger extends LitElement implements TriggerElement {
         <div class="unit">
           <div class="unit-title">${this._label(unit)}</div>
           <ha-form
-            .hass=${this.hass}
+          .error=${this._fieldErrors.fields}
+          .computeError=${this._fieldErrors.formError(this._computeLabelCallback)}
+          .hass=${this.hass}
             .schema=${this._unitSchema(unit, data[`${unit}_mode`] as string)}
             .data=${data}
             .disabled=${this.disabled}

@@ -5,13 +5,12 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
 import { createRef, ref } from "lit/directives/ref";
 import memoizeOne from "memoize-one";
-import { searchMatcher } from "../common/regex/filter";
 import { consume } from "../common/decorators/consume";
+import { normalizeSearchText, searchMatcher } from "../common/regex/filter";
 import {
   FilterPanelController,
   filterPanelStyles,
 } from "../common/controllers/filter-panel-controller";
-import { consumeLocalize } from "../common/decorators/consume-context-entry";
 import { fireEvent } from "../common/dom/fire_event";
 import { computeDeviceNameDisplay } from "../common/entity/compute_device_name";
 import { stringCompare } from "../common/string/compare";
@@ -39,10 +38,6 @@ interface HaFilterDevicesItem extends HaListVirtualizedItem {
 
 @customElement("ha-filter-devices")
 export class HaFilterDevices extends LitElement {
-  @state()
-  @consumeLocalize()
-  private _localize!: LocalizeFunc;
-
   @consume({ context: devicesContext, subscribe: true })
   @state()
   private _devicesReg!: ContextType<typeof devicesContext>;
@@ -76,6 +71,15 @@ export class HaFilterDevices extends LitElement {
 
   private _relatedRequestId = 0;
 
+  public connectedCallback() {
+    super.connectedCallback();
+    // The config pages are cached, so an item may have been edited while this
+    // filter was not on screen
+    if (this.hasUpdated && this.value?.length) {
+      this._findRelated();
+    }
+  }
+
   public willUpdate(properties: PropertyValues<this>) {
     super.willUpdate(properties);
 
@@ -87,7 +91,24 @@ export class HaFilterDevices extends LitElement {
     }
   }
 
+  protected updated(properties: PropertyValues<this>) {
+    super.updated(properties);
+
+    // The rows don't change with the value, so render the selection again
+    if (properties.has("value")) {
+      this._listElement?.requestRowsUpdate();
+    }
+  }
+
   protected render() {
+    const devices = this._panel.showContent
+      ? this._devices(
+          this._devicesReg,
+          this._filter || "",
+          this._i18n.localize,
+          this._i18n.locale.language
+        )
+      : [];
     return html`
       <ha-expansion-panel
         left-chevron
@@ -95,12 +116,15 @@ export class HaFilterDevices extends LitElement {
         @expanded-changed=${this._expandedChanged}
       >
         <div slot="header" class="header">
-          ${this._localize("ui.panel.config.devices.caption")}
+          ${this._i18n.localize("ui.panel.config.devices.caption")}
           ${
             this.value?.length
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._i18n.localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                     @keydown=${this._handleClearFilterKeydown}
                   ></ha-icon-button>`
@@ -119,25 +143,14 @@ export class HaFilterDevices extends LitElement {
               >
               </ha-input-search>
               ${
-                this._filter &&
-                !this._devices(
-                  this._devicesReg,
-                  this._filter,
-                  this._localize,
-                  this._i18n.locale.language
-                ).length
+                this._filter && !devices.length
                   ? html`<ha-filter-empty
                       .search=${this._filter}
                       @filter-search-cleared=${this._clearSearch}
                     ></ha-filter-empty>`
                   : html`<ha-list-selectable-virtualized
                       multi
-                      .rows=${this._devices(
-                        this._devicesReg,
-                        this._filter || "",
-                        this._localize,
-                        this._i18n.locale.language
-                      )}
+                      .rows=${devices}
                       .rowRenderer=${this._renderItem}
                       @ha-list-item-selected=${this._handleAdded}
                       @ha-list-item-deselected=${this._handleRemoved}
@@ -163,25 +176,19 @@ export class HaFilterDevices extends LitElement {
         </ha-list-item-option>`;
 
   private _handleAdded(ev: CustomEvent<number>) {
-    this.value = [
-      ...(this.value ?? []),
-      this._devices(
-        this._devicesReg,
-        this._filter || "",
-        this._localize,
-        this._i18n.locale.language
-      )[ev.detail].id,
-    ];
+    const list = ev.currentTarget as HaListSelectableVirtualized;
+    const id = list.rows[ev.detail]?.id;
+    if (id && !this.value?.includes(id)) {
+      this.value = [...(this.value ?? []), id];
+    }
   }
 
   private _handleRemoved(ev: CustomEvent<number>) {
-    const id = this._devices(
-      this._devicesReg,
-      this._filter || "",
-      this._localize,
-      this._i18n.locale.language
-    )[ev.detail].id;
-    this.value = (this.value ?? []).filter((deviceId) => deviceId !== id);
+    const list = ev.currentTarget as HaListSelectableVirtualized;
+    const id = list.rows[ev.detail]?.id;
+    if (id) {
+      this.value = (this.value ?? []).filter((deviceId) => deviceId !== id);
+    }
   }
 
   private _expandedChanged(ev) {
@@ -194,7 +201,7 @@ export class HaFilterDevices extends LitElement {
 
   private _handleSearchChange(ev: InputEvent) {
     const target = ev.target as HaInputSearch;
-    this._filter = target.value ?? "";
+    this._filter = normalizeSearchText(target.value);
   }
 
   private _handleSearchKeydown(ev: KeyboardEvent) {
@@ -212,13 +219,14 @@ export class HaFilterDevices extends LitElement {
       language: string | undefined
     ): HaFilterDevicesItem[] => {
       const values = Object.values(devices);
+      const matches = searchMatcher(filter);
       return values
         .map((device) => ({
           id: device.id,
           interactive: true,
           name: computeDeviceNameDisplay(device, localize),
         }))
-        .filter(({ name }) => searchMatcher(filter)(name))
+        .filter(({ name }) => matches(name))
         .sort((a, b) => stringCompare(a.name, b.name, language));
     }
   );
@@ -285,7 +293,6 @@ export class HaFilterDevices extends LitElement {
       value: undefined,
       items: undefined,
     });
-    this._listElement?.clearSelection();
   }
 
   static styles = [

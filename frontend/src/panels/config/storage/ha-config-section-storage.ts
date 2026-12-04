@@ -4,6 +4,7 @@ import {
   mdiDatabase,
   mdiFolder,
   mdiHarddisk,
+  mdiPencil,
   mdiNas,
   mdiPlayBox,
   mdiPlus,
@@ -43,8 +44,8 @@ import {
   reloadSupervisorMount,
   supervisorMountDescription,
 } from "../../../data/supervisor/mounts";
-import type { RecorderInfo } from "../../../data/recorder";
-import { getRecorderInfo } from "../../../data/recorder";
+import type { RecorderDatabaseUsage, RecorderInfo } from "../../../data/recorder";
+import { fetchRecorderDatabaseUsage, getRecorderInfo } from "../../../data/recorder";
 import { getStatisticIds } from "../../../data/recorder_statistic_ids";
 import { showAlertDialog } from "../../../dialogs/generic/show-dialog-box";
 import "../../../layouts/hass-subpage";
@@ -56,6 +57,7 @@ import { roundWithOneDecimal } from "../../../util/calculate";
 import { showMoveDatadiskDialog } from "./show-dialog-move-datadisk";
 import { showMountViewDialog } from "./show-dialog-view-mount";
 import "./storage-breakdown-chart";
+import "./storage-database-card";
 
 const GIB = 1024 * 1024 * 1024;
 
@@ -90,6 +92,17 @@ class HaConfigSectionStorage extends LitElement {
   // The entity whose history storage is shown instead of the overview.
   @state() private _usageEntity?: string;
 
+  // Undefined until loaded, null when no recent report exists.
+  @state() private _databaseUsage?: RecorderDatabaseUsage | null;
+
+  @state() private _databaseLoading = false;
+
+  @state() private _databaseAnalyzing = false;
+
+  @state() private _databaseError?: string;
+
+  private _databaseRequested = false;
+
   private async _loadRecorder(): Promise<void> {
     if (!isComponentLoaded(this.hass.config, "recorder")) {
       this._recorderInfo = null;
@@ -122,6 +135,19 @@ class HaConfigSectionStorage extends LitElement {
       this._mountsInfo = null;
     }
     await panelIsReady(this);
+  }
+
+  protected willUpdate(changedProps: PropertyValues<this>): void {
+    super.willUpdate(changedProps);
+    // Recorder can finish loading after the page mounted during startup
+    if (
+      changedProps.has("hass") &&
+      !this._databaseRequested &&
+      isComponentLoaded(this.hass.config, "recorder")
+    ) {
+      this._databaseRequested = true;
+      this._loadDatabaseUsage();
+    }
   }
 
   protected render(): TemplateResult | typeof nothing {
@@ -176,6 +202,16 @@ class HaConfigSectionStorage extends LitElement {
       <div class="cards">
         ${this._hostInfo ? this._renderDiskCard(this._hostInfo) : nothing}
         ${this._renderRecorderCard()} ${this._renderMountsCard()}
+        ${isComponentLoaded(this.hass.config, "recorder")
+              ? html`<storage-database-card
+                  .narrow=${this.narrow}
+                  .usage=${this._databaseUsage}
+                  .loading=${this._databaseLoading}
+                  .analyzing=${this._databaseAnalyzing}
+                  .error=${this._databaseError}
+                  @database-analyze=${this._analyzeDatabase}
+                ></storage-database-card>`
+          : nothing}
       </div>
     `;
   }
@@ -376,14 +412,15 @@ class HaConfigSectionStorage extends LitElement {
   }
 
   private _renderMount(mount: SupervisorMount): TemplateResult {
+    const active = mount.state === SupervisorMountState.ACTIVE;
     return html`
       <div
-        class="row clickable"
-        role="button"
-        tabindex="0"
+        class=${classMap({ row: true, clickable: active })}
+        role=${active ? "button" : nothing}
+        tabindex=${active ? "0" : nothing}
         .mount=${mount}
-        @click=${this._changeMount}
-        @keydown=${this._mountKeydown}
+        @click=${active ? this._changeMount : undefined}
+        @keydown=${active ? this._mountKeydown : undefined}
       >
         <span class="tile">
           <ha-svg-icon
@@ -409,13 +446,21 @@ class HaConfigSectionStorage extends LitElement {
           ${this._renderMountUsage(mount)}
         </div>
         ${
-          mount.state !== SupervisorMountState.ACTIVE
-            ? html`<ha-icon-button
-                .mount=${mount}
-                @click=${this._reloadMount}
-                .path=${mdiReload}
-                .label=${this.hass.localize("ui.common.refresh")}
-              ></ha-icon-button>`
+          !active
+            ? html`<div class="mount-actions">
+                <ha-icon-button
+                  .mount=${mount}
+                  @click=${this._reloadMount}
+                  .path=${mdiReload}
+                  .label=${this.hass.localize("ui.panel.config.storage.network_mounts.reload")}
+                ></ha-icon-button>
+                <ha-icon-button
+                  .mount=${mount}
+                  @click=${this._changeMount}
+                  .path=${mdiPencil}
+                  .label=${this.hass.localize("ui.common.edit")}
+                ></ha-icon-button>
+              </div>`
             : html`<ha-svg-icon
                 class="chevron"
                 .path=${mdiChevronRight}
@@ -510,6 +555,45 @@ class HaConfigSectionStorage extends LitElement {
     }
   }
 
+  private async _loadDatabaseUsage(): Promise<void> {
+    this._databaseLoading = true;
+    this._databaseError = undefined;
+    try {
+      this._databaseUsage = await fetchRecorderDatabaseUsage(this.hass);
+    } catch (err: any) {
+      this._databaseError = this._databaseErrorMessage(err);
+    } finally {
+      this._databaseLoading = false;
+    }
+  }
+
+  private async _analyzeDatabase(): Promise<void> {
+    this._databaseAnalyzing = true;
+    this._databaseError = undefined;
+    try {
+      this._databaseUsage = await fetchRecorderDatabaseUsage(this.hass, true);
+    } catch (err: any) {
+      this._databaseError = this._databaseErrorMessage(err);
+    } finally {
+      this._databaseAnalyzing = false;
+    }
+  }
+
+  private _databaseErrorMessage(err: any): string {
+    switch (err.code) {
+      case "recorder_not_ready":
+        return this.hass.localize(
+          "ui.panel.config.storage.database.errors.recorder_not_ready"
+        );
+      case "migration_in_progress":
+        return this.hass.localize(
+          "ui.panel.config.storage.database.errors.migration_in_progress"
+        );
+      default:
+        return err.message || err.code || String(err);
+    }
+  }
+
   private _moveDatadisk(): void {
     showMoveDatadiskDialog(this, {
       hostInfo: this._hostInfo!,
@@ -596,6 +680,7 @@ class HaConfigSectionStorage extends LitElement {
   }
 
   static styles = css`
+    .mount-actions { display: inline-flex; }
     .page {
       box-sizing: border-box;
       max-width: 1100px;

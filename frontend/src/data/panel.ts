@@ -14,6 +14,7 @@ import { readWallPanel } from "../panels/lovelace/editor/tools/wall-panel";
 import type { HomeAssistant, PanelInfo } from "../types";
 import type { DeviceKind } from "./default-panel-overrides";
 import { computeDeviceKind, pickDefaultPanel } from "./default-panel-overrides";
+import { MARKETPLACE_NAME } from "../common/translations/name-placeholders";
 
 export const APP_PANEL = "app";
 export const HOME_PANEL = "home";
@@ -97,6 +98,10 @@ export const getPanelTitle = (
   hass: Pick<HomeAssistant, "localize">,
   panel: PanelInfo
 ): string | undefined => {
+  if (panel.url_path === "marketplace") {
+    return MARKETPLACE_NAME;
+  }
+
   const translationKey = getPanelNameTranslationKey(panel);
 
   return hass.localize(translationKey) || panel.title || undefined;

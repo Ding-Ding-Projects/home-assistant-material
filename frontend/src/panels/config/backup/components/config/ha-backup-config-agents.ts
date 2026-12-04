@@ -129,7 +129,11 @@ class HaBackupConfigAgents extends LitElement {
 
     const retention = this.agentsConfig?.[agentId]?.retention;
 
-    if (retention) {
+    if (retention && !this._value.includes(agentId)) {
+      texts.push(
+        this.hass.localize("ui.panel.config.backup.agents.retention_inactive")
+      );
+    } else if (retention) {
       if (retention.copies === null && retention.days === null) {
         texts.push(
           this.hass.localize("ui.panel.config.backup.agents.retention_all")
@@ -213,7 +217,7 @@ class HaBackupConfigAgents extends LitElement {
                   const description = this._description(agentId);
 
                   return html`
-                    <ha-list-item-base>
+                    <ha-list-item-base wrap-headline wrap-supporting-text>
                       ${this._renderAgentIcon(agentId)}
                       <div slot="headline" class="name">${name}</div>
                       ${
@@ -230,6 +234,9 @@ class HaBackupConfigAgents extends LitElement {
                                 id=${agentId}
                                 slot="end"
                                 path=${mdiCog}
+                                .label=${this.hass.localize(
+                                  "ui.panel.config.backup.agents.location_settings"
+                                )}
                                 @click=${this._showAgentSettings}
                               ></ha-icon-button>
                             `
@@ -238,6 +245,7 @@ class HaBackupConfigAgents extends LitElement {
                       <ha-switch
                         slot="end"
                         id=${agentId}
+                        .accessibleLabel=${name}
                         .checked=${this._value.includes(agentId)}
                         .disabled=${
                           !isAgentSelectable(agentId, this.hasEncryptionKey) &&
@@ -265,13 +273,14 @@ class HaBackupConfigAgents extends LitElement {
                           );
 
                           return html`
-                            <ha-list-item-base>
+                            <ha-list-item-base wrap-headline>
                               ${this._renderAgentIcon(agentId)}
                               <div slot="headline" class="name">${name}</div>
                               <ha-icon-button
                                 id=${agentId}
                                 slot="end"
                                 path=${mdiDelete}
+                                .label=${this.hass.localize("ui.common.remove")}
                                 @click=${this._deleteAgent}
                               ></ha-icon-button>
                             </ha-list-item-base>
@@ -357,10 +366,6 @@ class HaBackupConfigAgents extends LitElement {
     ha-list-item-base ha-svg-icon[slot="start"] {
       --mdc-icon-size: 48px;
       color: var(--primary-text-color);
-    }
-    ha-list-item-base::part(headline),
-    ha-list-item-base::part(supporting-text) {
-      white-space: wrap;
     }
     ha-list-item-base::part(end) {
       gap: var(--ha-space-2);

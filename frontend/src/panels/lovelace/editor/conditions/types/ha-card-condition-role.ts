@@ -1,10 +1,10 @@
 import { LitElement, css, html } from "lit";
 import { customElement, property } from "lit/decorators";
 import { array, assert, literal, object, string } from "superstruct";
-import { fireEvent } from "../../../../../common/dom/fire_event";
+import { fireEvent, type HASSDomEvent } from "../../../../../common/dom/fire_event";
 import "../../../../../components/ha-alert";
-import "../../../../../components/ha-check-list-item";
-import "../../../../../components/ha-list";
+import "../../../../../components/item/ha-list-item-option";
+import "../../../../../components/list/ha-list-selectable";
 import { normalizeRoles } from "../../../../../data/presentation-roles";
 import type { HomeAssistant } from "../../../../../types";
 import type { RoleCondition } from "../../../common/validate-condition";
@@ -43,18 +43,25 @@ export class HaCardConditionRole extends LitElement {
       ${
         roles.length
           ? html`
-              <ha-list @selected=${this._handleSelected} multi>
+              <ha-list-selectable
+                multi
+                controlled
+                @ha-list-item-selected=${this._handleSelection}
+                @ha-list-item-deselected=${this._handleSelection}
+              >
                 ${roles.map(
                   (role) => html`
-                    <ha-check-list-item
-                      hasMeta
+                    <ha-list-item-option
+                      appearance="checkbox"
+                      selection-position="end"
                       .selected=${selected.includes(role.id)}
+                      ?disabled=${this.disabled}
                     >
-                      <span>${role.name}</span>
-                    </ha-check-list-item>
+                      <span slot="headline">${role.name}</span>
+                    </ha-list-item-option>
                   `
                 )}
-              </ha-list>
+              </ha-list-selectable>
             `
           : html`<p>
               ${this.hass.localize(
@@ -65,38 +72,29 @@ export class HaCardConditionRole extends LitElement {
     `;
   }
 
-  private _handleSelected(
-    ev: CustomEvent<{ diff: { added: number[]; removed: number[] } }>
-  ) {
-    const roles = normalizeRoles(this.hass.systemData?.presentation_roles);
-    let selected = this.condition.roles ?? [];
-
-    if (ev.detail.diff.added.length) {
-      const added = roles[ev.detail.diff.added[0]]?.id;
-      if (!added || selected.includes(added)) {
-        return;
-      }
-      selected = [...selected, added];
-    } else if (ev.detail.diff.removed.length) {
-      const removed = roles[ev.detail.diff.removed[0]]?.id;
-      if (!removed || !selected.includes(removed)) {
-        return;
-      }
-      selected = selected.filter((id) => id !== removed);
-    } else {
+  private _handleSelection(ev: HASSDomEvent<number>) {
+    const role =
+      normalizeRoles(this.hass.systemData?.presentation_roles)[ev.detail];
+    if (this.disabled || !role) {
       return;
     }
 
-    const condition: RoleCondition = { ...this.condition, roles: selected };
+    const selected = this.condition.roles ?? [];
+    const selecting = ev.type === "ha-list-item-selected";
+    if (selecting === selected.includes(role.id)) {
+      return;
+    }
+
+    const roles = selecting
+      ? [...selected, role.id]
+      : selected.filter((id) => id !== role.id);
+    const condition: RoleCondition = { ...this.condition, roles };
     fireEvent(this, "value-changed", { value: condition });
   }
 
   static styles = css`
     :host {
       display: block;
-    }
-    ha-list {
-      --mdc-list-vertical-padding: 0;
     }
     p {
       color: var(--secondary-text-color);

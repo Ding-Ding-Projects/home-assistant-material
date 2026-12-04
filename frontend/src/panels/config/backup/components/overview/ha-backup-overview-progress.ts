@@ -343,7 +343,9 @@ export class HaBackupOverviewProgress extends LitElement {
         <div class="stage-head">
           ${this._renderStateIcon(row.state)}
           <div class="stage-text">
-            <span class="stage-name">${this._stageName(row.id)}</span>
+            <span class="stage-name" title=${this._stageName(row.id)}
+              >${this._stageName(row.id)}</span
+            >
             ${
               times.length
                 ? html`<span class="stage-meta">${times.join(" · ")}</span>`
@@ -508,9 +510,9 @@ export class HaBackupOverviewProgress extends LitElement {
     }
     const rows = computeStageRows(run, this._isHassio);
     const description =
-      this._running && run.stage && run.kind !== "create"
+      this._running && run.stage
         ? this.hass.localize(
-            `ui.panel.config.backup.overview.progress.description.${run.kind === "restore" ? "restore_backup" : "receive_backup"}.${run.stage}` as any
+            `ui.panel.config.backup.overview.progress.description.${run.kind === "create" ? "create_backup" : run.kind === "restore" ? "restore_backup" : "receive_backup"}.${run.stage}` as any
           )
         : "";
 

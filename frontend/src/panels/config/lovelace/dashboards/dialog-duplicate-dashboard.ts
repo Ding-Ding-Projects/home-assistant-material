@@ -20,6 +20,7 @@ import {
   saveConfig,
 } from "../../../../data/lovelace/config/types";
 import { createDashboard } from "../../../../data/lovelace/dashboard";
+import { replaceDashboardLinks } from "./replace-dashboard-links";
 import { haStyleDialog } from "../../../../resources/styles";
 import type { HomeAssistant } from "../../../../types";
 import type { DuplicateScope } from "./duplicate-dashboard";
@@ -246,7 +247,11 @@ export class DialogDuplicateDashboard extends LitElement {
         mode: "storage",
       });
       params.created(created);
-      await saveConfig(this.hass, created.url_path, copy);
+      await saveConfig(
+        this.hass,
+        created.url_path,
+        replaceDashboardLinks(copy, params.dashboard.url_path, created.url_path)
+      );
     } catch (_err: unknown) {
       this._error = this._t("error");
       this._busy = false;

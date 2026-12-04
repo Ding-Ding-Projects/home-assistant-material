@@ -1,8 +1,8 @@
 import {
   mdiDelete,
   mdiDevices,
+  mdiTransitConnectionVariant,
   mdiDotsVertical,
-  mdiMovieOpen,
   mdiPalette,
   mdiPencil,
   mdiPlus,
@@ -24,6 +24,7 @@ import { styleMap } from "lit/directives/style-map";
 import memoizeOne from "memoize-one";
 import { isComponentLoaded } from "../../../common/config/is_component_loaded";
 import { consume } from "../../../common/decorators/consume";
+import { transform } from "../../../common/decorators/transform";
 import type { HASSDomCurrentTargetEvent } from "../../../common/dom/fire_event";
 import { computeDeviceNameDisplay } from "../../../common/entity/compute_device_name";
 import { computeDomain } from "../../../common/entity/compute_domain";
@@ -41,10 +42,12 @@ import "../../../components/ha-icon";
 import "../../../components/ha-icon-button";
 import "../../../components/ha-icon-button-next";
 import "../../../components/ha-icon-next";
-import "../../../components/ha-list";
+import "../../../components/ha-domain-icon";
+import "../../../components/ha-state-icon";
+import "../../../components/item/ha-list-item-button";
+import "../../../components/list/ha-list-base";
 import "../../../components/entity/ha-entity-quick-controls";
 import "../../../components/entity/ha-entity-quick-row-actions";
-import "../../../components/ha-list-item";
 import "../../../components/ha-svg-icon";
 import type { AreaRegistryEntry } from "../../../data/area/area_registry";
 import {
@@ -52,7 +55,13 @@ import {
   updateAreaRegistryEntry,
 } from "../../../data/area/area_registry";
 import type { AutomationEntity } from "../../../data/automation";
-import { fireRelatedContext, fullEntitiesContext } from "../../../data/context";
+import type { ConfigEntry } from "../../../data/config_entries";
+import {
+  brandsAccessTokenContext,
+  configEntriesContext,
+  fireRelatedContext,
+  fullEntitiesContext,
+} from "../../../data/context";
 import type { DeviceRegistryEntry } from "../../../data/device/device_registry";
 import { sortDeviceRegistryByName } from "../../../data/device/device_registry";
 import type { EntityRegistryEntry } from "../../../data/entity/entity_registry";
@@ -71,6 +80,7 @@ import "../../../layouts/hass-error-screen";
 import "../../../layouts/hass-subpage";
 import { haStyle } from "../../../resources/styles";
 import type { HomeAssistant } from "../../../types";
+import { brandsUrl } from "../../../util/brands-url";
 import "../../logbook/ha-logbook";
 import "../../../components/entity/ha-more-details-facts";
 import { areaFacts } from "../../../data/entity-details";
@@ -153,6 +163,24 @@ class HaConfigAreaPage extends LitElement {
   @state()
   @consume({ context: fullEntitiesContext, subscribe: true })
   _entityReg: EntityRegistryEntry[] = [];
+
+  // Integration domain per config entry ID, to show the brand icon of a device
+  @state()
+  @consume({ context: configEntriesContext, subscribe: true })
+  @transform<ConfigEntry[], Record<string, string>>({
+    transformer: (entries) =>
+      entries
+        ? Object.fromEntries(
+            entries.map((entry) => [entry.entry_id, entry.domain])
+          )
+        : undefined,
+  })
+  private _configEntryDomains?: Record<string, string>;
+
+  @state()
+  @consume({ context: brandsAccessTokenContext, subscribe: true })
+  // @ts-ignore re-render trigger only, its value is never read
+  private _brandsAccessToken?: string;
 
   @state() private _related?: RelatedResult;
 
@@ -538,7 +566,7 @@ class HaConfigAreaPage extends LitElement {
                         ${visibleDevices.map((device) =>
                           this._renderRow({
                             href: `/config/devices/device/${device.id}`,
-                            icon: mdiDevices,
+                            icon: this._renderDeviceIcon(device),
                             name: device.name,
                             secondary: device.manufacturer ?? undefined,
                           })
@@ -634,17 +662,18 @@ class HaConfigAreaPage extends LitElement {
             >
               ${
                 nonAutomatedEntities.length
-                  ? html`<ha-list>
+                  ? html`<ha-list-base>
                       ${nonAutomatedEntities.map(
                         (entity) => html`
-                          <ha-list-item
+                          <ha-list-item-button
                             class="linked-entity"
                             @click=${this._openEntity}
                             .entity=${entity}
-                            hasMeta
+                            wrap-headline
                           >
-                            <span>${entity.name}</span>
-                            <span slot="meta" class="entity-meta">
+                            ${this._renderEntityIcon(entity)}
+                            <span slot="headline">${entity.name}</span>
+                            <span slot="end" class="entity-meta">
                               <ha-entity-quick-controls
                                 section="main"
                                 .hass=${this.hass}
@@ -652,7 +681,7 @@ class HaConfigAreaPage extends LitElement {
                               ></ha-entity-quick-controls>
                               <ha-icon-next></ha-icon-next>
                             </span>
-                          </ha-list-item>
+                          </ha-list-item-button>
                           ${
                             this.hass.states[entity.entity_id]
                               ? html`<div class="entity-quick">
@@ -670,7 +699,7 @@ class HaConfigAreaPage extends LitElement {
                           }
                         `
                       )}
-                    </ha-list>`
+                    </ha-list-base>`
                   : html`
                       <div class="no-entries">
                         ${this.hass.localize(
@@ -721,6 +750,65 @@ class HaConfigAreaPage extends LitElement {
     `;
   }
 
+  private _renderDeviceIcon(device: DeviceRegistryEntry) {
+    const entryIds = device.primary_config_entry
+      ? [device.primary_config_entry, ...device.config_entries]
+      : device.config_entries;
+    const domain = entryIds
+      .map((entryId) => this._configEntryDomains?.[entryId])
+      .find(Boolean);
+
+    if (!domain) {
+      return html`<ha-svg-icon
+        slot="start"
+        .path=${
+          device.entry_type === "service"
+            ? mdiTransitConnectionVariant
+            : mdiDevices
+        }
+      ></ha-svg-icon>`;
+    }
+
+    return html`<img
+      slot="start"
+      alt=""
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      src=${brandsUrl(
+        {
+          domain,
+          type: "icon",
+          darkOptimized: this.hass.themes?.darkMode,
+        },
+        this.hass.auth.data.hassUrl
+      )}
+      width="24"
+      height="24"
+      @error=${this._onImageError}
+      @load=${this._onImageLoad}
+    />`;
+  }
+
+  private _renderEntityIcon(entity: EntityRegistryEntry) {
+    const stateObj = this.hass.states[entity.entity_id];
+    return stateObj
+      ? html`<ha-state-icon slot="start" .stateObj=${stateObj}></ha-state-icon>`
+      : html`<ha-domain-icon
+          slot="start"
+          .domain=${computeDomain(entity.entity_id)}
+          .icon=${entity.icon ?? undefined}
+        ></ha-domain-icon>`;
+  }
+
+  // Keep the space of a brand icon that failed to load so the rows stay aligned
+  private _onImageError(ev: HASSDomCurrentTargetEvent<HTMLImageElement>) {
+    ev.currentTarget.style.visibility = "hidden";
+  }
+
+  private _onImageLoad(ev: HASSDomCurrentTargetEvent<HTMLImageElement>) {
+    ev.currentTarget.style.visibility = "";
+  }
+
   private _formatReading(stateObj?: HassEntity): string | undefined {
     if (
       !stateObj ||
@@ -744,7 +832,7 @@ class HaConfigAreaPage extends LitElement {
   }
 
   private _renderRow(row: {
-    icon: string;
+    icon: string | TemplateResult;
     name: string;
     secondary?: string;
     href?: string;
@@ -752,9 +840,11 @@ class HaConfigAreaPage extends LitElement {
     disabledReason?: string;
   }) {
     const content = html`
-      <span class="row-icon"
-        ><ha-svg-icon .path=${row.icon}></ha-svg-icon
-      ></span>
+      <span class="row-icon">
+        ${typeof row.icon === "string"
+          ? html`<ha-svg-icon .path=${row.icon}></ha-svg-icon>`
+          : row.icon}
+      </span>
       <span class="row-text">
         <span class="row-name">${row.name}</span>
         ${
@@ -787,12 +877,6 @@ class HaConfigAreaPage extends LitElement {
     name: string,
     entityState: AutomationEntity | SceneEntity | ScriptEntity
   ) {
-    const icon =
-      kind === "automation"
-        ? mdiRobot
-        : kind === "scene"
-          ? mdiMovieOpen
-          : mdiScriptText;
     const secondary =
       kind === "automation"
         ? this.hass.localize("ui.panel.config.areas.row_kind.automation", {
@@ -820,7 +904,7 @@ class HaConfigAreaPage extends LitElement {
         : `/config/script/show/${entityState.entity_id}`;
     }
     const row = this._renderRow({
-      icon,
+      icon: html`<ha-state-icon .stateObj=${entityState}></ha-state-icon>`,
       name,
       secondary,
       href,
@@ -1016,9 +1100,6 @@ class HaConfigAreaPage extends LitElement {
         }
         .more-details {
           margin: var(--ha-space-3) 0;
-        }
-        ha-list-item.linked-entity {
-          --mdc-list-item-meta-size: auto;
         }
         .entity-meta {
           display: inline-flex;

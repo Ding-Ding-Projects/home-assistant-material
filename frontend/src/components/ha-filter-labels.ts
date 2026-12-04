@@ -2,7 +2,7 @@ import type { ContextType } from "@lit/context";
 import { mdiCog, mdiFilterVariantRemove } from "@mdi/js";
 import type { CSSResultGroup } from "lit";
 import { LitElement, css, html, nothing } from "lit";
-import { customElement, property, query, state } from "lit/decorators";
+import { customElement, property, state } from "lit/decorators";
 import { createRef, ref } from "lit/directives/ref";
 import { repeat } from "lit/directives/repeat";
 import memoizeOne from "memoize-one";
@@ -12,14 +12,16 @@ import {
   FilterPanelController,
   filterPanelStyles,
 } from "../common/controllers/filter-panel-controller";
-import { consumeLocalize } from "../common/decorators/consume-context-entry";
+import { arrayWith, arrayWithout } from "../common/array/array-with";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent,
+} from "../common/dom/fire_event";
 import { fireEvent } from "../common/dom/fire_event";
 import { navigate } from "../common/navigate";
 import { stringCompare } from "../common/string/compare";
-import type { LocalizeFunc } from "../common/translations/localize";
 import { internationalizationContext, labelsContext } from "../data/context";
 import type { LabelRegistryEntry } from "../data/label/label_registry";
-import { haStyleScrollbar } from "../resources/styles";
 import "./ha-expansion-panel";
 import "./ha-filter-empty";
 import "./ha-icon";
@@ -33,6 +35,7 @@ import "./item/ha-list-item-option";
 import type { HaListItemOption } from "./item/ha-list-item-option";
 import "./list/ha-list-selectable";
 import type { HaListSelectable } from "./list/ha-list-selectable";
+import "./list/ha-list-base";
 
 @customElement("ha-filter-labels")
 export class HaFilterLabels extends LitElement {
@@ -41,10 +44,6 @@ export class HaFilterLabels extends LitElement {
   @property({ type: Boolean }) public narrow = false;
 
   @property({ type: Boolean, reflect: true }) public expanded = false;
-
-  @state()
-  @consumeLocalize()
-  private _localize!: LocalizeFunc;
 
   @consume({ context: internationalizationContext, subscribe: true })
   @state()
@@ -56,19 +55,15 @@ export class HaFilterLabels extends LitElement {
 
   @state() private _filter?: string;
 
-  @query("ha-list-selectable") private _list?: HaListSelectable;
-
   private _content = createRef<HTMLElement>();
 
   private _panel = new FilterPanelController(this, this._content);
 
   private _filteredLabels = memoizeOne(
-    // `_value` used to recalculate the memoization when the selection changes
     (
       labels: LabelRegistryEntry[],
       filter: string | undefined,
-      language: string | undefined,
-      _value
+      language: string | undefined
     ) =>
       labels
         .filter((label) => searchMatcher(filter)(label.name, label.label_id))
@@ -85,12 +80,15 @@ export class HaFilterLabels extends LitElement {
         @expanded-changed=${this._expandedChanged}
       >
         <div slot="header" class="header">
-          ${this._localize("ui.panel.config.labels.caption")}
+          ${this._i18n.localize("ui.panel.config.labels.caption")}
           ${
             this.value?.length
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._i18n.localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -105,8 +103,7 @@ export class HaFilterLabels extends LitElement {
     const labels = this._filteredLabels(
       this._labels || [],
       this._filter,
-      this._i18n.locale.language,
-      this.value
+      this._i18n.locale.language
     );
     const noMatch = !!this._filter && !labels.length;
 
@@ -122,9 +119,9 @@ export class HaFilterLabels extends LitElement {
         ?hidden=${noMatch}
         multi
         controlled
-        aria-label=${this._localize("ui.panel.config.labels.caption")}
-        @ha-list-item-selected=${this._labelToggled}
-        @ha-list-item-deselected=${this._labelToggled}
+        aria-label=${this._i18n.localize("ui.panel.config.labels.caption")}
+        @ha-list-item-selected=${this._handleItemToggled}
+        @ha-list-item-deselected=${this._handleItemToggled}
       >
         ${repeat(
           labels,
@@ -159,12 +156,14 @@ export class HaFilterLabels extends LitElement {
             ></ha-filter-empty>`
           : nothing
       }
-      <ha-list-item-button
-        .headline=${this._localize("ui.panel.config.labels.manage_labels")}
-        @click=${this._manageLabels}
-      >
-        <ha-svg-icon slot="start" .path=${mdiCog}></ha-svg-icon>
-      </ha-list-item-button>
+      <ha-list-base>
+        <ha-list-item-button @click=${this._manageLabels}>
+          <ha-svg-icon slot="start" .path=${mdiCog}></ha-svg-icon>
+          <span slot="headline"
+            >${this._i18n.localize("ui.panel.config.labels.manage_labels")}</span
+          >
+        </ha-list-item-button>
+      </ha-list-base>
     </div>`;
   }
 
@@ -181,19 +180,20 @@ export class HaFilterLabels extends LitElement {
     this._filter = normalizeSearchText(value);
   }
 
-  private _labelToggled(ev: CustomEvent<number>) {
-    const option = this._list?.items[ev.detail] as HaListItemOption | undefined;
-    const labelId = option?.value;
+  private _handleItemToggled(
+    ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
+  ) {
+    const labelId = (
+      ev.currentTarget.items[ev.detail] as HaListItemOption | undefined
+    )?.value;
     if (!labelId) {
       return;
     }
 
-    // Labels chosen earlier that the search hides stay chosen.
-    const value = new Set(this.value || []);
-    if (!value.delete(labelId)) {
-      value.add(labelId);
-    }
-    this.value = [...value];
+    this.value =
+      ev.type === "ha-list-item-selected"
+        ? arrayWith(this.value, labelId)
+        : arrayWithout(this.value, labelId);
 
     fireEvent(this, "data-table-filter-changed", {
       value: this.value.length ? this.value : undefined,
@@ -216,7 +216,6 @@ export class HaFilterLabels extends LitElement {
 
   static get styles(): CSSResultGroup {
     return [
-      haStyleScrollbar,
       filterPanelStyles,
       css`
         ha-list-selectable {

@@ -100,7 +100,10 @@ export class HaEntityMoreDetails extends LitElement {
     this._registryFor = entityId;
     this._registry = undefined;
     try {
-      const entry = await getExtendedEntityRegistryEntry(this.hass, entityId);
+      const entry = await getExtendedEntityRegistryEntry(
+        this.hass.callWS,
+        entityId
+      );
       if (this._registryFor === entityId) {
         this._registry = entry;
       }

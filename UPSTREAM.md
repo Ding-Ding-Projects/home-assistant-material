@@ -6,19 +6,24 @@ single checkout.
 
 | Subfolder | Upstream repository | Pinned release | Commit |
 | --- | --- | --- | --- |
-| `core/` | https://github.com/home-assistant/core | `2026.11.3` | `92da9f154079459b9e547126f9bd9fce726de16a` |
-| `frontend/` | https://github.com/home-assistant/frontend | `20261028.8` | `1ea5f1ab4f487eee3e4042099d3bc8806e0c68fa` |
-| `supervisor/` | https://github.com/home-assistant/supervisor | `2026.11.1` | `5e1b762a9ecd42352259c4c2973896f99126361b` |
+| `core/` | https://github.com/home-assistant/core | `2026.12.0` | `7574142344f54a1d052918c7ecb7c5172f2a7dcb` |
+| `frontend/` | https://github.com/home-assistant/frontend | `20261125.5` | `da96e343e71a4b6eebcff664a3e6b1eedcc91d48` |
+| `supervisor/` | https://github.com/home-assistant/supervisor | `2026.12.0` | `8ee64eb99ba042c58a0321e11d3af9f88bce7599` |
 | `operating-system/` | https://github.com/home-assistant/operating-system | `18.5` | `fc301f556647b53281e853b9ce7f44915b3c7b14` |
-| `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2024.02.x-haos` | `5c344b3789e3f6d620cf11ffab60e522a875cc79` |
+| `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `03654f11c63265942368af57222ad613aea4f801` |
 | `landingpage/` | https://github.com/home-assistant/landingpage | default branch | `8c7183f7befdf9279dbf2a4fb1230fbb9615da25` |
-| `version/` | https://github.com/home-assistant/version | default branch | `af36b8a22629ea785215fe1f855bca55b619a02c` |
+| `version/` | https://github.com/home-assistant/version | default branch | `227bf3f8ab31a53a5eb1fdf14481c1137861584a` |
 
 Notes:
 
-- `core/` pins `home-assistant-frontend==20261028.8`, which is why `frontend/` is vendored at that release.
-- `operating-system/buildroot/` is a Git submodule upstream. Here it is vendored as plain files at the
-  exact commit the `18.5` release records, and `operating-system/.gitmodules` is removed.
+- Upstream Core 2026.12.0 requires Frontend 20261125.4. Here Core's manifest, package
+  constraints and generated requirements pin 20261125.5 so the image keeps the bundled wheel
+  built from the vendored Frontend patch release.
+- `operating-system/buildroot/` is vendored as plain files, and
+  `operating-system/.gitmodules` is removed. Home Assistant OS 18.5 pins Buildroot at
+  `5c344b3789e3f6d620cf11ffab60e522a875cc79`. The table records this project's
+  newer pin on the same maintained branch. It advances the original pin by 220 commits, including
+  package security fixes. The OS release remains 18.5.
 - Every subfolder keeps its upstream licence file. Home Assistant projects are Apache-2.0;
   Buildroot is GPL-2.0-or-later. See `NOTICE.md`.
 - Workflow files inside the subfolders (`*/.github/workflows`) are kept for reference only.
@@ -55,5 +60,7 @@ place. In `frontend/`, two files needed a hand merge:
 `operating-system/` and `operating-system/buildroot/` were already at the newest stable
 release and did not move.
 
-To move a subfolder to a newer upstream release, replace its contents with the new release,
-re-apply the changes listed in `docs/material-changes.md`, and update this table.
+For a source refresh, merge the exact delta from the old pin to the new pin into each
+vendored directory using the old upstream tree as the common base. Reconcile changes that
+overlap the local patches in `docs/material-changes.md` and update the table. Keep the
+recorded OS release and its independently tracked Buildroot pin distinct.

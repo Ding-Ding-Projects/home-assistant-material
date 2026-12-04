@@ -17,7 +17,7 @@ on:
     - '.github/workflows/version.yml'
 
 env:
-  COSIGN_VERSION: "v3.1.4"
+  COSIGN_VERSION: "v3.1.6"
   SIGNED_FILES: "apparmor.txt apparmor_beta.txt apparmor_dev.txt apparmor_stable.txt beta.json dev.json stable.json"
 
 jobs:
@@ -97,7 +97,7 @@ jobs:
           username: home-assistant
           password: ${{ secrets.GITHUB_TOKEN }}
       
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: ${{ env.COSIGN_VERSION }}
 

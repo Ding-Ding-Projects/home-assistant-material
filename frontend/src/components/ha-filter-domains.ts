@@ -2,7 +2,7 @@ import type { ContextType } from "@lit/context";
 import { mdiFilterVariantRemove } from "@mdi/js";
 import type { CSSResultGroup } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, query, state } from "lit/decorators";
+import { customElement, property, state } from "lit/decorators";
 import { createRef, ref } from "lit/directives/ref";
 import { repeat } from "lit/directives/repeat";
 import memoizeOne from "memoize-one";
@@ -12,14 +12,17 @@ import {
   FilterPanelController,
   filterPanelStyles,
 } from "../common/controllers/filter-panel-controller";
-import { consumeLocalize } from "../common/decorators/consume-context-entry";
+import { arrayWith, arrayWithout } from "../common/array/array-with";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent,
+} from "../common/dom/fire_event";
 import { fireEvent } from "../common/dom/fire_event";
 import { computeDomain } from "../common/entity/compute_domain";
 import { stringCompare } from "../common/string/compare";
 import type { LocalizeFunc } from "../common/translations/localize";
 import { internationalizationContext, statesContext } from "../data/context";
 import { domainToName } from "../data/integration";
-import { haStyleScrollbar } from "../resources/styles";
 import "./ha-domain-icon";
 import "./ha-expansion-panel";
 import "./ha-filter-empty";
@@ -32,10 +35,6 @@ import type { HaListSelectable } from "./list/ha-list-selectable";
 
 @customElement("ha-filter-domains")
 export class HaFilterDomains extends LitElement {
-  @state()
-  @consumeLocalize()
-  private _localize!: LocalizeFunc;
-
   @consume({ context: statesContext, subscribe: true })
   @state()
   private _states!: ContextType<typeof statesContext>;
@@ -52,8 +51,6 @@ export class HaFilterDomains extends LitElement {
 
   @state() private _filter?: string;
 
-  @query("ha-list-selectable") private _list?: HaListSelectable;
-
   private _content = createRef<HTMLElement>();
 
   private _panel = new FilterPanelController(this, this._content);
@@ -66,12 +63,15 @@ export class HaFilterDomains extends LitElement {
         @expanded-changed=${this._expandedChanged}
       >
         <div slot="header" class="header">
-          ${this._localize("ui.panel.config.domains.caption")}
+          ${this._i18n.localize("ui.panel.config.domains.caption")}
           ${
             this.value?.length
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._i18n.localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -85,10 +85,9 @@ export class HaFilterDomains extends LitElement {
   private _renderContent() {
     const domains = this._domains(
       this._states,
-      this._localize,
+      this._i18n.localize,
       this._i18n.locale.language,
-      this._filter,
-      this.value
+      this._filter
     );
     const noMatch = !!this._filter && !domains.length;
 
@@ -104,7 +103,7 @@ export class HaFilterDomains extends LitElement {
         ?hidden=${noMatch}
         multi
         controlled
-        aria-label=${this._localize("ui.panel.config.domains.caption")}
+        aria-label=${this._i18n.localize("ui.panel.config.domains.caption")}
         @ha-list-item-selected=${this._handleItemToggled}
         @ha-list-item-deselected=${this._handleItemToggled}
       >
@@ -124,7 +123,7 @@ export class HaFilterDomains extends LitElement {
                 brand-fallback
               ></ha-domain-icon>
               <span slot="headline"
-                >${domainToName(this._localize, domain)}</span
+                >${domainToName(this._i18n.localize, domain)}</span
               >
             </ha-list-item-option>`
         )}
@@ -145,8 +144,7 @@ export class HaFilterDomains extends LitElement {
       states: ContextType<typeof statesContext>,
       localize: LocalizeFunc,
       language: string | undefined,
-      filter: string | undefined,
-      _value
+      filter: string | undefined
     ) => {
       const domains = new Set<string>();
       Object.keys(states).forEach((entityId) => {
@@ -168,19 +166,20 @@ export class HaFilterDomains extends LitElement {
     this.expanded = ev.detail.expanded;
   }
 
-  private _handleItemToggled(ev: CustomEvent<number>) {
-    const option = this._list?.items[ev.detail] as HaListItemOption | undefined;
-    const domain = option?.value;
+  private _handleItemToggled(
+    ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
+  ) {
+    const domain = (
+      ev.currentTarget.items[ev.detail] as HaListItemOption | undefined
+    )?.value;
     if (!domain) {
       return;
     }
 
-    // Domains chosen earlier that the search hides stay chosen.
-    const value = new Set(this.value || []);
-    if (!value.delete(domain)) {
-      value.add(domain);
-    }
-    this.value = [...value];
+    this.value =
+      ev.type === "ha-list-item-selected"
+        ? arrayWith(this.value, domain)
+        : arrayWithout(this.value, domain);
 
     fireEvent(this, "data-table-filter-changed", {
       value: this.value.length ? this.value : undefined,
@@ -208,7 +207,6 @@ export class HaFilterDomains extends LitElement {
 
   static get styles(): CSSResultGroup {
     return [
-      haStyleScrollbar,
       filterPanelStyles,
       css`
         ha-list-selectable {

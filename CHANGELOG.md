@@ -6,6 +6,12 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-04
+
+- Source update: Home Assistant Core 2026.12.0, Frontend 20261125.5 and Supervisor 2026.12.0.
+  The upstream version catalogue was refreshed. Home Assistant OS remains on 18.5 with
+  Buildroot advanced on its maintained 2025.02.x-haos branch.
+
 ## 2026-11-15
 
 - Fixed: nothing in the Marketplace asks anyone to open it and accept its warning first any more.

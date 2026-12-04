@@ -78,7 +78,6 @@ import { updateEntityRegistryEntry } from "../../data/entity/entity_registry";
 import type { ActionHandlerOptions } from "../../data/lovelace/action_handler";
 import { showMoreInfoDialog } from "../../dialogs/more-info/show-ha-more-info-dialog";
 import { showQuickBar } from "../../dialogs/quick-bar/show-dialog-quick-bar";
-import type { HomeAssistant } from "../../types";
 import { isMac } from "../../util/is_mac";
 import "../ha-svg-icon";
 import "../input/ha-input-search";
@@ -952,10 +951,7 @@ export class HaAppearanceTools extends LitElement {
       // canToggleState reads only the states and the services.
       canToggle:
         stateObj && states && this._services
-          ? canToggleState(
-              { states, services: this._services } as unknown as HomeAssistant,
-              stateObj
-            )
+          ? canToggleState(states, this._services, stateObj)
           : false,
       registry: registry ? { hidden: registry.hidden } : undefined,
       isAdmin: this._user?.is_admin,
@@ -1006,7 +1002,7 @@ export class HaAppearanceTools extends LitElement {
       }
       case "hide":
         if (this._api) {
-          await updateEntityRegistryEntry(this._api, value, {
+          await updateEntityRegistryEntry(this._api.callWS, value, {
             hidden_by: "user",
           });
           this._announce(

@@ -12,8 +12,8 @@ import { stringCompare } from "../../../common/string/compare";
 import "../../../components/ha-button";
 import "../../../components/ha-card";
 import "../../../components/ha-icon-button";
-import "../../../components/ha-list";
-import "../../../components/ha-list-item";
+import "../../../components/item/ha-list-item-base";
+import "../../../components/list/ha-list-base";
 import "../../../components/ha-svg-icon";
 import "../../../components/user/ha-person-badge";
 import "../../../components/input/ha-input-search";
@@ -193,19 +193,19 @@ export class HaConfigPerson extends LitElement {
                     )}
                   </p>
                   <ha-card outlined>
-                    <ha-list>
+                    <ha-list-base>
                       ${configItems.map(
                         (entry) => html`
-                          <ha-list-item graphic="avatar">
+                          <ha-list-item-base>
                             <ha-person-badge
                               .person=${entry}
-                              slot="graphic"
+                              slot="start"
                             ></ha-person-badge>
-                            <span>${entry.name}</span>
-                          </ha-list-item>
+                            <span slot="headline">${entry.name}</span>
+                          </ha-list-item-base>
                         `
                       )}
-                    </ha-list>
+                    </ha-list-base>
                   </ha-card>
                 </section>`
               : nothing

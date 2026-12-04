@@ -29,6 +29,8 @@ import {
   LIST_SEARCH_THRESHOLD,
 } from "./search/automation-search-context";
 
+import { AutomationPathController } from "./automation-path";
+
 const SEARCH_KEY = "ui.panel.config.automation.editor.search.";
 
 const rowKeys = new WeakMap<object, string>();
@@ -97,6 +99,13 @@ export const AutomationSortableListMixin = <T extends object>(
 
     @property({ type: Boolean, attribute: "sidebar" }) public optionsInSidebar =
       false;
+
+    /** Key of this list in the config of the row or editor rendering it. */
+    @property({ attribute: "path-key" }) public pathKey?: string;
+
+    protected readonly pathController = new AutomationPathController(this, {
+      segment: () => (this.pathKey === undefined ? [] : [this.pathKey]),
+    });
 
     @state() protected rowSortSelected?: number;
 

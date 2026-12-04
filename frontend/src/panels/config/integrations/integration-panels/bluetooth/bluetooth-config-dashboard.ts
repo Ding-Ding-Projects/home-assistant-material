@@ -13,6 +13,10 @@ import type { CSSResultGroup, TemplateResult } from "lit";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { styleMap } from "lit/directives/style-map";
+import memoizeOne from "memoize-one";
+import "../../../../../components/animation/ha-fade-in";
+import "../../../../../components/ha-alert";
+import "../../../../../components/skeleton/ha-skeleton-text";
 import "../../../../../components/ha-button";
 import "../../../../../components/ha-card";
 import "../../../../../components/ha-icon-next";
@@ -26,6 +30,7 @@ import type {
   BluetoothScannerState,
 } from "../../../../../data/bluetooth";
 import {
+  getBluetoothAdapters,
   isScannerStateMismatch,
   subscribeBluetoothAdvertisements,
   subscribeBluetoothConnectionAllocations,
@@ -39,6 +44,7 @@ import "../ha-protocol-stat-tiles";
 import type { ProtocolStatTile } from "../ha-protocol-stat-tiles";
 import { haStyle } from "../../../../../resources/styles";
 import type { HomeAssistant, Route } from "../../../../../types";
+import { getWsErrorMessage } from "../../../../../util/ws-error";
 
 @customElement("bluetooth-config-dashboard")
 export class BluetoothConfigDashboard extends LitElement {
@@ -50,7 +56,9 @@ export class BluetoothConfigDashboard extends LitElement {
 
   @property({ attribute: "is-wide", type: Boolean }) public isWide = false;
 
-  @state() private _configEntries: ConfigEntry[] = [];
+  @state() private _configEntries?: ConfigEntry[];
+
+  @state() private _configEntriesError?: string;
 
   @state() private _connectionAllocationData: BluetoothAllocationsData[] = [];
 
@@ -91,11 +99,17 @@ export class BluetoothConfigDashboard extends LitElement {
     );
   }
 
-  private async _loadConfigEntries(): Promise<void> {
-    this._configEntries = await getConfigEntries(this.hass, {
-      domain: "bluetooth",
-    });
-  }
+  private _loadConfigEntries = async (): Promise<void> => {
+    this._configEntriesError = undefined;
+    try {
+      this._configEntries = await getConfigEntries(this.hass, {
+        domain: "bluetooth",
+      });
+    } catch (err: unknown) {
+      this._configEntriesError =
+        getWsErrorMessage(err) || this.hass.localize("ui.common.unknown_error");
+    }
+  };
 
   private async _subscribeBluetoothConnectionAllocations(): Promise<void> {
     if (this._unsubConnectionAllocations) {
@@ -157,11 +171,16 @@ export class BluetoothConfigDashboard extends LitElement {
     }
   }
 
+  private _getBluetoothAdapters = memoizeOne(getBluetoothAdapters);
+
   protected render(): TemplateResult {
-    const enabledEntries = this._configEntries.filter(
-      (e) => e.disabled_by === null
-    );
-    const adapterCount = enabledEntries.length;
+    const adapterCount =
+      this._configEntries && this.hass.devices
+        ? this._getBluetoothAdapters(this.hass.devices, this._configEntries)
+            .enabledDevices.length
+        : undefined;
+    const error = this._configEntriesError;
+
     const usedSlots = this._connectionAllocationData.reduce(
       (sum, a) => sum + (a.slots - a.free),
       0
@@ -188,19 +207,37 @@ export class BluetoothConfigDashboard extends LitElement {
           <section class="hero">
             <div class="hero-text">
               <h1>${this.hass.localize("ui.panel.config.bluetooth.title")}</h1>
-              <p>
-                ${this.hass.localize("ui.panel.config.bluetooth.summary", {
-                  adapters: adapterCount,
-                  devices: this._advertisementData.length,
-                })}
-              </p>
+              ${adapterCount === undefined
+                ? nothing
+                : html`<p>
+                    ${this.hass.localize("ui.panel.config.bluetooth.summary", {
+                      adapters: adapterCount,
+                      devices: this._advertisementData.length,
+                    })}
+                  </p>`}
             </div>
-            <span class="chip ${status}">
-              <ha-svg-icon .path=${statusIcon}></ha-svg-icon>
-              ${this.hass.localize(`ui.panel.config.bluetooth.status_${status}`)}
-            </span>
+            ${adapterCount === undefined
+              ? nothing
+              : html`<span class="chip ${status}">
+                  <ha-svg-icon .path=${statusIcon}></ha-svg-icon>
+                  ${this.hass.localize(`ui.panel.config.bluetooth.status_${status}`)}
+                </span>`}
           </section>
-          <ha-protocol-stat-tiles
+          ${error
+            ? html`<ha-alert alert-type="error">
+                ${error}
+                <ha-button slot="action" appearance="plain"
+                  @click=${this._loadConfigEntries}>
+                  ${this.hass.localize("ui.common.retry")}
+                </ha-button>
+              </ha-alert>`
+            : adapterCount === undefined
+              ? html`<ha-fade-in .duration=${300} easing="ease-in">
+                  <div role="progressbar" aria-label=${this.hass.localize("ui.common.loading")}>
+                    <ha-skeleton-text></ha-skeleton-text>
+                  </div>
+                </ha-fade-in>`
+              : html`<ha-protocol-stat-tiles
             class="tiles"
             .tiles=${
               [
@@ -230,7 +267,7 @@ export class BluetoothConfigDashboard extends LitElement {
                 },
               ] satisfies ProtocolStatTile[]
             }
-          ></ha-protocol-stat-tiles>
+          ></ha-protocol-stat-tiles>`}
           ${this._renderAdapters()}
 
           <ha-card class="network-card">
@@ -259,10 +296,12 @@ export class BluetoothConfigDashboard extends LitElement {
                     .path=${mdiAccessPoint}
                   ></ha-svg-icon>
                   <div slot="headline">
-                    ${this.hass.localize(
-                      "ui.panel.config.bluetooth.adapters_count",
-                      { count: adapterCount }
-                    )}
+                    ${adapterCount === undefined
+                      ? this.hass.localize("ui.panel.config.bluetooth.adapter_info_title")
+                      : this.hass.localize(
+                          "ui.panel.config.bluetooth.adapters_count",
+                          { count: adapterCount }
+                        )}
                   </div>
                   <ha-icon-next slot="end"></ha-icon-next>
                 </ha-list-item-button>

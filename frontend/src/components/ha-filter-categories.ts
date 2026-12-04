@@ -38,13 +38,13 @@ import { showErrorToast } from "../util/show-error-toast";
 import { showCategoryRegistryDetailDialog } from "../panels/config/category/show-dialog-category-registry-detail";
 import { haStyleScrollbar } from "../resources/styles";
 import type { HomeAssistantConnection } from "../types";
+import "./ha-button";
 import "./ha-dropdown";
 import type { HaDropdownSelectEvent } from "./ha-dropdown";
 import "./ha-dropdown-item";
 import "./ha-expansion-panel";
 import "./ha-icon";
 import "./ha-filter-empty";
-import "./item/ha-list-item-button";
 import "./item/ha-list-item-option";
 import "./list/ha-list-selectable";
 import "./ha-filter-hidden-count";
@@ -107,11 +107,12 @@ export class HaFilterCategories extends LitElement {
   public disconnectedCallback() {
     super.disconnectedCallback();
     this._unsubscribeCategories();
+    this._categories = [];
   }
 
   protected willUpdate(changedProps: PropertyValues) {
     super.willUpdate(changedProps);
-    if (changedProps.get("scope") !== undefined) {
+    if (changedProps.has("scope") && this.scope !== this._categoriesScope) {
       this._categories = [];
     }
   }
@@ -169,6 +170,9 @@ export class HaFilterCategories extends LitElement {
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -266,14 +270,14 @@ export class HaFilterCategories extends LitElement {
                         .total=${this._categories.length}
                       ></ha-filter-hidden-count>`
                 }
-                <ha-list-item-button
-                  .headline=${this._localize(
-                    "ui.panel.config.category.editor.add"
-                  )}
+                <ha-button
+                  appearance="filled"
+                  size="s"
                   @click=${this._addCategory}
                 >
                   <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
-                </ha-list-item-button>
+                  ${this._localize("ui.panel.config.category.editor.add")}
+                </ha-button>
               </div>
             `
           : nothing
@@ -453,6 +457,9 @@ export class HaFilterCategories extends LitElement {
         /* Keeps a row with its menu button as tall as the other filters. */
         ha-list-item-option {
           --ha-row-item-padding-block: var(--ha-space-2);
+        }
+        ha-button {
+          margin: var(--ha-space-2) var(--ha-space-4);
         }
         ha-list-item-option ha-icon-button {
           --ha-icon-button-size: 32px;

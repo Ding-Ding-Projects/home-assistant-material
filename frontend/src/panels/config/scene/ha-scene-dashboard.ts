@@ -1616,7 +1616,7 @@ class HaSceneDashboard extends SubscribeMixin(LitElement) {
     await this._runBulk(
       this._selectedBulkScenes(),
       (scene) =>
-        updateEntityRegistryEntry(this.hass, scene.entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, scene.entityId, {
           categories: { scene: category },
         }),
       false
@@ -1649,7 +1649,7 @@ class HaSceneDashboard extends SubscribeMixin(LitElement) {
       this._selectedBulkScenes(),
       (scene) => {
         const current = this.hass.entities[scene.entityId].labels;
-        return updateEntityRegistryEntry(this.hass, scene.entityId, {
+        return updateEntityRegistryEntry(this.hass.callWS, scene.entityId, {
           labels:
             action === "add"
               ? current.includes(label)
@@ -1681,7 +1681,7 @@ class HaSceneDashboard extends SubscribeMixin(LitElement) {
     await this._runBulk(
       this._selectedBulkScenes(),
       (scene) =>
-        updateEntityRegistryEntry(this.hass, scene.entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, scene.entityId, {
           area_id: area,
         }),
       false
@@ -1799,7 +1799,7 @@ class HaSceneDashboard extends SubscribeMixin(LitElement) {
       updateConfig: async (newConfig, entityRegistryUpdate) => {
         await saveScene(this.hass, scene.attributes.id!, newConfig);
         if (entityRegEntry) {
-          await updateEntityRegistryEntry(this.hass, scene.entity_id, {
+          await updateEntityRegistryEntry(this.hass.callWS, scene.entity_id, {
             area_id: entityRegistryUpdate.area || null,
             labels: entityRegistryUpdate.labels,
             categories: { scene: entityRegistryUpdate.category || null },

@@ -93,7 +93,7 @@ class HaConfigRepairsDashboard extends SubscribeMixin(LitElement) {
         }
       );
     }
-    fetchIntegrationSetups(this.hass).then(
+    fetchIntegrationSetups(this.hass.callWS).then(
       (setups) => {
         this._setups = setups;
       },

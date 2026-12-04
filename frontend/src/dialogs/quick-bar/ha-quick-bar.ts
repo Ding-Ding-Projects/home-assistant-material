@@ -459,7 +459,7 @@ export class QuickBar extends LitElement {
         without-header
         flexcontent
         own-search
-        aria-label=${this._t("ui.dialogs.quick-bar.title")}
+        .accessibleLabel=${this._t("ui.dialogs.quick-bar.title")}
         .open=${this._open}
         hideActions
         @wa-show=${this._showTriggered}
@@ -477,6 +477,7 @@ export class QuickBar extends LitElement {
                 .notFoundLabel=${this._t("ui.dialogs.quick-bar.nothing_found")}
                 .label=${this._t("ui.dialogs.quick-bar.title")}
                 .getItems=${this._getItems}
+                .isSearchResult=${this._isSearchResult}
                 .rowRenderer=${this._getRowRenderer(
                   this._runningCommandId,
                   this.hass.states,
@@ -862,6 +863,10 @@ export class QuickBar extends LitElement {
 
   // #region data
 
+  // "Ask Assist" is offered for any search, so it isn't a search result.
+  private _isSearchResult = (item: PickerComboBoxItem) =>
+    !("assistPrompt" in item);
+
   private _getItems = (searchString: string, section: string) => {
     this._selectedSection = section as QuickBarSection | undefined;
     const previous = this._nav;
@@ -1142,7 +1147,17 @@ export class QuickBar extends LitElement {
   }
 
   private _getEntitiesMemoized = memoizeOne((hass: HomeAssistant) =>
-    getEntities(hass, { idPrefix: `entity${SEPARATOR}` })
+    getEntities({
+      states: hass.states,
+      entities: hass.entities,
+      devices: hass.devices,
+      areas: hass.areas,
+      floors: hass.floors,
+      localize: hass.localize,
+      language: hass.language,
+      translationMetadata: hass.translationMetadata,
+      idPrefix: `entity${SEPARATOR}`,
+    })
   );
 
   private _getDevicesMemoized = memoizeOne(
@@ -1528,7 +1543,7 @@ export class QuickBar extends LitElement {
     // Things that secure the home ask first, so Space never switches them.
     return (stateObj.state === "on" || stateObj.state === "off") &&
       !isRiskyEntity(stateObj) &&
-      canToggleState(this.hass, stateObj)
+      canToggleState(this.hass.states, this.hass.services, stateObj)
       ? stateObj
       : undefined;
   }

@@ -26,9 +26,9 @@ import type { HaDropdownSelectEvent } from "../../../components/ha-dropdown";
 import "../../../components/ha-dropdown-item";
 import "../../../components/ha-icon-button";
 import "../../../components/ha-svg-icon";
-import "../../../components/ha-switch";
-import type { HaSwitch } from "../../../components/ha-switch";
-import "../../../components/item/ha-row-item";
+import "../../../components/item/ha-list-item-switch";
+import type { HaListItemSwitch } from "../../../components/item/ha-list-item-switch";
+import type { HASSDomTargetEvent } from "../../../common/dom/fire_event";
 import "../../../components/voice-assistant-brand-icon";
 import type { AssistPipeline } from "../../../data/assist_pipeline";
 import {
@@ -136,7 +136,13 @@ export class AssistPref extends LitElement {
         ${this._pipelines.map((pipeline) => this._renderPipeline(pipeline))}
       </div>
       <ha-card outlined class="settings">
-        <ha-row-item>
+        <ha-list-item-switch
+          wrap-headline
+          wrap-supporting-text
+          .checked=${this._exposeNew}
+          .disabled=${this._exposeNew === undefined}
+          @change=${this._exposeNewToggleChanged}
+        >
           <span slot="headline"
             >${this.hass!.localize(
               "ui.panel.config.voice_assistants.expose.expose_new_entities"
@@ -147,13 +153,7 @@ export class AssistPref extends LitElement {
               "ui.panel.config.voice_assistants.expose.expose_new_entities_info"
             )}</span
           >
-          <ha-switch
-            slot="end"
-            .checked=${this._exposeNew}
-            .disabled=${this._exposeNew === undefined}
-            @change=${this._exposeNewToggleChanged}
-          ></ha-switch>
-        </ha-row-item>
+        </ha-list-item-switch>
         <div class="card-actions">
           <ha-button
             appearance="plain"
@@ -298,8 +298,10 @@ export class AssistPref extends LitElement {
     `;
   }
 
-  private async _exposeNewToggleChanged(ev) {
-    const toggle = ev.target as HaSwitch;
+  private async _exposeNewToggleChanged(
+    ev: HASSDomTargetEvent<HaListItemSwitch>
+  ) {
+    const toggle = ev.target;
     if (this._exposeNew === undefined || this._exposeNew === toggle.checked) {
       return;
     }
@@ -548,10 +550,6 @@ export class AssistPref extends LitElement {
     }
     .settings {
       display: block;
-    }
-    ha-row-item::part(headline),
-    ha-row-item::part(supporting-text) {
-      white-space: normal;
     }
     .card-actions {
       display: flex;

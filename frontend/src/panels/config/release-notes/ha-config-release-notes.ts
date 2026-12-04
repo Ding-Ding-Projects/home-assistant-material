@@ -17,13 +17,14 @@ import { computeStateName } from "../../../common/entity/compute_state_name";
 import { searchMatcher } from "../../../common/regex/filter";
 import { splitMatches } from "../../../common/log-terminal/log-terminal-logic";
 import { isReduced } from "../../../common/motion/page-entry";
+import "../../../components/ha-alert";
 import "../../../components/ha-button";
 import "../../../components/ha-empty-state";
 import "../../../components/ha-markdown";
 import "../../../components/ha-svg-icon";
 import "../../../components/ha-date-input";
 import { rewriteArticleLinks } from "../../../components/help/help-article-path";
-import type { UpdateEntity } from "../../../data/update";
+import type { UpdateEntity, UpdateReleaseNotes } from "../../../data/update";
 import { UpdateEntityFeature, updateReleaseNotes } from "../../../data/update";
 import "../../../layouts/hass-subpage";
 import { haStyle } from "../../../resources/styles";
@@ -48,7 +49,7 @@ const COMMIT_URL =
 
 type NotesState =
   | { status: "loading" }
-  | { status: "done"; text: string | null }
+  | { status: "done"; notes: UpdateReleaseNotes }
   | { status: "error" };
 
 const FILTERS: NoteFilter[] = ["all", "fixed", "new"];
@@ -356,8 +357,8 @@ class HaConfigReleaseNotes extends LitElement {
     const summary = entity.attributes.release_summary;
     const canLoad = supportsFeature(entity, UpdateEntityFeature.RELEASE_NOTES);
     const loaded = this._notes[entity.entity_id];
-    const hasNotes =
-      Boolean(summary) || (loaded?.status === "done" && Boolean(loaded.text));
+    const notes = loaded?.status === "done" ? loaded.notes : undefined;
+    const hasNotes = Boolean(summary || notes?.release_notes || notes?.messages.length);
     return html`
       <section class="update">
         <h3>${name}</h3>
@@ -384,10 +385,17 @@ class HaConfigReleaseNotes extends LitElement {
             ? html`<p class="note" role="status">${this._l("loading")}</p>`
             : loaded?.status === "error"
               ? html`<p class="note" role="alert">${this._l("notes_error")}</p>`
-              : loaded?.status === "done" && loaded.text
-                ? this._markdown(loaded.text)
+              : notes?.release_notes
+                ? this._markdown(notes.release_notes)
                 : nothing
         }
+        ${notes?.messages.map(
+          ({ severity, message }) => html`
+            <ha-alert .alertType=${severity}>
+              ${this._markdown(message)}
+            </ha-alert>
+          `
+        )}
         ${
           !hasNotes && (!canLoad || loaded?.status === "done")
             ? html`<div class="none">
@@ -513,8 +521,12 @@ class HaConfigReleaseNotes extends LitElement {
     const entityId = (ev.currentTarget as HTMLElement).dataset.entity!;
     this._notes = { ...this._notes, [entityId]: { status: "loading" } };
     try {
-      const text = await updateReleaseNotes(this.hass, entityId);
-      this._notes = { ...this._notes, [entityId]: { status: "done", text } };
+      const notes = await updateReleaseNotes(
+        this.hass,
+        entityId,
+        this.hass.locale.language
+      );
+      this._notes = { ...this._notes, [entityId]: { status: "done", notes } };
     } catch (_err: any) {
       this._notes = { ...this._notes, [entityId]: { status: "error" } };
     }

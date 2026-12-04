@@ -74,6 +74,7 @@ import "./ha-service-section-icon";
 import "./ha-svg-icon";
 import "./ha-switch";
 import type { HaSwitch } from "./ha-switch";
+import "./ha-input-helper-text";
 import "./ha-todo-action-item-picker";
 import "./ha-yaml-editor";
 import type { HaYamlEditor } from "./ha-yaml-editor";
@@ -171,6 +172,15 @@ export class HaServiceControl extends LitElement {
 
   @property({ attribute: "hide-description", type: Boolean })
   public hideDescription = false;
+
+  /** Error shown below the target picker. */
+  @property({ attribute: false }) public targetError?: string;
+
+  /** Errors shown below the data fields, keyed by field. */
+  @property({ attribute: false }) public dataErrors?: Record<string, string>;
+
+  /** Error of the data as a whole. */
+  @property({ attribute: false }) public dataError?: string;
 
   /**
    * Offer the "Build text" button on text fields. Only actions that the
@@ -537,6 +547,21 @@ export class HaServiceControl extends LitElement {
     return targetEntities;
   };
 
+  private _targetEntitiesForService(
+    serviceData: ExtHassService | undefined
+  ): string[] | null {
+    if (
+      !serviceData ||
+      !(
+        "target" in serviceData ||
+        serviceData.flatFields.some((field) => field.key === "entity_id")
+      )
+    ) {
+      return null;
+    }
+    return this._getTargetedEntities(serviceData.target, this._value);
+  }
+
   private _filterField(
     filter: NonNullable<Field["filter"]>,
     targetEntities: string[] | null
@@ -594,6 +619,7 @@ export class HaServiceControl extends LitElement {
     );
 
     const wholeData = !serviceData?.hasSelector.length;
+    const shownDataErrors = new Set<string>();
     const data = this._value?.data;
     const actionDataRequired =
       !serviceData ||
@@ -619,10 +645,8 @@ export class HaServiceControl extends LitElement {
       serviceData?.flatFields.some((field) => showOptionalToggle(field))
     );
 
-    const targetEntities = this._getTargetedEntities(
-      serviceData?.target,
-      this._value
-    );
+    // Actions that can never have targets get null, like template targets
+    const targetEntities = this._targetEntitiesForService(serviceData);
 
     const domain = this._value?.action
       ? computeDomain(this._value.action)
@@ -717,6 +741,9 @@ export class HaServiceControl extends LitElement {
                     >
                       <ha-icon-button
                         .path=${mdiHelpCircleOutline}
+                        .label=${this.hass.localize(
+                          "ui.components.service-control.integration_doc"
+                        )}
                         class="help-icon"
                       ></ha-icon-button>
                     </a>`
@@ -737,7 +764,8 @@ export class HaServiceControl extends LitElement {
               .disabled=${this.disabled}
               @value-changed=${this._targetChanged}
               .value=${this._value?.target}
-            ></ha-selector>`
+            ></ha-selector>
+            ${this._renderError(this.targetError)}`
         : entityId && !quickClaimed.has("entity_id")
           ? html`<ha-entity-picker
               .disabled=${this.disabled}
@@ -807,7 +835,8 @@ export class HaServiceControl extends LitElement {
                 hasOptional,
                 domain,
                 serviceName,
-                targetEntities
+                targetEntities,
+                shownDataErrors
               );
             }
 
@@ -819,7 +848,10 @@ export class HaServiceControl extends LitElement {
               this._hasFilteredFields(fields, targetEntities)
               ? html`<ha-expansion-panel
                   left-chevron
-                  .expanded=${!dataField.collapsed}
+                  .expanded=${
+                    !dataField.collapsed ||
+                    fields.some((field) => this.dataErrors?.[field.key])
+                  }
                   .header=${
                     this.hass.localize(
                       `component.${domain}.services.${serviceName}.sections.${dataField.key}.name`,
@@ -845,14 +877,18 @@ export class HaServiceControl extends LitElement {
                       hasOptional,
                       domain,
                       serviceName,
-                      targetEntities
+                      targetEntities,
+                      shownDataErrors
                     )
                   )}
                 </ha-expansion-panel>`
               : nothing;
           })
     }
-    ${!wholeData ? this._renderDataDictionary(additionalData, true) : nothing} `;
+    ${!wholeData ? this._renderDataDictionary(additionalData, true) : nothing}
+    ${this._unshownErrors(serviceData, shownDataErrors).map((error) =>
+      this._renderError(error)
+    )}`;
   }
 
   private _quickControls(
@@ -1145,7 +1181,8 @@ export class HaServiceControl extends LitElement {
     hasOptional: boolean,
     domain: string | undefined,
     serviceName: string | undefined,
-    targetEntities: string[] | null
+    targetEntities: string[] | null,
+    shownDataErrors: Set<string>
   ) => {
     const filter = dataField.filter;
     const fieldEntities =
@@ -1214,6 +1251,13 @@ export class HaServiceControl extends LitElement {
       domain && serviceName
         ? this.hass.services[domain][serviceName].description_placeholders
         : undefined;
+    const fieldName =
+      this.hass.localize(
+        `component.${domain}.services.${serviceName}.fields.${dataField.key}.name`,
+        descriptionPlaceholders
+      ) ||
+      dataField.name ||
+      dataField.key;
 
     if (!dataField.selector) {
       return "";
@@ -1226,13 +1270,6 @@ export class HaServiceControl extends LitElement {
         : toneOptions.length && typeof fieldValue === "number"
           ? String(fieldValue)
           : fieldValue;
-    const label =
-      this.hass.localize(
-        `component.${domain}.services.${serviceName}.fields.${dataField.key}.name`,
-        descriptionPlaceholders
-      ) ||
-      dataField.name ||
-      dataField.key;
     const todoItemAction =
       domain === "todo" &&
       dataField.key === "item" &&
@@ -1266,7 +1303,7 @@ export class HaServiceControl extends LitElement {
             .action=${todoItemAction}
             .value=${fieldValue}
             .key=${dataField.key}
-            .label=${label}
+            .label=${fieldName}
             .disabled=${disabled}
             .required=${dataField.required}
             @value-changed=${this._serviceDataChanged}
@@ -1288,13 +1325,13 @@ export class HaServiceControl extends LitElement {
               },
             }}
             .disabled=${disabled}
-            .hass=${this.hass}
+              .hass=${this.hass}
             .selector=${selector}
             .key=${dataField.key}
             @value-changed=${this._serviceDataChanged}
             .value=${selectorValue}
-            .placeholder=${dataField.default}
-            .localizeValue=${this._localizeValueCallback}
+              .placeholder=${dataField.default}
+              .localizeValue=${this._localizeValueCallback}
             .required=${dataField.required}
           ></ha-selector>`;
 
@@ -1319,6 +1356,7 @@ export class HaServiceControl extends LitElement {
       ></ha-markdown>
     </span>`;
 
+    shownDataErrors.add(dataField.key);
     return html`<div class="field">
       <div class="field-head">
         <span class="field-tile"
@@ -1328,7 +1366,7 @@ export class HaServiceControl extends LitElement {
           <span
             class="field-heading ${showOptional ? "clickable" : ""}"
             @click=${showOptional ? this._toggleCheckbox : undefined}
-            >${label}</span
+            >${fieldName}</span
           >
           ${inline ? descriptionTemplate : nothing}
         </div>
@@ -1341,6 +1379,7 @@ export class HaServiceControl extends LitElement {
           showOptional
             ? html`<ha-switch
                 .key=${dataField.key}
+                .ariaLabel=${fieldName}
                 .checked=${
                   this._checkedKeys.has(dataField.key) ||
                   fieldValue !== undefined
@@ -1357,8 +1396,33 @@ export class HaServiceControl extends LitElement {
           : html`<div class="field-control">${selectorTemplate}</div>
               ${descriptionTemplate}`
       }
+      ${this._renderError(this.dataErrors?.[dataField.key])}
     </div>`;
   };
+
+  // Errors without a field to show them on, e.g. of a field no target
+  // supports or of a target the action doesn't have a picker for
+  private _unshownErrors(
+    serviceData: ExtHassService | undefined,
+    shownFields: ReadonlySet<string>
+  ): string[] {
+    const targetShown = Boolean(serviceData && "target" in serviceData);
+    return [
+      ...(this.targetError && !targetShown ? [this.targetError] : []),
+      ...(this.dataError ? [this.dataError] : []),
+      ...Object.entries(this.dataErrors ?? {})
+        .filter(([key]) => !shownFields.has(key))
+        .map(([key, error]) => `${key}: ${error}`),
+    ];
+  }
+
+  private _renderError(error: string | undefined) {
+    return error
+      ? html`<ha-input-helper-text class="error"
+          >${error}</ha-input-helper-text
+        >`
+      : nothing;
+  }
 
   private _selectorContext = memoizeOne(
     (targetEntities: string[] | null, stringBuilder: boolean) => ({
@@ -1401,21 +1465,35 @@ export class HaServiceControl extends LitElement {
 
     if (checked) {
       this._checkedKeys.add(key);
-      const field = this._getServiceInfo(
+      const serviceData = this._getServiceInfo(
         this._value?.action,
         this.hass.services
-      )?.flatFields.find((_field) => _field.key === key);
+      );
+      const field = serviceData?.flatFields.find(
+        (_field) => _field.key === key
+      );
 
       let defaultValue = field?.default;
 
       if (defaultValue == null && field?.selector) {
+        const entityIds = this._targetEntitiesForService(serviceData);
         defaultValue =
           actionFieldAdapterKind(this._value?.action, key, undefined) ===
           "calendar-offset"
             ? { days: 0 }
             : "object" in field.selector
               ? {}
-              : getSelectorFallbackValue(field.selector);
+              : getSelectorFallbackValue(
+            field.selector,
+            entityIds
+              ? Object.fromEntries(
+                  entityIds.map((entityId) => [
+                    entityId,
+                    this.hass.states[entityId],
+                  ])
+                )
+              : undefined
+          );
       }
 
       if (defaultValue != null) {
@@ -1616,10 +1694,16 @@ export class HaServiceControl extends LitElement {
     .field {
       padding: var(--ha-space-2)
         var(--service-control-field-padding-inline, var(--ha-space-4));
+      display: flex;
+      flex-direction: column;
       border-top: var(
         --service-control-items-border-top,
         1px solid var(--divider-color)
       );
+    }
+    ha-input-helper-text.error {
+      color: var(--ha-color-on-danger-quiet);
+      padding-block: var(--ha-space-1) var(--ha-space-2);
     }
     .field-head {
       display: flex;

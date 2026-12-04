@@ -133,6 +133,7 @@ class DialogRestart extends LitElement {
     return html`
       <button
         type="button"
+        ?dialogInitialFocus=${option.action === "reload"}
         role="radio"
         class=${classMap({
           option: true,

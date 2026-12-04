@@ -12,11 +12,11 @@ import { haStyleDialog } from "../../resources/styles";
 import "../ha-button";
 import "../ha-dialog-footer";
 import "../ha-icon-button";
-import "../list/ha-list-base";
-import "../item/ha-list-item-base";
 import "../ha-sortable";
 import "../ha-svg-icon";
 import "../ha-dialog";
+import "../item/ha-list-item-base";
+import "../list/ha-list-base";
 import type {
   DataTableColumnContainer,
   DataTableColumnData,
@@ -170,7 +170,7 @@ export class DialogDataTableSettings extends LitElement {
                           .path=${mdiDragHorizontalVariant}
                           slot="start"
                         ></ha-svg-icon>`
-                      : nothing
+                      : html`<span class="handle-spacer" slot="start"></span>`
                   }
                   <div
                     slot="headline"
@@ -338,6 +338,7 @@ export class DialogDataTableSettings extends LitElement {
         ha-list-item-base {
           --ha-row-item-padding-inline: var(--ha-space-1);
           min-height: 56px;
+          overflow: visible;
         }
         .hidden {
           color: var(--disabled-text-color);
@@ -361,6 +362,11 @@ export class DialogDataTableSettings extends LitElement {
         .actions {
           display: flex;
           flex-direction: row;
+        }
+        .handle-spacer {
+          display: block;
+          width: 24px;
+          height: 24px;
         }
       `,
     ];

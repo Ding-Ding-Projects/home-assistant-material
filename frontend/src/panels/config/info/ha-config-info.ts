@@ -346,8 +346,8 @@ class HaConfigInfo extends LitElement {
             <ha-list-base>
               <ha-list-item-button @click=${this._showShortcuts}>
                 <div slot="start" class="icon-background shortcuts">
-                  <ha-svg-icon .path=${mdiKeyboard}></ha-svg-icon>
-                </div>
+                  <ha-svg-icon .path=${mdiKeyboard}
+                ></ha-svg-icon>
                 <span slot="headline"
                   >${this.hass.localize("ui.panel.config.info.shortcuts")}</span
                 >

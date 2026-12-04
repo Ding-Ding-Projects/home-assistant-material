@@ -9,6 +9,10 @@ import { styleMap } from "lit/directives/style-map";
 import { consume } from "../common/decorators/consume";
 import { consumeLocalize } from "../common/decorators/consume-context-entry";
 import { fireEvent } from "../common/dom/fire_event";
+import {
+  claimFullscreenEnterHide,
+  FULLSCREEN_ENTER_TIME,
+} from "../common/dom/entering-fullscreen";
 import type { LocalizeFunc } from "../common/translations/localize";
 import {
   addWebRtcCandidate,
@@ -52,8 +56,23 @@ const OFFSCREEN_CLEANUP_DELAY = 15000;
 
 let nextPlayerId = 0;
 
+// How long the backend gets to answer the offer, it has to connect to the camera
+const ANSWER_TIMEOUT = 20000;
+
+// How long finding a network path gets after the answer. Browsers can take
+// minutes to give up on their own, or never do.
+const ICE_TIMEOUT = 30000;
+
+// How often a stream that lost its connection or got a backend error is
+// started again. A new connection that gets no answer or finds no path is not
+// retried, as a retry would most likely end the same way.
+const MAX_RETRIES = 1;
+
+// Gives the backend time to tear down the failed session before the next one
+const RETRY_DELAY = 1000;
+
 interface WebRtcPlayerError {
-  type: "not_supported" | "start_failed" | "connect_failed";
+  type: "not_supported" | "start_failed" | "connect_failed" | "no_connection";
   message?: string;
 }
 
@@ -169,7 +188,7 @@ export class HaWebRtcPlayer extends LitElement {
       this._attachSharedStream(stream);
     },
     onPromote: () => {
-      this._startWebRtc();
+      this._maybeStart();
     },
     onError: (message) => {
       this._error = { type: "start_failed", message };
@@ -192,10 +211,15 @@ export class HaWebRtcPlayer extends LitElement {
     if (this._microphoneDenied) {
       return "denied";
     }
-    if (this._microphoneConnecting) {
+    if (this._microphoneConnecting || this._retryMicrophoneTrack) {
       return "connecting";
     }
     return this._localReturnAudioTrack ? "on" : "off";
+  }
+
+  /** The video that plays the stream, undefined while showing an error. */
+  public get videoElement(): HTMLVideoElement | undefined {
+    return this._videoEl ?? undefined;
   }
 
   public get microphoneTrack(): MediaStreamTrack | undefined {
@@ -203,11 +227,17 @@ export class HaWebRtcPlayer extends LitElement {
   }
 
   public async toggleMicrophone() {
-    if (this._localReturnAudioTrack || this._microphoneConnecting) {
+    if (
+      this._localReturnAudioTrack ||
+      this._microphoneConnecting ||
+      this._retryMicrophoneTrack
+    ) {
       // Stop (not disable) so the browser releases the microphone, also cancels connecting
       this._microphoneRequest++;
       this._localReturnAudioTrack?.stop();
       this._localReturnAudioTrack = undefined;
+      this._retryMicrophoneTrack?.stop();
+      this._retryMicrophoneTrack = undefined;
       this._microphoneConnecting = false;
       this._fireMicrophoneChanged();
       await this._microphoneSender?.replaceTrack(null).catch(() => undefined);
@@ -290,22 +320,37 @@ export class HaWebRtcPlayer extends LitElement {
 
   private _cleanUpCount = 0;
 
+  private _connectTimeout?: number;
+
+  private _retryTimeout?: number;
+
+  private _retryMicrophoneTrack?: MediaStreamTrack;
+
+  private _retries = 0;
+
+  // The stream showed video since it was started, so a lost connection is
+  // worth a retry
+  private _hasPlayed = false;
+
   private _handleVisibilityChange = () => {
     if (document.pictureInPictureElement) {
       // video is playing in picture-in-picture mode, don't do anything
       return;
     }
     if (document.hidden) {
-      if (isExternal) {
+      if (isExternal && !claimFullscreenEnterHide(this)) {
         // The companion apps pause JavaScript timers while in the background,
         // so a delayed clean up would not run until the app is opened again
         this._cleanUp();
         return;
       }
-      this._hiddenCleanupTimeout = window.setTimeout(() => {
-        this._hiddenCleanupTimeout = undefined;
-        this._cleanUp();
-      }, HIDDEN_CLEANUP_DELAY);
+      this._hiddenCleanupTimeout = window.setTimeout(
+        () => {
+          this._hiddenCleanupTimeout = undefined;
+          this._cleanUp();
+        },
+        isExternal ? FULLSCREEN_ENTER_TIME : HIDDEN_CLEANUP_DELAY
+      );
     } else if (this._hiddenCleanupTimeout) {
       // stream was not cleaned up yet, just cancel the cleanup
       clearTimeout(this._hiddenCleanupTimeout);
@@ -535,7 +580,7 @@ export class HaWebRtcPlayer extends LitElement {
 
   /** Starts live video only when the camera is on screen, not waiting and not limited. */
   private _maybeStart() {
-    if (!this.isConnected || !this.entityid) {
+    if (!this.isConnected || !this.entityid || document.hidden) {
       return;
     }
     if (
@@ -548,7 +593,12 @@ export class HaWebRtcPlayer extends LitElement {
       this._scheduleTick();
       return;
     }
-    if (this._peerConnection || this._unsub) {
+    if (
+      this._peerConnection ||
+      this._unsub ||
+      this._connectTimeout !== undefined ||
+      this._retryTimeout !== undefined
+    ) {
       return;
     }
     this._joinSession();
@@ -557,7 +607,7 @@ export class HaWebRtcPlayer extends LitElement {
       this._error = undefined;
       return;
     }
-    this._startWebRtc();
+    this._restartWebRtc();
   }
 
   private _joinSession() {
@@ -652,8 +702,17 @@ export class HaWebRtcPlayer extends LitElement {
     this._cleanUp();
     this._leaveSession();
     this._playing = false;
+    this._reconnectPoster = undefined;
+    this._homeUnavailable = false;
     this._error = undefined;
     this._maybeStart();
+  }
+
+  /** Starts a new stream, not a retry of the current one. */
+  private _restartWebRtc() {
+    this._retries = 0;
+    this._hasPlayed = false;
+    this._startWebRtc();
   }
 
   private async _startWebRtc(
@@ -804,13 +863,15 @@ export class HaWebRtcPlayer extends LitElement {
     while (this._candidatesList.length) {
       const candidate = this._candidatesList.pop();
       if (candidate) {
-        candidates += `a=${candidate}\r\n`;
+        candidates += `a=${candidate.candidate}\r\n`;
       }
     }
 
     const offer_sdp = offer.sdp! + candidates;
 
     this._logEvent("start webRtcOffer", offer_sdp);
+
+    this._startConnectTimeout(ANSWER_TIMEOUT);
 
     this._unsub = this._throughHome
       ? watchOffer(this._connection, this.entityid, offer_sdp, (event) =>
@@ -833,7 +894,8 @@ export class HaWebRtcPlayer extends LitElement {
       "ice connection state change",
       this._peerConnection?.iceConnectionState
     );
-    if (this._peerConnection?.iceConnectionState === "failed") {
+    const iceState = this._peerConnection?.iceConnectionState;
+    if (iceState === "connected" || iceState === "completed") {
       // Restarting ICE sends a new offer to the camera service, which counts
       // against its limits, so it is tried once per start.
       if (this._restartedIce) {
@@ -841,7 +903,12 @@ export class HaWebRtcPlayer extends LitElement {
         return;
       }
       this._restartedIce = true;
-      this._peerConnection.restartIce();
+      clearTimeout(this._connectTimeout);
+      this._connectTimeout = undefined;
+    } else if (iceState === "failed") {
+      // An ICE restart needs a new offer, which the backend answers from a new
+      // peer that can't continue this connection, so start a new one instead.
+      this._retryOrFail({ type: "no_connection" });
     }
   };
 
@@ -928,6 +995,65 @@ export class HaWebRtcPlayer extends LitElement {
     unsub?.then((stop) => stop()).catch(() => undefined);
   }
 
+  private _startConnectTimeout(timeout: number) {
+    clearTimeout(this._connectTimeout);
+    this._connectTimeout = window.setTimeout(() => {
+      this._connectTimeout = undefined;
+      this._logEvent("connect timeout");
+      this._retryOrFail({ type: "no_connection" });
+    }, timeout);
+  }
+
+  private _retryOrFail(error: WebRtcPlayerError) {
+    if (
+      isRateLimitMessage(error.message) ||
+      this._retries >= MAX_RETRIES ||
+      // No answer or no path for a stream that never played, a retry would
+      // most likely end the same way
+      (error.type === "no_connection" && !this._hasPlayed) ||
+      // A microphone connect the user started is handled by starting again
+      // without the microphone. A retry keeps the microphone of the stream.
+      (this._localReturnAudioTrack &&
+        this._microphoneConnecting &&
+        this._retries === 0)
+    ) {
+      this._failStart(error);
+      return;
+    }
+    this._retries++;
+    this._logEvent("retry", this._retries, error);
+    // Keep showing the last frame instead of the poster while starting again
+    this._captureReconnectFrame();
+    // Taken out before the clean up, so a running microphone is not stopped
+    const microphoneTrack = this._localReturnAudioTrack;
+    this._localReturnAudioTrack = undefined;
+    this._cleanUp();
+    if (microphoneTrack) {
+      this._retryMicrophoneTrack = microphoneTrack;
+      this._fireMicrophoneChanged();
+    }
+    this._retryTimeout = window.setTimeout(() => {
+      this._retryTimeout = undefined;
+      const track = this._retryMicrophoneTrack;
+      this._retryMicrophoneTrack = undefined;
+      if (
+        !this.isConnected ||
+        document.hidden ||
+        !this._visible ||
+        this._limitedSeconds > 0 ||
+        !this.entityid ||
+        cameraLive.role(this.entityid, this._playerId) !== "owner"
+      ) {
+        track?.stop();
+        this._reconnectPoster = undefined;
+        this._playing = false;
+        this._fireMicrophoneChanged();
+        return;
+      }
+      this._startWebRtc(track);
+    }, RETRY_DELAY);
+  }
+
   private async _handleOfferEvent(
     peerConnection: RTCPeerConnection,
     event: WebRtcOfferEvent
@@ -944,6 +1070,10 @@ export class HaWebRtcPlayer extends LitElement {
       this._candidatesList = [];
     }
     if (event.type === "answer") {
+      const iceState = peerConnection.iceConnectionState;
+      if (iceState !== "connected" && iceState !== "completed") {
+        this._startConnectTimeout(ICE_TIMEOUT);
+      }
       this._logEvent("answer", event.answer);
 
       this._handleAnswer(peerConnection, event);
@@ -969,7 +1099,8 @@ export class HaWebRtcPlayer extends LitElement {
       }
     }
     if (event.type === "error") {
-      this._failStart({ type: "start_failed", message: event.message });
+      // Often temporary, like the backend still closing the previous session
+      this._retryOrFail({ type: "start_failed", message: event.message });
     }
   }
 
@@ -995,10 +1126,7 @@ export class HaWebRtcPlayer extends LitElement {
     if (!this._remoteStream) {
       return;
     }
-    // If the track is audio and the player is muted, we do not add it to the stream.
-    if (event.track.kind === "audio" && this.muted) {
-      return;
-    }
+    // Audio is always added, even when muted, so it can be unmuted later
     this._remoteStream.addTrack(event.track);
     if (!this.hasUpdated) {
       await this.updateComplete;
@@ -1062,19 +1190,19 @@ export class HaWebRtcPlayer extends LitElement {
   }
 
   private _failStart(error: WebRtcPlayerError) {
-    if (this.entityid && isRateLimitMessage(error.message)) {
-      cameraLive.recordRateLimit(this.entityid);
+    const rateLimited = this.entityid && isRateLimitMessage(error.message);
+    if (rateLimited) {
+      cameraLive.recordRateLimit(this.entityid!);
       this._scheduleTick();
     }
-    if (this._joinedEntity) {
-      cameraLive.fail(
-        this._joinedEntity,
-        this._playerId,
-        error.message ?? error.type
-      );
-    }
-    // The camera can reject the microphone, keep the video running without it
-    if (this._localReturnAudioTrack && this._microphoneConnecting) {
+    // A rejected microphone does not prevent receiving video. Avoid a fresh
+    // request when the provider has already put the stream on cooldown.
+    if (
+      !rateLimited &&
+      this._localReturnAudioTrack &&
+      this._microphoneConnecting &&
+      this._retries === 0
+    ) {
       showToast(this, {
         message: this._localize(
           "ui.components.web-rtc-player.microphone_connect_failed",
@@ -1084,9 +1212,19 @@ export class HaWebRtcPlayer extends LitElement {
       this._startWebRtc();
       return;
     }
+    if (this._joinedEntity) {
+      cameraLive.fail(
+        this._joinedEntity,
+        this._playerId,
+        error.message ?? error.type
+      );
+    }
     this._error = error;
     this._playing = false;
+    this._reconnectPoster = undefined;
     this._cleanUp();
+    // Tell the camera stream this player has no video, so it can fall back.
+    fireEvent(this, "streams", { hasAudio: false, hasVideo: false });
   }
 
   private _cleanUp() {
@@ -1099,16 +1237,26 @@ export class HaWebRtcPlayer extends LitElement {
     this._keepingSince = undefined;
     window.clearInterval(this._keepTimer);
     this._keepTimer = undefined;
+    clearTimeout(this._connectTimeout);
+    this._connectTimeout = undefined;
+    clearTimeout(this._retryTimeout);
+    this._retryTimeout = undefined;
     if (this._remoteStream) {
-      this._remoteStream.getTracks().forEach((track) => {
-        track.stop();
-      });
+    this._remoteStream.getTracks().forEach((track) => {
+      track.stop();
+    });
 
-      this._remoteStream = undefined;
-    }
-    if (this._localReturnAudioTrack || this._microphoneConnecting) {
+    this._remoteStream = undefined;
+  }
+    if (
+      this._localReturnAudioTrack ||
+      this._microphoneConnecting ||
+      this._retryMicrophoneTrack
+    ) {
       this._localReturnAudioTrack?.stop();
       this._localReturnAudioTrack = undefined;
+      this._retryMicrophoneTrack?.stop();
+      this._retryMicrophoneTrack = undefined;
       this._microphoneConnecting = false;
       this._fireMicrophoneChanged();
     }
@@ -1164,6 +1312,8 @@ export class HaWebRtcPlayer extends LitElement {
 
     this._logEvent("loadedData", data);
     this._stopTimer();
+    this._retries = 0;
+    this._hasPlayed = true;
 
     // Without a track the microphone is still waiting for permission
     if (this._microphoneConnecting && this._localReturnAudioTrack) {
@@ -1222,6 +1372,13 @@ export class HaWebRtcPlayer extends LitElement {
     video {
       width: 100%;
       max-height: var(--video-max-height, calc(100vh - 97px));
+    }
+
+    /* Scrolls in a player that is only as high as its picture */
+    ha-alert {
+      display: block;
+      max-height: 100%;
+      overflow: auto;
     }
 
     video.hidden {

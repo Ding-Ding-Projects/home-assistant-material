@@ -68,7 +68,11 @@ class HaConfigSectionNetwork extends LitElement {
                     >
                       ${NETWORK_BROWSERS.map(
                         (domain) => html`
-                          <ha-list-item-button href="/config/${domain}">
+                          <ha-list-item-button
+                            wrap-headline
+                            wrap-supporting-text
+                            href="/config/${domain}"
+                          >
                             <div slot="headline">
                               ${this.hass.localize(
                                 `ui.panel.config.network.discovery.${domain}`

@@ -7,6 +7,7 @@ import memoizeOne from "memoize-one";
 import { withLanguageMode } from "../../../../common/language-mode/language-mode";
 import type { HASSDomEvent } from "../../../../common/dom/fire_event";
 import { fireEvent } from "../../../../common/dom/fire_event";
+import { ctrlOrCmdLabel } from "../../../../common/keyboard/ctrl-or-cmd";
 import {
   fireRelatedContext,
   type RelatedContextItem,
@@ -20,6 +21,7 @@ import "../../../../components/ha-dialog";
 import "../../../../components/ha-dialog-footer";
 import "../../../../components/ha-icon-button";
 import "../../../../components/ha-spinner";
+import "../../../../components/ha-tooltip";
 import type { LovelaceCardConfig } from "../../../../data/lovelace/config/card";
 import type { LovelaceSectionConfig } from "../../../../data/lovelace/config/section";
 import {
@@ -233,6 +235,7 @@ export class HuiDialogEditCard
     return html`
       <ha-dialog
         .open=${this._open}
+        .accessibleLabel=${heading}
         .width=${this.large ? "full" : "large"}
         .preventScrimClose=${this.isEffectiveDirtyState}
         @keydown=${this._ignoreKeydown}
@@ -257,7 +260,7 @@ export class HuiDialogEditCard
                   .path=${mdiHelpCircleOutline}
                   slot="headerActionItems"
                   href=${this._documentationURL}
-                  title=${this.hass!.localize("ui.panel.lovelace.menu.help")}
+                  .label=${this.hass!.localize("ui.panel.lovelace.menu.help")}
                   target="_blank"
                   rel="noreferrer"
                   dir=${computeRTLDirection(this.hass)}
@@ -326,7 +329,11 @@ export class HuiDialogEditCard
             ${
               this._error
                 ? html`
-                    <ha-spinner aria-label="Can't update card"></ha-spinner>
+                    <ha-spinner
+                      .accessibleLabel=${this.hass!.localize(
+                        "ui.panel.lovelace.editor.edit_card.preview_error"
+                      )}
+                    ></ha-spinner>
                   `
                 : ``
             }
@@ -341,6 +348,7 @@ export class HuiDialogEditCard
                     @click=${this._toggleMode}
                     .disabled=${!this._guiModeAvailable}
                     class="gui-mode-button"
+                    id="toggle-editor-mode"
                     appearance="plain"
                   >
                     ${this.hass!.localize(
@@ -349,6 +357,9 @@ export class HuiDialogEditCard
                         : "ui.panel.lovelace.editor.edit_card.show_visual_editor"
                     )}
                   </ha-button>
+                  <ha-tooltip slot="secondaryAction" for="toggle-editor-mode">
+                    ${ctrlOrCmdLabel(this.hass!.localize)}+Shift+Y
+                  </ha-tooltip>
                 `
               : ""
           }

@@ -129,6 +129,7 @@ def ws_get_prefs(
         probatio.Optional("device_consumption"): [DEVICE_CONSUMPTION_SCHEMA],
         probatio.Optional("device_consumption_water"): [DEVICE_CONSUMPTION_SCHEMA],
         probatio.Optional("colors"): {cv.string: cv.color_hex},
+        probatio.Optional("device_consumption_gas"): [DEVICE_CONSUMPTION_SCHEMA],
     }
 )
 @websocket_api.async_response

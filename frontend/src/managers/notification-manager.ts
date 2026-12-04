@@ -14,6 +14,8 @@ import type {
   HASSDomCurrentTargetEvent,
   HASSDomEvent,
 } from "../common/dom/fire_event";
+import { getTopModal, subscribeOpenModals } from "../common/dom/open-modals";
+import { stopKeydownEnterSpacePropagation } from "../common/dom/stop_propagation";
 import { popoverSupported } from "../common/feature-detect/support-popover";
 import { phoneBarHeight } from "../common/preferences/attention-modes";
 import type { LocalizeKeys } from "../common/translations/localize";
@@ -30,15 +32,16 @@ import type { ToastStackItem } from "../common/toast/toast-stack";
 import type { ToastClosedEventDetail } from "../components/ha-toast";
 import type { HomeAssistant } from "../types";
 
+export type ToastText =
+  | string
+  | { translationKey: LocalizeKeys; args?: Record<string, string | number> };
+
 export interface ShowToastParams {
   // Unique ID for updating or closing a specific toast without flickering.
   id?: string;
-  message:
-    | string
-    | { translationKey: LocalizeKeys; args?: Record<string, string | number> };
-  announceMessage?:
-    | string
-    | { translationKey: LocalizeKeys; args?: Record<string, string | number> };
+  message: ToastText;
+  supportingText?: ToastText;
+  announceMessage?: ToastText;
   action?: ToastActionParams;
   secondaryAction?: ToastActionParams;
   dismiss?: () => void;
@@ -57,9 +60,9 @@ export interface ShowToastParams {
 export interface ToastActionParams {
   action: () => void;
   primary?: boolean;
-  text:
-    | string
-    | { translationKey: LocalizeKeys; args?: Record<string, string | number> };
+  icon?: string;
+  keepOpen?: boolean;
+  text: ToastText;
 }
 
 const RESERVED_STRIP_PROPERTY = "--ha-toast-reserved-height";
@@ -98,11 +101,37 @@ class NotificationManager extends LitElement {
 
   private _anonymousId = 0;
 
+  private _home?: ParentNode;
+
   public connectedCallback(): void {
     super.connectedCallback();
     window.addEventListener("resize", this._updatePhoneBarHeight);
     this._updatePhoneBarHeight();
+    if (!this._home) {
+      this._home = this.parentNode!;
+      subscribeOpenModals(this._modalsChanged);
+      this._modalsChanged();
+    }
   }
+
+  // A dialog reports that it opens before it enters the top layer. Wait, so
+  // that the stack enters the top layer after the dialog and paints above it.
+  private _modalsChanged = () => {
+    queueMicrotask(this._moveToTopModal);
+  };
+
+  // A modal dialog makes everything outside it inert, so the toasts must be
+  // inside the topmost one for their buttons to work.
+  private _moveToTopModal = () => {
+    const parent = getTopModal() ?? this._home!;
+    if (this.parentNode !== parent) {
+      parent.appendChild(this);
+    }
+    // Also when staying, as a bottom sheet that reopens itself enters the top
+    // layer again above the stack.
+    this._showStack();
+    this._reserveStripHeight();
+  };
 
   protected updated(): void {
     this._reserveStripHeight();
@@ -244,6 +273,9 @@ class NotificationManager extends LitElement {
       ...this._notifications.map(({ data }) => data.bottomOffset ?? 0)
     );
     const count = this._notifications.length;
+
+    // Inside a dialog, Enter on a toast button would otherwise also reach
+    // dialogs that submit on Enter, like the one to add a user.
     return html`
       ${live}
       <div
@@ -253,6 +285,8 @@ class NotificationManager extends LitElement {
           "--ha-toast-bottom-bar-height": this._phoneBarHeight,
         })}
         popover=${ifDefined(popoverSupported ? "manual" : undefined)}
+        @keydown=${stopKeydownEnterSpacePropagation}
+        @keypress=${stopKeydownEnterSpacePropagation}
       >
         ${
           this._queuedCount > 0
@@ -269,12 +303,9 @@ class NotificationManager extends LitElement {
           ({ key, data: parameters }, index) => html`
             <ha-toast
               data-notification-key=${key}
-              .labelText=${this._text(parameters.message)}
-              .announceText=${
-                parameters.announceMessage
-                  ? this._text(parameters.announceMessage)
-                  : undefined
-              }
+              .labelText=${this._localizeText(parameters.message)}
+              .supportingText=${this._localizeText(parameters.supportingText)}
+              .announceText=${this._localizeText(parameters.announceMessage)}
               .timeoutMs=${parameters.duration!}
               .stacked=${true}
               .silent=${true}
@@ -330,37 +361,61 @@ class NotificationManager extends LitElement {
     if (!action) {
       return nothing;
     }
+    const onClick = secondary
+      ? this._secondaryButtonClicked
+      : this._buttonClicked;
+    if (action.icon) {
+      return html`
+        <ha-icon-button
+          data-notification-key=${key}
+          .label=${this._localizeText(action.text)}
+          .path=${action.icon}
+          slot="action"
+          @click=${onClick}
+        ></ha-icon-button>
+      `;
+    }
     return html`
       <ha-button
         data-notification-key=${key}
         appearance=${action.primary ? "filled" : "plain"}
         size="s"
         slot="action"
-        @click=${secondary ? this._secondaryButtonClicked : this._buttonClicked}
+        @click=${onClick}
       >
-        ${
-          typeof action.text !== "string"
-            ? this.hass.localize(action.text.translationKey, action.text.args)
-            : action.text
-        }
+        ${this._localizeText(action.text)}
       </ha-button>
     `;
   }
 
-  private _buttonClicked(
-    ev: HASSDomCurrentTargetEvent<HTMLElementTagNameMap["ha-button"]>
-  ) {
-    const key = ev.currentTarget.dataset.notificationKey!;
-    this._getToast(key)?.hide("action");
-    this._getNotification(key)?.data.action?.action();
+  private _localizeText(text: ToastText): string;
+
+  private _localizeText(text: ToastText | undefined): string | undefined;
+
+  private _localizeText(text: ToastText | undefined) {
+    return typeof text === "object"
+      ? this.hass.localize(text.translationKey, text.args)
+      : text;
   }
 
-  private _secondaryButtonClicked(
-    ev: HASSDomCurrentTargetEvent<HTMLElementTagNameMap["ha-button"]>
-  ) {
+  private _buttonClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
     const key = ev.currentTarget.dataset.notificationKey!;
-    this._getToast(key)?.hide("action");
-    this._getNotification(key)?.data.secondaryAction?.action();
+    this._runAction(key, this._getNotification(key)?.data.action);
+  }
+
+  private _secondaryButtonClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
+    const key = ev.currentTarget.dataset.notificationKey!;
+    this._runAction(
+      key,
+      this._getNotification(key)?.data.secondaryAction
+    );
+  }
+
+  private _runAction(key: string, action: ToastActionParams | undefined) {
+    if (!action?.keepOpen) {
+      this._getToast(key)?.hide("action");
+    }
+    action?.action();
   }
 
   private _dismissClicked(
@@ -455,6 +510,11 @@ class NotificationManager extends LitElement {
       background-color: var(--ha-color-neutral-10);
       font-size: var(--ha-font-size-s, 0.8125rem);
       opacity: 0.85;
+    }
+
+    :host {
+      /* No box, so the manager does not change the layout of a dialog. */
+      display: contents;
     }
     .stack {
       position: fixed;

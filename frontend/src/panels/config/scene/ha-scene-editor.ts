@@ -1930,7 +1930,7 @@ export class HaSceneEditor extends DirtyStateProviderMixin<number>()(
         }
 
         if (entityId) {
-          await updateEntityRegistryEntry(this.hass, entityId, {
+          await updateEntityRegistryEntry(this.hass.callWS, entityId, {
             area_id: this._entityRegistryUpdate.area || null,
             labels: this._entityRegistryUpdate.labels || [],
             categories: {
@@ -2040,9 +2040,9 @@ export class HaSceneEditor extends DirtyStateProviderMixin<number>()(
         #root {
           box-sizing: border-box;
           width: 100%;
-          max-width: 1100px;
+          max-width: var(--ha-content-width-wide, 1100px);
           margin: 0 auto;
-          padding-inline: var(--ha-space-8);
+          padding-inline: var(--ha-content-gutter, var(--ha-space-8));
         }
         #root {
           padding-top: var(--ha-space-4);

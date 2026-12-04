@@ -1,22 +1,24 @@
 import { mdiDotsVertical, mdiDownload, mdiRefresh, mdiText } from "@mdi/js";
+import type { HassConfig } from "home-assistant-js-websocket";
 import type { PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
+import { styleMap } from "lit/directives/style-map";
 import memoizeOne from "memoize-one";
-import { searchMatcher } from "../../../common/regex/filter";
+import { LanguageModeController } from "../../../common/language-mode/language-mode-controller";
 import { fireEvent } from "../../../common/dom/fire_event";
 import type { HASSDomCurrentTargetEvent } from "../../../common/dom/fire_event";
 import type { LocalizeFunc } from "../../../common/translations/localize";
+import "../../../components/animation/ha-fade-in";
 import "../../../components/buttons/ha-call-service-button";
 import "../../../components/ha-alert";
-import "../../../components/ha-button";
 import "../../../components/ha-card";
 import "../../../components/ha-dropdown";
 import "../../../components/ha-dropdown-item";
 import "../../../components/ha-icon-button";
-import "../../../components/ha-list";
-import "../../../components/ha-list-item";
-import "../../../components/ha-spinner";
+import "../../../components/item/ha-list-item-button";
+import "../../../components/list/ha-list-base";
+import "../../../components/skeleton/ha-skeleton-text";
 import { getSignedPath } from "../../../data/auth";
 import {
   getCoreLogFileDownloadUnavailableReason,
@@ -24,62 +26,60 @@ import {
 } from "../../../data/error_log";
 import { domainToName } from "../../../data/integration";
 import { formatListWithAnds } from "../../../common/string/format-list";
-import type { LoggedError } from "../../../data/system_log";
+import type { LoggedError, SystemLogLevel } from "../../../data/system_log";
 import {
   fetchSystemLog,
   getLoggedErrorIntegration,
   isCustomIntegrationError,
 } from "../../../data/system_log";
+import type { FrontendLocaleData } from "../../../data/translation";
 import type { HomeAssistant } from "../../../types";
 import { fileDownload } from "../../../util/file_download";
 import { showSystemLogDetailDialog } from "./show-dialog-system-log-detail";
-import { formatSystemLogTime } from "./util";
+import {
+  filterSystemLogItems,
+  formatSystemLogMultipleMessages,
+  formatSystemLogTime,
+} from "./util";
 import type { HaDropdownSelectEvent } from "../../../components/ha-dropdown";
 
-import { LanguageModeController } from "../../../common/language-mode/language-mode-controller";
+// Primary and secondary line widths, in percent, for the loading rows
+const SKELETON_ROW_WIDTHS = [
+  [72, 40],
+  [56, 48],
+  [84, 36],
+  [64, 44],
+];
 
 @customElement("system-log-card")
 export class SystemLogCard extends LitElement {
-  // Draws the page again when the language mode changes.
-  private _lang = new LanguageModeController(this);
-
-  // The page's strings in the chosen language mode, where they have Cantonese.
-  private get _modeLocalize(): LocalizeFunc {
-    return this._lang.cachedLocalizer(this.hass.localize);
-  }
-
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @property() public filter = "";
 
   @property() public header?: string;
 
-  // Leaves the title out when the page around the card already shows one
   @property({ attribute: "no-title", type: Boolean }) public noTitle = false;
 
-  // When set, only entries of these levels are listed
-  @property({ attribute: false }) public levels?: string[];
+  private _lang = new LanguageModeController(this);
+
+  private get _modeLocalize(): LocalizeFunc {
+    return this._lang.cachedLocalizer(this.hass.localize);
+  }
 
   @property({ attribute: false }) public integrations?: string[];
 
   @property({ attribute: false }) public integrationLoggers?: string[];
 
+  @property({ attribute: false }) public levels?: SystemLogLevel[];
+
   public loaded = false;
 
   @state() private _items?: LoggedError[];
 
-  // Set when the person asks to see every level again from the empty state
-  @state() private _showAllLevels = false;
-
-  protected willUpdate(changedProps: PropertyValues<this>): void {
-    if (changedProps.has("levels")) {
-      this._showAllLevels = false;
-    }
-  }
-
   public async fetchData(): Promise<void> {
     this._items = undefined;
-    this._items = await fetchSystemLog(this.hass!);
+    this._items = await fetchSystemLog(this.hass!.callWS);
   }
 
   private _timestamp(item: LoggedError): string {
@@ -91,64 +91,45 @@ export class SystemLogCard extends LitElement {
   }
 
   private _multipleMessages(item: LoggedError): string {
-    return this._modeLocalize("ui.panel.config.logs.multiple_messages", {
-      time: formatSystemLogTime(
-        item.first_occurred,
-        this.hass.locale,
-        this.hass.config
-      ),
-      counter: item.count,
-    });
+    return formatSystemLogMultipleMessages(
+      item,
+      this._modeLocalize,
+      this.hass.locale,
+      this.hass.config
+    );
   }
 
   private _getFilteredItems = memoizeOne(
     (
       localize: LocalizeFunc,
+      locale: FrontendLocaleData,
+      config: HassConfig,
       items: LoggedError[],
-      filter: string,
+      search: string,
       loggers: string[] | undefined,
-      levels: string[] | undefined
+      levels: SystemLogLevel[] | undefined
     ) =>
-      items.filter((item: LoggedError) => {
-        if (levels && !levels.includes(item.level)) {
-          return false;
-        }
-        if (
-          loggers &&
-          !loggers.some(
-            (logger) =>
-              item.name === logger || item.name.startsWith(`${logger}.`)
-          )
-        ) {
-          return false;
-        }
-        if (filter) {
-          const integration = getLoggedErrorIntegration(item);
-          return searchMatcher(filter)(
-            ...item.message,
-            item.source[0],
-            item.name,
-            integration ? domainToName(localize, integration) : undefined,
-            this._timestamp(item),
-            this._multipleMessages(item)
-          );
-        }
-        return item;
-      })
+      filterSystemLogItems(
+        items,
+        { search, loggers, levels },
+        localize,
+        locale,
+        config
+      )
   );
 
   protected render() {
     const logFileDownloadUnavailableReason =
       getCoreLogFileDownloadUnavailableReason(this.hass);
-    const levelsHideAll =
-      !this._showAllLevels && !!this.levels && this.levels.length === 0;
     const filteredItems = this._items
       ? this._getFilteredItems(
           this._modeLocalize,
+          this.hass.locale,
+          this.hass.config,
           this._items,
           this.filter,
           this.integrations?.length ? this.integrationLoggers : undefined,
-          this._showAllLevels ? undefined : this.levels
+          this.levels
         )
       : [];
     const integrations = filteredItems.length
@@ -157,213 +138,189 @@ export class SystemLogCard extends LitElement {
     return html`
       <div class="system-log-intro">
         <ha-card outlined>
+          <div class="header">
+            ${this.noTitle ? html`<span></span>` : html`<h1 class="card-header">
+              ${
+                this.header ||
+                this._modeLocalize("ui.panel.config.logs.caption")
+              }
+            </h1>`}
+            <div class="header-buttons">
+              ${
+                logFileDownloadUnavailableReason
+                  ? nothing
+                  : html`<ha-icon-button
+                      .path=${mdiDownload}
+                      @click=${this._downloadLogs}
+                      .label=${this._modeLocalize(
+                        "ui.panel.config.logs.download_logs"
+                      )}
+                    ></ha-icon-button>`
+              }
+              <ha-icon-button
+                .path=${mdiRefresh}
+                @click=${this.fetchData}
+                .label=${this._modeLocalize("ui.common.refresh")}
+              ></ha-icon-button>
+
+              ${
+                logFileDownloadUnavailableReason && !this.integrations?.length
+                  ? nothing
+                  : html`<ha-dropdown @wa-select=${this._handleOverflowAction}>
+                      <ha-icon-button
+                        slot="trigger"
+                        .path=${mdiDotsVertical}
+                        .label=${this._modeLocalize("ui.common.menu")}
+                      ></ha-icon-button>
+                      <ha-dropdown-item value="show-full-logs">
+                        <ha-svg-icon slot="icon" .path=${mdiText}></ha-svg-icon>
+                        ${this._modeLocalize(
+                          "ui.panel.config.logs.show_full_logs"
+                        )}
+                      </ha-dropdown-item>
+                    </ha-dropdown>`
+              }
+            </div>
+          </div>
+          ${
+            logFileDownloadUnavailableReason
+              ? html`<ha-alert alert-type="warning">
+                  ${this._modeLocalize(
+                    `ui.panel.config.logs.log_file_disabled.${logFileDownloadUnavailableReason}`
+                  )}
+                </ha-alert>`
+              : nothing
+          }
           ${
             this._items === undefined
-              ? html`
-                  <div class="loading-container">
-                    <ha-spinner></ha-spinner>
+              ? html`<ha-fade-in .duration=${300} easing="ease-in">
+                  <div
+                    class="skeleton"
+                    role="progressbar"
+                    aria-label=${this._modeLocalize(
+                      "ui.panel.config.logs.loading_log"
+                    )}
+                  >
+                    ${SKELETON_ROW_WIDTHS.map(
+                      ([primary, secondary]) => html`
+                        <div class="skeleton-row">
+                          <ha-skeleton-text
+                            class="primary"
+                            style=${styleMap({
+                              "--ha-skeleton-text-width": `${primary}%`,
+                            })}
+                          ></ha-skeleton-text>
+                          <ha-skeleton-text
+                            class="secondary"
+                            style=${styleMap({
+                              "--ha-skeleton-text-width": `${secondary}%`,
+                            })}
+                          ></ha-skeleton-text>
+                        </div>
+                      `
+                    )}
                   </div>
-                `
-              : html`
-                  <div class="header">
-                    ${
-                      this.noTitle
-                        ? html`<span></span>`
-                        : html`<h1 class="card-header">
-                            ${
-                              this.header ||
-                              this._modeLocalize("ui.panel.config.logs.caption")
-                            }
-                          </h1>`
-                    }
-                    <div class="header-buttons">
-                      ${
-                        logFileDownloadUnavailableReason
-                          ? nothing
-                          : html`<ha-icon-button
-                              .path=${mdiDownload}
-                              @click=${this._downloadLogs}
-                              .label=${this._modeLocalize(
-                                "ui.panel.config.logs.download_logs"
-                              )}
-                            ></ha-icon-button>`
-                      }
-                      <ha-icon-button
-                        .path=${mdiRefresh}
-                        @click=${this.fetchData}
-                        .label=${this._modeLocalize("ui.common.refresh")}
-                      ></ha-icon-button>
-
-                      ${
-                        logFileDownloadUnavailableReason &&
-                        !this.integrations?.length
-                          ? nothing
-                          : html`<ha-dropdown
-                              @wa-select=${this._handleOverflowAction}
-                            >
-                              <ha-icon-button
-                                slot="trigger"
-                                .path=${mdiDotsVertical}
-                                .label=${this._modeLocalize("ui.common.menu")}
-                              ></ha-icon-button>
-                              <ha-dropdown-item value="show-full-logs">
-                                <ha-svg-icon
-                                  slot="icon"
-                                  .path=${mdiText}
-                                ></ha-svg-icon>
-                                ${this._modeLocalize(
-                                  "ui.panel.config.logs.show_full_logs"
-                                )}
-                              </ha-dropdown-item>
-                            </ha-dropdown>`
-                      }
+                </ha-fade-in>`
+              : this._items.length === 0
+                ? html`
+                    <div class="card-content empty-content">
+                      ${this._modeLocalize("ui.panel.config.logs.no_issues")}
                     </div>
-                  </div>
-                  ${
-                    logFileDownloadUnavailableReason
-                      ? html`<ha-alert alert-type="warning">
-                          ${this._modeLocalize(
-                            `ui.panel.config.logs.log_file_disabled.${logFileDownloadUnavailableReason}`
-                          )}
-                        </ha-alert>`
-                      : nothing
-                  }
-                  ${
-                    this._items.length === 0
-                      ? html`
-                          <div class="card-content empty-content">
-                            ${this._modeLocalize("ui.panel.config.logs.no_issues")}
-                          </div>
-                        `
-                      : levelsHideAll
-                        ? html`<div class="card-content empty-content">
-                            <p class="levels-hidden">
-                              ${this._modeLocalize(
-                                "ui.panel.config.logs.levels_hidden"
-                              )}
-                            </p>
-                            <ha-button
-                              appearance="plain"
-                              @click=${this._showEveryLevel}
-                            >
-                              ${this._modeLocalize(
-                                "ui.panel.config.logs.show_all_levels"
-                              )}
-                            </ha-button>
-                          </div>`
-                        : filteredItems.length === 0 &&
-                            (this.filter || this.integrations?.length)
-                          ? html`<div class="card-content">
+                  `
+                : this.levels?.length === 0
+                  ? html`<div class="card-content empty-content">
+                      <p>${this._modeLocalize("ui.panel.config.logs.levels_hidden")}</p>
+                      <ha-button appearance="plain" @click=${this._showEveryLevel}>
+                        ${this._modeLocalize("ui.panel.config.logs.show_all_levels")}
+                      </ha-button>
+                    </div>`
+                  : filteredItems.length === 0 &&
+                    (this.filter ||
+                      this.integrations?.length ||
+                      this.levels?.length)
+                  ? html`<div class="card-content">
+                      ${
+                        this.filter
+                          ? this._modeLocalize(
+                              "ui.panel.config.logs.no_issues_search",
+                              { term: this.filter }
+                            )
+                          : this.levels?.length
+                            ? this._modeLocalize(
+                                "ui.panel.config.logs.no_issues_filters"
+                              )
+                            : this._modeLocalize(
+                                "ui.panel.config.logs.no_issues_integration",
+                                {
+                                  integration: formatListWithAnds(
+                                    this.hass.locale,
+                                    this.integrations!.map((domain) =>
+                                      domainToName(this._modeLocalize, domain)
+                                    )
+                                  ),
+                                }
+                              )
+                      }
+                    </div>`
+                  : html`<ha-list-base
+                      aria-label=${
+                        this.header ||
+                        this._modeLocalize("ui.panel.config.logs.caption")
+                      }
+                      >${filteredItems.map(
+                        (item, idx) => html`
+                          <ha-list-item-button
+                            @click=${this._openLog}
+                            .logItem=${item}
+                            .headline=${item.message[0]}
+                          >
+                            <span slot="supporting-text" class="secondary">
+                              ${this._timestamp(item)} –
+                              ${html`(<span class=${item.level}
+                                  >${this._modeLocalize(
+                                    `ui.panel.config.logs.level.${item.level}`
+                                  )}</span
+                                >) `}
                               ${
-                                this.filter
-                                  ? this._modeLocalize(
-                                      "ui.panel.config.logs.no_issues_search",
-                                      { term: this.filter }
-                                    )
-                                  : this._modeLocalize(
-                                      "ui.panel.config.logs.no_issues_integration",
-                                      {
-                                        integration: formatListWithAnds(
-                                          this.hass.locale,
-                                          this.integrations!.map((domain) =>
-                                            domainToName(
-                                              this._modeLocalize,
-                                              domain
-                                            )
-                                          )
-                                        ),
-                                      }
-                                    )
+                                integrations[idx]
+                                  ? `${domainToName(
+                                      this._modeLocalize,
+                                      integrations[idx]!
+                                    )}${
+                                      isCustomIntegrationError(item)
+                                        ? ` (${this._modeLocalize(
+                                            "ui.panel.config.logs.custom_integration"
+                                          )})`
+                                        : ""
+                                    }`
+                                  : item.source[0]
                               }
-                            </div>`
-                          : html`<ha-list
-                              >${filteredItems.map(
-                                (item, idx) => html`
-                                  <ha-list-item
-                                    @click=${this._openLog}
-                                    .logItem=${item}
-                                    twoline
-                                  >
-                                    ${item.message[0]}
-                                    <span slot="secondary" class="secondary">
-                                      ${this._timestamp(item)} –
-                                      ${html`(<span class=${item.level}
-                                          >${this._modeLocalize(
-                                            `ui.panel.config.logs.level.${item.level}`
-                                          )}</span
-                                        >) `}
-                                      ${
-                                        integrations[idx]
-                                          ? `${domainToName(
-                                              this._modeLocalize,
-                                              integrations[idx]!
-                                            )}${
-                                              isCustomIntegrationError(item)
-                                                ? ` (${this._modeLocalize(
-                                                    "ui.panel.config.logs.custom_integration"
-                                                  )})`
-                                                : ""
-                                            }`
-                                          : item.source[0]
-                                      }
-                                      ${
-                                        item.count > 1
-                                          ? html`
-                                              - ${this._multipleMessages(item)}
-                                            `
-                                          : nothing
-                                      }
-                                    </span>
-                                  </ha-list-item>
-                                `
-                              )}</ha-list
-                            >`
-                  }
-
-                  <div class="card-actions">
-                    <ha-call-service-button domain="system_log" service="clear"
-                      >${this._modeLocalize(
-                        "ui.panel.config.logs.clear"
-                      )}</ha-call-service-button
-                    >
-                  </div>
-                `
+                              ${
+                                item.count > 1
+                                  ? html` - ${this._multipleMessages(item)} `
+                                  : nothing
+                              }
+                            </span>
+                          </ha-list-item-button>
+                        `
+                      )}</ha-list-base
+                    >`
+          }
+          ${
+            this._items === undefined
+              ? nothing
+              : html`<div class="card-actions">
+                  <ha-call-service-button domain="system_log" service="clear"
+                    >${this._modeLocalize(
+                      "ui.panel.config.logs.clear"
+                    )}</ha-call-service-button
+                  >
+                </div>`
           }
         </ha-card>
       </div>
     `;
   }
-
-  private _showEveryLevel() {
-    this._showAllLevels = true;
-    this.dispatchEvent(new CustomEvent("show-all-levels"));
-  }
-
-  protected updated(changedProps: PropertyValues<this>): void {
-    super.updated(changedProps);
-    if (!this._items) {
-      return;
-    }
-    // Tell the page how many logged problems the search and levels leave, so
-    // the top bar can show "n of total".
-    const current = this._getFilteredItems(
-      this._modeLocalize,
-      this._items,
-      this.filter,
-      this.integrations?.length ? this.integrationLoggers : undefined,
-      this._showAllLevels ? undefined : this.levels
-    ).length;
-    const total = this._items.length;
-    if (current !== this._reportedCount || total !== this._reportedTotal) {
-      this._reportedCount = current;
-      this._reportedTotal = total;
-      fireEvent(this, "system-log-count", { current, total });
-    }
-  }
-
-  private _reportedCount?: number;
-
-  private _reportedTotal?: number;
 
   protected firstUpdated(changedProps: PropertyValues<this>): void {
     super.firstUpdated(changedProps);
@@ -372,6 +329,40 @@ export class SystemLogCard extends LitElement {
     this.addEventListener("hass-service-called", (ev) =>
       this.serviceCalled(ev)
     );
+  }
+
+  private _reportedCount?: number;
+
+  private _reportedTotal?: number;
+
+  private _showEveryLevel() {
+    fireEvent(this, "show-all-levels");
+  }
+
+  protected updated(changedProps: PropertyValues): void {
+    super.updated(changedProps);
+
+    if (changedProps.has("_items")) {
+      fireEvent(this, "system-log-items-changed", { items: this._items });
+    }
+    if (!this._items) {
+      return;
+    }
+    const current = this._getFilteredItems(
+      this._modeLocalize,
+      this.hass.locale,
+      this.hass.config,
+      this._items,
+      this.filter,
+      this.integrations?.length ? this.integrationLoggers : undefined,
+      this.levels
+    ).length;
+    const total = this._items.length;
+    if (current !== this._reportedCount || total !== this._reportedTotal) {
+      this._reportedCount = current;
+      this._reportedTotal = total;
+      fireEvent(this, "system-log-count", { current, total });
+    }
   }
 
   protected serviceCalled(ev): void {
@@ -418,8 +409,9 @@ export class SystemLogCard extends LitElement {
     :host {
       direction: var(--direction);
     }
-    ha-list {
+    ha-list-base {
       direction: ltr;
+      --ha-list-padding: var(--ha-space-2) 0;
     }
 
     .header {
@@ -448,11 +440,26 @@ export class SystemLogCard extends LitElement {
       margin: 16px;
     }
 
-    .loading-container {
-      height: 100px;
+    .skeleton {
+      direction: ltr;
+      padding: var(--ha-space-2) 0;
+    }
+
+    .skeleton-row {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
+      gap: var(--ha-space-2);
+      height: 72px;
+      padding: 0 var(--ha-space-5);
+    }
+
+    .skeleton-row .primary {
+      font-size: var(--ha-font-size-l);
+    }
+
+    .skeleton-row .secondary {
+      font-size: var(--ha-font-size-m);
     }
 
     .secondary {
@@ -474,10 +481,6 @@ export class SystemLogCard extends LitElement {
       padding-bottom: 16px;
     }
 
-    .levels-hidden {
-      margin: 0 0 var(--ha-space-2);
-    }
-
     .row-secondary {
       text-align: left;
     }
@@ -485,10 +488,13 @@ export class SystemLogCard extends LitElement {
 }
 
 declare global {
-  interface HASSDomEvents {
-    "system-log-count": { current: number; total: number };
-  }
   interface HTMLElementTagNameMap {
     "system-log-card": SystemLogCard;
+  }
+
+  interface HASSDomEvents {
+    "system-log-count": { current: number; total: number };
+    "show-all-levels": undefined;
+    "system-log-items-changed": { items: LoggedError[] | undefined };
   }
 }

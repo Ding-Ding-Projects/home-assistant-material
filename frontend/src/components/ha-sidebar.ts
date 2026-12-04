@@ -1141,7 +1141,8 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
 
         ha-list-item-button {
           flex-shrink: 0;
-          margin: 0 var(--ha-space-2) var(--ha-space-1);
+          margin-block: 0 var(--ha-space-1);
+          margin-inline: var(--ha-space-2);
           border-radius: var(--ha-border-radius-xl);
           --ha-list-item-focus-radius: var(--ha-border-radius-xl);
           --ha-row-item-min-height: var(--ha-space-14);
@@ -1150,6 +1151,7 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
           --ha-row-item-gap: var(--ha-space-1);
           width: var(--ha-space-18);
           position: relative;
+          overflow: clip;
           transition: width var(--ha-animation-duration-normal) ease;
         }
         :host(:not([expanded])) ha-list-item-button {

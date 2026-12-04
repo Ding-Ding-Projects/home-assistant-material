@@ -1,14 +1,14 @@
 import "@home-assistant/webawesome/dist/components/divider/divider";
 import { ResizeController } from "@lit-labs/observers/resize-controller";
-import { mdiCheck, mdiChevronDown, mdiPlus, mdiRefresh } from "@mdi/js";
+import { mdiChevronDown, mdiPlus, mdiRefresh } from "@mdi/js";
 import type { UnsubscribeFunc } from "home-assistant-js-websocket";
 import type { CSSResultGroup, TemplateResult } from "lit";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
+import { arrayWith, arrayWithout } from "../../common/array/array-with";
 import { storage } from "../../common/decorators/storage";
 import type { HASSDomEvent } from "../../common/dom/fire_event";
 import "../../components/ha-button";
-import "../../components/ha-card";
 import "../../components/ha-dropdown";
 import "../../components/ha-dropdown-item";
 import type { HaDropdownItem } from "../../components/ha-dropdown-item";
@@ -20,6 +20,11 @@ import "../../components/ha-state-icon";
 import "../../components/ha-svg-icon";
 import "../../components/ha-two-pane-top-app-bar-fixed";
 import "../home/components/ha-panel-heading";
+
+import "../../components/item/ha-list-item-option";
+import type { HaListItemOption } from "../../components/item/ha-list-item-option";
+import "../../components/list/ha-list-selectable";
+import type { HaListSelectable } from "../../components/list/ha-list-selectable";
 import type { Calendar } from "../../data/calendar";
 import { getCalendars } from "../../data/calendar";
 import { CalendarEventsController } from "../../data/calendar-events-controller";
@@ -179,15 +184,18 @@ class PanelCalendar extends SubscribeMixin(LitElement) {
         ></ha-icon-button>
         ${
           showPane
-            ? html`<ha-list-nav
+            ? html`<ha-list-selectable
                   slot="pane"
                   class="pane-list"
-                  .ariaLabel=${this.hass.localize(
+                  multi
+                  aria-label=${this.hass.localize(
                     "ui.components.calendar.my_calendars"
                   )}
+                  @ha-list-item-selected=${this._handleCalendarToggled}
+                  @ha-list-item-deselected=${this._handleCalendarToggled}
                 >
                   ${this._calendars.map((cal) => this._renderPaneRow(cal))}
-                </ha-list-nav>
+                </ha-list-selectable>
                 ${
                   this.hass.user?.is_admin
                     ? html`<ha-list-nav
@@ -253,13 +261,13 @@ class PanelCalendar extends SubscribeMixin(LitElement) {
   }
 
   private _renderPaneRow(cal: (typeof this._calendars)[number]) {
-    const checked = !this._deSelectedCalendars.includes(cal.entity_id);
-    return html`<ha-list-item-button
-      class="pane-row ${checked ? "selected" : ""}"
-      role="checkbox"
-      aria-checked=${checked ? "true" : "false"}
-      .entityId=${cal.entity_id}
-      @click=${this._togglePaneCalendar}
+    const selected = !this._deSelectedCalendars.includes(cal.entity_id);
+    return html`<ha-list-item-option
+      class="pane-row ${selected ? "selected" : ""}"
+      appearance="checkbox"
+      selection-position="end"
+      .value=${cal.entity_id}
+      .selected=${selected}
     >
       <span slot="start" class="pane-tile">
         <ha-state-icon
@@ -268,38 +276,32 @@ class PanelCalendar extends SubscribeMixin(LitElement) {
         ></ha-state-icon>
       </span>
       <span slot="headline">${cal.name}</span>
-      ${
-        checked
-          ? html`<span slot="end" class="pane-check"
-              ><ha-svg-icon .path=${mdiCheck}></ha-svg-icon
-            ></span>`
-          : nothing
-      }
-    </ha-list-item-button>`;
-  }
-
-  private _togglePaneCalendar(ev: Event) {
-    ev.stopPropagation();
-    const entityId = (ev.currentTarget as HTMLElement & { entityId: string })
-      .entityId;
-    this._toggleCalendar(
-      entityId,
-      !this._deSelectedCalendars.includes(entityId)
-    );
+    </ha-list-item-option>`;
   }
 
   private _requestSelected(ev: Event) {
     ev.stopPropagation();
     const item = ev.currentTarget as HaDropdownItem;
-    const entityId = item.value as string;
-    this._toggleCalendar(entityId, item.checked);
+    this._setCalendarSelected(item.value as string, !item.checked);
   }
 
-  /** `checked` is whether the calendar is shown before the change. */
-  private _toggleCalendar(entityId: string, checked: boolean) {
-    if (!checked) {
-      this._deSelectedCalendars = this._deSelectedCalendars.filter(
-        (cal) => cal !== entityId
+  private _handleCalendarToggled(ev: CustomEvent<number>) {
+    const option = (ev.currentTarget as HaListSelectable).items[ev.detail] as
+      HaListItemOption | undefined;
+    if (!option?.value) {
+      return;
+    }
+    this._setCalendarSelected(
+      option.value,
+      ev.type === "ha-list-item-selected"
+    );
+  }
+
+  private _setCalendarSelected(entityId: string, selected: boolean) {
+    if (selected) {
+      this._deSelectedCalendars = arrayWithout(
+        this._deSelectedCalendars,
+        entityId
       );
       const calendar = this._calendars.find(
         (cal) => cal.entity_id === entityId
@@ -309,7 +311,10 @@ class PanelCalendar extends SubscribeMixin(LitElement) {
       }
       this._subscribeCalendarEvents([calendar]);
     } else {
-      this._deSelectedCalendars = [...this._deSelectedCalendars, entityId];
+      this._deSelectedCalendars = arrayWith(
+        this._deSelectedCalendars,
+        entityId
+      );
       this._events.unsubscribe(entityId);
     }
   }
@@ -401,11 +406,17 @@ class PanelCalendar extends SubscribeMixin(LitElement) {
           --ha-font-size-m: var(--ha-font-size-l);
         }
 
-        ha-dropdown ha-dropdown-item {
+        ha-dropdown-item[type="checkbox"] {
           padding-left: 32px;
           padding-inline-start: 32px;
           padding-inline-end: initial;
           --icon-primary-color: var(--ha-color-fill-neutral-loud-resting);
+        }
+
+        /* The dropdown indents every item when some are checkboxes, but the
+           create item sits below a divider */
+        ha-dropdown-item:not([type="checkbox"]) {
+          padding-inline-start: 1em;
         }
 
         ha-dropdown ha-dropdown-item[aria-checked="true"] {

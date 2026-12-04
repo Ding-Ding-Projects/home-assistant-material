@@ -725,7 +725,7 @@ class DialogRoomWizard
       try {
         // Sequential on purpose: each move is reported on its own.
         // eslint-disable-next-line no-await-in-loop
-        await updateDeviceRegistryEntry(this.hass, deviceId, {
+        await updateDeviceRegistryEntry(this.hass.callWS, deviceId, {
           area_id: areaId,
         });
         assigned.add(deviceId);

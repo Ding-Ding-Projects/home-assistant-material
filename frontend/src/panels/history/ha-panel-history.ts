@@ -24,7 +24,9 @@ import { keyed } from "lit/directives/keyed";
 import memoizeOne from "memoize-one";
 import { ensureArray } from "../../common/array/ensure-array";
 import { storage } from "../../common/decorators/storage";
-import type { HASSDomEvent } from "../../common/dom/fire_event";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent } from "../../common/dom/fire_event";
 import { computeDomain } from "../../common/entity/compute_domain";
 import { LanguageModeController } from "../../common/language-mode/language-mode-controller";
 import { playPageEntry } from "../../common/motion/page-entry";
@@ -134,6 +136,8 @@ class HaPanelHistory extends LitElement {
   // The zoom window shared by all charts, in percent of their x-axis
   @state() private _zoomRange: [number, number] = [0, 100];
 
+  @state() private _zoomBarHeld = false;
+
   @state() private _filters: SourceFilters = {};
 
   @storage({
@@ -236,7 +240,7 @@ class HaPanelHistory extends LitElement {
       !!this._mungedStateHistory &&
       (this._mungedStateHistory.line.length > 0 ||
         this._mungedStateHistory.timeline.length > 0);
-    const showZoomBar = !loading && hasTargets && hasResults;
+    const hasCharts = !loading && hasTargets && hasResults;
     const comparisonStatus =
       this._comparison &&
       this._mungedStateHistory &&
@@ -245,11 +249,13 @@ class HaPanelHistory extends LitElement {
       )
         ? "empty"
         : this._comparisonStatus || "hint";
+
+    const showZoomBar = hasCharts && (this._isZoomed() || this._zoomBarHeld);
     const sourcesLabel = sourceCount
-      ? this.hass.localize("ui.panel.history.sources_count", {
-          count: entityIds.length,
-        })
-      : this.hass.localize("ui.panel.history.sources");
+    ? this.hass.localize("ui.panel.history.sources_count", {
+        count: entityIds.length,
+      })
+    : this.hass.localize("ui.panel.history.sources");
 
     return html`
       <ha-top-app-bar-fixed
@@ -394,8 +400,13 @@ class HaPanelHistory extends LitElement {
                 }
               </div>
               ${
-                showZoomBar
-                  ? html`<ha-card class="zoom-bar">
+                hasCharts
+                  ? html`<ha-card
+                      class=${classMap({
+                        "zoom-bar": true,
+                        "keyboard-only": !showZoomBar,
+                      })}
+                    >
                       <ha-icon-button
                         .disabled=${!this._isZoomed()}
                         .label=${this.hass.localize(
@@ -409,6 +420,11 @@ class HaPanelHistory extends LitElement {
                         .end=${this._zoomRange[1]}
                         @zoom-slider-changed=${this._zoomSliderChanged}
                         @zoom-slider-reset=${this._resetZoom}
+                        @pointerdown=${this._holdZoomBar}
+                        @focusin=${this._holdZoomBar}
+                        @pointerup=${this._releaseZoomBar}
+                        @pointercancel=${this._releaseZoomBar}
+                        @focusout=${this._releaseZoomBar}
                       ></ha-chart-zoom-slider>
                     </ha-card>`
                   : nothing
@@ -429,6 +445,7 @@ class HaPanelHistory extends LitElement {
     ev: HASSDomEvent<HASSDomEvents["history-charts-zoom"]>
   ) {
     this._zoomRange = [ev.detail.start, ev.detail.end];
+    this._zoomBarHeld = false;
   }
 
   private _zoomSliderChanged(
@@ -439,7 +456,18 @@ class HaPanelHistory extends LitElement {
     this._stateHistoryCharts?.zoom(start, end);
   }
 
+  private _holdZoomBar() {
+    this._zoomBarHeld = true;
+  }
+
+  private _releaseZoomBar(ev: Event & HASSDomCurrentTargetEvent<HTMLElement>) {
+    // A mouse press focuses the slider, so it is kept until it loses focus
+    this._zoomBarHeld =
+      ev.type !== "focusout" && ev.currentTarget.matches(":focus-within");
+  }
+
   private _resetZoom() {
+    this._zoomBarHeld = false;
     this._zoomRange = [0, 100];
     this._stateHistoryCharts?.zoom(0, 100);
   }
@@ -781,6 +809,7 @@ class HaPanelHistory extends LitElement {
     this._isLoading = true;
     // The charts are rebuilt once loaded, so they start unzoomed.
     this._zoomRange = [0, 100];
+    this._zoomBarHeld = false;
 
     this._unsubscribeHistory();
     this._stateHistory = undefined;
@@ -1008,6 +1037,9 @@ class HaPanelHistory extends LitElement {
       },
     };
     const formatDate = (number) => new Date(number).toISOString();
+    // Entities without recorded states in the range get their current state
+    // added, which can be after the selected end
+    const end = this._endDate.getTime();
 
     for (const line of this._mungedStateHistory.line) {
       for (const entity of line.data) {
@@ -1032,11 +1064,17 @@ class HaPanelHistory extends LitElement {
 
         if (entity.statistics) {
           for (const s of entity.statistics) {
+            if (s.last_changed > end) {
+              continue;
+            }
             csv.push([entityId, s.state, formatDate(s.last_changed)]);
           }
         }
 
         for (const s of entity.states) {
+          if (s.last_changed > end) {
+            continue;
+          }
           const lastChanged = formatDate(s.last_changed);
           const data = [entityId, s.state, lastChanged];
 
@@ -1056,6 +1094,9 @@ class HaPanelHistory extends LitElement {
     for (const timeline of this._mungedStateHistory.timeline) {
       const entityId = timeline.entity_id;
       for (const s of timeline.data) {
+        if (s.last_changed > end) {
+          continue;
+        }
         csv.push([
           entityId,
           csvSafeString(s.state),
@@ -1229,6 +1270,11 @@ class HaPanelHistory extends LitElement {
           padding-bottom: calc(
             56px + var(--zoom-bar-bottom) + var(--ha-space-4)
           );
+        }
+
+        /* Kept in the tab order, as zooming from the keyboard starts here */
+        .zoom-bar.keyboard-only {
+          clip-path: inset(50%);
         }
 
         /* Floats like the energy dashboard's date bar */

@@ -11,7 +11,7 @@ Signed-off-by: Stefan Agner <stefan@agner.ch>
  3 files changed, 70 insertions(+), 37 deletions(-)
 
 diff --git a/libcontainer/specconv/spec_linux.go b/libcontainer/specconv/spec_linux.go
-index 5713460e..37507b41 100644
+index a50fd94c..4e2be838 100644
 --- a/libcontainer/specconv/spec_linux.go
 +++ b/libcontainer/specconv/spec_linux.go
 @@ -236,6 +236,7 @@ func KnownMemoryPolicyFlags() []string {
@@ -223,7 +223,7 @@ index 5713460e..37507b41 100644
  
  func setupUserNamespace(spec *specs.Spec, config *configs.Config) error {
 diff --git a/libcontainer/specconv/spec_linux_test.go b/libcontainer/specconv/spec_linux_test.go
-index 3e532d49..1a25bc61 100644
+index 0e41caa6..ad407238 100644
 --- a/libcontainer/specconv/spec_linux_test.go
 +++ b/libcontainer/specconv/spec_linux_test.go
 @@ -895,17 +895,17 @@ func TestCreateDevices(t *testing.T) {
@@ -249,13 +249,13 @@ index 3e532d49..1a25bc61 100644
  			found = true
  		}
 diff --git a/vendor/github.com/opencontainers/cgroups/devices/config/device.go b/vendor/github.com/opencontainers/cgroups/devices/config/device.go
-index 295575cb..90a24c96 100644
+index b36a3e81..b64f351e 100644
 --- a/vendor/github.com/opencontainers/cgroups/devices/config/device.go
 +++ b/vendor/github.com/opencontainers/cgroups/devices/config/device.go
 @@ -24,6 +24,9 @@ type Device struct {
  
  	// Gid of the device.
- 	Gid uint32 `json:"gid,omitempty"` //nolint:revive // Suppress "var-naming: struct field Gid should be GID".
+ 	Gid uint32 `json:"gid,omitzero"`
 +
 +	// Is Default Device
 +	IsDefault bool `json:"is_default"`

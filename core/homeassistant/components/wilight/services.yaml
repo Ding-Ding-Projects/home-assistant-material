@@ -2,6 +2,7 @@ set_watering_time:
   target:
   fields:
     watering_time:
+      required: true
       example: 30
       selector:
         number:
@@ -12,6 +13,7 @@ set_pause_time:
   target:
   fields:
     pause_time:
+      required: true
       example: 24
       selector:
         number:
@@ -22,6 +24,7 @@ set_trigger:
   target:
   fields:
     trigger_index:
+      required: true
       example: 1
       selector:
         number:
@@ -29,6 +32,7 @@ set_trigger:
           max: 4
           mode: box
     trigger:
+      required: true
       example: "'12707001'"
       selector:
         text:

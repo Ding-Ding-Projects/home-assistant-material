@@ -21,6 +21,7 @@ import {
   state,
 } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
+import type { ConfigPath } from "../../../common/util/config-path";
 import { consumeLocalize } from "../../../common/decorators/consume-context-entry";
 import { storage } from "../../../common/decorators/storage";
 import type { LocalizeFunc } from "../../../common/translations/localize";
@@ -40,14 +41,13 @@ import {
   SELECTION_CHANGED_EVENT,
 } from "../editor/card-selection";
 import { showCardTargetsDialog } from "../editor/card-targets-dialog/show-dialog-card-targets";
-import type { LovelacePath } from "../editor/lovelace-path";
 import type { Lovelace } from "../types";
 
 @customElement("hui-card-edit-mode")
 export class HuiCardEditMode extends LitElement {
   @property({ attribute: false }) public lovelace!: Lovelace;
 
-  @property({ attribute: false }) public path!: LovelacePath;
+  @property({ attribute: false }) public path!: ConfigPath;
 
   @property({ type: Boolean, attribute: "hidden-overlay" })
   public hiddenOverlay = false;
@@ -226,7 +226,11 @@ export class HuiCardEditMode extends LitElement {
           placement="bottom-end"
           @wa-select=${this._handleDropdownSelect}
         >
-          <ha-icon-button slot="trigger" .path=${mdiDotsVertical}>
+          <ha-icon-button
+            slot="trigger"
+            .path=${mdiDotsVertical}
+            .label=${this._localize("ui.common.menu")}
+          >
           </ha-icon-button>
           ${
             this.noEdit

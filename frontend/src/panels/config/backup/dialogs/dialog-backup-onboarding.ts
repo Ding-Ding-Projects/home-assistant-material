@@ -454,11 +454,12 @@ class DialogBackupOnboarding
                     <ha-icon-button
                       .label=${this._modeLocalize("ui.common.copy")}
                       .path=${mdiContentCopy}
+                  .label=${this.hass.localize("ui.common.copy")}
                       @click=${this._copyKeyToClipboard}
                     ></ha-icon-button>
                   </div>
-                  <ha-row-item>
-                    <span slot="headline">
+              <ha-row-item wrap-supporting-text>
+                <span slot="headline">
                       ${this._modeLocalize(
                         "ui.panel.config.backup.encryption_key.download_emergency_kit"
                       )}

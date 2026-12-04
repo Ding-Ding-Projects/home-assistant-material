@@ -30,11 +30,11 @@ import type { HaDropdownSelectEvent } from "../../components/ha-dropdown";
 import "../../components/ha-dropdown-item";
 import type { HaDropdownItem } from "../../components/ha-dropdown-item";
 import "../../components/ha-icon-button";
-import "../../components/item/ha-list-item-button";
 import "../../components/list/ha-list-nav";
 import "../../components/ha-state-icon";
 import "../../components/ha-svg-icon";
 import "../../components/ha-two-pane-top-app-bar-fixed";
+import "../../components/item/ha-list-item-button";
 import { deleteConfigEntry } from "../../data/config_entries";
 import { getExtendedEntityRegistryEntry } from "../../data/entity/entity_registry";
 import { fetchIntegrationManifest } from "../../data/integration";
@@ -400,7 +400,7 @@ class PanelTodo extends LitElement {
     }
 
     const entityRegistryEntry = await getExtendedEntityRegistryEntry(
-      this.hass,
+      this.hass.callWS,
       this._entityId
     );
 
@@ -481,6 +481,7 @@ class PanelTodo extends LitElement {
     this._entityId = item.value;
   }
 
+
   static get styles(): CSSResultGroup {
     return [
       haStyle,
@@ -531,9 +532,11 @@ class PanelTodo extends LitElement {
           );
         }
 
+
         ha-dropdown.lists ha-dropdown-item {
           max-width: 80vw;
         }
+
       `,
     ];
   }

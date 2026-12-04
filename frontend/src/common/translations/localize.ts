@@ -4,6 +4,7 @@ import { applyPersonalVocabulary } from "../vocabulary/personal-vocabulary";
 import { polyfillLocaleData } from "../../resources/polyfills/locale-data-polyfill";
 import type { Resources, TranslationDict } from "../../types";
 import { fireEvent } from "../dom/fire_event";
+import { NAME_PLACEHOLDERS } from "./name-placeholders";
 
 // Exclude some patterns from key type checking for now
 // These are intended to be removed as errors are fixed
@@ -145,7 +146,10 @@ export const computeLocalize = async <Keys extends string = LocalizeKeys>(
     try {
       // Personal wording is applied here, where text becomes interface
       // text, so commands, addresses and stored names stay as they are.
-      const formatted: unknown = translatedMessage.format<string>(argObject);
+      const formatted: unknown = translatedMessage.format<string>({
+        ...NAME_PLACEHOLDERS,
+        ...argObject,
+      });
       // With rich values (links, icons) the result is a list of parts. The
       // plain text parts still get the wording; the rich ones are left alone.
       if (Array.isArray(formatted)) {

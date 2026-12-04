@@ -64,7 +64,7 @@ export const energyCardStyles = css`
     gap: var(--ha-space-2);
   }
 
-  :host([page]) ha-card {
+  :host([page]) > ha-card {
     --ha-card-border-radius: var(--ha-border-radius-3xl);
     height: 100%;
     box-sizing: border-box;
@@ -99,17 +99,51 @@ export const energyCardStyles = css`
     padding: 0;
   }
   /* Each item is a rounded tile with its icon on a small tile of its own. */
-  :host([page]) .items-container .row {
-    padding-inline: var(--ha-space-3);
+  :host([page]) .items > ha-card {
     border-radius: var(--ha-border-radius-xl);
     background: var(--card-background-color);
   }
-  :host([page]) .items-container .row > ha-svg-icon,
-  :host([page]) .items-container .row > ha-icon,
-  :host([page]) .items-container .row > img {
+  :host([page]) .items ha-automation-row > [slot="leading-icon"] {
     box-sizing: content-box;
     padding: var(--ha-space-2);
     border-radius: var(--ha-border-radius-lg);
     background: var(--secondary-background-color);
+  }
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ha-space-2);
+    margin-bottom: var(--ha-space-3);
+  }
+  ha-automation-row img[slot="leading-icon"] {
+    display: block;
+    height: 24px;
+  }
+  .row-header {
+    /* Two lines fit the row's 48px, which keeps its icons centered */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 48px;
+    padding: var(--ha-space-1) 0;
+  }
+  .row-header .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-header .secondary {
+    color: var(--secondary-text-color);
+    font-size: var(--ha-font-size-s);
+    line-height: var(--ha-line-height-condensed);
+  }
+  .handle {
+    display: flex;
+    padding: var(--ha-space-3);
+    cursor: move; /* fallback if grab cursor is unsupported */
+    cursor: grab;
+    color: var(--secondary-text-color);
   }
 `;

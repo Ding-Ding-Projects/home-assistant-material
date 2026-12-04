@@ -80,15 +80,21 @@ class StepFlowMenu extends LitElement {
 
     return html`
       ${description ? html`<div class="content">${description}</div>` : nothing}
-      <ha-list-base class="options">
+      <ha-list-base
+        class="options"
+        aria-label=${this.flowConfig.renderMenuHeader(this.hass, this.step)}
+      >
         ${options.map((option) => {
           const optionDescription = optionDescriptions[option];
           return html`
-            <ha-list-item-button .step=${option} @click=${this._handleStep}>
-              <span slot="headline">${translations[option]}</span>
+            <ha-list-item-button
+              .headline=${translations[option]}
+              .step=${option}
+              @click=${this._handleStep}
+            >
               ${
                 optionDescription
-                  ? html`<span slot="supporting-text"
+                  ? html`<span slot="supporting-text" class="description"
                       >${optionDescription}</span
                     >`
                   : nothing
@@ -126,7 +132,6 @@ class StepFlowMenu extends LitElement {
       .content + .options {
         margin-top: var(--ha-space-2);
       }
-      /* Full-bleed rows whose text lines up with the description above. */
       .options {
         margin-inline: calc(var(--ha-space-6) * -1);
       }
@@ -140,6 +145,12 @@ class StepFlowMenu extends LitElement {
         ha-list-item-button {
           --ha-row-item-padding-inline: var(--ha-space-4);
         }
+      }
+      .description {
+        white-space: normal;
+      }
+      ha-icon-next {
+        color: var(--secondary-text-color);
       }
     `,
   ];

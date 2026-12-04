@@ -17,12 +17,10 @@ import {
   filterPanelStyles,
 } from "../common/controllers/filter-panel-controller";
 import { consume } from "../common/decorators/consume";
-import { consumeLocalize } from "../common/decorators/consume-context-entry";
 import { fireEvent } from "../common/dom/fire_event";
 import { computeStateDomain } from "../common/entity/compute_state_domain";
 import { stringCompare } from "../common/string/compare";
 import { normalizeSearchText, searchMatcher } from "../common/regex/filter";
-import type { LocalizeFunc } from "../common/translations/localize";
 import {
   formattersContext,
   internationalizationContext,
@@ -58,10 +56,6 @@ const GROUP_ICONS: Record<LogbookCauseGroup, string> = {
 
 @customElement("ha-filter-logbook-causes")
 export class HaFilterLogbookCauses extends LitElement {
-  @state()
-  @consumeLocalize()
-  private _localize!: LocalizeFunc;
-
   @consume({ context: internationalizationContext, subscribe: true })
   @state()
   private _i18n!: ContextType<typeof internationalizationContext>;
@@ -96,13 +90,13 @@ export class HaFilterLogbookCauses extends LitElement {
         @expanded-changed=${this._expandedChanged}
       >
         <div slot="header" class="header">
-          ${this._localize("ui.components.logbook.cause_filter.caption")}
+          ${this._i18n.localize("ui.components.logbook.cause_filter.caption")}
           ${
             count
               ? html`<div class="badge">${count}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
-                    .label=${this._localize(
+                    .label=${this._i18n.localize(
                       "ui.components.subpage-data-table.clear_filter"
                     )}
                     @click=${this._clearFilter}
@@ -126,7 +120,7 @@ export class HaFilterLogbookCauses extends LitElement {
     const matches = searchMatcher(this._filter);
     const shownUsers = users.filter((user) => matches(user.name));
     const groupLabel = (group: LogbookCauseGroup) =>
-      this._localize(`ui.components.logbook.cause_filter.${group}`);
+      this._i18n.localize(`ui.components.logbook.cause_filter.${group}`);
     const shownGroups = LOGBOOK_CAUSE_GROUPS.filter((group) =>
       matches(groupLabel(group), group)
     );
@@ -150,7 +144,7 @@ export class HaFilterLogbookCauses extends LitElement {
         ?hidden=${!shownUsers.length && !shownGroups.length && !!this._filter}
         multi
         controlled
-        aria-label=${this._localize("ui.components.logbook.cause_filter.caption")}
+        aria-label=${this._i18n.localize("ui.components.logbook.cause_filter.caption")}
         @ha-list-item-selected=${this._handleItemToggled}
         @ha-list-item-deselected=${this._handleItemToggled}
       >

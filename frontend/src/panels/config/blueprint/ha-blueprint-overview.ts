@@ -40,6 +40,7 @@ import { currentPath } from "../../../common/url/current-path";
 import { extractSearchParam } from "../../../common/url/search-params";
 import type {
   DataTableColumnContainer,
+  DataTableColumnData,
   RowClickedEvent,
   SelectionChangedEvent,
 } from "../../../components/data-table/ha-data-table";
@@ -306,187 +307,199 @@ class HaBlueprintOverview extends LitElement {
       // The details column was hidden in the column settings; the phone
       // layout, which draws its button in the "Use" cell, follows that.
       detailsHidden: boolean
-    ): DataTableColumnContainer<BlueprintMetaDataPath> => ({
-      icon: {
-        title: "",
-        label: localize("ui.panel.config.blueprint.overview.headers.icon"),
-        type: "icon",
-        moveable: false,
-        showNarrow: true,
-        template: (blueprint) =>
-          html`<ha-svg-icon
-            .path=${blueprint.error ? mdiAlertCircle : mdiPaletteSwatch}
-          ></ha-svg-icon>`,
-      },
-      name: {
-        title: localize("ui.panel.config.blueprint.overview.headers.name"),
-        main: true,
-        sortable: true,
-        filterable: true,
-        direction: "asc",
-        flex: 2,
-        extraTemplate: (blueprint) =>
-          blueprint.description
-            ? html`<span
-                style=${styleMap({
-                  display: "block",
-                  color: "var(--secondary-text-color)",
-                  fontSize: "var(--ha-font-size-s)",
-                  // One line with an ellipsis on a wide table, wrapped on a phone.
-                  overflow: "hidden",
-                  textOverflow: narrow ? "clip" : "ellipsis",
-                  whiteSpace: narrow ? "normal" : "nowrap",
-                  overflowWrap: narrow ? "anywhere" : "normal",
-                })}
-                >${blueprint.description}</span
-              >`
-            : "",
-      },
-      translated_type: {
-        title: localize("ui.panel.config.blueprint.overview.headers.kind"),
-        sortable: true,
-        filterable: true,
-        groupable: true,
-        urlName: "type",
-      },
-      path: {
+    ): DataTableColumnContainer<BlueprintMetaDataPath> => {
+      const path: DataTableColumnData<BlueprintMetaDataPath> = {
         title: localize("ui.panel.config.blueprint.overview.headers.file_name"),
         sortable: true,
         filterable: true,
         defaultHidden: true,
         flex: 2,
-      },
-      usage_count: {
+      };
+      const usageCount: DataTableColumnData<BlueprintMetaDataPath> = {
         title: localize("ui.panel.config.blueprint.overview.headers.used_by"),
         sortable: true,
         valueColumn: "usageCount",
         flex: 1,
-        template: (blueprint) =>
-          blueprint.error
-            ? ""
-            : !blueprint.usageCount
-              ? html`<span style="color: var(--secondary-text-color);"
-                  >${blueprint.usedByText}</span
-                >`
-              : html`<ha-button
-                  appearance="plain"
-                  size="s"
-                  class="usage-count"
-                  title=${this.hass.localize(
-                    `ui.panel.config.blueprint.overview.view_${blueprint.type}`
-                  )}
-                  data-fullpath=${blueprint.fullpath}
-                  @click=${this._handleUsageClick}
-                >
-                  ${blueprint.usedByText}
-                </ha-button>`,
-      },
-      use: {
-        title: "",
-        label: this.hass.localize("ui.panel.config.blueprint.overview.use"),
-        // On a phone the button and "Show more details" share one cell at the
-        // end of the row, so they move together to a line of their own when
-        // the name would get narrower than the table's minimum (see the
-        // page styles), instead of the button staying beside a narrow name.
-        showNarrow: true,
-        narrowWrap: true,
-        minWidth: "110px",
-        maxWidth: "110px",
-        template: (blueprint) =>
-          narrow && !detailsHidden
-            ? html`<div
-                style="display: flex; align-items: center; justify-content: flex-end; gap: 4px"
+        template: (blueprint) => {
+          if (blueprint.error) {
+            return "";
+          }
+          if (narrow) {
+            return localize("ui.panel.config.blueprint.overview.used_count", {
+              count: blueprint.usageCount ?? 0,
+            });
+          }
+          return !blueprint.usageCount
+            ? html`<span style="color: var(--secondary-text-color);"
+                >${blueprint.usedByText}</span
+              >`
+            : html`<ha-button
+                appearance="plain"
+                size="s"
+                class="usage-count"
+                title=${this.hass.localize(
+                  `ui.panel.config.blueprint.overview.view_${blueprint.type}`
+                )}
+                data-fullpath=${blueprint.fullpath}
+                @click=${this._handleUsageClick}
               >
-                ${this._renderUseButton(blueprint, narrow)}
-                <ha-row-details-toggle
-                  .hass=${this.hass}
-                  .rowId=${blueprint.fullpath}
-                  .name=${blueprint.name}
-                ></ha-row-details-toggle>
-              </div>`
-            : this._renderUseButton(blueprint, narrow),
-      },
-      fullpath: {
-        title: "fullpath",
-        hidden: true,
-      },
-      details: {
-        ...rowDetailsColumn<BlueprintMetaDataPath>(
-          localize("ui.components.quick_control.details_column"),
-          this,
-          (blueprint) => blueprint.fullpath,
-          (blueprint) => blueprint.name
-        ),
-        // On a phone the button is drawn in the "Use" cell instead.
-        hidden: narrow,
-      },
-      actions: {
-        lastFixed: true,
-        title: "",
-        label: this.hass.localize("ui.panel.config.generic.headers.actions"),
-        type: "overflow-menu",
-        showNarrow: true,
-        template: (blueprint) =>
-          blueprint.error
-            ? html`<ha-svg-icon
-                style="color: var(--error-color); display: block; margin-inline-end: 12px; margin-inline-start: auto;"
-                .path=${mdiAlertCircle}
-              ></ha-svg-icon>`
-            : html`
-                <ha-icon-overflow-menu
-                  narrow
-                  .items=${[
-                    {
-                      path: mdiPlus,
-                      label: this.hass.localize(
-                        `ui.panel.config.blueprint.overview.create_${blueprint.type}`
-                      ),
-                      action: () => this._createNew(blueprint),
-                    },
-                    {
-                      path: mdiEye,
-                      label: this.hass.localize(
-                        `ui.panel.config.blueprint.overview.view_${blueprint.domain}`
-                      ),
-                      action: () => this._showUsed(blueprint),
-                    },
-                    {
-                      path: mdiShareVariant,
-                      disabled: !blueprint.source_url,
-                      label: this.hass.localize(
-                        blueprint.source_url
-                          ? "ui.panel.config.blueprint.overview.share_blueprint"
-                          : "ui.panel.config.blueprint.overview.share_blueprint_no_url"
-                      ),
-                      action: () => this._share(blueprint),
-                    },
-                    {
-                      path: mdiDownload,
-                      disabled: !blueprint.source_url,
-                      label: this.hass.localize(
-                        blueprint.source_url
-                          ? "ui.panel.config.blueprint.overview.re_import_blueprint"
-                          : "ui.panel.config.blueprint.overview.re_import_blueprint_no_url"
-                      ),
-                      action: () => this._reImport(blueprint),
-                    },
-                    {
-                      divider: true,
-                    },
-                    {
-                      label: this.hass.localize(
-                        "ui.panel.config.blueprint.overview.delete_blueprint"
-                      ),
-                      path: mdiDelete,
-                      action: () => this._delete(blueprint),
-                      warning: true,
-                    },
-                  ]}
+                ${blueprint.usedByText}
+              </ha-button>`;
+        },
+      };
+      return {
+        icon: {
+          title: "",
+          label: localize("ui.panel.config.blueprint.overview.headers.icon"),
+          type: "icon",
+          moveable: false,
+          showNarrow: true,
+          template: (blueprint) =>
+            html`<ha-svg-icon
+              .path=${blueprint.error ? mdiAlertCircle : mdiPaletteSwatch}
+            ></ha-svg-icon>`,
+        },
+        name: {
+          title: localize("ui.panel.config.blueprint.overview.headers.name"),
+          main: true,
+          sortable: true,
+          filterable: true,
+          direction: "asc",
+          flex: 2,
+          extraTemplate: (blueprint) =>
+            blueprint.description
+              ? html`<span
+                  style=${styleMap({
+                    display: "block",
+                    color: "var(--secondary-text-color)",
+                    fontSize: "var(--ha-font-size-s)",
+                    // One line with an ellipsis on a wide table, wrapped on a phone.
+                    overflow: "hidden",
+                    textOverflow: narrow ? "clip" : "ellipsis",
+                    whiteSpace: narrow ? "normal" : "nowrap",
+                    overflowWrap: narrow ? "anywhere" : "normal",
+                  })}
+                  >${blueprint.description}</span
+                >`
+              : "",
+        },
+        translated_type: {
+          title: localize("ui.panel.config.blueprint.overview.headers.kind"),
+          sortable: true,
+          filterable: true,
+          groupable: true,
+          urlName: "type",
+        },
+        ...(narrow
+          ? { usage_count: usageCount, path }
+          : { path, usage_count: usageCount }),
+        use: {
+          title: "",
+          label: this.hass.localize("ui.panel.config.blueprint.overview.use"),
+          // On a phone the button and "Show more details" share one cell at the
+          // end of the row, so they move together to a line of their own when
+          // the name would get narrower than the table's minimum (see the
+          // page styles), instead of the button staying beside a narrow name.
+          showNarrow: true,
+          narrowWrap: true,
+          minWidth: "110px",
+          maxWidth: "110px",
+          template: (blueprint) =>
+            narrow && !detailsHidden
+              ? html`<div
+                  style="display: flex; align-items: center; justify-content: flex-end; gap: 4px"
                 >
-                </ha-icon-overflow-menu>
-              `,
-      },
-    })
+                  ${this._renderUseButton(blueprint, narrow)}
+                  <ha-row-details-toggle
+                    .hass=${this.hass}
+                    .rowId=${blueprint.fullpath}
+                    .name=${blueprint.name}
+                  ></ha-row-details-toggle>
+                </div>`
+              : this._renderUseButton(blueprint, narrow),
+        },
+        fullpath: {
+          title: "fullpath",
+          hidden: true,
+        },
+        details: {
+          ...rowDetailsColumn<BlueprintMetaDataPath>(
+            localize("ui.components.quick_control.details_column"),
+            this,
+            (blueprint) => blueprint.fullpath,
+            (blueprint) => blueprint.name
+          ),
+          // On a phone the button is drawn in the "Use" cell instead.
+          hidden: narrow,
+        },
+        actions: {
+          lastFixed: true,
+          title: "",
+          label: this.hass.localize("ui.panel.config.generic.headers.actions"),
+          type: "overflow-menu",
+          showNarrow: true,
+          template: (blueprint) =>
+            blueprint.error
+              ? html`<ha-svg-icon
+                  style="color: var(--error-color); display: block; margin-inline-end: 12px; margin-inline-start: auto;"
+                  .path=${mdiAlertCircle}
+                ></ha-svg-icon>`
+              : html`
+                  <ha-icon-overflow-menu
+                    narrow
+                    .items=${[
+                      {
+                        path: mdiPlus,
+                        label: this.hass.localize(
+                          `ui.panel.config.blueprint.overview.create_${blueprint.type}`
+                        ),
+                        action: () => this._createNew(blueprint),
+                      },
+                      {
+                        path: mdiEye,
+                        label: this.hass.localize(
+                          `ui.panel.config.blueprint.overview.view_${blueprint.domain}`
+                        ),
+                        action: () => this._showUsed(blueprint),
+                      },
+                      {
+                        path: mdiShareVariant,
+                        disabled: !blueprint.source_url,
+                        label: this.hass.localize(
+                          blueprint.source_url
+                            ? "ui.panel.config.blueprint.overview.share_blueprint"
+                            : "ui.panel.config.blueprint.overview.share_blueprint_no_url"
+                        ),
+                        action: () => this._share(blueprint),
+                      },
+                      {
+                        path: mdiDownload,
+                        disabled: !blueprint.source_url,
+                        label: this.hass.localize(
+                          blueprint.source_url
+                            ? "ui.panel.config.blueprint.overview.re_import_blueprint"
+                            : "ui.panel.config.blueprint.overview.re_import_blueprint_no_url"
+                        ),
+                        action: () => this._reImport(blueprint),
+                      },
+                      {
+                        divider: true,
+                      },
+                      {
+                        label: this.hass.localize(
+                          "ui.panel.config.blueprint.overview.delete_blueprint"
+                        ),
+                        path: mdiDelete,
+                        action: () => this._delete(blueprint),
+                        warning: true,
+                      },
+                    ]}
+                  >
+                  </ha-icon-overflow-menu>
+                `,
+        },
+      };
+    }
   );
 
   public connectedCallback() {

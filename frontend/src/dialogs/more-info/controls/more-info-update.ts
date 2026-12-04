@@ -2,6 +2,7 @@ import type { ContextType } from "@lit/context";
 import type { HassConfig, UnsubscribeFunc } from "home-assistant-js-websocket";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
+import { classMap } from "lit/directives/class-map";
 import { isComponentLoaded } from "../../../common/config/is_component_loaded";
 import { consume } from "../../../common/decorators/consume";
 import { BINARY_STATE_OFF } from "../../../common/const";
@@ -15,6 +16,7 @@ import type { LocalizeFunc } from "../../../common/translations/localize";
 import { sanitizeHttpUrl } from "../../../common/url/sanitize-http-url";
 import { offeredNotesUrl } from "../../../data/build-notes";
 import { updateRole } from "../../../panels/config/core/updates/update-queue";
+import { estimateDirection } from "../../../common/util/estimate-direction";
 import { closestWithProperty } from "../../../common/dom/ancestors-with-property";
 import "../../../components/ha-alert";
 import "../../../components/ha-button";
@@ -34,7 +36,7 @@ import {
 } from "../../../data/context";
 import { UNAVAILABLE, UNKNOWN } from "../../../data/entity/entity";
 import type { EntityRegistryDisplayEntry } from "../../../data/entity/entity_registry";
-import type { UpdateEntity } from "../../../data/update";
+import type { UpdateEntity, UpdateReleaseNotes } from "../../../data/update";
 import {
   latestVersionIsSkipped,
   updateButtonIsDisabled,
@@ -103,7 +105,7 @@ class MoreInfoUpdate extends LitElement {
   })
   private _user?: CurrentUser;
 
-  @state() private _releaseNotes?: string | null;
+  @state() private _releaseNotes?: UpdateReleaseNotes;
 
   @state() private _error?: string;
 
@@ -331,25 +333,31 @@ class MoreInfoUpdate extends LitElement {
     ) {
       if (this._releaseNotes === undefined) {
         notes = this._markdownLoading ? this._renderLoader() : nothing;
-      } else if (this._releaseNotes) {
-        notes = html`
-          <ha-markdown
-            @content-resize=${this._markdownLoaded}
-            .content=${this._releaseNotes}
-            class=${this._markdownLoading ? "hidden" : ""}
-          ></ha-markdown>
-          ${this._markdownLoading ? this._renderLoader() : nothing}
-        `;
+      } else {
+        const { messages, release_notes: releaseNotes } = this._releaseNotes;
+        if (messages.length || releaseNotes) {
+          notes = html`
+            ${messages.map(
+              (message) => html`
+                <ha-alert
+                  class="release-notes-message"
+                  alert-type=${message.severity}
+                >
+                  <ha-markdown
+                    class=${classMap({
+                      rtl: estimateDirection(message.message) === "rtl",
+                    })}
+                    .content=${message.message}
+                  ></ha-markdown>
+                </ha-alert>
+              `
+            )}
+            ${releaseNotes ? this._renderNotesMarkdown(releaseNotes) : nothing}
+          `;
+        }
       }
     } else if (stateObj.attributes.release_summary) {
-      notes = html`
-        <ha-markdown
-          @content-resize=${this._markdownLoaded}
-          .content=${stateObj.attributes.release_summary}
-          class=${this._markdownLoading ? "hidden" : ""}
-        ></ha-markdown>
-        ${this._markdownLoading ? this._renderLoader() : nothing}
-      `;
+      notes = this._renderNotesMarkdown(stateObj.attributes.release_summary);
     }
     if (notes === nothing && !releaseUrl) {
       return nothing;
@@ -378,6 +386,17 @@ class MoreInfoUpdate extends LitElement {
     `;
   }
 
+  private _renderNotesMarkdown(content: string) {
+    return html`
+      <ha-markdown
+        @content-resize=${this._markdownLoaded}
+        .content=${content}
+        class=${this._markdownLoading ? "hidden" : ""}
+      ></ha-markdown>
+      ${this._markdownLoading ? this._renderLoader() : nothing}
+    `;
+  }
+
   private _renderLoader() {
     return html`
       <div class="flex center loader">
@@ -402,7 +421,8 @@ class MoreInfoUpdate extends LitElement {
     try {
       this._releaseNotes = await updateReleaseNotes(
         this._api,
-        this.stateObj!.entity_id
+        this.stateObj!.entity_id,
+        this._i18n.language
       );
     } catch (err: any) {
       this._error = err.message;
@@ -625,6 +645,11 @@ class MoreInfoUpdate extends LitElement {
       margin-bottom: var(--ha-space-4);
     }
 
+    .release-notes-message {
+      display: block;
+      margin-bottom: var(--ha-space-4);
+    }
+
     ha-update-progress {
       margin-bottom: var(--ha-space-4);
     }
@@ -713,6 +738,12 @@ class MoreInfoUpdate extends LitElement {
       direction: ltr;
       padding-bottom: var(--ha-space-4);
       box-sizing: border-box;
+    }
+    .release-notes-message ha-markdown {
+      padding-bottom: 0;
+    }
+    ha-markdown.rtl {
+      direction: rtl;
     }
     ha-markdown.hidden {
       display: none;

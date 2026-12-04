@@ -1,5 +1,7 @@
 import "@home-assistant/webawesome/dist/components/divider/divider";
 import {
+  mdiAlertCircle,
+  mdiCheckCircle,
   mdiDelete,
   mdiDotsVertical,
   mdiEye,
@@ -7,8 +9,10 @@ import {
   mdiMenuDown,
   mdiMicrophoneMessage,
   mdiMicrophoneMessageOff,
+  mdiPencilOff,
   mdiPlus,
   mdiRestore,
+  mdiRestoreAlert,
   mdiTextureBox,
   mdiToggleSwitch,
   mdiToggleSwitchOffOutline,
@@ -73,12 +77,14 @@ import type {
   FilterChipOption,
   FilterChipSelectDetail,
 } from "../../../components/ha-filter-chip-menu";
+import "../../../components/ha-filter-device-classes";
 import "../../../components/ha-filter-devices";
 import "../../../components/ha-filter-domains";
 import "../../../components/ha-filter-floor-areas";
 import "../../../components/ha-filter-integrations";
 import "../../../components/ha-filter-labels";
 import "../../../components/ha-filter-states";
+import type { FilterStateOption } from "../../../components/ha-filter-states";
 import "../../../components/ha-filter-voice-assistants";
 import "../../../components/ha-icon";
 import "../../../components/ha-icon-button";
@@ -93,6 +99,7 @@ import type {
   DataTableFiltersValue,
   DataTableFiltersValues,
 } from "../../../data/data_table_filters";
+import { computeDeviceClassName } from "../../../data/entity/device_class";
 import { UNAVAILABLE } from "../../../data/entity/entity";
 import type {
   EntityRegistryEntry,
@@ -173,6 +180,7 @@ export interface EntityRow extends StateEntity {
   status: string | undefined;
   area?: string;
   device?: string;
+  device_class: string | null;
   device_full?: string;
   localized_platform: string;
   domain: string;
@@ -340,38 +348,64 @@ export class HaConfigEntities extends LitElement {
     );
   }
 
-  private _states = memoize((localize: LocalizeFunc) => [
+  private _getDeviceClass(entry: StateEntity): string | null {
+    return this.hass.states[entry.entity_id]?.attributes.device_class ?? null;
+  }
+
+  private _getDeviceClassName(
+    localize: LocalizeFunc,
+    entityId: string,
+    deviceClass: string
+  ): string {
+    return computeDeviceClassName(
+      localize,
+      computeDomain(entityId),
+      deviceClass
+    );
+  }
+
+  // The icons of the options match the ones of the status column and of the
+  // actions for the selected entities
+  private _states = memoize((localize: LocalizeFunc): FilterStateOption[] => [
     {
       value: "available",
       label: localize("ui.panel.config.entities.picker.status.available"),
+      iconPath: mdiCheckCircle,
     },
     {
       value: "unavailable",
       label: localize("ui.panel.config.entities.picker.status.unavailable"),
+      iconPath: mdiAlertCircle,
     },
     {
       value: "enabled",
       label: localize("ui.panel.config.entities.picker.status.enabled"),
+      iconPath: mdiToggleSwitch,
     },
     {
       value: "disabled",
       label: localize("ui.panel.config.entities.picker.status.disabled"),
+      iconPath: mdiToggleSwitchOffOutline,
     },
     {
       value: "visible",
       label: localize("ui.panel.config.entities.picker.status.visible"),
+      iconPath: mdiEye,
     },
     {
       value: "hidden",
       label: localize("ui.panel.config.entities.picker.status.hidden"),
+      iconPath: mdiEyeOff,
     },
     {
       value: "readonly",
       label: localize("ui.panel.config.entities.picker.status.unmanageable"),
+      iconPath: mdiPencilOff,
     },
     {
       value: "restored",
       label: localize("ui.panel.config.entities.picker.status.not_provided"),
+      iconPath: mdiRestoreAlert,
     },
   ]);
 
@@ -529,6 +563,13 @@ export class HaConfigEntities extends LitElement {
         filterable: true,
       },
       domain: getDomainTableColumn(localize),
+      device_class: {
+        title: localize("ui.panel.config.entities.picker.headers.device_class"),
+        sortable: true,
+        filterable: true,
+        defaultHidden: true,
+        template: (entry) => entry.device_class || "—",
+      },
       disabled_by: {
         title: localize("ui.panel.config.entities.picker.headers.disabled_by"),
         hidden: true,
@@ -708,6 +749,15 @@ export class HaConfigEntities extends LitElement {
           );
           filter!.forEach((domain) => filteredDomains.add(domain));
         } else if (
+          key === "ha-filter-device-classes" &&
+          Array.isArray(filter) &&
+          filter.length
+        ) {
+          filteredEntities = filteredEntities.filter((entry) => {
+            const deviceClass = this._getDeviceClass(entry);
+            return deviceClass != null && filter.includes(deviceClass);
+          });
+        } else if (
           key === "ha-filter-domains" &&
           Array.isArray(filter) &&
           filter.length
@@ -757,7 +807,11 @@ export class HaConfigEntities extends LitElement {
         const hidden = !!entry.hidden_by;
         const disabled = !!entry.disabled_by;
         const readonly = entry.readonly;
-        const available = entity?.state && entity.state !== UNAVAILABLE;
+        // An empty state, like that of a cleared text helper, is a valid one.
+        // Entities without a state (disabled ones) are neither available nor
+        // unavailable, so the Unavailable filter only lists entities that are
+        // enabled but not working, matching the Status column.
+        const available = !!entity && entity.state !== UNAVAILABLE;
 
         if (!(
           (showAvailable && available) ||
@@ -791,9 +845,13 @@ export class HaConfigEntities extends LitElement {
           exposedEntities,
           entry.entity_id
         );
+        const deviceClass = this._getDeviceClass(entry);
 
         result.push({
           ...entry,
+          device_class: deviceClass
+            ? this._getDeviceClassName(localize, entry.entity_id, deviceClass)
+            : null,
           name:
             entityName ||
             deviceName ||
@@ -824,9 +882,9 @@ export class HaConfigEntities extends LitElement {
                       ),
           label_entries: labelsEntries,
           notes: (entry.id && notes?.entities[entry.id]?.text) || "",
-          available: unavailable
-            ? localize("ui.panel.config.entities.picker.status.unavailable")
-            : localize("ui.panel.config.entities.picker.status.available"),
+          available: available
+            ? localize("ui.panel.config.entities.picker.status.available")
+            : localize("ui.panel.config.entities.picker.status.unavailable"),
           enabled: disabled
             ? localize("ui.panel.config.entities.picker.status.disabled")
             : localize("ui.panel.config.entities.picker.status.enabled"),
@@ -854,12 +912,10 @@ export class HaConfigEntities extends LitElement {
           .slot=${slot}
           .value=${`label_${label.label_id}`}
           .action=${selected ? "remove" : "add"}
+          type="checkbox"
+          .checked=${selected}
+          .indeterminate=${partial}
         >
-          <ha-checkbox
-            slot="icon"
-            .checked=${selected}
-            .indeterminate=${partial}
-          ></ha-checkbox>
           <ha-label
             .color=${label.color}
             .description=${label.description}
@@ -1307,6 +1363,17 @@ export class HaConfigEntities extends LitElement {
           .narrow=${this.narrow}
           @expanded-changed=${this._filterExpanded}
         ></ha-filter-devices>
+        <ha-filter-device-classes
+          .label=${this.hass.localize(
+            "ui.panel.config.entities.picker.headers.device_class"
+          )}
+          .value=${this._filters["ha-filter-device-classes"]}
+          @data-table-filter-changed=${this._filterChanged}
+          slot="filter-pane"
+          .expanded=${this._expandedFilter === "ha-filter-device-classes"}
+          .narrow=${this.narrow}
+          @expanded-changed=${this._filterExpanded}
+        ></ha-filter-device-classes>
         <ha-filter-domains
           .value=${this._filters["ha-filter-domains"]}
           @data-table-filter-changed=${this._filterChanged}
@@ -1406,6 +1473,7 @@ export class HaConfigEntities extends LitElement {
   }
 
   protected firstUpdated() {
+    this.hass.loadBackendTranslation("entity_component");
     this._fetchExposedEntities();
     fetchEntitySourcesWithCache(this.hass.callWS, this.hass.states).then(
       (sources) => {
@@ -1618,7 +1686,7 @@ export class HaConfigEntities extends LitElement {
         const result = await Promise.allSettled(
           this._selected.map(async (entity) => {
             const updateResult = await updateEntityRegistryEntry(
-              this.hass,
+              this.hass.callWS,
               entity,
               {
                 disabled_by: null,
@@ -1683,7 +1751,7 @@ export class HaConfigEntities extends LitElement {
       dismissText: this._modeLocalize("ui.common.cancel"),
       confirm: () => {
         this._selected.forEach((entity) =>
-          updateEntityRegistryEntry(this.hass, entity, {
+          updateEntityRegistryEntry(this.hass.callWS, entity, {
             disabled_by: "user",
           })
         );
@@ -1705,7 +1773,7 @@ export class HaConfigEntities extends LitElement {
       dismissText: this._modeLocalize("ui.common.cancel"),
       confirm: () => {
         this._selected.forEach((entity) =>
-          updateEntityRegistryEntry(this.hass, entity, {
+          updateEntityRegistryEntry(this.hass.callWS, entity, {
             hidden_by: "user",
           })
         );
@@ -1716,7 +1784,7 @@ export class HaConfigEntities extends LitElement {
 
   private _unhideSelected = () => {
     this._selected.forEach((entity) =>
-      updateEntityRegistryEntry(this.hass, entity, {
+      updateEntityRegistryEntry(this.hass.callWS, entity, {
         hidden_by: null,
       })
     );
@@ -1753,7 +1821,7 @@ export class HaConfigEntities extends LitElement {
         return;
       }
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           labels:
             action === "add"
               ? entityReg.labels.concat(label)
@@ -1973,7 +2041,7 @@ ${rejected
     }
   }
 
-  // Alexa and Google Assistant can't be exposed to from the UI when they
+  // Alexa and Google Home can't be exposed to from the UI when they
   // are configured manually in YAML, same as on the voice assistants expose page
   private _exposableAssistants = memoize(
     (cloudStatus: CloudStatus | undefined, hass: HomeAssistant) =>

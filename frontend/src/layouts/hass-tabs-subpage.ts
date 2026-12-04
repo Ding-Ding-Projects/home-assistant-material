@@ -432,8 +432,9 @@ export class HassTabsSubpage extends LitElement {
         </slot>
         ${
           this.showTabs
-            ? html`<div
+            ? html`<nav
                 id="tabbar"
+                aria-label=${localize("ui.common.subpage_tabs")}
                 class=${this._narrow ? "tab-row compact" : "tab-row"}
               >
                 <ha-section-tabs
@@ -445,7 +446,7 @@ export class HassTabsSubpage extends LitElement {
                   .localize=${localize}
                   .hass=${this._menuHass()}
                 ></ha-section-tabs>
-              </div>`
+              </nav>`
             : ""
         }
       </div>
@@ -857,7 +858,7 @@ export class HassTabsSubpage extends LitElement {
         :host([narrow]) .toolbar-content {
           padding: 4px;
         }
-        .toolbar a {
+        #tabbar a {
           color: var(--sidebar-text-color);
           text-decoration: none;
         }

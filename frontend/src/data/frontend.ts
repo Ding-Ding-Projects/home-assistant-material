@@ -55,6 +55,11 @@ export interface PresentationRole {
   users: string[];
 }
 
+export interface EnergyFrontendUserData {
+  // Statistic ids the user doesn't want suggested for the energy dashboard.
+  dismissed_suggestions?: string[];
+}
+
 export interface CoreFrontendSystemData {
   default_panel?: string;
   /** Optional default dashboard per kind of device, decided in the browser. */
@@ -124,6 +129,7 @@ declare global {
     personal_wording: SyncedUserData;
     appearance: SyncedUserData;
     settings_bundle: SyncedUserData;
+    energy: EnergyFrontendUserData;
   }
   interface FrontendSystemData {
     core: CoreFrontendSystemData;

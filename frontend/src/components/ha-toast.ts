@@ -24,6 +24,8 @@ export interface ToastClosedEventDetail {
 export class HaToast extends LitElement {
   @property({ attribute: "label-text" }) public labelText = "";
 
+  @property({ attribute: "supporting-text" }) public supportingText?: string;
+
   @property({ attribute: "announce-text" }) public announceText?: string;
 
   @property({ type: Number, attribute: "timeout-ms" }) public timeoutMs = 4000;
@@ -76,14 +78,34 @@ export class HaToast extends LitElement {
 
   private _transitionId = 0;
 
+  // The last request, to continue it after a move to another parent.
+  private _shown = false;
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (!this._active) {
+      return;
+    }
+    if (!this._shown) {
+      this.hide(this._closeReason);
+    } else if (this._visible) {
+      this._resumeTimer();
+    } else {
+      this.show();
+    }
+  }
+
   public disconnectedCallback(): void {
-    clearTimeout(this._dismissTimer);
+    this._pauseTimer();
+    this._hovered = false;
+    this._focused = false;
     this._transitionId += 1;
     super.disconnectedCallback();
   }
 
   public async show(): Promise<void> {
     clearTimeout(this._dismissTimer);
+    this._shown = true;
 
     if (this._active && this._visible) {
       this._setDismissTimer();
@@ -121,6 +143,7 @@ export class HaToast extends LitElement {
     clearTimeout(this._dismissTimer);
     this._timerArmed = false;
     this._timerRunning = false;
+    this._shown = false;
     this._closeReason = reason;
 
     if (!this._active) {
@@ -303,7 +326,22 @@ export class HaToast extends LitElement {
         @focusin=${this._focusIn}
         @focusout=${this._focusOut}
       >
-        <span class="message">${this.labelText}</span>
+        <div class="text">
+          <span
+            class=${classMap({
+              message: true,
+              "has-supporting-text": !!this.supportingText,
+            })}
+            >${this.labelText}</span
+          >
+          ${
+            this.supportingText
+              ? html`<span class="supporting-text"
+                  >${this.supportingText}</span
+                >`
+              : nothing
+          }
+        </div>
         <div class=${classMap({ actions: true, "has-action": hasAction })}>
           <slot name="action"></slot>
           <slot name="dismiss"></slot>
@@ -315,7 +353,12 @@ export class HaToast extends LitElement {
         aria-live=${this._active && !this.silent ? "polite" : "off"}
         aria-atomic="true"
       >
-        ${this.silent ? nothing : (this.announceText ?? this.labelText)}
+        ${
+          this.silent
+            ? nothing
+            : (this.announceText ??
+                [this.labelText, this.supportingText].filter(Boolean).join(" "))
+        }
       </span>
     `;
   }
@@ -451,10 +494,21 @@ export class HaToast extends LitElement {
       display: none;
     }
 
-    .message {
+    .text {
+      display: flex;
+      flex-direction: column;
       flex: 1;
       min-width: 0;
       overflow-wrap: anywhere;
+    }
+
+    .supporting-text {
+      color: var(--ha-color-neutral-70);
+      font-size: var(--ha-font-size-s);
+    }
+
+    .message.has-supporting-text {
+      font-weight: var(--ha-font-weight-medium);
     }
 
     .assistive-message {
@@ -474,6 +528,10 @@ export class HaToast extends LitElement {
       align-items: center;
       gap: var(--ha-space-2);
       color: var(--ha-color-on-neutral-loud);
+    }
+
+    ::slotted(ha-icon-button) {
+      margin-inline: calc(var(--ha-space-1) * -1);
     }
 
     .actions:not(.has-action) {

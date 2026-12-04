@@ -10,14 +10,19 @@ import {
 } from "../common/controllers/filter-panel-controller";
 import { consumeLocalize } from "../common/decorators/consume-context-entry";
 import type { LocalizeFunc } from "../common/translations/localize";
+import { arrayWith, arrayWithout } from "../common/array/array-with";
+import type {
+  HASSDomCurrentTargetEvent,
+  HASSDomEvent,
+} from "../common/dom/fire_event";
 import { fireEvent } from "../common/dom/fire_event";
-import { haStyleScrollbar } from "../resources/styles";
 import "./ha-expansion-panel";
 import "./ha-icon";
 import "./ha-icon-button";
-import "./ha-label";
 import "./item/ha-list-item-option";
+import type { HaListItemOption } from "./item/ha-list-item-option";
 import "./list/ha-list-selectable";
+import type { HaListSelectable } from "./list/ha-list-selectable";
 import "./voice-assistant-brand-icon";
 import { voiceAssistants } from "../data/expose";
 
@@ -54,6 +59,9 @@ export class HaFilterVoiceAssistants extends LitElement {
               ? html`<div class="badge">${this.value?.length}</div>
                   <ha-icon-button
                     .path=${mdiFilterVariantRemove}
+                    .label=${this._localize(
+                      "ui.components.subpage-data-table.clear_filter"
+                    )}
                     @click=${this._clearFilter}
                   ></ha-icon-button>`
               : nothing
@@ -64,11 +72,13 @@ export class HaFilterVoiceAssistants extends LitElement {
         this._panel.showContent
           ? html`<div class="content" ${ref(this._content)}>
               <ha-list-selectable
-                class="ha-scrollbar"
                 multi
                 controlled
-                @ha-list-item-selected=${this._assistantToggled}
-                @ha-list-item-deselected=${this._assistantToggled}
+                aria-label=${this._localize(
+                  "ui.panel.config.dashboard.voice_assistants.main"
+                )}
+                @ha-list-item-selected=${this._handleItemToggled}
+                @ha-list-item-deselected=${this._handleItemToggled}
               >
                 ${repeat(
                   this._voiceAssistantOptions,
@@ -78,7 +88,7 @@ export class HaFilterVoiceAssistants extends LitElement {
                       appearance="checkbox"
                       selection-position="end"
                       .value=${voiceAssistantId}
-                      .selected=${(this.value || []).includes(voiceAssistantId)}
+                      .selected=${this.value?.includes(voiceAssistantId) ?? false}
                     >
                       <voice-assistant-brand-icon
                         slot="start"
@@ -106,16 +116,20 @@ export class HaFilterVoiceAssistants extends LitElement {
     this.expanded = ev.detail.expanded;
   }
 
-  private _assistantToggled(ev: CustomEvent<number>) {
-    const voiceAssistantId = this._voiceAssistantOptions[ev.detail];
+  private _handleItemToggled(
+    ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
+  ) {
+    const voiceAssistantId = (
+      ev.currentTarget.items[ev.detail] as HaListItemOption | undefined
+    )?.value;
     if (!voiceAssistantId) {
       return;
     }
-    const value = new Set(this.value || []);
-    if (!value.delete(voiceAssistantId)) {
-      value.add(voiceAssistantId);
-    }
-    this.value = [...value];
+
+    this.value =
+      ev.type === "ha-list-item-selected"
+        ? arrayWith(this.value, voiceAssistantId)
+        : arrayWithout(this.value, voiceAssistantId);
 
     fireEvent(this, "data-table-filter-changed", {
       value: this.value,
@@ -134,7 +148,6 @@ export class HaFilterVoiceAssistants extends LitElement {
 
   static get styles(): CSSResultGroup {
     return [
-      haStyleScrollbar,
       filterPanelStyles,
       css`
         ha-list-selectable {

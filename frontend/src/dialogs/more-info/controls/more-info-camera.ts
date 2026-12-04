@@ -15,16 +15,19 @@ import { watchAudioLevel } from "../../../common/audio/watch-audio-level";
 import { consume } from "../../../common/decorators/consume";
 import { consumeLocalize } from "../../../common/decorators/consume-context-entry";
 import type { HASSDomEvent } from "../../../common/dom/fire_event";
+import { fireEvent } from "../../../common/dom/fire_event";
 import type { LocalizeFunc } from "../../../common/translations/localize";
+import {
+  adaptiveDialogModeContext,
+  type DialogSheetMode,
+} from "../../../components/ha-adaptive-dialog";
 import "../../../components/ha-button";
 import "../../../components/ha-button-toggle-group";
-import "../../../components/ha-camera-stream";
+import "../../../components/camera/ha-camera-player";
+import type { HaCameraPlayer } from "../../../components/camera/ha-camera-player";
 import "../../../components/ha-camera-timeline";
 import "../../../components/ha-icon-button";
-import type {
-  CameraStreamType,
-  HaCameraStream,
-} from "../../../components/ha-camera-stream";
+import type { CameraStreamType } from "../../../components/ha-camera-stream";
 import "../../../components/ha-spinner";
 import "../../../components/ha-svg-icon";
 import "../../../components/ha-tooltip";
@@ -56,6 +59,9 @@ import {
   withLanguageMode,
   type Localize,
 } from "../../../common/language-mode/language-mode";
+
+// The padding of the microphone row around its 40px button
+const MICROPHONE_ROW_HEIGHT = "calc(var(--ha-space-4) * 2 + 40px)";
 
 @customElement("more-info-camera")
 class MoreInfoCamera extends LitElement {
@@ -97,13 +103,17 @@ class MoreInfoCamera extends LitElement {
 
   @state() private _attached = false;
 
+  @state()
+  @consume({ context: adaptiveDialogModeContext, subscribe: true })
+  private _dialogMode?: DialogSheetMode;
+
   @state() private _microphoneState: WebRtcMicrophoneState = "off";
 
   @state() private _streamType?: CameraStreamType;
 
   @state() private _supportsTwoWayAudio = false;
 
-  @query("ha-camera-stream") private _cameraStream?: HaCameraStream;
+  @query("ha-camera-player") private _cameraStream?: HaCameraPlayer;
 
   @query(".microphone-meter") private _microphoneMeter?: HTMLElement;
 
@@ -145,6 +155,11 @@ class MoreInfoCamera extends LitElement {
 
   protected updated(changedProps: PropertyValues) {
     super.updated(changedProps);
+    if (changedProps.has("_supportsTwoWayAudio")) {
+      fireEvent(this, "camera-controls-height-changed", {
+        height: this._supportsTwoWayAudio ? MICROPHONE_ROW_HEIGHT : undefined,
+      });
+    }
     if (changedProps.has("_microphoneState")) {
       this._stopMicrophoneMeter();
       const track = this._cameraStream?.microphoneTrack;
@@ -211,16 +226,16 @@ class MoreInfoCamera extends LitElement {
                   @pause=${this._recordingPaused}
                   @play=${this._recordingPaused}
                 ></video>`
-            : html`<ha-camera-stream
+            : html`<ha-camera-player
                 .stateObj=${this.stateObj}
-                .fitMode=${"contain"}
                 allow-exoplayer
-                controls
+                keep-awake
+                ?fill=${this._dialogMode === "bottom-sheet"}
                 @microphone-changed=${this._microphoneChanged}
                 @stream-type-changed=${this._streamTypeChanged}
                 @camera-capabilities-changed=${this._capabilitiesChanged}
                 @camera-live-state=${this._liveStateChanged}
-              ></ha-camera-stream>`
+              ></ha-camera-player>`
         }
       </div>
       ${this._playing && !isImage ? this._renderPlaybackControls() : nothing}
@@ -581,6 +596,10 @@ class MoreInfoCamera extends LitElement {
     ev: HASSDomEvent<HASSDomEvents["stream-type-changed"]>
   ) {
     this._streamType = ev.detail.type;
+    // A removed WebRTC player can't tell that its microphone stopped
+    if (ev.detail.type !== STREAM_TYPE_WEB_RTC && !this._useAppMicrophone) {
+      this._microphoneState = "off";
+    }
   }
 
   private _capabilitiesChanged(
@@ -600,7 +619,9 @@ class MoreInfoCamera extends LitElement {
 
   static styles = css`
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
     }
 
     .media-head {
@@ -623,7 +644,7 @@ class MoreInfoCamera extends LitElement {
       background: #000;
     }
 
-    .video ha-camera-stream {
+    .video ha-camera-player {
       display: block;
       width: 100%;
       height: 100%;
@@ -739,5 +760,8 @@ class MoreInfoCamera extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     "more-info-camera": MoreInfoCamera;
+  }
+  interface HASSDomEvents {
+    "camera-controls-height-changed": { height?: string };
   }
 }

@@ -237,7 +237,7 @@ class HaProfileDashboard extends LitElement {
           gap: var(--ha-space-4);
           max-width: 1100px;
           margin: 0 auto;
-          padding: var(--ha-space-4) var(--ha-space-5)
+          padding: var(--ha-space-4) var(--ha-content-gutter, var(--ha-space-5))
             calc(var(--ha-space-4) + var(--safe-area-inset-bottom));
         }
 

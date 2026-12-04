@@ -306,8 +306,8 @@ class MoreInfoWeather extends LitElement {
             .datetime=${this.stateObj.last_changed}
             capitalize
           ></ha-relative-time>
-          <ha-tooltip for="relative-time">
-            <div class="row">
+              <ha-tooltip trigger="hover focus click" for="relative-time">
+                <div class="row">
               <span class="column-name">
                 ${this._modeLocalize(
                   "ui.dialogs.more_info_control.last_changed"

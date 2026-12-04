@@ -169,6 +169,22 @@ observer images are unchanged upstream images.
 | `supervisor/supervisor/api/backups.py` | Upstream schedules a location reload as a job. Its `JobSchedulerOptions` import is added; this project's backup exceptions and `LANDINGPAGE` import stay. |
 | `supervisor/supervisor/backups/manager.py` | Upstream moved the backup job names to constants and schedules reloads as jobs. Its imports are added; this project's `LANDINGPAGE` handling stays. |
 
+## Notes from the move to Core 2026.12.0, Frontend 20261125.5 and Supervisor 2026.12.0 (4 December 2026)
+
+| Area | Reconciliation |
+| --- | --- |
+| Core onboarding, analytics and Marketplace | Keep backup-restore status and the local analytics no-op. Keep the Marketplace update flow independent of the removed warning acknowledgement. |
+| Core Energy and automation validation | Store both gas-device preferences and custom statistic colors. Keep editor lock and grouping metadata handling with the upstream schema changes. |
+| Core Supervisor interface | Preserve the signed-in user's binding for backup-free downgrade passes alongside the upstream dedicated, permission-checked ingress endpoints. |
+| Frontend selectors and automation editors | Preserve regular-expression filtering, clearable empty states, language-mode labels and editor layouts while adopting upstream typed list selection and structured validation. |
+| Frontend Energy and cover controls | Keep the Energy overview, color preferences and section links. Carry the local presentation and accessible copy into the new linked editors and cover controls. |
+| Frontend restore and dashboard dialogs | Preserve local restore and dashboard-copy flows. Copying a dashboard also rewrites links to its new path. |
+| Frontend distribution requirements | Use 20261125.5 in the three Core constraints so installation resolves the wheel built from this repository. |
+| Buildroot Go downloads | Use the upstream configurable proxy. Its default keeps this project's previous official mirror and direct fallback. |
+
+The original OS 18.5 Buildroot pin and this project's later maintenance-branch pin are recorded
+separately in [UPSTREAM.md](../UPSTREAM.md).
+
 ## Build-time stamping (not committed)
 
 `scripts/ci/set-versions.py` writes the build number into `core/homeassistant/const.py`,

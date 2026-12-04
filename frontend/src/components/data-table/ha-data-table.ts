@@ -645,9 +645,13 @@ export class HaDataTable extends LitElement {
     }
 
     if (properties.has("data")) {
-      // Clean up checked rows that no longer exist in the data
+      // Clean up checked rows that no longer exist or can no longer be selected
       if (this._checkedRows.length) {
-        const validIds = new Set(this.data.map((row) => String(row[this.id])));
+        const validIds = new Set(
+          this.data
+            .filter((row) => row.selectable !== false)
+            .map((row) => String(row[this.id]))
+        );
         const validCheckedRows = this._checkedRows.filter((id) =>
           validIds.has(id)
         );
@@ -858,6 +862,11 @@ export class HaDataTable extends LitElement {
                       >
                         <ha-checkbox
                           class="mdc-data-table__row-checkbox"
+                          .accessibleLabel=${
+                            this._i18n?.localize?.(
+                              "ui.components.data-table.select_all"
+                            ) ?? ""
+                          }
                           @change=${this._handleHeaderRowCheckboxClick}
                           .indeterminate=${
                             headerCheckState.some && !headerCheckState.all
@@ -1279,6 +1288,7 @@ export class HaDataTable extends LitElement {
                 >
                   <ha-checkbox
                     class="mdc-data-table__row-checkbox"
+                    .accessibleLabel=${this._rowCheckboxLabel(columns, row)}
                     @click=${this._handleRowCheckboxClicked}
                     .rowId=${row[this.id]}
                     .disabled=${row.selectable === false}
@@ -1386,6 +1396,21 @@ export class HaDataTable extends LitElement {
   private _hasWrapColumn = memoizeOne((columns: DataTableColumnContainer) =>
     Object.values(columns).some((column) => column.narrowWrap)
   );
+
+  private _rowCheckboxLabel(
+    columns: DataTableColumnContainer,
+    row: DataTableRowData
+  ): string {
+    const mainKey = Object.keys(columns).find((key) => columns[key].main);
+    const name = mainKey ? row[mainKey] : undefined;
+    return (
+      (typeof name === "string" && name
+        ? this._modeLocalize?.("ui.components.data-table.select_row", {
+            name,
+          })
+        : this._modeLocalize?.("ui.components.data-table.select_row_generic")) ?? ""
+    );
+  }
 
   private _isColumnVisible(key: string, column: DataTableColumnData): boolean {
     if (column.hidden) {
@@ -2346,7 +2371,8 @@ export class HaDataTable extends LitElement {
            selector here: one makes the browser restyle every row each time the
            virtualizer adds or removes one while scrolling. */
         .mdc-data-table__row {
-          border-top: 1px solid var(--divider-color);
+          border-top: var(--data-table-row-border-width, 1px) solid
+            var(--divider-color);
         }
 
         .mdc-data-table__row[aria-rowindex="2"] {

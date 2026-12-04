@@ -325,7 +325,7 @@ export class MatterConfigDashboard extends LitElement {
                   const node = nodeByDevice.get(device.id);
                   const networkType = node?.network_type;
                   return html`
-                    <ha-list-item-button
+                    <ha-list-item-button wrap-headline wrap-supporting-text
                       href=${`/config/devices/device/${device.id}`}
                     >
                       <div slot="headline">
@@ -402,7 +402,7 @@ export class MatterConfigDashboard extends LitElement {
             "ui.panel.config.matter.panel.my_network_title"
           )}
         >
-          <ha-list-item-button
+          <ha-list-item-button wrap-headline wrap-supporting-text
             href=${`/config/devices/dashboard?historyBack=1&config_entry=${this._configEntry?.entry_id}&status=disabled`}
           >
             <ha-svg-icon slot="start" .path=${mdiDevices}></ha-svg-icon>
@@ -414,7 +414,7 @@ export class MatterConfigDashboard extends LitElement {
             </div>
             <ha-icon-next slot="end"></ha-icon-next>
           </ha-list-item-button>
-          <ha-list-item-button
+          <ha-list-item-button wrap-headline wrap-supporting-text
             href=${`/config/entities?historyBack=1&config_entry=${this._configEntry?.entry_id}`}
           >
             <ha-svg-icon slot="start" .path=${mdiShape}></ha-svg-icon>
@@ -426,14 +426,14 @@ export class MatterConfigDashboard extends LitElement {
             </div>
             <ha-icon-next slot="end"></ha-icon-next>
           </ha-list-item-button>
-          <ha-list-item-button href="/config/matter/visualization">
+          <ha-list-item-button wrap-headline wrap-supporting-text href="/config/matter/visualization">
             <ha-svg-icon slot="start" .path=${mdiVectorPolyline}></ha-svg-icon>
             <div slot="headline">
               ${this.hass.localize("ui.panel.config.matter.panel.show_map")}
             </div>
             <ha-icon-next slot="end"></ha-icon-next>
           </ha-list-item-button>
-          <ha-list-item-button href="/config/matter/options">
+          <ha-list-item-button wrap-headline wrap-supporting-text href="/config/matter/options">
             <ha-svg-icon slot="start" .path=${mdiTune}></ha-svg-icon>
             <div slot="headline">
               ${this.hass.localize("ui.panel.config.matter.panel.options_title")}
@@ -447,7 +447,7 @@ export class MatterConfigDashboard extends LitElement {
           </ha-list-item-button>
           ${
             isComponentLoaded(this.hass.config, "thread")
-              ? html`<ha-list-item-button href="/config/thread">
+              ? html`<ha-list-item-button wrap-headline wrap-supporting-text href="/config/thread">
                   <ha-svg-icon slot="start" .path=${THREAD_ICON}></ha-svg-icon>
                   <div slot="headline">
                     ${this.hass.localize(

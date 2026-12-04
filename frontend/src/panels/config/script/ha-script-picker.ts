@@ -803,6 +803,18 @@ class HaScriptPicker extends SubscribeMixin(LitElement) {
                   </ha-button>
                   ${this._renderAreaItems()}
                 </ha-dropdown>
+                <ha-button
+                  slot="actions"
+                  size="s"
+                  appearance="outlined"
+                  variant="danger"
+                  @click=${this._deleteSelected}
+                >
+                  <ha-svg-icon slot="start" .path=${mdiDelete}></ha-svg-icon>
+                  ${this.hass.localize(
+                    "ui.panel.config.script.picker.bulk_actions.delete_selected.button"
+                  )}
+                </ha-button>
               </ha-bulk-bar>
             </div>`
           : nothing
@@ -1025,7 +1037,7 @@ class HaScriptPicker extends SubscribeMixin(LitElement) {
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           categories: { script: category },
         })
       );
@@ -1062,7 +1074,7 @@ ${rejected
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           labels:
             action === "add"
               ? this.hass.entities[entityId].labels.concat(label)
@@ -1332,7 +1344,7 @@ ${rejected
     const promises: Promise<UpdateEntityRegistryEntryResult>[] = [];
     this._selected.forEach((entityId) => {
       promises.push(
-        updateEntityRegistryEntry(this.hass, entityId, {
+        updateEntityRegistryEntry(this.hass.callWS, entityId, {
           area_id: area,
         })
       );
@@ -1401,12 +1413,10 @@ ${rejected
           .slot=${slot}
           .value=${`label_${label.label_id}`}
           .action=${selected ? "remove" : "add"}
+          type="checkbox"
+          .checked=${selected}
+          .indeterminate=${partial}
         >
-          <ha-checkbox
-            slot="icon"
-            .checked=${selected}
-            .indeterminate=${partial}
-          ></ha-checkbox>
           <ha-label .color=${label.color} .description=${label.description}>
             ${
               label.icon
@@ -1453,6 +1463,48 @@ ${rejected
     key: string,
     values?: Record<string, string | number>
   ): string => this._modeLocalize(key as any, values);
+
+  private _deleteSelected = () => {
+    // Only rows with an entity registry entry are selectable, so every selected
+    // script has a unique ID. The backend still refuses the ones that aren't
+    // stored in scripts.yaml, those end up in the failure alert.
+    const entries = this._entityReg.filter((entry) =>
+      this._selected.includes(entry.entity_id)
+    );
+    let failedCount = 0;
+
+    showConfirmationDialog(this, {
+      title: this.hass.localize(
+        "ui.panel.config.script.picker.bulk_actions.delete_selected.confirm_title"
+      ),
+      text: this.hass.localize(
+        "ui.panel.config.script.picker.bulk_actions.delete_selected.confirm_text",
+        { count: entries.length }
+      ),
+      confirmText: this.hass.localize("ui.common.delete"),
+      dismissText: this.hass.localize("ui.common.cancel"),
+      destructive: true,
+      action: async () => {
+        const results = await Promise.allSettled(
+          entries.map((entry) => deleteScript(this.hass, entry.unique_id))
+        );
+        failedCount = rejectedItems(results).length;
+        this._dataTable?.clearSelection();
+      },
+    }).then((confirmed) => {
+      if (confirmed && failedCount) {
+        showAlertDialog(this, {
+          title: this.hass.localize(
+            "ui.panel.config.script.picker.bulk_actions.delete_selected.failed_title"
+          ),
+          text: this.hass.localize(
+            "ui.panel.config.script.picker.bulk_actions.delete_selected.failed",
+            { count: failedCount }
+          ),
+        });
+      }
+    });
+  };
 
   private _filteredRowsChanged = () => {
     if (this._selected.length) {

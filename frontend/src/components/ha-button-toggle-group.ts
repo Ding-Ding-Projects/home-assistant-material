@@ -66,6 +66,7 @@ export class HaButtonToggleGroup extends LitElement {
               .title=${button.title ?? button.label}
               aria-label=${button.title ?? nothing}
               .disabled=${this.disabled}
+              .ariaPressed=${this.active === button.value ? "true" : "false"}
               .appearance=${this.active === button.value ? "accent" : "filled"}
             >
               ${

@@ -1,8 +1,16 @@
 import "../../../layouts/hass-error-screen";
-import { mdiDownload, mdiLightningBolt, mdiViewDashboardEdit } from "@mdi/js";
+import {
+  mdiDotsVertical,
+  mdiDownload,
+  mdiEye,
+  mdiEyeOff,
+  mdiLightningBolt,
+  mdiViewDashboardEdit,
+} from "@mdi/js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
+import type { HASSDomEvent } from "../../../common/dom/fire_event";
 import { navigate } from "../../../common/navigate";
 import type {
   EnergyPreferencesValidation,
@@ -26,13 +34,16 @@ import "../../../components/ha-icon-button";
 import "../../../components/ha-svg-icon";
 import "./components/ha-energy-color-settings";
 import "./components/ha-energy-device-settings";
-import "./components/ha-energy-device-settings-water";
+import "./components/ha-energy-device-settings-water-gas";
 import "./components/ha-energy-grid-settings";
 import "./components/ha-energy-solar-settings";
 import "./components/ha-energy-home-settings";
 import "./components/ha-energy-battery-settings";
 import "./components/ha-energy-gas-settings";
 import "./components/ha-energy-water-settings";
+import "./components/ha-energy-suggestions";
+import "../../../components/ha-dropdown";
+import "../../../components/ha-dropdown-item";
 import { fileDownload } from "../../../util/file_download";
 import { showToast } from "../../../util/toast";
 import { showEnergyCustomiseDialog } from "./dialogs/show-dialog-energy-customise";
@@ -41,11 +52,19 @@ const INITIAL_CONFIG: EnergyPreferences = {
   energy_sources: [],
   device_consumption: [],
   device_consumption_water: [],
+  device_consumption_gas: [],
 };
 
 // The addresses /config/energy/<section> keep working: each one scrolls its
 // section of the page into view.
 const SECTIONS = ["electricity", "gas", "water"] as const;
+
+// Editor pages are at <tab>/<kind>/<key>, with `new` as the key of a new item
+const EDITOR_KINDS: Record<string, string[]> = {
+  electricity: ["grid", "solar", "home", "battery", "device"],
+  gas: ["gas", "device"],
+  water: ["water", "device"],
+};
 
 @customElement("ha-config-energy")
 class HaConfigEnergy extends LitElement {
@@ -67,15 +86,36 @@ class HaConfigEnergy extends LitElement {
 
   @state() private _statsMetadata?: Record<string, StatisticsMetaData>;
 
-  private get _currTab(): string {
-    return this.route.path.substring(1) || "electricity";
+  // Dismissed meters on the current tab, as counted by the suggestions card
+  @state() private _dismissedSuggestions = 0;
+
+  @state() private _showDismissedSuggestions = false;
+
+  private get _currTab(): (typeof SECTIONS)[number] {
+    const tab = this.route.path.split("/")[1];
+    return SECTIONS.find((section) => section === tab) ?? SECTIONS[0];
   }
 
   protected willUpdate(changedProperties: PropertyValues<this>) {
     if (changedProperties.has("route")) {
-      const tab = this.route.path.substring(1);
+      const [, tab, kind, ...key] = this.route.path.split("/");
+      const oldTab = changedProperties.get("route")?.path.split("/")[1];
+      if (oldTab !== undefined && oldTab !== tab) {
+        this._showDismissedSuggestions = false;
+      }
       if (!tab || !SECTIONS.some((section) => section === tab)) {
-        navigate(`${this.route.prefix}/electricity`, { replace: true });
+        navigate(`${this.route.prefix}/electricity${location.search}`, {
+          replace: true,
+          keepDialogs: true,
+        });
+      } else if (
+        kind &&
+        (!key.join("/") || !EDITOR_KINDS[tab].includes(kind))
+      ) {
+        navigate(`${this.route.prefix}/${tab}${location.search}`, {
+          replace: true,
+          keepDialogs: true,
+        });
       }
     }
   }
@@ -86,7 +126,11 @@ class HaConfigEnergy extends LitElement {
 
   protected updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
-    // Bring the section named in the address into view, once the cards exist.
+    // Scroll back to the source section when leaving its editor page.
+    if (this.route.path.split("/")[2]) {
+      this._scrolledTo = undefined;
+      return;
+    }
     if (!this._preferences || this._scrolledTo === this._currTab) {
       return;
     }
@@ -98,7 +142,7 @@ class HaConfigEnergy extends LitElement {
 
   private _scrolledTo?: string;
 
-  protected render(): TemplateResult {
+  protected render(): TemplateResult | typeof nothing {
     if (!this._preferences && !this._error) {
       return html`<hass-loading-screen
         .hass=${this.hass}
@@ -112,6 +156,17 @@ class HaConfigEnergy extends LitElement {
         .narrow=${this.narrow}
         .error=${this._error}
       ></hass-error-screen>`;
+    }
+
+    const [, , kind, ...key] = this.route.path.split("/");
+    if (kind) {
+      // The page labels statistics with their metadata
+      return this._statsMetadata
+        ? this._renderEditorPage(kind, decodeURIComponent(key.join("/")))
+        : html`<hass-loading-screen
+            .hass=${this.hass}
+            .narrow=${this.narrow}
+          ></hass-loading-screen>`;
     }
 
     return html`
@@ -136,80 +191,64 @@ class HaConfigEnergy extends LitElement {
             )}
             @click=${this._downloadDiagnostics}
           ></ha-icon-button>
+          ${
+            this._dismissedSuggestions
+              ? html`<ha-dropdown
+                  @wa-select=${this._toggleDismissedSuggestions}
+                >
+                  <ha-icon-button
+                    slot="trigger"
+                    .label=${this.hass.localize("ui.common.menu")}
+                    .path=${mdiDotsVertical}
+                  ></ha-icon-button>
+                  <ha-dropdown-item value="toggle_dismissed">
+                    <ha-svg-icon
+                      slot="icon"
+                      .path=${this._showDismissedSuggestions ? mdiEyeOff : mdiEye}
+                    ></ha-svg-icon>
+                    ${
+                      this._showDismissedSuggestions
+                        ? this.hass.localize(
+                            "ui.panel.config.energy.suggestions.hide_dismissed"
+                          )
+                        : this.hass.localize(
+                            "ui.panel.config.energy.suggestions.show_dismissed",
+                            { count: this._dismissedSuggestions }
+                          )
+                    }
+                  </ha-dropdown-item>
+                </ha-dropdown>`
+              : nothing
+          }
         </div>
         <div class="page">
           <div class="intro">
             <h2>${this.hass.localize("ui.panel.config.energy.title")}</h2>
             <p>${this.hass.localize("ui.panel.config.energy.summary")}</p>
           </div>
+          <ha-energy-suggestions
+            page
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${`${this.route.prefix}/${this._currTab}`}
+            .tab=${this._currTab}
+            .showDismissed=${this._showDismissedSuggestions}
+            @energy-suggestions-dismissed-count=${this._dismissedSuggestionsChanged}
+          ></ha-energy-suggestions>
+          ${SECTIONS.map(
+            (section) => html`
+              <section
+                class="cards"
+                id=${section}
+                aria-label=${this.hass.localize(
+                  `ui.panel.config.energy.tabs.${section}`
+                )}
+              >
+                ${this._renderTabContent(section)}
+              </section>
+            `
+          )}
           <div class="cards">
-            <ha-energy-grid-settings
-              page
-              id="electricity"
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-grid-settings>
-            <ha-energy-solar-settings
-              page
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              .info=${this._info}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-solar-settings>
-            <ha-energy-battery-settings
-              page
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-battery-settings>
-            <ha-energy-home-settings
-              page
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-home-settings>
-            <ha-energy-device-settings
-              page
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-device-settings>
-            <ha-energy-gas-settings
-              page
-              id="gas"
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-gas-settings>
-            <ha-energy-water-settings
-              page
-              id="water"
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-water-settings>
-            <ha-energy-device-settings-water
-              page
-              .hass=${this.hass}
-              .preferences=${this._preferences!}
-              .statsMetadata=${this._statsMetadata}
-              .validationResult=${this._validationResult}
-              @value-changed=${this._prefsChanged}
-            ></ha-energy-device-settings-water>
             <ha-energy-color-settings
               page
               .hass=${this.hass}
@@ -236,6 +275,224 @@ class HaConfigEnergy extends LitElement {
     navigate("/energy");
   }
 
+  private _renderTabContent(
+    section: (typeof SECTIONS)[number]
+  ): TemplateResult {
+    const listPath = `${this.route.prefix}/${section}`;
+    switch (section) {
+      case "electricity":
+        return html`
+          <ha-energy-grid-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-grid-settings>
+          <ha-energy-solar-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            .info=${this._info}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-solar-settings>
+          <ha-energy-home-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-home-settings>
+          <ha-energy-battery-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-battery-settings>
+          <ha-energy-device-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-device-settings>
+        `;
+      case "gas":
+        return html`
+          <ha-energy-gas-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-gas-settings>
+          <ha-energy-device-settings-water-gas
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .resource=${"gas"}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-device-settings-water-gas>
+        `;
+      case "water":
+        return html`
+          <ha-energy-water-settings
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-water-settings>
+          <ha-energy-device-settings-water-gas
+            page
+            .narrow=${this.narrow}
+            .hass=${this.hass}
+            .resource=${"water"}
+            .preferences=${this._preferences!}
+            .listPath=${listPath}
+            .statsMetadata=${this._statsMetadata}
+            .validationResult=${this._validationResult}
+            @value-changed=${this._prefsChanged}
+          ></ha-energy-device-settings-water-gas>
+        `;
+    }
+  }
+
+  private _renderEditorPage(kind: string, key: string) {
+    const listPath = `${this.route.prefix}/${this._currTab}`;
+    switch (`${this._currTab}/${kind}`) {
+      case "electricity/grid":
+        return html`<ha-energy-grid-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-grid-settings>`;
+      case "electricity/solar":
+        return html`<ha-energy-solar-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .info=${this._info}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-solar-settings>`;
+      case "electricity/home":
+        return html`<ha-energy-home-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-home-settings>`;
+      case "electricity/battery":
+        return html`<ha-energy-battery-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-battery-settings>`;
+      case "electricity/device":
+        return html`<ha-energy-device-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-device-settings>`;
+      case "gas/gas":
+        return html`<ha-energy-gas-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-gas-settings>`;
+      case "water/water":
+        return html`<ha-energy-water-settings
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-water-settings>`;
+      case "gas/device":
+        return html`<ha-energy-device-settings-water-gas
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .resource=${"gas"}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-device-settings-water-gas>`;
+      case "water/device":
+        return html`<ha-energy-device-settings-water-gas
+          class="editor-page"
+          .hass=${this.hass}
+          .narrow=${this.narrow}
+          .resource=${"water"}
+          .preferences=${this._preferences!}
+          .statsMetadata=${this._statsMetadata}
+          .listPath=${listPath}
+          .editKey=${key}
+          @value-changed=${this._prefsChanged}
+        ></ha-energy-device-settings-water-gas>`;
+      default:
+        return nothing;
+    }
+  }
+
   private async _fetchConfig() {
     this._error = undefined;
 
@@ -256,7 +513,11 @@ class HaConfigEnergy extends LitElement {
       this._error = err.message;
     }
     this._info = await energyInfoPromise;
-    await this._fetchMetaData();
+    try {
+      await this._fetchMetaData();
+    } catch (err: any) {
+      this._error = err.message;
+    }
   }
 
   private async _prefsChanged(ev: CustomEvent) {
@@ -285,6 +546,19 @@ class HaConfigEnergy extends LitElement {
       statsMetadata[x.statistic_id] = x;
     });
     this._statsMetadata = statsMetadata;
+  }
+
+  private _dismissedSuggestionsChanged(
+    ev: HASSDomEvent<HASSDomEvents["energy-suggestions-dismissed-count"]>
+  ) {
+    this._dismissedSuggestions = ev.detail.count;
+    if (!this._dismissedSuggestions) {
+      this._showDismissedSuggestions = false;
+    }
+  }
+
+  private _toggleDismissedSuggestions() {
+    this._showDismissedSuggestions = !this._showDismissedSuggestions;
   }
 
   private _customise() {
@@ -360,6 +634,10 @@ class HaConfigEnergy extends LitElement {
           color: var(--secondary-text-color);
           line-height: var(--ha-line-height-normal);
         }
+        ha-energy-suggestions {
+          display: block;
+          margin-bottom: var(--ha-space-4);
+        }
         .cards {
           display: grid;
           grid-template-columns: repeat(
@@ -368,11 +646,19 @@ class HaConfigEnergy extends LitElement {
           );
           gap: var(--ha-space-4);
           align-items: stretch;
+          scroll-margin-top: var(--ha-space-4);
+        }
+        .cards + .cards {
+          margin-top: var(--ha-space-4);
         }
         .cards > * {
           display: block;
           min-width: 0;
-          scroll-margin-top: var(--ha-space-4);
+        }
+        .editor-page {
+          height: 100%;
+          max-width: none;
+          margin: 0;
         }
         .footer {
           display: flex;
