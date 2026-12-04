@@ -20,6 +20,19 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 - [ ] Release notes page on a wide window: the side column heading about update notes is cut off.
       Seen in a capture of an earlier demo build; not yet fixed.
 
+## System update destinations and site mirrors, 4 December 2026
+
+- [ ] Route Core, Supervisor and operating-system update detail rows, offered-update buttons and
+      completed-update links to this project's public updates log. Source changes use the
+      platform-specific build suffix and fall back to the updates index when the version does not
+      contain a recognized project build; product runtime verification remains open.
+- [ ] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
+      workflow. The workflow source is updated; the production deployment and its live URL remain
+      unverified.
+- [ ] Add a `Canvas` page that shows every checked-in board with a working link to its live design
+      project. The existing gallery renders local previews, but the current source contains no live
+      project URLs; owner-provided URLs are pending.
+
 ## Camera recording, printer cards, SSH and restore during startup
 
 - [ ] Camera recording rows and timeline (canvas 48). At 390 × 844 in Chromium, two simulated cameras each had a disclosure, expansion survived a reload, filtering selected the correct camera, and clearing zero matches restored both rows. A pointer drag moved the time readout from 04:48 to 19:12 while the 24-hour window stayed fixed, then emitted one seek. Playback on the published build remains open.

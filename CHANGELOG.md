@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-04
 
+- Fixed: Core, Supervisor, and operating system release-note links open this project's public
+  updates log, using the matching build page when the version has a recognized build suffix.
 - Source update: Home Assistant Core 2026.12.0, Frontend 20261125.5 and Supervisor 2026.12.0.
   The upstream version catalogue was refreshed. Home Assistant OS remains on 18.5 with
   Buildroot advanced on its maintained 2025.02.x-haos branch.

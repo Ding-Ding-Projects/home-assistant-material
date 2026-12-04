@@ -63,6 +63,7 @@ import {
 import type { ManagerState } from "../../../data/backup_manager";
 import { subscribeBackupEvents } from "../../../data/backup_manager";
 import {
+  notesIndexUrl,
   notesPageUrlForVersion,
   offeredNotesUrl,
 } from "../../../data/build-notes";
@@ -82,6 +83,7 @@ import {
   checkForEntityUpdates,
   filterUpdateEntities,
   filterUpdateEntitiesParameterized,
+  getSystemUpdateKind,
   isSystemUpdate,
   latestVersionIsSkipped,
   updateIsInstalling,
@@ -864,13 +866,15 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     const installed = entity.attributes.installed_version;
     const latest = entity.attributes.latest_version;
     const installing = updateIsInstalling(entity);
-    const system = isSystemUpdate(entity);
+    const systemKind = getSystemUpdateKind(entity);
+    const system = systemKind !== undefined;
     // Core, Supervisor and the operating system open their page on the
     // public updates log; everything else keeps the link its author gave.
     const notesUrl = offeredNotesUrl(
       system,
       latest,
-      entity.attributes.release_url
+      entity.attributes.release_url,
+      systemKind
     );
     const hasNotes =
       !!notesUrl || supportsFeature(entity, UpdateEntityFeature.RELEASE_NOTES);
@@ -1101,7 +1105,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
   ): string | undefined {
     const kind = view.kind;
     if (kind === "core" || kind === "supervisor" || kind === "os") {
-      return notesPageUrlForVersion(view.record.toVersion);
+      return notesPageUrlForVersion(view.record.toVersion, kind) ?? notesIndexUrl();
     }
     return entity.attributes.release_url || undefined;
   }

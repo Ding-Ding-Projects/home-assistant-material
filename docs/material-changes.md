@@ -17,6 +17,16 @@ subfolder moves to a newer upstream release.
 The AppArmor profile URLs still point at upstream. The DNS, audio, CLI, multicast and
 observer images are unchanged upstream images.
 
+## System release-note links
+
+| File | Change |
+| --- | --- |
+| `core/homeassistant/components/hassio/update.py` | Core, Supervisor and operating-system update entities link to this project's public updates log. Only platform-shaped versions with a positive numeric build suffix open a build page; other versions use the index. |
+| `frontend/src/data/update.ts` | Identifies the three built-in system update kinds from their stable titles. |
+| `frontend/src/data/build-notes.ts` | Uses platform-specific version component counts and falls back to the updates index when a project build is not present. |
+| `frontend/src/panels/config/core/ha-config-section-updates.ts` | Routes offered and completed system update links through the project build-notes helper. |
+| `frontend/test/data/build-notes.test.ts` | Updates the expected fallback for system versions without a project build. |
+
 ## Material Design 3 interface
 
 | File | Change |

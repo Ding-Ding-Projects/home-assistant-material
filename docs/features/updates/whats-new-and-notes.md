@@ -16,11 +16,14 @@ changelog have source links. Sixteen also offer a link to the screen named in th
 
 ## Notes on a system update
 
-The Notes button beside Core, Supervisor and the operating system used whatever link the update
-carried, which for the operating system led nowhere useful. It now opens that build's page,
-found from the build number at the end of the version (2026.11.1.509 and 18.5.481 both end in
-theirs). Integrations and apps keep the link their author gave. A version with no build number
-falls back to the old behaviour. Commit `5fc4fbe08`; a small test pins the version-to-page rule.
+The expanded **Release notes** row for Core, Supervisor and the operating system opens this
+project's public updates log. When the offered version carries a recognized project build, the
+row opens that build's page: Core and Supervisor versions have four components, while operating
+system versions have three. Only a positive ASCII number in the final component is treated as a
+build. Plain, development or unrecognized versions open the updates index rather than an upstream
+release page. The **Notes** and **Read release announcement** buttons follow the same rule, using
+the offered version for pending updates and the recorded target for completed updates. Integration
+and add-on updates keep the release URL supplied by their source.
 
 ## "What's new in build N"
 

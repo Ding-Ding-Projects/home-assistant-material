@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findNotes,
+  notesIndexUrl,
   notesPageUrl,
   notesPageUrlForVersion,
   offeredNotesUrl,
@@ -104,10 +105,10 @@ describe("build notes", () => {
     expect(offeredNotesUrl(false, "2026.11.1.523", "https://x.test/a")).toBe(
       "https://x.test/a"
     );
-    // A system version without a build number falls back to the entity link.
+    // A system version without a project build opens the updates index.
     expect(offeredNotesUrl(true, "2026.11.0.dev0", "https://x.test/a")).toBe(
-      "https://x.test/a"
+      notesIndexUrl()
     );
-    expect(offeredNotesUrl(true, null, null)).toBeUndefined();
+    expect(offeredNotesUrl(true, null, null)).toBe(notesIndexUrl());
   });
 });

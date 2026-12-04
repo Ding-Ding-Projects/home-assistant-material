@@ -1,4 +1,5 @@
 import type { PublicFetchResult } from "./public-json";
+import type { SystemUpdateKind } from "./update";
 import { PUBLIC_UPDATES_ORIGIN, fetchPublicJson } from "./public-json";
 
 /**
@@ -136,20 +137,37 @@ export const notesDataUrl = (): string =>
 export const notesPageUrl = (build: number): string =>
   `${PUBLIC_UPDATES_ORIGIN}/releases/${Math.trunc(build)}/`;
 
+/** The index for updates that do not have a matching build-specific page. */
+export const notesIndexUrl = (): string => `${PUBLIC_UPDATES_ORIGIN}/`;
+
 /**
- * The public notes page for a system version such as `2026.11.1.509` or
- * `18.5.481`. The build number is the last part of the version. Returns
- * `undefined` when the version does not end in a build number.
+ * The public notes page for a system version. Core and Supervisor versions
+ * have four components; OS versions have three. The build is the final part.
  */
 export const notesPageUrlForVersion = (
-  version: string | null | undefined
+  version: string | null | undefined,
+  kind?: SystemUpdateKind
 ): string | undefined => {
-  const last = version?.trim().split(".").pop();
-  if (!last || !/^\d+$/.test(last)) {
+  const parts = version?.trim().split(".");
+  if (!parts) {
     return undefined;
   }
-  const build = Number(last);
-  return build > 0 ? notesPageUrl(build) : undefined;
+  const resolvedKind =
+    kind ??
+    (parts.length === 4
+      ? "core"
+      : parts.length === 3 && /^\d+$/.test(parts[0]) && Number(parts[0]) < 100
+        ? "os"
+        : undefined);
+  if (!resolvedKind || parts.length !== (resolvedKind === "os" ? 3 : 4)) {
+    return undefined;
+  }
+  const buildPart = parts[parts.length - 1];
+  if (!buildPart || !/^[0-9]+$/.test(buildPart)) {
+    return undefined;
+  }
+  const build = Number(buildPart);
+  return Number.isSafeInteger(build) && build > 0 ? notesPageUrl(build) : undefined;
 };
 
 /**
@@ -160,11 +178,12 @@ export const notesPageUrlForVersion = (
 export const offeredNotesUrl = (
   system: boolean,
   latestVersion: string | null | undefined,
-  entityUrl: string | null | undefined
+  entityUrl: string | null | undefined,
+  kind?: SystemUpdateKind
 ): string | undefined =>
-  (system ? notesPageUrlForVersion(latestVersion) : undefined) ||
-  entityUrl ||
-  undefined;
+  system
+    ? notesPageUrlForVersion(latestVersion, kind) ?? notesIndexUrl()
+    : entityUrl || undefined;
 
 /** How long the loaded file is reused before it is read again. */
 export const NOTES_CACHE_MS = 300_000;

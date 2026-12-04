@@ -104,18 +104,30 @@ const HOME_ASSISTANT_CORE_TITLE = "Home Assistant Core";
 const HOME_ASSISTANT_SUPERVISOR_TITLE = "Home Assistant Supervisor";
 const HOME_ASSISTANT_OS_TITLE = "Home Assistant Operating System";
 
+export type SystemUpdateKind = "core" | "supervisor" | "os";
+
 // The hassio integration sets these as hard-coded `_attr_title` on the Core,
 // Operating System, and Supervisor update entities. They are not translated,
 // so a title comparison is the reliable way to identify them without depending
 // on the (lazily-fetched) entity sources.
-export const isSystemUpdate = (entity: UpdateEntity): boolean => {
+export const getSystemUpdateKind = (
+  entity: UpdateEntity
+): SystemUpdateKind | undefined => {
   const title = entity.attributes.title || "";
-  return (
-    title === HOME_ASSISTANT_CORE_TITLE ||
-    title === HOME_ASSISTANT_OS_TITLE ||
-    title === HOME_ASSISTANT_SUPERVISOR_TITLE
-  );
+  if (title === HOME_ASSISTANT_CORE_TITLE) {
+    return "core";
+  }
+  if (title === HOME_ASSISTANT_SUPERVISOR_TITLE) {
+    return "supervisor";
+  }
+  if (title === HOME_ASSISTANT_OS_TITLE) {
+    return "os";
+  }
+  return undefined;
 };
+
+export const isSystemUpdate = (entity: UpdateEntity): boolean =>
+  getSystemUpdateKind(entity) !== undefined;
 
 export const filterUpdateEntities = (
   entities: HassEntities,

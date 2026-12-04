@@ -5,7 +5,6 @@ from typing import Any, override
 
 from aiohasupervisor import SupervisorError
 from aiohasupervisor.models import Job
-from awesomeversion import AwesomeVersion, AwesomeVersionStrategy
 
 from homeassistant.components.update import (
     UpdateEntity,
@@ -50,6 +49,22 @@ ENTITY_DESCRIPTION = UpdateEntityDescription(
 OS_UPDATE_REBOOT_NOTICE = (
     "A reboot is required after install for the update to take effect."
 )
+
+_UPDATE_NOTES_ORIGIN = (
+    "https://ding-ding-projects.github.io/home-assistant-material-updates/"
+)
+
+
+def _update_notes_url(version: str | None, expected_components: int) -> str:
+    """Return this project's build notes when the version has its build suffix."""
+    if version is not None:
+        parts = version.strip().split(".")
+        build_part = parts[-1] if len(parts) == expected_components else ""
+        if build_part.isascii() and build_part.isdecimal():
+            build = int(build_part)
+            if build > 0:
+                return f"{_UPDATE_NOTES_ORIGIN}releases/{build}/"
+    return _UPDATE_NOTES_ORIGIN
 
 
 async def async_setup_entry(
@@ -281,12 +296,7 @@ class SupervisorOSUpdateEntity(HassioOSEntity, UpdateEntity):
     @override
     def release_url(self) -> str | None:
         """URL to the full release notes of the latest version available."""
-        version = AwesomeVersion(self.latest_version)
-        if version.dev or version.strategy == AwesomeVersionStrategy.UNKNOWN:
-            return "https://github.com/home-assistant/operating-system/commits/dev"
-        return (
-            f"https://github.com/home-assistant/operating-system/releases/tag/{version}"
-        )
+        return _update_notes_url(self.latest_version, expected_components=3)
 
     @override
     async def async_install(
@@ -350,10 +360,7 @@ class SupervisorSupervisorUpdateEntity(HassioSupervisorEntity, UpdateEntity):
     @override
     def release_url(self) -> str | None:
         """URL to the full release notes of the latest version available."""
-        version = AwesomeVersion(self.latest_version)
-        if version.dev or version.strategy == AwesomeVersionStrategy.UNKNOWN:
-            return "https://github.com/home-assistant/supervisor/commits/main"
-        return f"https://github.com/home-assistant/supervisor/releases/tag/{version}"
+        return _update_notes_url(self.latest_version, expected_components=4)
 
     @property
     @override
@@ -457,11 +464,7 @@ class SupervisorCoreUpdateEntity(HassioCoreEntity, UpdateEntity):
     @override
     def release_url(self) -> str | None:
         """URL to the full release notes of the latest version available."""
-        version = AwesomeVersion(self.latest_version)
-        if version.dev:
-            return "https://github.com/home-assistant/core/commits/dev"
-        subdomain = "rc" if version.beta else "www"
-        return f"https://{subdomain}.home-assistant.io/latest-release-notes/"
+        return _update_notes_url(self.latest_version, expected_components=4)
 
     @override
     async def async_install(
