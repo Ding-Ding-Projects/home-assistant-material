@@ -17,7 +17,12 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Added: a Camera recordings switch in backup settings. Turned off, every backup leaves the camera
   recording folders out, whether Core or the Supervisor writes the backup. The recordings
   themselves are kept. The switch lists the folders it covers.
-- Design: canvas 53 draws both, one page per category, with notes, Tweaks and motion.
+- Added: the number of tries and the waits for a queued update can be changed in the new "When
+  the Supervisor is busy" card on the Updates page: queuing on or off, 1 to 100 tries, a first
+  wait from 5 seconds to 1 hour that doubles each time, and a longest wait up to 24 hours, with
+  the total wait shown and Reset to default. The settings belong to the browser. The queued card
+  has a Retry settings button.
+- Design: canvas 53 draws all of it, one page per category, with notes, Tweaks and motion.
 
 ## 2026-12-04
 

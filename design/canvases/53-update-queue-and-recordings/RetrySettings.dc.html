@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retry settings for a busy Supervisor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
+.m3 *{box-sizing:border-box}
+.m3 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 input{font:inherit;color:inherit}
+.m3 h1,.m3 h2,.m3 p,.m3 dl,.m3 dd,.m3 ul,.m3 ol{margin:0;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:15px;line-height:20px}
+.sub{font-size:13px;line-height:18px;color:var(--onv)}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px}
+.c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.center{text-align:center}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none;transition:background-color .2s}
+.ib:hover{background:var(--sl3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap;transition:filter .2s,background-color .2s}
+.m3 .btn.fill{background:var(--p);color:var(--on-p)}
+.m3 .btn.tonal{background:var(--sc);color:var(--on-sc)}
+.m3 .btn.text{color:var(--p);padding:0 14px}
+.m3 .btn.text.neutral{color:var(--onv)}
+.m3 .btn.off{background:var(--sl4);color:var(--onv);cursor:not-allowed}
+.m3 .btn.danger{background:var(--errc);color:var(--on-errc)}
+.m3 a.btn{text-decoration:none}
+
+.in{animation:rise .28s cubic-bezier(.2,0,0,1) both}
+.in2{animation:rise .28s .06s cubic-bezier(.2,0,0,1) both}
+.in3{animation:rise .28s .12s cubic-bezier(.2,0,0,1) both}
+.spin{animation:spin 1s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.m3 *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,80%{transform:translateX(-2px)}40%,60%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.pg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 12px 16px}
+.card{border-radius:24px;background:var(--sl1);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px var(--outv)}
+.card.warn{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amberc) 18%,var(--sl1))}
+.card.bad{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--err) 70%,transparent)}
+.lead{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc)}
+.lead.warn{background:var(--amberc);color:var(--amber)}
+.lead.bad{background:var(--errc);color:var(--on-errc)}
+.lead.ok{background:var(--greenc);color:var(--green)}
+.pb{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden;position:relative}
+.pb>span{position:absolute;inset:0 auto 0 0;width:40%;border-radius:4px;background:var(--amber);animation:sweep 1.6s cubic-bezier(.4,0,.2,1) infinite}
+.pb.full>span{width:100%;animation:none;background:var(--p);transition:width .4s}
+.tries{display:flex;gap:4px;flex-wrap:wrap}
+.tries i{width:14px;height:14px;border-radius:7px;background:var(--sl4);transition:background-color .3s}
+.tries i.used{background:var(--amber)}
+.tries i.now{background:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+.reason{font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;line-height:16px;color:var(--onv);padding:8px 10px;border-radius:12px;background:var(--sl2);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 4px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sl4);position:relative;flex:none;box-shadow:inset 0 0 0 2px var(--out);transition:background-color .25s,box-shadow .25s}
+.sw i{position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--out);transition:all .25s cubic-bezier(.2,1.4,.4,1)}
+.sw.on{background:var(--p);box-shadow:none}
+.sw.on i{left:24px;top:4px;width:24px;height:24px;background:var(--on-p)}
+.folders{display:flex;flex-direction:column;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:8px;background:var(--sl3);color:var(--onv);align-self:flex-start;transition:opacity .3s,text-decoration-color .3s}
+.chip.out{text-decoration:line-through;opacity:.7}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 16px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:14px;box-shadow:var(--e3)}
+.size{font-size:40px;line-height:44px;font-weight:800;letter-spacing:-.5px;transition:color .3s}
+.size small{font-size:14px;font-weight:600;color:var(--onv);margin-left:6px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--sl3);color:var(--onv);align-self:flex-start}
+.div{height:1px;background:var(--outv)}
+.step{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--on);transition:background-color .2s}
+.step:hover{background:var(--sl3)}
+.step.dis{opacity:.35;cursor:default;pointer-events:none}
+.val{min-width:76px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+.stp{display:inline-flex;align-items:center;flex:none}
+.set{display:flex;flex-direction:column;transition:opacity .25s}
+.set.off{opacity:.5}
+.bars{display:flex;align-items:flex-end;gap:3px;height:56px;padding-top:4px}
+.bars i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--amber) 75%,transparent);transition:height .35s cubic-bezier(.2,1.4,.4,1)}
+.sum{font-size:13px;line-height:18px;color:var(--onv)}
+.sum b{color:var(--on)}
+</style>
+</helmet>
+<div class="{{shell}}" style="--ac: {{accent}}">
+<div class="ph">
+<div class="top"><button class="ib" aria-label="Back"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button><span class="tl">Updates</span></div>
+<main class="pg" tabindex="0" aria-label="Updates">
+<sc-if value="{{isBefore}}" hint-placeholder-val="{{ false }}">
+<section class="card in"><span class="tag">Before</span><p class="sub">Before: a refused update was tried again 15 times with fixed waits of 15 s up to 5 minutes. Nothing could be changed.</p></section>
+</sc-if>
+<sc-if value="{{showCard}}" hint-placeholder-val="{{ true }}">
+<section class="card in" aria-labelledby="r-h">
+<div class="hrow"><span class="lead warn"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 13H11V7H13V13M11 15H13V17H11V15M15 1H9V3H15V1M21 13C21 17.97 16.97 22 12 22S3 17.97 3 13 7.03 4 12 4C14.12 4 16.07 4.74 17.62 5.97L19.04 4.55C19.55 4.98 20 5.44 20.43 5.94L19 7.37C20.26 8.93 21 10.88 21 13M19 13C19 9.13 15.87 6 12 6S5 9.13 5 13 8.13 20 12 20 19 16.87 19 13Z"></path></svg></span><h2 id="r-h" class="tm">When the Supervisor is busy</h2></div>
+<p class="sub">An update the Supervisor refuses with "not ready" or "try again later" can wait in a queue and be sent again on its own. These settings belong to this browser.</p>
+<button class="row" role="switch" aria-checked="{{onAria}}" onClick="{{ flip }}" style="width: 100%"><span class="grow"><span class="bl" style="font-weight: 600">Queue and try again</span><span class="sub">{{enDesc}}</span></span><span class="{{swCls}}"><i></i></span></button>
+<div class="{{setCls}}">
+<div class="row"><span class="grow"><span class="bl" style="font-weight: 600">Number of tries</span><span class="sub">How many times to send the update again after the first refusal.</span></span><span class="stp" role="group" aria-label="Number of tries"><button class="{{triesMinCls}}" aria-label="Less" aria-disabled="{{triesMin}}" onClick="{{ triesLess }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H5V11H19V13Z"></path></svg></button><span class="val" aria-live="polite">{{triesVal}}</span><button class="{{triesMaxCls}}" aria-label="More" aria-disabled="{{triesMax}}" onClick="{{ triesMore }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button></span></div>
+<div class="row"><span class="grow"><span class="bl" style="font-weight: 600">First wait</span><span class="sub">How long to wait before the first try. Each wait after that is twice as long.</span></span><span class="stp" role="group" aria-label="First wait"><button class="{{firstMinCls}}" aria-label="Less" aria-disabled="{{firstMin}}" onClick="{{ firstLess }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H5V11H19V13Z"></path></svg></button><span class="val" aria-live="polite">{{firstVal}}</span><button class="{{firstMaxCls}}" aria-label="More" aria-disabled="{{firstMax}}" onClick="{{ firstMore }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button></span></div>
+<div class="row"><span class="grow"><span class="bl" style="font-weight: 600">Longest wait</span><span class="sub">The waits stop growing at this length.</span></span><span class="stp" role="group" aria-label="Longest wait"><button class="{{longestMinCls}}" aria-label="Less" aria-disabled="{{longestMin}}" onClick="{{ longestLess }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H5V11H19V13Z"></path></svg></button><span class="val" aria-live="polite">{{longestVal}}</span><button class="{{longestMaxCls}}" aria-label="More" aria-disabled="{{longestMax}}" onClick="{{ longestMore }}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button></span></div>
+<div class="bars in2" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="15"><i style="height: {{b.h}}"></i></sc-for></div>
+<p class="sum" aria-live="polite">{{summary}}</p>
+</div>
+<div class="acts" style="justify-content: flex-end"><button class="{{resetCls}}" onClick="{{ reset }}">Reset to default</button></div>
+</section>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["default", "custom", "off", "before"], "default": "custom"}, "$preview": {"width": 390, "height": 844}}'>
+
+const STEPS = [5, 10, 15, 30, 45, 60, 90, 120, 180, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400];
+const DEF = { on: true, tries: 15, first: 15, longest: 300 };
+const PRESET = { default: DEF, custom: { on: true, tries: 8, first: 30, longest: 600 }, off: { ...DEF, on: false }, before: DEF };
+function words(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.round(s % 60), w = [];
+  if (h) w.push(h + ' h'); if (m) w.push(m + ' min'); if (x || !w.length) w.push(x + ' s');
+  return w.join(' ');
+}
+function up(v, max) { const n = STEPS.find((s) => s > v); return Math.min(max, n ?? v); }
+function down(v, min) { const n = [...STEPS].reverse().find((s) => s < v); return Math.max(min, n ?? v); }
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 0 }; this._p = null; }
+  bump() { this.setState({ n: this.state.n + 1 }); }
+  cfg() {
+    const p = this.props.stage ?? 'custom';
+    if (p !== this._p) { this._p = p; this.mode = p; this.c = { ...PRESET[p] }; }
+    return this.c;
+  }
+  set(patch) { Object.assign(this.c, patch); if (this.c.longest < this.c.first) this.c.longest = this.c.first; this.bump(); }
+  renderVals() {
+    const accent = this.props.accent ?? '#98CBFF';
+    const motion = this.props.motion ?? true;
+    const theme = this.props.theme ?? 'dark';
+    const c = this.cfg();
+    const waits = Array.from({ length: c.tries }, (_, i) => Math.min(c.first * 2 ** i, c.longest));
+    const total = waits.reduce((a, b) => a + b, 0);
+    const top = Math.max(...waits);
+    const isDef = c.on === DEF.on && c.tries === DEF.tries && c.first === DEF.first && c.longest === DEF.longest;
+    const out = {
+      shell: 'm3 ' + (theme === 'dark' ? 'dark ' : '') + (motion ? '' : 'still'),
+      accent,
+      isBefore: this.mode === 'before', showCard: this.mode !== 'before',
+      onAria: c.on ? 'true' : 'false', swCls: c.on ? 'sw on' : 'sw', setCls: c.on ? 'set' : 'set off',
+      enDesc: c.on ? 'A refused update waits and is sent again.' : 'A refused update fails at once; you try again yourself.',
+      triesVal: c.tries + (c.tries === 1 ? ' try' : ' tries'), triesMin: !c.on || c.tries <= 1, triesMax: !c.on || c.tries >= 100,
+      firstVal: words(c.first), firstMin: !c.on || c.first <= 5, firstMax: !c.on || c.first >= 3600,
+      longestVal: words(c.longest), longestMin: !c.on || c.longest <= c.first, longestMax: !c.on || c.longest >= 86400,
+      bars: waits.slice(0, 40).map((w) => ({ h: Math.max(6, Math.round((w / top) * 52)) + 'px' })),
+      summary: c.on ? 'Up to ' + c.tries + ' tries, waiting about ' + words(total) + ' in total.' : 'Queuing is off, so nothing is tried again on its own.',
+      resetCls: isDef ? 'btn text off' : 'btn text',
+      flip: () => this.set({ on: !c.on }),
+      triesLess: () => this.set({ tries: Math.max(1, c.tries - 1) }), triesMore: () => this.set({ tries: Math.min(100, c.tries + 1) }),
+      firstLess: () => this.set({ first: down(c.first, 5) }),
+      firstMore: () => { const f = up(c.first, 3600); this.set({ first: f, longest: Math.max(c.longest, f) }); },
+      longestLess: () => this.set({ longest: down(c.longest, c.first) }), longestMore: () => this.set({ longest: up(c.longest, 86400) }),
+      reset: () => this.set({ ...DEF })
+    };
+    for (const k of ['triesMin', 'triesMax', 'firstMin', 'firstMax', 'longestMin', 'longestMax']) {
+      out[k + 'Cls'] = out[k] ? 'step dis' : 'step';
+      out[k] = out[k] ? 'true' : 'false';
+    }
+    return out;
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1325,7 +1325,9 @@ matches its board, checked side by side.
   waits (written, unit-tested in the frontend; not yet seen against a real busy Supervisor)
 - [ ] Camera recordings switch in backup settings, honoured by Core and the Supervisor (written;
   Core and Supervisor backend tests not run on this machine, which has Python 3.13 only)
-- [x] Design canvas 53 for both, in `design/canvases/53-update-queue-and-recordings`
+- [ ] Number of tries and waits set in a card on the Updates page (written, unit-tested in the
+  frontend; not yet seen in a running browser)
+- [x] Design canvas 53 for all of these, in `design/canvases/53-update-queue-and-recordings`
 - [ ] Estimated size of the next backup on the settings page (drawn on the board, not built)
 
 ## Later

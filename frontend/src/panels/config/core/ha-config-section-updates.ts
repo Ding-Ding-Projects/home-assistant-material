@@ -104,6 +104,7 @@ import {
   newlyInstalling,
   scrollBehaviorFor,
 } from "./updates/scroll-to-installing";
+import "./updates/ha-update-auto-retry";
 import "./updates/ha-update-auto-system";
 import "./updates/ha-update-backup-choice";
 import "./updates/ha-update-changes";
@@ -775,6 +776,9 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                     ${this._renderBeforeUpdating()}
                     ${this._renderCurrent(currentUpdates)}
                   </div>
+                  <ha-update-auto-retry
+                    .hass=${this.hass}
+                  ></ha-update-auto-retry>
                   <ha-update-usb
                     .hass=${this.hass}
                     .blockedBy=${this._usbBlockedBy(installableUpdates)}

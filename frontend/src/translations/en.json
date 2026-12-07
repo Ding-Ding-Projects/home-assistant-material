@@ -6891,6 +6891,7 @@
       "queued_status": "Queued: trying again at {time} (try {attempt} of {max})",
       "queued_retry_now": "Try now",
       "queued_stop": "Stop trying",
+      "queued_settings": "Retry settings",
       "queued_gave_up": "The Supervisor was still not ready after {max} tries, so the automatic retries stopped.",
       "changed_installed": "The version installed now is {version}.",
       "changed_backup": "A backup was asked for before the update. Check the backups list for what exists.",
@@ -9824,6 +9825,32 @@
           "glance": {
             "auto_plain_on": "On. Updates you turned on install by themselves.",
             "auto_plain_off": "Off. Nothing installs without a press."
+          },
+          "auto_retry": {
+            "title": "When the Supervisor is busy",
+            "description": "An update the Supervisor refuses with \"not ready\" or \"try again later\" can wait in a queue and be sent again on its own. These settings belong to this browser.",
+            "enabled": "Queue and try again",
+            "enabled_on": "A refused update waits and is sent again.",
+            "enabled_off": "A refused update fails at once; you try again yourself.",
+            "tries": "Number of tries",
+            "tries_help": "How many times to send the update again after the first refusal.",
+            "tries_count": "{count, plural, one {# try} other {# tries}}",
+            "tries_less": "Fewer tries",
+            "tries_more": "More tries",
+            "first_wait": "First wait",
+            "first_wait_help": "How long to wait before the first try. Each wait after that is twice as long.",
+            "first_wait_less": "Shorter first wait",
+            "first_wait_more": "Longer first wait",
+            "longest_wait": "Longest wait",
+            "longest_wait_help": "The waits stop growing at this length.",
+            "longest_wait_less": "Shorter longest wait",
+            "longest_wait_more": "Longer longest wait",
+            "summary": "Up to {tries} tries, waiting about {total} in total.",
+            "summary_off": "Queuing is off, so nothing is tried again on its own.",
+            "reset": "Reset to default",
+            "hours": "{count} h",
+            "minutes": "{count} min",
+            "seconds": "{count} s"
           }
         },
         "repairs": {

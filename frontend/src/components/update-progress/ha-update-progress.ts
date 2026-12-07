@@ -206,7 +206,7 @@ export class HaUpdateProgress extends LitElement {
       name: run.title,
       time: formatQueueTime(run.queuedUntil!),
       attempt: run.queuedAttempt ?? 1,
-      max: AUTO_RETRY_MAX,
+      max: run.autoRetryMax ?? AUTO_RETRY_MAX,
     };
     return html`<section
       class="card queued"
@@ -233,6 +233,9 @@ export class HaUpdateProgress extends LitElement {
         <ha-button appearance="plain" @click=${this._stopQueued}
           >${this._l("queued_stop")}</ha-button
         >
+        <ha-button appearance="plain" @click=${this._openRetrySettings}
+          >${this._l("queued_settings")}</ha-button
+        >
       </div>
     </section>`;
   }
@@ -244,6 +247,11 @@ export class HaUpdateProgress extends LitElement {
 
   private _stopQueued(): void {
     updateInstallTracker.stopQueued(this.stateObj!.entity_id);
+  }
+
+  // The number of tries and the waits are set on the Updates page.
+  private _openRetrySettings(): void {
+    navigate("/config/updates");
   }
 
   // The operating system update is installed into the spare boot slot and
@@ -454,7 +462,9 @@ export class HaUpdateProgress extends LitElement {
                   error: redactDetails(run.error ?? ""),
                 }),
                 run.autoRetryGaveUp
-                  ? this._l("queued_gave_up", { max: AUTO_RETRY_MAX })
+                  ? this._l("queued_gave_up", {
+                      max: run.autoRetryMax ?? AUTO_RETRY_MAX,
+                    })
                   : "",
               ]
                 .filter(Boolean)

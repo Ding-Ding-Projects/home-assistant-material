@@ -10,9 +10,6 @@
 <helmet>
 <style>
 body{margin:0}
-<helmet>
-<style>
-body{margin:0}
 .m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
 .m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
 .m3 *{box-sizing:border-box}
@@ -115,7 +112,7 @@ body{margin:0}
 <div class="tries in2" aria-label="{{triesLabel}}"><sc-for list="{{tries}}" as="t" hint-placeholder-count="15"><i class="{{t.cls}}"></i></sc-for></div>
 <p class="sub in2">The Supervisor is not ready yet, so the update will try again on its own. Each wait is longer: 15 s, 30 s, 1 min, 2 min, then every 5 min, about one hour in all. Nothing is installed until it starts.</p>
 <div class="reason in3">Supervisor is not ready to perform this operation, please try again later</div>
-<div class="acts in3"><button class="btn fill" onClick="{{ tryNow }}"><svg class="ic s" aria-hidden="true" viewBox="0 0 24 24"><path d="M12,18A6,6 0 0,1 6,12C6,11 6.25,10.03 6.7,9.2L5.24,7.74C4.46,8.97 4,10.43 4,12A8,8 0 0,0 12,20V23L16,19L12,15M12,4V1L8,5L12,9V6A6,6 0 0,1 18,12C18,13 17.75,13.97 17.3,14.8L18.76,16.26C19.54,15.03 20,13.57 20,12A8,8 0 0,0 12,4Z"></path></svg>Try now</button><button class="btn text neutral" onClick="{{ stop }}">Stop trying</button></div>
+<div class="acts in3"><button class="btn fill" onClick="{{ tryNow }}"><svg class="ic s" aria-hidden="true" viewBox="0 0 24 24"><path d="M12,18A6,6 0 0,1 6,12C6,11 6.25,10.03 6.7,9.2L5.24,7.74C4.46,8.97 4,10.43 4,12A8,8 0 0,0 12,20V23L16,19L12,15M12,4V1L8,5L12,9V6A6,6 0 0,1 18,12C18,13 17.75,13.97 17.3,14.8L18.76,16.26C19.54,15.03 20,13.57 20,12A8,8 0 0,0 12,4Z"></path></svg>Try now</button><button class="btn text neutral" onClick="{{ stop }}">Stop trying</button><button class="btn text neutral">Retry settings</button></div>
 </section>
 </sc-if>
 
@@ -154,8 +151,8 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["queued", "sending", "installing", "gave-up", "before"], "default": "queued"}, "$preview": {"width": 390, "height": 844}}'>
 
-const DELAYS = [15, 30, 60, 120, 300];
-function delay(n) { return DELAYS[Math.min(n - 1, DELAYS.length - 1)]; }
+// The default retry settings: first wait 15 s, doubling, longest 5 min.
+function delay(n) { return Math.min(15 * 2 ** (n - 1), 300); }
 function clock(sec) { const b = 14 * 3600 + 2 * 60 + sec; const h = Math.floor(b / 3600), m = Math.floor(b % 3600 / 60), s = b % 60; return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':'); }
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { n: 0 }; this._p = null; this._t = null; }

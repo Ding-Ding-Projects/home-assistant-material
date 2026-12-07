@@ -385,6 +385,7 @@
       "queued_status": "排緊隊：{time} 再試（第 {attempt}/{max} 次）",
       "queued_retry_now": "即刻再試",
       "queued_stop": "唔好再試",
+      "queued_settings": "再試設定",
       "queued_gave_up": "試咗 {max} 次 Supervisor 都未準備好，所以停咗自動再試。"
     },
     "common": {
@@ -3771,7 +3772,33 @@
             "auto_plain_on": "開咗。你開咗嘅更新會自己安裝。",
             "auto_plain_off": "熄咗。唔撳就乜都唔會安裝。"
           },
-          "no_area": "冇區域"
+          "no_area": "冇區域",
+          "auto_retry": {
+            "title": "Supervisor 忙緊嗰陣",
+            "description": "Supervisor 話「未準備好」或者「遲啲再試」嘅更新，可以排隊等，之後自己再送過去。呢啲設定只係屬於呢個瀏覽器。",
+            "enabled": "排隊再試",
+            "enabled_on": "被拒嘅更新會等一陣再送。",
+            "enabled_off": "被拒嘅更新即刻當失敗，要你自己再試。",
+            "tries": "試幾多次",
+            "tries_help": "第一次被拒之後再送幾多次。",
+            "tries_count": "{count} 次",
+            "tries_less": "少試啲",
+            "tries_more": "多試啲",
+            "first_wait": "第一次等幾耐",
+            "first_wait_help": "第一次再試之前等幾耐，之後每次等雙倍時間。",
+            "first_wait_less": "第一次等短啲",
+            "first_wait_more": "第一次等長啲",
+            "longest_wait": "最長等幾耐",
+            "longest_wait_help": "等嘅時間到呢個長度就唔再加。",
+            "longest_wait_less": "最長等短啲",
+            "longest_wait_more": "最長等長啲",
+            "summary": "最多試 {tries} 次，總共大約等 {total}。",
+            "summary_off": "排隊已經熄咗，所以唔會自己再試。",
+            "reset": "還原預設",
+            "hours": "{count} 小時",
+            "minutes": "{count} 分鐘",
+            "seconds": "{count} 秒"
+          }
         },
         "system_dashboard": {
           "search": "搜尋系統頁",

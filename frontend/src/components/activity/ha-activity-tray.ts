@@ -235,7 +235,7 @@ export class HaActivityTray extends LitElement {
         ? this._t("ui.update_progress.queued_status", {
             time: formatQueueTime(row.queuedUntil),
             attempt: row.queuedAttempt ?? 1,
-            max: AUTO_RETRY_MAX,
+            max: row.autoRetryMax ?? AUTO_RETRY_MAX,
           })
         : this._t(`ui.update_progress.stage.${row.stage}`);
     return html`<li

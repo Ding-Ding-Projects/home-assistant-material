@@ -19,6 +19,11 @@ import type { HassioHassOSInfo } from "../../data/hassio/host";
 import type { UpdateEntity } from "../../data/update";
 import { installUpdates, UpdateEntityFeature } from "../../data/update";
 import type { HomeAssistant, HomeAssistantApi } from "../../types";
+import {
+  currentAutoRetry,
+  DEFAULT_AUTO_RETRY,
+  retryDelayMs,
+} from "./auto-retry-settings";
 import { watchEntityState } from "./entity-state-hub";
 import type { UpdateStage } from "./update-progress-logic";
 import {
@@ -62,13 +67,8 @@ const BUSY_REFUSAL =
 export const isBusyRefusal = (message: string | undefined): boolean =>
   !!message && BUSY_REFUSAL.test(message);
 
-/** How long to wait before each automatic try, the last value repeating. */
-export const AUTO_RETRY_DELAYS_MS = [
-  15_000, 30_000, 60_000, 120_000, 300_000,
-] as const;
-
-/** Tries after the first refusal; together they wait about one hour. */
-export const AUTO_RETRY_MAX = 15;
+/** Tries after the first refusal, unless the settings say otherwise. */
+export const AUTO_RETRY_MAX = DEFAULT_AUTO_RETRY.tries;
 
 /** The time of the next try, as the 24-hour clock of this browser. */
 export const formatQueueTime = (at: number): string =>
@@ -79,8 +79,9 @@ export const formatQueueTime = (at: number): string =>
     hourCycle: "h23",
   });
 
+/** The wait before try number `attempt`, from the settings in force now. */
 export const autoRetryDelay = (attempt: number): number =>
-  AUTO_RETRY_DELAYS_MS[Math.min(attempt - 1, AUTO_RETRY_DELAYS_MS.length - 1)];
+  retryDelayMs(currentAutoRetry(), attempt);
 
 let nextGeneration = 1;
 
@@ -131,6 +132,8 @@ export interface UpdateRun {
   queuedReason?: string;
   /** Automatic tries ran out: the failure is shown, with retry by hand. */
   autoRetryGaveUp?: boolean;
+  /** How many automatic tries the settings allowed for this install. */
+  autoRetryMax?: number;
 }
 
 /** The title the Supervisor gives the operating system's update entity. */
@@ -254,17 +257,20 @@ class UpdateInstallTracker {
     if (err !== undefined && !isConnectionLostError(err)) {
       const text = message ?? errorText(err);
       const busy = isBusyRefusal(text) || isBusyRefusal(errorText(err));
+      const retry = currentAutoRetry();
+      run.autoRetryMax = retry.tries;
       if (
         busy &&
+        retry.enabled &&
         run.installData &&
-        run.autoRetries < AUTO_RETRY_MAX
+        run.autoRetries < retry.tries
       ) {
         this._queue(run, text);
         return;
       }
       run.callError = text;
       run.notStarted = true;
-      if (busy && run.installData) {
+      if (busy && retry.enabled && run.installData) {
         run.autoRetryGaveUp = true;
       }
     }
@@ -672,7 +678,7 @@ class UpdateInstallTracker {
             ? localize("ui.update_progress.queued_status", {
                 time: formatQueueTime(run.queuedUntil),
                 attempt: run.queuedAttempt ?? 1,
-                max: AUTO_RETRY_MAX,
+                max: run.autoRetryMax ?? AUTO_RETRY_MAX,
               })
             : localize(`ui.update_progress.stage.${result.stage}`),
         progress:
@@ -835,6 +841,8 @@ export interface UpdateTrayRow {
   /** The install waits for an automatic try at this time. */
   queuedUntil?: number;
   queuedAttempt?: number;
+  /** How many automatic tries were allowed. */
+  autoRetryMax?: number;
   /** The automatic tries ran out before the Supervisor was ready. */
   autoRetryGaveUp: boolean;
 }
@@ -882,6 +890,7 @@ export const deriveUpdateTrayRows = (
       expiresAt,
       queuedUntil: state === "running" ? run.queuedUntil : undefined,
       queuedAttempt: state === "running" ? run.queuedAttempt : undefined,
+      autoRetryMax: run.autoRetryMax,
       autoRetryGaveUp: state === "failed" && !!run.autoRetryGaveUp,
     });
   }

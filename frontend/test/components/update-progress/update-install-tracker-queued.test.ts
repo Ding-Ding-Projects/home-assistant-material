@@ -9,6 +9,17 @@ import {
   updateInstallTracker,
 } from "../../../src/components/update-progress/update-install-tracker";
 import type { UpdateEntity } from "../../../src/data/update";
+import {
+  normalizeAutoRetry,
+  resetAutoRetry,
+  retryDelayMs,
+  saveAutoRetry,
+  totalRetryWaitMs,
+} from "../../../src/components/update-progress/auto-retry-settings";
+import {
+  stepWait,
+  waitParts,
+} from "../../../src/panels/config/core/updates/ha-update-auto-retry";
 
 // Protects the automatic queue for an update the Supervisor refused because
 // it was not ready yet: the update waits and is sent again on its own instead
@@ -47,6 +58,7 @@ const depsWith = (
 
 afterEach(() => {
   vi.useRealTimers();
+  resetAutoRetry();
 });
 
 describe("busy refusals", () => {
@@ -166,6 +178,100 @@ describe("an update refused because the Supervisor was not ready", () => {
       generation
     );
     expect(updateInstallTracker.get(entityId)?.stage).toBe("failed");
+    expect(updateInstallTracker.isQueued(entityId)).toBe(false);
+    updateInstallTracker.dismiss(entityId);
+  });
+});
+
+describe("retry settings", () => {
+  it("keeps every value inside its limits", () => {
+    expect(normalizeAutoRetry({ tries: 0 }).tries).toBe(1);
+    expect(normalizeAutoRetry({ tries: 999 }).tries).toBe(100);
+    expect(normalizeAutoRetry({ tries: "7" }).tries).toBe(7);
+    expect(normalizeAutoRetry({ firstWaitSeconds: 1 }).firstWaitSeconds).toBe(
+      5
+    );
+    const crossed = normalizeAutoRetry({
+      firstWaitSeconds: 600,
+      longestWaitSeconds: 60,
+    });
+    expect(crossed.longestWaitSeconds).toBe(600);
+    expect(normalizeAutoRetry("junk").enabled).toBe(true);
+  });
+
+  it("doubles the wait from the first wait up to the longest", () => {
+    const settings = normalizeAutoRetry({
+      tries: 4,
+      firstWaitSeconds: 10,
+      longestWaitSeconds: 30,
+    });
+    expect([1, 2, 3, 4].map((i) => retryDelayMs(settings, i))).toEqual([
+      10_000, 20_000, 30_000, 30_000,
+    ]);
+    expect(totalRetryWaitMs(settings)).toBe(90_000);
+  });
+
+  it("is saved, and read again", () => {
+    saveAutoRetry({ tries: 3 });
+    expect(
+      normalizeAutoRetry(JSON.parse(localStorage.getItem("updateAutoRetry")!))
+        .tries
+    ).toBe(3);
+    expect(autoRetryDelay(1)).toBe(15_000);
+  });
+
+  it("steps the waits along a ladder and words them in parts", () => {
+    const limits = { min: 5, max: 3600 };
+    expect(stepWait(15, 1, limits)).toBe(30);
+    expect(stepWait(15, -1, limits)).toBe(10);
+    expect(stepWait(17, -1, limits)).toBe(15);
+    expect(stepWait(3600, 1, limits)).toBe(3600);
+    expect(waitParts(3725)).toEqual({ hours: 1, minutes: 2, seconds: 5 });
+  });
+
+  it("uses the chosen number of tries", async () => {
+    vi.useFakeTimers();
+    saveAutoRetry({ tries: 2, firstWaitSeconds: 5, longestWaitSeconds: 5 });
+    const entityId = "update.core_custom_tries";
+    const callService = vi.fn().mockRejectedValue(new Error(NOT_READY));
+    const generation = updateInstallTracker.begin(
+      depsWith(callService as any),
+      entityOf(entityId),
+      { entity_id: entityId }
+    );
+    updateInstallTracker.finishCall(
+      entityId,
+      new Error(NOT_READY),
+      undefined,
+      generation
+    );
+    expect(updateInstallTracker.get(entityId)?.autoRetryMax).toBe(2);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(5_000);
+    const run = updateInstallTracker.get(entityId)!;
+    expect(callService).toHaveBeenCalledTimes(2);
+    expect(run.stage).toBe("failed");
+    expect(run.autoRetryGaveUp).toBe(true);
+    updateInstallTracker.dismiss(entityId);
+  });
+
+  it("fails at once when queuing is turned off", () => {
+    saveAutoRetry({ enabled: false });
+    const entityId = "update.core_retry_off";
+    const generation = updateInstallTracker.begin(
+      depsWith(vi.fn() as any),
+      entityOf(entityId),
+      { entity_id: entityId }
+    );
+    updateInstallTracker.finishCall(
+      entityId,
+      new Error(NOT_READY),
+      NOT_READY,
+      generation
+    );
+    const run = updateInstallTracker.get(entityId)!;
+    expect(run.stage).toBe("failed");
+    expect(run.autoRetryGaveUp).toBeFalsy();
     expect(updateInstallTracker.isQueued(entityId)).toBe(false);
     updateInstallTracker.dismiss(entityId);
   });
