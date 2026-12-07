@@ -99,6 +99,8 @@ def async_register_websocket_handlers(hass: HomeAssistant, with_hassio: bool) ->
     websocket_api.async_register_command(hass, handle_delete)
     websocket_api.async_register_command(hass, handle_delete_proof_info)
     websocket_api.async_register_command(hass, handle_delete_proof_set)
+    websocket_api.async_register_command(hass, handle_camera_recordings_info)
+    websocket_api.async_register_command(hass, handle_camera_recordings_set)
     async_register_pointer_websocket_handlers(hass)
     websocket_api.async_register_command(hass, handle_self_check)
     websocket_api.async_register_command(hass, handle_self_check_location)
@@ -775,3 +777,37 @@ async def handle_subscribe_events(
         on_event(upload_event)
     connection.subscriptions[msg["id"]] = manager.async_subscribe_events(on_event)
     connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {probatio.Required("type"): "backup/camera_recordings/info"}
+)
+@callback
+def handle_camera_recordings_info(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return whether camera recordings are saved in backups."""
+    manager = hass.data[DATA_MANAGER]
+    connection.send_result(msg["id"], manager.recording_excludes.describe())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "backup/camera_recordings/set",
+        probatio.Required("include_camera_recordings"): bool,
+    }
+)
+@websocket_api.async_response
+async def handle_camera_recordings_set(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Choose whether camera recordings are saved in backups."""
+    manager = hass.data[DATA_MANAGER]
+    await manager.recording_excludes.async_set(msg["include_camera_recordings"])
+    connection.send_result(msg["id"], manager.recording_excludes.describe())

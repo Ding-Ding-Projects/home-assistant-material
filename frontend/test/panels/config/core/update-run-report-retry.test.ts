@@ -11,7 +11,10 @@ import type { HomeAssistant } from "../../../../src/types";
 
 vi.mock(
   "../../../../src/components/update-progress/update-install-tracker",
-  () => ({ installUpdatesTracked: vi.fn() })
+  () => ({
+    installUpdatesTracked: vi.fn(),
+    updateInstallTracker: { isQueued: () => false },
+  })
 );
 
 vi.mock("../../../../src/data/auto-update", async (importOriginal) => ({

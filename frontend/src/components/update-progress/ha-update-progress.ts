@@ -41,7 +41,11 @@ import "../ha-alert";
 import "../ha-button";
 import "../progress/ha-progress-bar";
 import type { UpdateRun, UpdateTrackerDeps } from "./update-install-tracker";
-import { updateInstallTracker } from "./update-install-tracker";
+import {
+  AUTO_RETRY_MAX,
+  formatQueueTime,
+  updateInstallTracker,
+} from "./update-install-tracker";
 import {
   buildProblemSummary,
   isConnectionLostError,
@@ -189,7 +193,57 @@ export class HaUpdateProgress extends LitElement {
     if (run.stage === "rolled_back") {
       return this._renderRolledBack(run);
     }
+    if (run.queuedUntil !== undefined) {
+      return this._renderQueued(run);
+    }
     return this._renderRunning(run);
+  }
+
+  // The Supervisor refused because it was not ready. The install is queued and
+  // sent again on its own; nothing was installed yet.
+  private _renderQueued(run: UpdateRun) {
+    const placeholders = {
+      name: run.title,
+      time: formatQueueTime(run.queuedUntil!),
+      attempt: run.queuedAttempt ?? 1,
+      max: AUTO_RETRY_MAX,
+    };
+    return html`<section
+      class="card queued"
+      aria-label=${this._l("queued_heading", placeholders)}
+    >
+      <h3>${this._l("queued_heading", placeholders)}</h3>
+      <p class="stage" role="status" aria-live="polite">
+        ${this._l("queued_status", placeholders)}
+      </p>
+      <ha-progress-bar
+        indeterminate
+        aria-label=${this._l("progress_label", { name: run.title })}
+      ></ha-progress-bar>
+      <p class="note">${this._l("queued_message", placeholders)}</p>
+      ${
+        run.queuedReason
+          ? html`<p class="note reason">${redactDetails(run.queuedReason)}</p>`
+          : nothing
+      }
+      <div class="actions">
+        <ha-button appearance="filled" @click=${this._retryQueuedNow}
+          >${this._l("queued_retry_now")}</ha-button
+        >
+        <ha-button appearance="plain" @click=${this._stopQueued}
+          >${this._l("queued_stop")}</ha-button
+        >
+      </div>
+    </section>`;
+  }
+
+  private _retryQueuedNow(): void {
+    this._actionError = undefined;
+    updateInstallTracker.retryQueuedNow(this.stateObj!.entity_id);
+  }
+
+  private _stopQueued(): void {
+    updateInstallTracker.stopQueued(this.stateObj!.entity_id);
   }
 
   // The operating system update is installed into the spare boot slot and
@@ -395,9 +449,16 @@ export class HaUpdateProgress extends LitElement {
         )}
         .message=${
           run.notStarted
-            ? this._l("not_started_message", {
-                error: redactDetails(run.error ?? ""),
-              })
+            ? [
+                this._l("not_started_message", {
+                  error: redactDetails(run.error ?? ""),
+                }),
+                run.autoRetryGaveUp
+                  ? this._l("queued_gave_up", { max: AUTO_RETRY_MAX })
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" ")
             : this._l("failed_message")
         }
         .changed=${changed}
@@ -621,6 +682,13 @@ export class HaUpdateProgress extends LitElement {
       .note {
         color: var(--secondary-text-color);
         font-size: var(--ha-font-size-s);
+      }
+      .note.reason {
+        font-family: var(--ha-font-family-code, monospace);
+        overflow-wrap: anywhere;
+      }
+      .queued ha-progress-bar {
+        --ha-progress-bar-color: var(--warning-color);
       }
       ha-progress-bar {
         display: block;

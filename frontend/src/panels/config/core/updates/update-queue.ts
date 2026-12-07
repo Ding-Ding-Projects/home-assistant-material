@@ -366,9 +366,11 @@ export const evaluateStep = (
   now: number,
   connected: boolean,
   /** The install call for this step has not answered yet. */
-  callPending = false
+  callPending = false,
+  /** The Supervisor was not ready; the install waits for an automatic try. */
+  queued = false
 ): StepOutcome => {
-  if (!connected || !entity) {
+  if (!connected || !entity || (queued && !isInProgress(entity))) {
     return { kind: "waiting" };
   }
   const elapsed = step.startedAt === null ? 0 : now - step.startedAt;

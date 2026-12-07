@@ -485,6 +485,11 @@ class MoreInfoUpdate extends LitElement {
     } catch (err: any) {
       const message = await this._localizeInstallError(err);
       updateInstallTracker.finishCall(entityId, err, message, generation);
+      if (updateInstallTracker.isQueued(entityId)) {
+        // The Supervisor was not ready: the install is queued and tried again
+        // on its own, and the progress card shows when.
+        return;
+      }
 
       if (this._isShown()) {
         this._installError = message;

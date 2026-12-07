@@ -379,7 +379,13 @@
       "backup_download_failed": "下載唔到備份"
     },
     "update_progress": {
-      "dismiss": "忽略"
+      "dismiss": "忽略",
+      "queued_heading": "{name} 嘅更新排緊隊",
+      "queued_message": "Supervisor 未準備好，所以更新會自動再試。第 {attempt} 次會喺 {time} 試，最多試 {max} 次。",
+      "queued_status": "排緊隊：{time} 再試（第 {attempt}/{max} 次）",
+      "queued_retry_now": "即刻再試",
+      "queued_stop": "唔好再試",
+      "queued_gave_up": "試咗 {max} 次 Supervisor 都未準備好，所以停咗自動再試。"
     },
     "common": {
       "color_palette": {
@@ -3043,6 +3049,16 @@
                 "restore_backup": "還原緊備份",
                 "receive_backup": "接收緊備份"
               }
+            }
+          },
+          "data": {
+            "camera_recordings": {
+              "title": "鏡頭錄影",
+              "on_description": "每個備份都會連錄影一齊儲存，備份可能會變得好大。",
+              "off_description": "每個備份都唔會包錄影，無論係自己整定係按時間表整。錄影本身會保留。",
+              "folders": "資料夾：{folders}",
+              "saved_on": "備份會儲存鏡頭錄影",
+              "saved_off": "備份唔會包鏡頭錄影"
             }
           }
         },

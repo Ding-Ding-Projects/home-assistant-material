@@ -32,7 +32,9 @@ import "../ha-button";
 import "../ha-svg-icon";
 import type { UpdateTrayRow } from "../update-progress/update-install-tracker";
 import {
+  AUTO_RETRY_MAX,
   deriveUpdateTrayRows,
+  formatQueueTime,
   updateInstallTracker,
 } from "../update-progress/update-install-tracker";
 import "./ha-recovery-card";
@@ -228,7 +230,14 @@ export class HaActivityTray extends LitElement {
     const name = this._t("ui.update_progress.activity_title", {
       name: row.title,
     });
-    const stage = this._t(`ui.update_progress.stage.${row.stage}`);
+    const stage =
+      row.queuedUntil !== undefined
+        ? this._t("ui.update_progress.queued_status", {
+            time: formatQueueTime(row.queuedUntil),
+            attempt: row.queuedAttempt ?? 1,
+            max: AUTO_RETRY_MAX,
+          })
+        : this._t(`ui.update_progress.stage.${row.stage}`);
     return html`<li
       class=${classMap({ item: true, update: true, [row.state]: true })}
     >

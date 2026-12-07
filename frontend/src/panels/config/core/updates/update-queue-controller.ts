@@ -1,7 +1,10 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 import { supportsFeature } from "../../../../common/entity/supports-feature";
 import { clearUpdateRun, setUpdateRun } from "../../../../data/auto-update";
-import { installUpdatesTracked } from "../../../../components/update-progress/update-install-tracker";
+import {
+  installUpdatesTracked,
+  updateInstallTracker,
+} from "../../../../components/update-progress/update-install-tracker";
 import { isConnectionLostError } from "../../../../components/update-progress/update-progress-logic";
 import { extractApiErrorMessage } from "../../../../data/hassio/common";
 import type { UpdateEntity } from "../../../../data/update";
@@ -376,7 +379,8 @@ export class UpdateQueueController implements ReactiveController {
           current,
           Date.now(),
           connected,
-          this._calling.has(current.entityId)
+          this._calling.has(current.entityId),
+          updateInstallTracker.isQueued(current.entityId)
         );
         if (outcome.kind === "done") {
           current.state = "done";

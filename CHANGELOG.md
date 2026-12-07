@@ -6,6 +6,19 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-07
+
+- Added: an update the Supervisor refuses because it is not ready yet (for example "Supervisor is
+  not ready to perform this operation, please try again later") is now queued and sent again on
+  its own instead of showing as failed. The waits grow from 15 seconds to 5 minutes, for at most
+  15 tries (about one hour). The card and the activity tray show the next try on the 24-hour
+  clock, with Try now and Stop trying. "Update all" waits for a queued update. Other refusals
+  still fail at once.
+- Added: a Camera recordings switch in backup settings. Turned off, every backup leaves the camera
+  recording folders out, whether Core or the Supervisor writes the backup. The recordings
+  themselves are kept. The switch lists the folders it covers.
+- Design: canvas 53 draws both, one page per category, with notes, Tweaks and motion.
+
 ## 2026-12-04
 
 - Fixed: Core, Supervisor, and operating system release-note links open this project's public

@@ -51,6 +51,37 @@ import {
 
 export { VERSION_CHECK_GRACE_MS };
 
+/**
+ * A refusal that only means "not now": the Supervisor is starting, busy with
+ * another job, or asks to try again later. Such an install is queued and sent
+ * again on its own instead of being shown as failed.
+ */
+const BUSY_REFUSAL =
+  /not ready|try again later|is busy|already (?:running|in progress)|another (?:job|update|backup|operation)|wait until/i;
+
+export const isBusyRefusal = (message: string | undefined): boolean =>
+  !!message && BUSY_REFUSAL.test(message);
+
+/** How long to wait before each automatic try, the last value repeating. */
+export const AUTO_RETRY_DELAYS_MS = [
+  15_000, 30_000, 60_000, 120_000, 300_000,
+] as const;
+
+/** Tries after the first refusal; together they wait about one hour. */
+export const AUTO_RETRY_MAX = 15;
+
+/** The time of the next try, as the 24-hour clock of this browser. */
+export const formatQueueTime = (at: number): string =>
+  new Date(at).toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+
+export const autoRetryDelay = (attempt: number): number =>
+  AUTO_RETRY_DELAYS_MS[Math.min(attempt - 1, AUTO_RETRY_DELAYS_MS.length - 1)];
+
 let nextGeneration = 1;
 
 export interface UpdateTrackerDeps {
@@ -89,6 +120,17 @@ export interface UpdateRun {
   finishedAt?: number;
   /** "Later" was chosen while the install waits for a restart. */
   restartDeferred?: boolean;
+  /**
+   * The install was refused because the Supervisor was not ready, and is
+   * queued to be sent again at this time.
+   */
+  queuedUntil?: number;
+  /** The automatic try that `queuedUntil` belongs to, counted from 1. */
+  queuedAttempt?: number;
+  /** Why the last try was refused, redacted before it is shown. */
+  queuedReason?: string;
+  /** Automatic tries ran out: the failure is shown, with retry by hand. */
+  autoRetryGaveUp?: boolean;
 }
 
 /** The title the Supervisor gives the operating system's update entity. */
@@ -126,6 +168,9 @@ interface RunInternal extends UpdateRun {
   osFetching: boolean;
   osInfoFailures: number;
   osRetryTimer?: ReturnType<typeof setTimeout>;
+  /** Automatic tries already sent after busy refusals. */
+  autoRetries: number;
+  autoRetryTimer?: ReturnType<typeof setTimeout>;
 }
 
 type Listener = () => void;
@@ -207,10 +252,100 @@ class UpdateInstallTracker {
     }
     run.callPending = false;
     if (err !== undefined && !isConnectionLostError(err)) {
-      run.callError = message ?? errorText(err);
+      const text = message ?? errorText(err);
+      const busy = isBusyRefusal(text) || isBusyRefusal(errorText(err));
+      if (
+        busy &&
+        run.installData &&
+        run.autoRetries < AUTO_RETRY_MAX
+      ) {
+        this._queue(run, text);
+        return;
+      }
+      run.callError = text;
       run.notStarted = true;
+      if (busy && run.installData) {
+        run.autoRetryGaveUp = true;
+      }
     }
     this._evaluate(run);
+  }
+
+  /** Is the install of this entity waiting for an automatic try? */
+  public isQueued(entityId: string): boolean {
+    return this._runs.get(entityId)?.queuedUntil !== undefined;
+  }
+
+  /** Send a queued install now instead of waiting for its time. */
+  public async retryQueuedNow(entityId: string): Promise<void> {
+    const run = this._runs.get(entityId);
+    if (run?.queuedUntil === undefined) {
+      return;
+    }
+    this._clearAutoRetry(run);
+    await this._send(run);
+  }
+
+  /** Stop the automatic tries; the refusal is then shown as a failure. */
+  public stopQueued(entityId: string): void {
+    const run = this._runs.get(entityId);
+    if (run?.queuedUntil === undefined) {
+      return;
+    }
+    const reason = run.queuedReason;
+    this._clearAutoRetry(run);
+    run.callPending = false;
+    run.callError = reason ?? "";
+    run.notStarted = true;
+    this._evaluate(run);
+  }
+
+  private _queue(run: RunInternal, reason: string): void {
+    run.autoRetries += 1;
+    const delay = autoRetryDelay(run.autoRetries);
+    run.queuedAttempt = run.autoRetries;
+    run.queuedUntil = Date.now() + delay;
+    run.queuedReason = reason;
+    // The run keeps waiting for the call, so it stays on "getting ready".
+    run.callPending = true;
+    clearTimeout(run.autoRetryTimer);
+    run.autoRetryTimer = setTimeout(() => {
+      run.autoRetryTimer = undefined;
+      if (!run.closed && run.queuedUntil !== undefined) {
+        this._clearAutoRetry(run);
+        this._send(run);
+      }
+    }, delay);
+    this._evaluate(run);
+  }
+
+  private _clearAutoRetry(run: RunInternal): void {
+    clearTimeout(run.autoRetryTimer);
+    run.autoRetryTimer = undefined;
+    run.queuedUntil = undefined;
+    run.queuedAttempt = undefined;
+  }
+
+  /** Send the install of a queued run again, keeping its count of tries. */
+  private async _send(run: RunInternal): Promise<void> {
+    if (!run.installData || run.closed) {
+      return;
+    }
+    const generation = run.generation;
+    run.callPending = true;
+    this._evaluate(run);
+    try {
+      await run.deps.callService(
+        "update",
+        "install",
+        run.installData,
+        undefined,
+        false
+      );
+      this.finishCall(run.entityId, undefined, undefined, generation);
+    } catch (err) {
+      this.finishCall(run.entityId, err, undefined, generation);
+    }
   }
 
   /**
@@ -304,6 +439,7 @@ class UpdateInstallTracker {
       staged: false,
       osFetching: false,
       osInfoFailures: 0,
+      autoRetries: 0,
       activityId: startActivity({
         title: deps.localize("ui.update_progress.activity_title", {
           name: title,
@@ -446,7 +582,9 @@ class UpdateInstallTracker {
       run.restartDeferred = false;
     }
     run.percent = result.percent;
-    run.slow = startIsSlow(run.stage, run.startedAt, Date.now());
+    run.slow =
+      run.queuedUntil === undefined &&
+      startIsSlow(run.stage, run.startedAt, Date.now());
 
     // The wait for the new version counts only while the instance is back and
     // the entity reports a real state, so a slow restart is never a failure.
@@ -529,7 +667,14 @@ class UpdateInstallTracker {
       }
     } else {
       updateActivity(run.activityId, {
-        status: localize(`ui.update_progress.stage.${result.stage}`),
+        status:
+          run.queuedUntil !== undefined
+            ? localize("ui.update_progress.queued_status", {
+                time: formatQueueTime(run.queuedUntil),
+                attempt: run.queuedAttempt ?? 1,
+                max: AUTO_RETRY_MAX,
+              })
+            : localize(`ui.update_progress.stage.${result.stage}`),
         progress:
           result.percent === undefined
             ? undefined
@@ -640,6 +785,7 @@ class UpdateInstallTracker {
   private _close(run: RunInternal): void {
     run.closed = true;
     this._clearGrace(run);
+    this._clearAutoRetry(run);
     if (run.osRetryTimer) {
       clearTimeout(run.osRetryTimer);
       run.osRetryTimer = undefined;
@@ -686,6 +832,11 @@ export interface UpdateTrayRow {
   dismissible: boolean;
   /** When a finished row leaves the tray, absent while it stays. */
   expiresAt?: number;
+  /** The install waits for an automatic try at this time. */
+  queuedUntil?: number;
+  queuedAttempt?: number;
+  /** The automatic tries ran out before the Supervisor was ready. */
+  autoRetryGaveUp: boolean;
 }
 
 /**
@@ -729,6 +880,9 @@ export const deriveUpdateTrayRows = (
       canRetry: state === "failed" && run.canRetry,
       dismissible: state !== "running" && run.stage !== "restart_required",
       expiresAt,
+      queuedUntil: state === "running" ? run.queuedUntil : undefined,
+      queuedAttempt: state === "running" ? run.queuedAttempt : undefined,
+      autoRetryGaveUp: state === "failed" && !!run.autoRetryGaveUp,
     });
   }
   return rows;
@@ -792,6 +946,14 @@ export const installUpdatesTracked = async (
     followed.forEach(({ id, generation }) =>
       updateInstallTracker.finishCall(id, err, undefined, generation)
     );
+    // A "not ready yet" refusal is queued and tried again on its own, so it
+    // is not reported as a failure to the caller.
+    if (
+      followed.length &&
+      followed.every(({ id }) => updateInstallTracker.isQueued(id))
+    ) {
+      return;
+    }
     throw err;
   }
 };

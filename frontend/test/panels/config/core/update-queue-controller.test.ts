@@ -12,7 +12,10 @@ import { UpdateQueueController } from "../../../../src/panels/config/core/update
 
 vi.mock(
   "../../../../src/components/update-progress/update-install-tracker",
-  () => ({ installUpdatesTracked: vi.fn() })
+  () => ({
+    installUpdatesTracked: vi.fn(),
+    updateInstallTracker: { isQueued: () => false },
+  })
 );
 
 // Protects "Update everything" across a Core restart. In a real run the

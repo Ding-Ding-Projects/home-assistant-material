@@ -1319,6 +1319,15 @@ matches its board, checked side by side.
       toolkit, a QR maker, a drawing tab, shared School mode and an extension manager; none of it
       has been run or seen by this work
 
+## Updates and backups (7 December 2026)
+
+- [ ] Queue an update the Supervisor refuses as not ready, and try again on its own with growing
+  waits (written, unit-tested in the frontend; not yet seen against a real busy Supervisor)
+- [ ] Camera recordings switch in backup settings, honoured by Core and the Supervisor (written;
+  Core and Supervisor backend tests not run on this machine, which has Python 3.13 only)
+- [x] Design canvas 53 for both, in `design/canvases/53-update-queue-and-recordings`
+- [ ] Estimated size of the next backup on the settings page (drawn on the board, not built)
+
 ## Later
 
 - [ ] Appliance variant of the operating system that boots straight into a single container application

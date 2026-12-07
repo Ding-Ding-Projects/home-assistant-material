@@ -2,6 +2,7 @@
 
 import asyncio
 from ipaddress import IPv4Address
+import json
 import logging
 from pathlib import Path, PurePath
 import shutil
@@ -78,6 +79,39 @@ HOMEASSISTANT_BACKUP_EXCLUDE_DATABASE = [
     "home-assistant_v?.db",
     "home-assistant_v?.db-wal",
 ]
+
+
+# Core writes the camera recording folders to leave out of backups here,
+# relative to the configuration folder, when recordings are not to be saved.
+RECORDING_EXCLUDES_FILE = PurePath(".storage", "backup.recording_excludes")
+
+
+def read_recording_excludes(config_dir: Path) -> dict[str, list[str]]:
+    """Return the camera recording folders Core asked to leave out of backups.
+
+    Returns empty lists when the file is missing or not valid, so a broken file
+    never stops a backup; it only means recordings are saved.
+    """
+    result: dict[str, list[str]] = {"config": [], "media": [], "share": []}
+    path = config_dir / RECORDING_EXCLUDES_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return result
+    except (OSError, ValueError) as err:
+        _LOGGER.warning("Can't read %s: %s", path, err)
+        return result
+    if not isinstance(data, dict):
+        return result
+    for key in result:
+        values = data.get(key)
+        if isinstance(values, list):
+            result[key] = [
+                value
+                for value in values
+                if isinstance(value, str) and value and ".." not in value
+            ]
+    return result
 
 
 # Supervisor listens for Core in this subfolder of its own run folder
@@ -480,6 +514,11 @@ class HomeAssistant(FileConfiguration, CoreSysAttributes):
         excludes = HOMEASSISTANT_BACKUP_EXCLUDE.copy()
         if exclude_database:
             excludes += HOMEASSISTANT_BACKUP_EXCLUDE_DATABASE
+        excludes += (
+            await self.sys_run_in_executor(
+                read_recording_excludes, self.sys_config.path_homeassistant
+            )
+        )["config"]
 
         def _is_excluded_by_filter(path: PurePath) -> bool:
             """Filter function to filter out excluded files from the backup."""

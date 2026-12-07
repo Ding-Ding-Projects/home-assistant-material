@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leave camera recordings out of backups</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+<helmet>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
+.m3 *{box-sizing:border-box}
+.m3 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 input{font:inherit;color:inherit}
+.m3 h1,.m3 h2,.m3 p,.m3 dl,.m3 dd,.m3 ul,.m3 ol{margin:0;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:15px;line-height:20px}
+.sub{font-size:13px;line-height:18px;color:var(--onv)}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px}
+.c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.center{text-align:center}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none;transition:background-color .2s}
+.ib:hover{background:var(--sl3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap;transition:filter .2s,background-color .2s}
+.m3 .btn.fill{background:var(--p);color:var(--on-p)}
+.m3 .btn.tonal{background:var(--sc);color:var(--on-sc)}
+.m3 .btn.text{color:var(--p);padding:0 14px}
+.m3 .btn.text.neutral{color:var(--onv)}
+.m3 .btn.off{background:var(--sl4);color:var(--onv);cursor:not-allowed}
+.m3 .btn.danger{background:var(--errc);color:var(--on-errc)}
+.m3 a.btn{text-decoration:none}
+
+.in{animation:rise .28s cubic-bezier(.2,0,0,1) both}
+.in2{animation:rise .28s .06s cubic-bezier(.2,0,0,1) both}
+.in3{animation:rise .28s .12s cubic-bezier(.2,0,0,1) both}
+.spin{animation:spin 1s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.m3 *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,80%{transform:translateX(-2px)}40%,60%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.pg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 12px 16px}
+.card{border-radius:24px;background:var(--sl1);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px var(--outv)}
+.card.warn{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amberc) 18%,var(--sl1))}
+.card.bad{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--err) 70%,transparent)}
+.lead{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc)}
+.lead.warn{background:var(--amberc);color:var(--amber)}
+.lead.bad{background:var(--errc);color:var(--on-errc)}
+.lead.ok{background:var(--greenc);color:var(--green)}
+.pb{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden;position:relative}
+.pb>span{position:absolute;inset:0 auto 0 0;width:40%;border-radius:4px;background:var(--amber);animation:sweep 1.6s cubic-bezier(.4,0,.2,1) infinite}
+.pb.full>span{width:100%;animation:none;background:var(--p);transition:width .4s}
+.tries{display:flex;gap:4px;flex-wrap:wrap}
+.tries i{width:14px;height:14px;border-radius:7px;background:var(--sl4);transition:background-color .3s}
+.tries i.used{background:var(--amber)}
+.tries i.now{background:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+.reason{font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;line-height:16px;color:var(--onv);padding:8px 10px;border-radius:12px;background:var(--sl2);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 4px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sl4);position:relative;flex:none;box-shadow:inset 0 0 0 2px var(--out);transition:background-color .25s,box-shadow .25s}
+.sw i{position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--out);transition:all .25s cubic-bezier(.2,1.4,.4,1)}
+.sw.on{background:var(--p);box-shadow:none}
+.sw.on i{left:24px;top:4px;width:24px;height:24px;background:var(--on-p)}
+.folders{display:flex;flex-direction:column;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:8px;background:var(--sl3);color:var(--onv);align-self:flex-start;transition:opacity .3s,text-decoration-color .3s}
+.chip.out{text-decoration:line-through;opacity:.7}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 16px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:14px;box-shadow:var(--e3)}
+.size{font-size:40px;line-height:44px;font-weight:800;letter-spacing:-.5px;transition:color .3s}
+.size small{font-size:14px;font-weight:600;color:var(--onv);margin-left:6px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--sl3);color:var(--onv);align-self:flex-start}
+.div{height:1px;background:var(--outv)}
+</style>
+</helmet>
+<div class="{{shell}}" style="--ac: {{accent}}">
+<div class="ph">
+<div class="top"><button class="ib" aria-label="Back"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button><span class="tl">Backup settings</span></div>
+<main class="pg" tabindex="0" aria-label="Backup settings">
+<section class="card in" aria-labelledby="d-h">
+<h2 id="d-h" class="tm">Data</h2>
+<div class="row"><span class="lead"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12,3A9,9 0 0,0 3,12H0L4,16L8,12H5A7,7 0 0,1 12,5A7,7 0 0,1 19,12A7,7 0 0,1 12,19C10.5,19 9.09,18.5 7.94,17.7L6.5,19.14C8.04,20.3 9.94,21 12,21A9,9 0 0,0 21,12A9,9 0 0,0 12,3M14,12A2,2 0 0,0 12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12Z"></path></svg></span><span class="grow"><span class="bl" style="font-weight: 600">Home Assistant settings</span><span class="sub">Always included.</span></span></div>
+<div class="div"></div>
+<div class="row"><span class="lead"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3,3V21H21V19H5V3H3M20.29,7.29L15,12.59L11.21,8.79L6,14L7.41,15.41L11.21,11.62L15,15.41L21.71,8.71L20.29,7.29Z"></path></svg></span><span class="grow"><span class="bl" style="font-weight: 600">History</span><span class="sub">Historical data of your sensors, including your energy dashboard.</span></span><span class="sw on"><i></i></span></div>
+<sc-if value="{{showSwitch}}" hint-placeholder-val="{{ true }}">
+<div class="div"></div>
+<button class="row" role="switch" aria-checked="{{onAria}}" onClick="{{ flip }}" style="width: 100%">
+<span class="lead"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"></path></svg></span>
+<span class="grow"><span class="bl" style="font-weight: 600">Camera recordings</span><span class="sub">{{desc}}</span></span>
+<span class="{{swCls}}"><i></i></span>
+</button>
+<div class="folders in2" aria-label="Folders this covers"><span class="sub">Folders</span><sc-for list="{{folders}}" as="f" hint-placeholder-count="3"><span class="{{f.cls}}">{{f.name}}</span></sc-for></div>
+</sc-if>
+<sc-if value="{{isBefore}}" hint-placeholder-val="{{ false }}">
+<p class="sub">Before: recordings in <span class="mono">config/recordings</span> went into every backup with no way to leave them out.</p>
+</sc-if>
+</section>
+<section class="card in2" aria-labelledby="s-h">
+<span class="lm" id="s-h">Next backup, estimated</span>
+<div class="size pop" aria-live="polite">{{size}}<small>{{sizeNote}}</small></div>
+<p class="sub">Leaving recordings out keeps the recordings themselves. It covers every backup, made by hand or on the schedule, on this machine and through the Supervisor.</p>
+</section>
+</main>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast in" role="status">{{toast}}</div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["saved", "left-out", "before"], "default": "left-out"}, "$preview": {"width": 390, "height": 844}}'>
+
+const FOLDERS = ['config/camera_recording', 'config/recordings', 'media/cams/home-assistant-recordings'];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 0 }; this._p = null; this._t = null; }
+  bump() { this.setState({ n: this.state.n + 1 }); }
+  stage() {
+    const p = this.props.stage ?? 'left-out';
+    if (p !== this._p) { this._p = p; this.mode = p; this.include = p !== 'left-out'; this.toast = ''; }
+    return this.mode;
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#98CBFF';
+    const motion = this.props.motion ?? true;
+    const theme = this.props.theme ?? 'dark';
+    const mode = this.stage();
+    const on = this.include;
+    return {
+      shell: 'm3 ' + (theme === 'dark' ? 'dark ' : '') + (motion ? '' : 'still'),
+      accent,
+      showSwitch: mode !== 'before', isBefore: mode === 'before',
+      onAria: on ? 'true' : 'false',
+      swCls: on ? 'sw on' : 'sw',
+      desc: on ? 'Video recordings are saved in every backup. They can make backups very large.'
+               : 'Video recordings are left out of every backup, made by hand or on the schedule. The recordings themselves are kept.',
+      folders: FOLDERS.map((name) => ({ name, cls: on ? 'chip' : 'chip out' })),
+      size: on || mode === 'before' ? '48.6 GB' : '1.9 GB',
+      sizeNote: on || mode === 'before' ? 'with 46.7 GB of recordings' : 'recordings left out',
+      hasToast: !!this.toast, toast: this.toast,
+      flip: () => {
+        this.include = !this.include;
+        this.toast = this.include ? 'Camera recordings will be saved in backups' : 'Camera recordings will be left out of backups';
+        if (this._t) clearTimeout(this._t);
+        if (typeof document !== 'undefined') this._t = setTimeout(() => { this.toast = ''; this.bump(); }, 2600);
+        this.bump();
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

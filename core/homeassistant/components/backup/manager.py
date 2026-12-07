@@ -68,6 +68,7 @@ from .const import (
     SECURETAR_CREATE_VERSION,
 )
 from .delete_proof import BackupDeleteProof, DeleteProofMark, DeleteProofMarks
+from .recording_excludes import RecordingExcludes
 from .models import (
     AddonInfo,
     AgentBackup,
@@ -431,6 +432,7 @@ class BackupManager:
         self._reader_writer = reader_writer
         self.known_backups = KnownBackups(self)
         self.delete_proof = DeleteProofMarks(hass)
+        self.recording_excludes = RecordingExcludes(hass)
         self.pointers = BackupPointers(self)
         self.self_checks = SelfCheckRunner(self)
         self.store = BackupStore(hass, self)
@@ -462,6 +464,7 @@ class BackupManager:
         await self._reader_writer.async_validate_config(config=self.config)
 
         await self.delete_proof.async_load(self._reader_writer)
+        await self.recording_excludes.async_load()
         await self.pointers.async_load()
         self.pointers.async_start()
 
@@ -1277,6 +1280,9 @@ class BackupManager:
             )
         )
         try:
+            # Write the recording folders to leave out before the backup starts,
+            # so the Supervisor reads the folders camera recording uses now.
+            await self.recording_excludes.async_refresh()
             return await self._async_create_backup(
                 agent_ids=agent_ids,
                 extra_metadata=extra_metadata,
@@ -1918,6 +1924,13 @@ class CoreBackupReaderWriter(BackupReaderWriter):
         self._hass = hass
         self.temp_backup_dir = Path(hass.config.path("tmp_backups"))
 
+    @property
+    def _recording_patterns(self) -> list[str]:
+        """Return the camera recording folders to leave out, when chosen."""
+        if (manager := self._hass.data.get(DATA_MANAGER)) is None:
+            return []
+        return list(manager.recording_excludes.config_patterns)
+
     @override
     async def async_create_backup(
         self,
@@ -2117,7 +2130,7 @@ class CoreBackupReaderWriter(BackupReaderWriter):
                 f"{err} ({err.__class__.__name__})"
             ) from err
 
-        excludes = EXCLUDE_FROM_BACKUP
+        excludes = EXCLUDE_FROM_BACKUP + self._recording_patterns
         if not database_included:
             excludes = excludes + EXCLUDE_DATABASE_FROM_BACKUP
 

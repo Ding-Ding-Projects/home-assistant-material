@@ -30,6 +30,7 @@ import { documentationUrl } from "../../../util/documentation-url";
 import "./components/ha-backup-self-check-settings";
 import "./components/config/ha-backup-config-agents";
 import "./components/config/ha-backup-config-data";
+import "./components/config/ha-backup-config-recordings";
 import "./components/config/ha-backup-config-encryption-key";
 import type { BackupConfigData } from "./components/config/ha-backup-config-data";
 import "./components/config/ha-backup-config-schedule";
@@ -213,6 +214,9 @@ class HaConfigBackupSettings extends LitElement {
                   force-home-assistant
                   hide-addon-version
                 ></ha-backup-config-data>
+                <ha-backup-config-recordings
+                  .hass=${this.hass}
+                ></ha-backup-config-recordings>
               </div>
             </ha-card>
           </div>

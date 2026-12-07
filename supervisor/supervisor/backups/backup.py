@@ -63,6 +63,7 @@ from ..exceptions import (
     MountError,
 )
 from ..homeassistant.const import LANDINGPAGE
+from ..homeassistant.module import read_recording_excludes
 from ..jobs import JobSchedulerOptions
 from ..jobs.const import JOB_GROUP_BACKUP
 from ..jobs.decorator import Job
@@ -832,6 +833,13 @@ class Backup(JobGroup):
                     *self.sys_mounts.share_mounts,
                 )
             }
+            # Camera recording folders Core asked to leave out of backups.
+            recording_folders = [
+                origin_dir / relative
+                for relative in read_recording_excludes(
+                    self.sys_config.path_homeassistant
+                ).get(str(name), [])
+            ]
 
             def is_excluded_by_filter(item_arcpath: PurePath) -> bool:
                 """Skip network mount points when archiving local folders."""
@@ -840,6 +848,16 @@ class Backup(JobGroup):
                 if full_path in excluded_paths:
                     _LOGGER.debug(
                         "Ignoring %s because it is a network mount", full_path
+                    )
+                    return True
+
+                if any(
+                    full_path == folder or folder in full_path.parents
+                    for folder in recording_folders
+                ):
+                    _LOGGER.debug(
+                        "Ignoring %s because camera recordings are left out",
+                        full_path,
                     )
                     return True
 
