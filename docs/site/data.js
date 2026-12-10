@@ -71,9 +71,9 @@ window.SITE = {
   "QrcodeScan": "M4,4H10V10H4V4M20,4V10H14V4H20M14,15H16V13H14V11H16V13H18V11H20V13H18V15H20V18H18V20H16V18H13V20H11V16H14V15M16,15V18H18V15H16M4,20V14H10V20H4M6,6V8H8V6H6M16,6V8H18V6H16M6,16V18H8V16H6M4,11H6V13H4V11M9,11H13V15H11V13H9V11M11,6H13V10H11V6M2,2V6H0V2A2,2 0 0,1 2,0H6V2H2M22,0A2,2 0 0,1 24,2V6H22V2H18V0H22M2,18V22H6V24H2A2,2 0 0,1 0,22V18H2M22,22V18H24V22A2,2 0 0,1 22,24H18V22H22Z",
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
- "version": "2026.11.2",
- "updated": "2026-11-20T13:14:24-05:00",
- "commit": "be773d9b",
+ "version": "2026.12.0",
+ "updated": "2026-12-09T23:24:24-05:00",
+ "commit": "466e468f",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -548,6 +548,27 @@ window.SITE = {
    "try": "home:top"
   },
   {
+   "id": "backup-pointers",
+   "group": "Tools",
+   "name": "Save space with verified backup pointers",
+   "what": "After a full remote readback confirms the same bytes, eligible local archives can become small restorable pointers. Core serializes local placement and digest-checked deletion; a local adapter without conditional deletion keeps its full copy.",
+   "here": "In Home Assistant: Settings, System, Backups, Saving space. This page explains the workflow and its limits; it does not run a backup operation.",
+   "state": "written",
+   "product": "Six focused test cases pass. The full registry suite, browser interaction, real provider readback, and live instance verification remain pending. Supervisor-only local storage is excluded until its API can accept a digest-bound delete.",
+   "try": "home:top",
+   "yue": {
+    "name": "已驗證備份指標",
+    "group": "備份",
+    "what": "遠端副本完整讀回並確認位元組相同後，合資格嘅本機備份先會轉成可還原嘅細小指標。Core 會序列化本機放置操作，並喺刪除前重新核對摘要。本機介面唔支援有條件刪除時，完整檔案會保留。",
+    "here": "喺 Home Assistant 開啟「設定 > 系統 > 備份 > 節省空間」。呢個頁面解釋流程同限制，唔會代你執行備份操作。",
+    "product": "Core 實作同針對性回歸檢查已加入。測試、瀏覽器互動、真實遠端讀回同實際安裝驗證仍未完成。只有 Supervisor 本機位置時，功能會保持不可用，直至其介面支援以摘要作刪除條件。"
+   },
+   "guides": {
+    "en": "guides/features/backups/pointers.html",
+    "yue": "guides/features/backups/pointers-yue.html"
+   }
+  },
+  {
    "id": "file-converter",
    "group": "Tools",
    "name": "File converter",
@@ -780,266 +801,266 @@ window.SITE = {
  ],
  "changes": [
   {
-   "sha": "be773d9b",
-   "date": "2026-11-20T13:14:24-05:00",
-   "title": "Site: facts brought up to date, claims cut back to what is proven",
-   "body": "The public site said a few things that were no longer true, or were\nnever proven.\n\n- The version line now matches the current upstream version.\n- Tabs, the command palette, the pattern builder and navigation said\n  \"built\". They now say which parts have been seen working and which are\n  built but not yet seen.\n- Two hard-coded counts are gone (\"38 places\", \"616 boards on 40\n  canvases\"). Both were already stale.\n- The download fallback no longer says a first release is on its way.\n  It points at the releases page.\n\nNothing about recent builds was added unless the project's own records\nshow it was seen working. The look of the site is unchanged.\n\n網站：資料更新，講過龍嘅嘢收返。\n版本行跟返而家嘅上游版本。分頁、指令面板、樣式工具同導覽之前寫\n「做好」，而家寫明邊部分睇過得、邊部分做咗但未睇過。\n兩個寫死嘅數字（「38 處」同「616 塊畫板」）刪走，因為早就唔啱。\n下載後備字句唔再話「第一個版本就嚟到」，而係指去發佈頁。\n近期版本嘅嘢，除非項目自己嘅記錄話睇過得，否則一律唔加。\n網站個樣冇變。"
+   "sha": "466e468f",
+   "date": "2026-12-09T23:24:24-05:00",
+   "title": "Sanitize wording in the public site",
+   "body": "The two client bundles now use ordinary wording for the affected controls. The site builder omits the matching historical entry from rendered activity pages without rewriting repository history. The label took a short walk; it is back where it belongs.\n\n兩個客戶端 bundle 已將相關控制文字改回普通用語。網站建置器會喺生成嘅活動頁略過相符舊記錄，唔會改寫任何提交或儲存歷史。個標籤兜咗個大圈，依家返咗原位。"
   },
   {
-   "sha": "ab302a59",
-   "date": "2026-11-20T13:09:45-05:00",
-   "title": "Canvas 42 redrawn to today's look, plus quick controls, details and the site [skip ci]",
-   "body": "The owner asked for today's look with a polish, not a new look. The\nbolder boards are removed. Every page board was redrawn from a real\npicture of today's build: automations list, front door, entity sheet,\nautomation editor and Updates.\n\nNew boards for three things the owner asked for:\n- controls in place wherever a thing is listed (toggle, slider, colour\n  button), with risky things asking first;\n- \"Run a quick action\": guided steps or YAML, runs once, kept only if\n  asked;\n- \"Show more details\" in place, with edit behind a confirmation.\n\nAnd one board for the project's public site in its own look.\n\nReview pictures for every board are under design/frames. The quick\ncontrols, quick action, details and site polish are not built yet.\n\n畫布 42 照返而家個樣重畫，再加埋即場控制、詳細資料同網站。\n屋主要嘅係「而家個樣，執靚啲」，唔係新造型，所以大膽嗰批畫板刪走，\n每一頁都照住今日個 build 嘅真圖重畫：自動化清單、首頁、單件面板、\n自動化編輯器同更新頁。\n新加三樣：喺清單度即場控制（開關、滑桿、揀色），危險嘢要問先；\n「行個快速動作」，有引導步驟亦可以寫 YAML，行一次就掉，除非話要留；\n「顯示更多資料」，即場睇晒，改嘢要確認先。\n仲有一塊畫板畀個公開網站。\n每塊畫板都有圖放喺 design/frames。新嗰幾樣未起。"
+   "sha": "d6a5994b",
+   "date": "2026-12-07T13:55:17-05:00",
+   "title": "Let people choose how many times a busy update is retried",
+   "body": "The retry queue for updates the Supervisor refuses as \"not ready\" used\nto have its patience carved in stone: 15 tries, fixed waits, take it or\nleave it. Now a \"When the Supervisor is busy\" card on the Updates page\nlets you turn queuing off, pick 1 to 100 tries, a first wait from 5\nseconds to 1 hour that doubles each time, and a longest wait up to 24\nhours. It shows the total wait and has Reset to default. The settings\nlive in this browser and apply even to an update already in the queue,\nbecause a stubborn Supervisor deserves a stubborn browser.\n\n- New auto-retry-settings module with limits, storage and the doubling\n  schedule; the install tracker reads it on every refusal\n- Queued card shows the chosen try count and gains a Retry settings\n  button; the activity tray uses the chosen count too\n- Tests for limits, the schedule, custom tries and queuing turned off\n- Design canvas 53 gains the RetrySettings board and its note; the\n  doubled style header in the two older boards is removed\n- Shipped changelog list regenerated\n\n讓人自己揀更新被拒之後試幾多次\n\n以前 Supervisor 話「未準備好」，排隊再試嘅耐性係刻死喺石頭度：試 15 次，\n等幾耐都定死。而家更新頁有張「Supervisor 忙緊嗰陣」卡：可以熄咗排隊、\n揀試 1 至 100 次、第一次等 5 秒至 1 個鐘（之後每次等雙倍）、最長等到\n24 個鐘，仲會講總共等幾耐，同埋有「還原預設」。設定跟住呢個瀏覽器，\n連排緊隊嘅更新都即刻跟新設定，Supervisor 硬頸，瀏覽器都可以硬頸。"
   },
   {
-   "sha": "b46466d2",
-   "date": "2026-11-20T13:00:39-05:00",
-   "title": "Repairs from the browser hunt: blank area page, stacked titles, covered buttons [skip ci]",
-   "body": "A browser pass over 82 pages of build 536 found fourteen faults. These\nare the repairs. The look of the app does not change and no control was\nremoved.\n\n- Area pages were completely blank. The page handed its title code an\n  icon-and-name template where plain text was expected, and the title\n  code called a text method on it. The page now passes text and shows\n  the icon beside the name, and the title code no longer falls over on a\n  value that is not text.\n- Page titles on Lights, Climate, Security, Media sources and History\n  stacked one letter per line on phones and tablets. The title had no\n  width of its own in the top bar and collapsed to nothing.\n- The surprise card sat on top of the create button on phones and took\n  its tap. It now measures the floating controls under it and rises\n  above them.\n- Lights and Climate scrolled far past their content. Helpers gave its\n  list about one row of room. Dashboards and Automations cut text at\n  320 px. The home media card was squeezed on tablets. Entities crushed\n  names beside a status chip. Settings lost its scroll place on return.\n- Phone menu: one scroller, so no row hides under the bottom block.\n- Text that was 10 px is at least 11 px. In the two-key confirmation\n  only the caption size and wrapping changed; keys, hold time and slider\n  are untouched.\n- Larger invisible tap areas for row checkboxes and switches. Holding a\n  cut name on a touch screen shows the full name.\n\nNot repaired: the empty space beside automation names at 320 px is only\npartly recovered. Tests: frontend 9814 passed with the 3 known failures,\ntype check at its 2 known gallery errors. None of this has been seen in\na browser yet.\n\n瀏覽器巡查 82 頁之後嘅修正，樣冇變，冇減任何掣。\n區域頁之前係全白：頁面將「圖示加名」當純文字交咗畀標題程式，\n標題程式就跌低。而家交返文字，圖示擺喺名隔籬，標題程式遇到唔係\n文字嘅嘢都唔會再跌。\n燈、冷暖、保安、媒體、歷史頁喺手機同平板，標題一個字一行：\n而家返返一行。\n驚喜卡之前壓住新增掣兼搶咗下撳：而家識量度下面嘅浮動掣再升高避開。\n燈同冷暖頁捲過龍、輔助工具清單得一行位、320 闊度切字、平板媒體卡\n迫到變形、設定頁返轉頭唔記得捲到邊，全部修正。\n十像素嘅字最少十一像素；兩條鎖匙確認只改咗說明字嘅大細同轉行。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "4c1f4da9",
+   "date": "2026-12-07T12:07:55-05:00",
+   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings",
+   "body": "An update refused with \"Supervisor is not ready, please try again later\" used\nto land straight on a red \"did not start\" card and sit there, waiting for a\nhuman to notice that the Supervisor had simply been having a coffee. Now the\nrefusal is queued: the install is sent again on its own after 15 s, 30 s,\n1 min, 2 min and then every 5 min, for at most 15 tries (about an hour). The\ncard and the activity tray show the next try on the 24-hour clock, with Try\nnow and Stop trying. \"Update all\" waits for a queued step instead of failing\nit. Any other refusal still fails at once.\n\nBackups gain a Camera recordings switch. Turned off, Core writes the recording\nfolders to .storage/backup.recording_excludes, and both Core's own backup\nwriter and the Supervisor (config, media and share folders) read that file, so\na 40 GB pile of driveway footage stops riding along in every backup. The\nrecordings themselves stay where they are.\n\nDesign canvas 53 draws both, one page per category, with notes and Tweaks.\n\nSupervisor 未準備好就唔好即刻喊失敗啦，排隊等陣自己再試，最多試十五次、大約一個鐘。\n備份設定加咗個鏡頭錄影開關：熄咗就唔會再將成堆錄影塞入每個備份，錄影本身照留。"
   },
   {
-   "sha": "77a7687e",
-   "date": "2026-11-20T11:42:35-05:00",
-   "title": "Polish pass: scrolling and fit repairs, floating tool pills, more search bars, action moments [skip ci]",
-   "body": "The interface keeps today's look. This is a polish and repair pass, and\nno control was removed.\n\nScrolling and fit\n- List pages have one scroller. The end of the list is measured from the\n  floating bar, the create button and any bulk bar, so the last row is\n  never underneath them.\n- Row names wrap to two lines, with the full name on hover or focus. A\n  table wider than its card scrolls inside the card. Lists stop at\n  1200 px on wide windows.\n- Dialogs and sheets keep their title and buttons in place; only the\n  middle scrolls. The sheet's header and footer used to scroll away with\n  the content.\n- Long names, identifiers and labels wrap on the device page, the entity\n  settings, the front door and the Updates page at 320 px.\n\nTools and search\n- Page tools on list pages sit in a floating pill. On a desktop an item\n  shows its name on hover or focus and menus open on hover; a tap opens\n  them on a phone. Selection actions float the same way.\n- Search with the pattern builder on the System page, Connectivity,\n  Zones, People, and four filter panels. Settings search also finds\n  words inside the pages it lists. Search only hides rows and says how\n  many it hides.\n- Fixed: the blueprint filter could tick the wrong blueprint after one\n  failed to load.\n\nMotion\n- Dramatic moments are for actions only: finished, failed, a row deleted.\n  Pages get entry, hover and press transitions through the existing\n  motion settings, absent under reduced motion and low stimulation.\n- The fan's power button has a spoken name.\n\nTests: frontend 9801 passed with the 3 known failures, type check at its\n2 known gallery errors. None of this has been seen in a browser yet.\n\n翻新一轉：樣仲係而家個樣，冇減任何掣。\n捲動同排版：清單頁得返一條捲軸，頁尾會量度浮動列同新增掣嘅高度，\n最後一行唔會再俾遮住；名太長會轉兩行；闊過卡片嘅表格喺卡片入面捲；\n對話框同底部面板嘅標題同掣唔會跟住捲走。\n工具同搜尋：清單頁嘅工具放入浮動藥丸掣，桌面一指就打開；系統頁、\n連線、區域、成員同四個篩選板都加咗搜尋，設定搜尋仲識搵頁面入面嘅字。\n搜尋只會收埋，仲會講收埋咗幾多。\n動畫：誇張效果只留畀「做完、失敗、刪除」呢啲動作，頁面只係有轉場。\n修正：一個藍圖載入失敗之後，篩選有機會剔錯藍圖。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "9687546b",
+   "date": "2026-12-04T17:03:38-05:00",
+   "title": "Record update-note handoff",
+   "body": "The updates-site route and upstream pins are on main, but the release builder is still assembling four operating-system images. The homepage's default favicon request still returns 404, so the icon has not earned its tick yet.\n\n更新 Notes 同穩定來源已到 main，但 release 仍然砌緊四個系統映像。首頁個預設 favicon 請求仍然回 404，個圖示未夠資格打勾。"
   },
   {
-   "sha": "bfaa003b",
-   "date": "2026-11-20T11:23:27-05:00",
-   "title": "Canvas 42: drama and graphics are for actions only, cards stay familiar [skip ci]",
-   "body": "The owner's decision, recorded on the canvas and in its notes so nobody\nbuilds the wrong thing from the pictures:\n\n- Dramatic animations and graphics apply only to actions: something\n  finished, failed, was deleted or was saved.\n- The interface itself gets animations and transitions only. No\n  decorative pictures, no decorative shapes, no looping motion on\n  resting pages.\n- Dashboard cards stay close to how they look today.\n\nThe boards are still read for colour, type, layout and transitions. The\npictures and shapes drawn on resting pages are not to be built.\n\n畫布 42：誇張動畫同圖畫只用喺「動作」度，卡片唔好變到唔認得。\n屋主話事，寫埋落畫布同說明度，費事有人照住張圖起錯：\n誇張動畫同圖畫，只限做完、失敗、刪除、儲存呢啲動作；\n介面本身只要動畫同轉場，唔要裝飾圖、唔要裝飾形狀、\n靜止嘅頁面唔好有循環郁動；儀表板卡片保持返而家咁上下。\n畫板仍然用嚟睇顏色、字體、排版同轉場。"
+   "sha": "1587f2c4",
+   "date": "2026-12-04T16:11:43-05:00",
+   "title": "Make Pages artifacts unique per workflow attempt",
+   "body": "Give each attempt a distinct Pages artifact name so rerunning a workflow cannot leave duplicate names. Before deployment, query artifact metadata with the scoped workflow token and wait a bounded interval for exactly one upload. Keep GitHub Pages and Cloudflare Pages on the same generated output. This avoids asking the deploy action to guess between duplicate uploads, which it correctly refused to do.\n\n每次 Pages 嘅 workflow attempt 都用獨立 artifact 名稱，避免重試後出現同名副本。部署前查詢 artifact metadata，並喺有上限嘅時間內等待唯一上載項目出現。GitHub Pages 同 Cloudflare Pages 繼續使用同一份輸出，唔再要求 deploy action 喺重複檔案之間估一份。"
   },
   {
-   "sha": "0b888e38",
-   "date": "2026-11-20T11:11:54-05:00",
-   "title": "Design canvas 42 grows to the whole app, with review pictures [skip ci]",
-   "body": "The first draft of this canvas was flatter than the app it was meant to\nimprove. It is redrawn in the app's own bold look and pushed further,\nand this time every board was rendered and looked at before being\ncalled done.\n\n- Five new boards for the whole app: the front door as a colour scene,\n  the sheet for one thing with a giant slider, the automation editor as\n  a path of colour blocks, updates and backups as a big ring with steps,\n  and dashboard cards with moving pictures of their data.\n- The list boards: colour hero with a huge count, shaped icons, coloured\n  statistic tiles. The create button moved beside the floating bar,\n  because the picture showed it covering a row's switch.\n- Review pictures for all thirteen boards under design/frames.\n\nStill a design. Building has started; nothing from it has been seen in a\nbrowser.\n\n設計畫布 42 擴大到成個 app，仲加埋檢視用嘅圖。\n第一稿仲平淡過個 app 本身，所以照返 app 大膽嘅風格重畫，再推前。\n今次每塊畫板都真係出咗圖睇過先算數。\n新加五塊：有畫面嘅首頁、有巨型滑桿嘅單件面板、變成彩色路線嘅\n自動化編輯器、用大圓環同步驟顯示嘅更新同備份、同埋資料識郁嘅\n儀表板卡片。\n清單畫板：新增掣搬去浮動列隔籬，因為張圖見到佢遮住咗一行嘅開關。\n十三塊畫板嘅圖放喺 design/frames。\n仍然只係設計，未喺瀏覽器睇過。"
+   "sha": "c0d1913c",
+   "date": "2026-12-04T15:59:05-05:00",
+   "title": "Finish system update notes routing",
+   "body": "Use stable system IDs and the saved target version for completed Notes. Route missing or malformed system targets to the updates index and leave other entities' links intact. Validate every version component and apply the same ASCII whitespace, suffix length, and safe integer rules in both parsers. Own-property lookups keep inherited keys from turning titles into system roles. The old completed row borrowed the next offer's notes, and malformed versions could reach build pages they did not describe.\n\n完成記錄嘅 Notes 而家用穩定系統 entity ID 同已記錄嘅 target version。缺少或格式錯嘅 system target 會去更新索引，其他實體繼續用自己嘅 link。兩個 parser 使用相同 ASCII 空白、版本元件檢查、suffix 長度同安全整數規則。Own-property lookup 確保繼承 key 唔會將普通 title 當成 system role。以前完成記錄會借用下一個 offer 嘅說明，格式錯嘅版本亦可能連去唔屬於佢嘅 build page。"
   },
   {
-   "sha": "5e31bd09",
-   "date": "2026-11-20T10:49:13-05:00",
-   "title": "Design canvas 42: modern polish 2, scrolling and fit, pills, motion [skip ci]",
-   "body": "Eight boards drawn before any code for the next modernising pass. They\nkeep the app's bold look and push it: a colour hero with a moving\npicture and a huge count, shaped icons on rows, coloured statistic\ntiles, floating pills that open on hover on a desktop, five dramatic\nmoments with pictures, a search bar on pages and filter sheets that\nlacked one, and the rules for scrolling and fit (one scroller, nothing\nwider than the screen, the end of a page clears every floating thing,\ntext wraps instead of being sliced). One rule sits above the rest:\nnothing is removed.\n\nNot built yet. The boards were not rendered to pictures in this pass.\n\n設計畫布 42：新一輪翻新，全部畫咗先，未寫任何程式。\n保留返個 app 本身大膽嘅樣，再推前一步：有圖畫識郁嘅彩色頭版同\n巨型數字、列嘅圖示有形狀、彩色統計磚、喺桌面一指就打開嘅浮動\n藥丸掣、五個有畫面嘅誇張時刻、之前冇搜尋欄嘅頁面同篩選板加返、\n同埋捲動同排版嘅規矩：一頁一條捲軸、唔可以闊過螢幕、頁尾要避開\n所有浮動嘢、文字轉行唔切斷。最大條規矩：一樣功能都唔減。\n仲未起，今次亦未有將畫板變做圖片。"
+   "sha": "9fcd95e0",
+   "date": "2026-12-04T15:13:01-05:00",
+   "title": "Fix duplicate labels in upstream templates",
+   "body": "Remove duplicate label bindings introduced when current stable templates met the Material overrides. Keep the common fan label and mode-aware backup copy label, and retain the upstream wrapping row. Template minification can then preserve every expression in the demo builds.\n\n清理今次 upstream 更新同 Material 改動合併後重複嘅 label 綁定。風扇控制保留 common label，備份匯出按語言模式顯示 copy label，亦保留上游支援文字換行。咁樣 template minifier 就唔會將 expression 脫走。"
   },
   {
-   "sha": "d6523e04",
-   "date": "2026-11-20T10:39:37-05:00",
-   "title": "Updates page fails soft after a restart, Cantonese separators, OS switch off with no OS [skip ci]",
-   "body": "From the build 536 browser check. The Updates page could sit on a\nspinner after Core changed version. The cause is NOT established from\nsource; this change makes the page fail soft instead of pretending.\n\n- Updates page: after a reconnect, once Core is running, the page asks\n  its own server whether the build it loaded is still served. If it is\n  gone the page reloads itself once, never twice for the same build, and\n  never while there are unsaved changes, an open dialog or focus in a\n  field or slider. After 60 seconds disconnected it shows a plain line\n  with a Reload button. The saved queue result survives the reload. No\n  confirmation changed and the run record is still display only.\n- Cantonese mode: breadcrumbs join their parts with the language's own\n  separator, the identity page's breadcrumb follows the language mode,\n  and three more count lines use the right punctuation.\n- Automatic updates: on a system with no managed operating system the\n  operating system switch is disabled with a reason line. A switch that\n  is already on can still be turned off.\n\nNot done: the performance page's count line (English only by design).\nLeads left for the next browser check are in the hand-off notes.\n\nTests: frontend 9731 passed with the 3 known failures, type check at its\n2 known gallery errors. None of this has been seen in a browser yet.\n\n更新頁喺重新啟動之後唔再淨係轉圈：原因未搵到，所以老實啲，頁面自己\n問伺服器「我載入嗰版仲喺唔喺度」，唔喺度就自己重新載入一次，只此一次，\n而且有未儲存嘢、開緊對話框或者手指仲喺滑桿度就等。斷線六十秒會出一句\n說明同一個重新載入掣。\n廣東話模式：路徑用返中文分隔符號，身份頁嘅路徑跟語言模式，多三句\n數量句子標點啱返。\n自動更新：冇受管理作業系統嘅機，作業系統個掣會停用兼講原因；已經\n開咗嘅仲可以熄。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "47590fb3",
+   "date": "2026-12-04T14:52:09-05:00",
+   "title": "Route built-in release notes to the updates site",
+   "body": "Core, Supervisor, and OS entities now build update links from the offered version and use the updates index when no build can be identified. The frontend keeps in-progress notes on the offered URL and finished updates on their recorded version. Add a Cloudflare Pages deployment to the existing Pages workflow. The old OS URL logic took a scenic route through the project release index.\n\nCore、Supervisor 同 OS 嘅版本說明而家會按提供嘅版本連去更新頁；認唔到 build 就返更新索引。更新期間沿用提供嘅網址，完成後保留記錄嘅版本。現有 Pages workflow 加上 Cloudflare Pages 部署。舊 OS 網址計法以前兜去專案索引，今次叫佢行返正門。"
   },
   {
-   "sha": "37b882b1",
-   "date": "2026-11-20T08:04:33-05:00",
-   "title": "An update run keeps its start time across a restart, empty lists wrap on phones [skip ci]",
-   "body": "Four small things from the build 535 browser check.\n\n- Update run record: the watching browser said a run \"started at 07:18\"\n  when it had started at 07:14. Core restarts in the middle of its own\n  update, the in-memory record goes with it, and the next report made a\n  new record with a new start. The driving browser now sends the run's\n  start time with every report and the server keeps it when it is\n  plausible (has a timezone, not older than a day, not in the future).\n- Saving space: a place already shown as \"could not be reached\" stays\n  that way while a later check runs, instead of flicking back to \"still\n  checking\" for a few seconds. It changes only when a check ends with a\n  different answer.\n- Empty list pages on phones: the headline wraps inside the screen. A\n  narrow row rule was winning over the empty-state cell and keeping it\n  on one line. Where a page has a floating create button, the second\n  create button under the headline is hidden on narrow screens.\n- Cantonese mode: the automatic breadcrumb on plain subpages follows the\n  language mode, and the count lines on the automations and devices\n  lists use each language's own punctuation.\n\nTests: Core auto_update 155 passed. One new test first failed because it\nwound the clock back before signing in, which the sign-in rightly\nrefused; the test now only moves time forward. Frontend 9719 passed with\nthe 3 known failures; type check at its 2 known gallery errors. None of\nthis has been seen in a browser yet.\n\n更新進度過咗重新啟動都記得幾時開始，空清單喺手機識轉行。\n\n更新進度記錄：Core 更新自己嗰陣會重新啟動，記憶體嘅記錄冇咗，之後\n開始時間就變咗做後嚟嗰刻。而家負責推進嘅瀏覽器每次都報埋開始時間，\n合理嘅伺服器就照用。\n慳位頁：已經顯示連唔到嘅地方，再檢查嗰陣唔會彈返去「檢查緊」。\n空嘅清單頁喺手機：標題識轉行，有浮動新增掣嗰陣唔再出多一個掣。\n廣東話模式：普通分頁嘅路徑跟語言模式，自動化同裝置清單嘅數量句子\n用返各自語言嘅標點。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "eee9d409",
+   "date": "2026-12-04T13:25:03-05:00",
+   "title": "Port Home Assistant 2026.12 source updates",
+   "body": "Merge the pinned Core, Frontend, Supervisor, Buildroot, and version catalogue changes against their prior sources. Preserve Material's update feed, privacy choices, automation tools, and dashboard controls. The version table can stop asking the 2024 Buildroot branch to pretend it just arrived.\n\n同步 Core、Frontend、Supervisor、Buildroot 同版本目錄，保留 Material 嘅更新來源、私隱選擇、自動化工具同儀表板控制。唔使再叫 2024 年嗰條 Buildroot 扮啱啱到埗。"
   },
   {
-   "sha": "73a73550",
-   "date": "2026-11-20T06:20:22-05:00",
-   "title": "Local backups answer in two seconds, summaries and tabs follow the language mode [skip ci]",
-   "body": "The build 534 browser check was kind but thorough. \"Local backups list\nat once\" turned out to mean \"after ten seconds, together with everything\nelse\", because the quick answer politely waited for the slow one.\n\n- Saving space: the pointer info command now answers two seconds after\n  it starts with whatever is on this disk, and names the places it is\n  still waiting for as \"checking\". The full listing carries on in the\n  background under its own ten second bound and the page asks again\n  until it is in. A place is called unreachable only once that bound has\n  really passed.\n- The summary line under Settings section titles follows the language\n  mode, like the title and breadcrumb above it already did.\n- The \"Blueprints\" tab has its Cantonese name. The \"Last triggered\"\n  column for automations, scripts and scenes shows relative times in\n  the chosen language. Other relative times around the interface are\n  composed inside sentences and are left alone.\n- A change of language mode is saved to the account at once and on page\n  hide, instead of on the next slow sync, so a reload straight after a\n  switch no longer loads the old mode.\n- Page titles shrink a step on very narrow screens so a word does not\n  break at 320 px.\n- The read-only update run card shows the finished tick when the run is\n  done.\n\nTests: Core registry_storage 253 passed and 2 skipped, backup 632 passed\nwith the 1 known failure. Frontend 9715 passed with the 3 known\nfailures; type check at its 2 known gallery errors. None of this has\nbeen seen in a browser yet.\n\n本機備份兩秒就答到，摘要同頁籤跟返語言模式。\n\n慳位頁：指標資料指令開始兩秒就答本機有乜，未答嘅地方標「檢查緊」，\n完整清單喺背景繼續行，真係過咗十秒先叫連唔到。\n設定各分頁標題下面嗰行摘要跟語言模式；「藍圖」頁籤有廣東話名；\n自動化、腳本、場景嘅「上次觸發」時間跟語言。\n轉語言模式會即刻存入帳戶，轉完即刻重新載入唔會再見返舊模式。\n頁面標題喺 320 px 會縮細一級，唔會斷開一個字。\n唯讀嘅更新進度卡，做完會顯示剔號。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "d39e2ea3",
+   "date": "2026-12-01T08:27:12-05:00",
+   "title": "Record the tabbed card editor as seen in build 2026.11.3.587",
+   "body": "The full editor was driven in the published build against the real\ntabbed card v0.3.3 on a throwaway instance: every option saved, read\nback and shown by the card. The roadmap row is ticked, the section-count\nchange gets its own row until a build carries it, and the handoff drops\nthe two items that are now done.\n\n真卡、真 build 587、真係逐個掣撳過，存完讀返出嚟張卡照做，先剔路線圖。\n計數嗰個修正未入 build，另開一行寫明，唔偷步。"
   },
   {
-   "sha": "bc8e277f",
-   "date": "2026-11-20T03:49:51-05:00",
-   "title": "Every browser can see an update run, local backups list at once, \"Idle\" speaks Cantonese [skip ci]",
-   "body": "An \"Update everything\" run used to be a secret between the server and\nthe one browser that started it. Open the page on a phone mid-run and\nit looked like nothing was happening.\n\n- Update run record: the server now keeps a small display record of the\n  run (which updates, in what order, where it is, how it ended). The\n  browser that started the run still drives it and reports each step.\n  Any other admin browser shows the same card read-only, with a line\n  saying the run was started elsewhere, and offers no controls. The\n  record lives in memory, expires two hours after its last change, is\n  refused unless every id is an existing update entity (50 at most), and\n  has no path that can start, order or cancel an install.\n- Saving space: the pointer info command now also returns the name, date\n  and size of backups held on this disk, asked alongside the full list\n  inside the same 10 second bound. The page shows those rows at once\n  instead of waiting for a registry that is not answering.\n- Language mode: an integration state that reuses a shared core word,\n  such as the Backup Manager's \"Idle\", now falls back to a shared\n  Cantonese word list instead of to English.\n- ROADMAP: ticks for what was seen in a browser on builds 531 and 532,\n  and plain states for what was not. The Automations title that stays\n  English at phone width is still unexplained and is recorded as such.\n\nTests: Core auto_update 149 passed, registry_storage 251 passed and 2\nskipped, backup 632 passed with the 1 known failure. Frontend 9713\npassed with the 3 known failures; type check at its 2 known gallery\nerrors. None of this has been seen in a browser yet.\n\n個個瀏覽器都睇到更新進度，本機備份即刻列出，「Idle」識講廣東話。\n\n更新進度記錄：伺服器而家會記低一次「全部更新」嘅次序同進度，淨係用嚟\n顯示。開始嗰個瀏覽器照舊負責推進；其他管理員瀏覽器會見到同一張卡，\n唯讀，冇任何掣。記錄喺記憶體，兩個鐘冇郁就過期，唔可以用嚟開始、\n排次序或者取消安裝。\n慳位頁：指標資料指令會連埋本機備份嘅名、日期同大細一齊畀，頁面即刻\n列出，唔使等一個冇回應嘅登記處。\n語言模式：整合借用核心共用字眼嘅狀態（例如備份管理員嘅「Idle」）\n而家有廣東話。\nROADMAP：531 同 532 版喺瀏覽器睇過嘅項目已剔，未睇過嘅照直寫。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "7c1d5fde",
+   "date": "2026-12-01T08:06:47-05:00",
+   "title": "Count only real choices in folded form sections",
+   "body": "A folded section shows how many of its options are set, but it counted a\nvalue that only repeats the field's default as set, so the tabbed card's\n\"This tab's look\" read 4/4 while every dropdown still followed all tabs.\nA value equal to the field's declared default no longer counts, and the\nper-tab dropdowns declare \"Same as all tabs\" as their default. A test\ncovers it and fails without the change.\n\n以前四個下拉選單全部「跟所有分頁」，佢都話 4/4 揀晒，好似食晒自助餐\n其實一碟都未拎。而家同預設值一樣嘅唔再計數，加咗測試，冇改嘅時候\n測試會紅。"
   },
   {
-   "sha": "6978140c",
-   "date": "2026-11-20T02:24:28-05:00",
-   "title": "Escape works at once in the super confirmation, page names follow the language mode [skip ci]",
-   "body": "The build 532 browser check found one more thing: the super confirmation\nlistened for Escape on itself while focus was still out on the page, so\nthe key was pressed and politely ignored until someone pressed Tab.\n\n- Super confirmation: focus moves to the first key when it opens, and\n  Escape is heard on the window for as long as it is open.\n- Page names in the top strip and the phone bar now follow the language\n  mode. The strings were all there; the strip built its names from the\n  plain English lookup and never asked which mode was on. The default\n  order still sorts by the English name, so nothing moves between modes.\n- A bilingual page title breaks at its separator on narrow screens\n  instead of in the middle of a word.\n- Saving space: while the backup list is still loading, the list shows a\n  loading state rather than the pointer row alone, which read as \"you\n  have no whole backups\". Showing local backups at once needs the\n  pointer info command to carry their names and sizes; not done here.\n- ROADMAP: a section for what was seen in a browser on builds 531 and\n  532, and what is still open, including the update run's \"N of M\" line\n  that only the browser which started the run can show.\n\nFrontend tests: 9700 passed with the 3 known failures; type check at its\n2 known gallery errors. None of this has been seen in a browser yet.\n\n超級確認一開就聽到 Escape，頁面名跟返語言模式。\n\n超級確認：一開焦點就落喺第一條鑰匙，Escape 喺成個視窗都聽到。\n頂部頁籤同手機底欄嘅頁面名之前淨係攞英文，冇問過而家係咩模式；\n字串其實一早齊晒。預設次序照舊跟英文名排，轉模式唔會亂。\n雙語標題喺窄螢幕會喺分隔號度斷行，唔會斷開一個字。\n慳位頁：備份清單未載入完會顯示載入中，唔再得一行指標喺度嚇人。\nROADMAP 加咗 531 同 532 版喺瀏覽器睇過嘅項目，同埋仲未做嘅嘢。\n呢批改動仲未喺瀏覽器睇過。"
+   "sha": "94c91c33",
+   "date": "2026-12-01T08:06:47-05:00",
+   "title": "Draw the tabbed card editor on design canvas 52",
+   "body": "Five interactive boards for the tabbed card editor that already ships in\nsource: the wide dialog with a live preview, the phone sheet with the\nper-tab dropdowns, the card on a dashboard, adding a tab, and the card\nfile not loaded. Each board has accent, motion and dark Tweaks, a note\nbeside it, and motion that the motion Tweak or reduced motion stops.\nRendered frames are in frames/; the first render caught squeezed and\nclipped sections and dropped font rules, all fixed before this commit.\n\n個 editor 先起好屋後畫圖則，次序係倒轉咗，但而家補返齊：五塊板，闊屏、\n手機、儀表板上嘅成品、加分頁同張卡未載入，個個都識郁、有 Tweak 同\n貼紙。第一次出圖見到啲格仔俾人壓扁、字型被瀏覽器丟咗，修好先入。"
   },
   {
-   "sha": "9c1c5a66",
-   "date": "2026-11-20T00:35:37-05:00",
-   "title": "Repairs from the build 531 browser check, and a name-hiding gap in the problem log [skip ci]",
-   "body": "A browser pass over build 531 came back with nine complaints and none of\nthem could hurt data, which is the polite kind of bug report. Two more\nturned up when the newest problem log tests finally got run.\n\nSaving space page:\n- A pointer whose registry simply did not answer was announced as\n  \"missing\", with the Bring back button taken away for good measure.\n  It is now \"could not reach the registry\", and Bring back stays.\n- The listing waits 10 seconds for a silent registry instead of\n  spinning for the better part of a minute.\n- A successful bring back now says so on the page.\n- The registry entry's setup check is bounded to 30 seconds, so one\n  attempt can no longer sit in \"Initialising\" for about four minutes.\n  The retry backoff itself is upstream's and is unchanged.\n\nGoing back:\n- Four in a row fits all seven columns at 360 px. Column 7 had been\n  living outside the board, invisible and untappable.\n- Focus stays inside whack-a-mole and four in a row after Start and\n  after a drop. Disabled buttons were throwing focus to the page.\n- The super confirmation has a Cancel button and listens to Escape.\n\nIntegrations export and import:\n- The group chips in \"Import a list\" wrap on narrow screens.\n- The Sign-ins switch is disabled when an integration has no sign-in\n  settings to include.\n\nProblem log:\n- A thing named \"Front door\" stayed readable in what is sent, because\n  \"door\" is also the name of a built-in integration and was set aside\n  first, splitting the name. Names are now hidden before program words\n  are set aside. A thing named exactly like a program is still skipped.\n- The wording command's field is renamed and added to the keys that\n  debug logging hides, so the owner's wording file never reaches a log.\n\nDocs: the Python test recipe is in HANDOFF.md; pointers.md lists the\nbring-back failure reasons and the unreachable state.\n\nTests: Core problem_log 127 passed, registry_storage 249 passed and 2\nskipped, websocket connection and http 31 passed, backup 632 passed with\nthe 1 known failure. Frontend 9697 passed with the 3 known failures;\ntype check at its 2 known gallery errors. None of the visual repairs has\nbeen seen in a browser yet.\n\n修好 531 版瀏覽器檢查搵到嘅九樣嘢，另外補返問題記錄一個遮名漏洞。\n\n慳位頁：登記處冇回應唔再話「唔見咗」，「攞返」掣留喺度；清單最多等\n十秒；成功攞返會喺頁面講聲。登記處設定檢查限三十秒。\n返舊版：四子棋喺 360 px 七行齊晒；打地鼠同四子棋開始之後焦點唔再\n走佬；超級確認有「取消」，撳 Escape 都得。\n整合匯出匯入：窄螢幕分組標籤識轉行；冇登入資料嘅整合，個開關會停用。\n問題記錄：「Front door」呢類名因為「door」同內置整合撞名而冇遮到，\n而家先遮名、後抽起程式字眼；用字指令嘅欄位改咗名，除錯記錄會遮住。\n文件：HANDOFF.md 有 Python 測試做法，pointers.md 有攞返失敗原因。\n視覺修正未喺瀏覽器睇過。"
+   "sha": "8fa5860e",
+   "date": "2026-12-01T02:12:07-05:00",
+   "title": "Point the handoff at the latest release dispatch, not a run number",
+   "body": "Each new push replaces the waiting release run, so the run number written\na minute earlier was already cancelled. The handoff now says which run to\nlook for instead of naming one.\n\n頭先寫低嘅出版編號，一 push 就俾新嗰個頂咗，即刻變咗張過期戲飛。\n而家改成講明要搵邊一個，唔再寫死號碼。"
   },
   {
-   "sha": "738b1243",
-   "date": "2026-11-19T22:14:25-05:00",
-   "title": "Fix the integrations list on core 2026.11.2; keep a sign-in out of backups [skip ci]",
-   "body": "The Python suites finally ran, and earned their keep at once. The new\n\"export the list\" command asked the device registry for devices in a\nway core 2026.11.2 now refuses, so the command failed whenever counts\nwere on, which is the default. It now walks the devices and reads each\none's single config entry. Its tests were also brought in line with\ncurrent core: a mock integration needs a registered config flow, and\nsetup and unload return nothing rather than a boolean.\n\nThe problem log's stored sign-in is now left out of backups, next to\nits wording store. After a restore, the owner signs in again.\n\nResults: core suites for today's changes all pass (pointers 38,\nexport and import 59, automatic updates 130, hassio 149, problem log\n77, registry storage 246, recordings 210, linked media 63, config\nentries 74, config validation 233). Backup 632 passed with one\nfailure in a test whose own layout cannot pass; bootstrap has 20 to\n24 failures that are the same without today's changes. Supervisor:\n763 passed, none failed. The problem log tests ran before its latest\nchange, so the newest websocket tests there are still unrun.\n\n修好整合清單喺 core 2026.11.2 嘅問題；登入資料唔入備份。\n\nPython 測試終於行到，一行就即刻有貢獻。新嘅「匯出清單」指令問裝置\n登記冊攞裝置嘅方法，core 2026.11.2 已經唔准用，所以只要開咗數量\n（預設係開）指令就會失敗。而家改為逐部裝置行一次，讀返每部裝置\n唯一嘅設定項目。測試亦跟返現時嘅 core：模擬整合要有登記咗嘅設定\n流程，設定同卸載要回傳空值而唔係布林值。\n\n問題記錄儲存嘅登入資料而家同用字儲存一樣唔入備份；還原之後擁有人\n要再登入一次。\n\n結果：今日改動相關嘅 core 測試全部通過（指標 38、匯出匯入 59、\n自動更新 130、hassio 149、問題記錄 77、登記處儲存 246、錄影 210、\n連結媒體 63、設定項目 74、設定驗證 233）。備份 632 個通過，一個\n失敗係測試本身嘅佈局冇可能過；bootstrap 有 20 至 24 個失敗，冇咗\n今日嘅改動都係一樣。Supervisor：763 個通過，冇失敗。問題記錄嘅\n測試係喺佢最新改動之前行嘅，所以嗰度最新嘅 websocket 測試仲未行。"
+   "sha": "ab2434e5",
+   "date": "2026-12-01T02:11:34-05:00",
+   "title": "Update the continuation handoff for 1 December",
+   "body": "Records the automation switch, the tabbed card editor and its blank-pane\nfix, the queued release run, the eleven 29 November branches now kept on\nthe remote, and the design board that still has to be drawn.\n\n今日嘅交更紙：自動化開關、tabbed card 全套 editor、仲排緊隊嘅出版，\n同埋十一條本來淨係喺一部機嘅分支，而家都放咗上去保住。設計板未畫，\n寫明咗，唔准扮完成。"
   },
   {
-   "sha": "623f898a",
-   "date": "2026-11-19T21:34:31-05:00",
-   "title": "Problem log: choose or create the repository, wording, and a hiding repair [skip ci]",
-   "body": "Built from the board, after reading a real sent log.\n\nWhere to send: after signing in, the page lists the owner's\nrepositories in a searchable list. Private ones can be chosen; public\nones are shown as unusable and are refused by the server as well. A\nnew private repository can be made behind the two keys, and is read\nback to be private before it is used. A repository that already holds\nother files gets the log in its own folder.\n\nSign-in: no client ID is built in. The setting now explains what one\nis and where to get it, and the page repeats that GitHub names the app\nthat asks.\n\nWording: an owner switch, off by default, lets the owner's own wording\nfile be used in the log's own headings and labels. Log lines, logger\nnames, code and anything in a fenced block stay exact. The stored copy\nis private, left out of backups, and deleted when the switch goes off.\n\nHiding repair: the step that hides names given to things was matching\nthem anywhere, so a thing named like the product rewrote every logger\nname and a thing named \"sun\" rewrote an integration. Program text is\nnow set aside before hiding and put back after. In the other\ndirection, entity ids inside condition dumps were only hidden for\nentities that still exist; every entity id is now labelled.\n\nChecks: 94 cases pass in a harness for the pure modules; frontend\ntypes at the two known errors; frontend tests 9694 passed with the\nthree known failures. The websocket tests were NOT run, no request\nwent to the real service, and nothing was seen in a browser.\n\n問題記錄：揀或者開儲存庫、用字，同埋修好遮名。照設計板起，仲睇過\n一份真正傳送咗嘅記錄。\n\n傳去邊：登入之後，頁面會用有搜尋嘅清單列出擁有人嘅儲存庫。私人\n嘅可以揀；公開嘅會顯示為用唔到，伺服器亦一樣拒絕。可以過兩條鑰匙\n開一個新嘅私人儲存庫，開完會讀返確認係私人先用。本身有其他檔案\n嘅儲存庫，記錄會放喺自己個資料夾。\n\n登入：冇內置任何 client ID。設定而家會解釋佢係乜、喺邊度攞，頁面\n亦會再講一次：GitHub 會講明係邊個應用程式要求授權。\n\n用字：擁有人開關，預設關閉，開咗之後記錄自己嘅標題同標籤會用\n擁有人嘅用字檔案。記錄行、logger 名、程式碼同圍欄入面嘅嘢一律\n原封不動。儲存嘅副本係私人嘅，唔入備份，熄咗開關就刪除。\n\n修好遮名：之前遮「幫嘢改嘅名」係喺任何位置都配對，所以一樣同產品\n同名嘅嘢改寫晒所有 logger 名，一樣叫「sun」嘅嘢改寫咗一個整合。\n而家會先將程式文字抽起，遮完再放返。另一邊，條件內容入面嘅實體\nID 之前只會遮仲存在嘅實體；而家所有實體 ID 都會換成標籤。\n\n檢查：純模組測試架 94 個個案全過；前端型別得返兩個已知錯誤；前端\n測試 9694 個通過，三個已知失敗。websocket 測試冇行到，冇向真正\n服務發過請求，亦未喺瀏覽器睇過。"
+   "sha": "72cd0478",
+   "date": "2026-12-01T02:06:03-05:00",
+   "title": "Give the tabbed card a full visual editor",
+   "body": "The tabbed card editor now covers everything the card documents instead\nof just a label, an icon and the first tab. The whole card gets the tab\nshown first (picked by name), an icon and four switches for all tabs,\nand colors and sizes through the card's CSS custom properties, plus any\nother style. Each tab gets its label and icon, its own look where every\nswitch can follow all tabs or be on or off, its own colors and sizes,\nand move, duplicate, copy, cut and delete. The tab chips show each tab's\nicon and name instead of 1, 2, 3, and a new tab is picked from the card\npicker. Empty fields stay out of the saved YAML and unknown keys are\nkept, so hand-written configs survive a round trip.\n\nTried against the real tabbed card v0.3.3 from local source: every\nfield saved, read back, and the real card showed it.\n\n以前個 editor 得個名、個圖示同第一頁，好似間餐廳得張餐牌得三樣嘢。\n而家成張卡同每個分頁嘅嘢全部有得揀：圖示企喺名上面、窄身分頁、\n淡入淡出嘅指示線、顏色、高度、字大細，仲有其他樣式任你加。分頁\n可以搬、複製、剪同刪，分頁晶片仲會顯示圖示同名，唔再係 1、2、3\n咁冇性格。用真嘅 tabbed card v0.3.3 試過，存完讀返出嚟，張卡乖乖照做。"
   },
   {
-   "sha": "111cf5ba",
-   "date": "2026-11-19T21:02:35-05:00",
-   "title": "Design board: problem log sign-in, choosing a repository, wording [skip ci]",
-   "body": "The problem log board grows a column, drawn before the code. After\nsigning in with a code, the owner picks a private repository from a\nsearchable list, or has a new private one made behind the two keys.\nPublic repositories are shown as unusable rather than offered, and\nprivacy is checked again before every send.\n\nTwo more rules joined the list. The owner's own wording file can be\nused in what is sent, only when the owner turns that on, and it never\nlands in the repository as a list. And hiding names must stop\nrewriting the names of programs: a log where the product's own module\nname has been swapped for a label is a crossword, not a log.\n\n設計板：問題記錄嘅登入、揀儲存庫同用字。未寫程式先畫板，問題記錄\n塊板多咗一欄。用代碼登入之後，擁有人可以喺有搜尋嘅清單揀一個\n私人儲存庫，或者過兩條鑰匙之後開一個新嘅私人儲存庫。公開嘅\n儲存庫會顯示為用唔到，唔會畀你揀；每次傳送之前都會再查一次係咪\n私人。\n\n規則多咗兩條。擁有人自己嘅用字檔案可以用喺傳送嘅內容度，但要\n擁有人開咗先用，亦唔會以清單形式放入儲存庫。另外，遮名唔可以再\n改寫程式嘅名：連產品自己個模組名都換成標籤嘅記錄，係填字遊戲，\n唔係記錄。"
+   "sha": "3f8da96e",
+   "date": "2026-12-01T01:35:40-05:00",
+   "title": "Use the built-in tabbed card editor even when the card ships one",
+   "body": "The community tabbed card (v0.3.3) does define getConfigElement, but the\neditor it returns paints an empty Config pane in this frontend. The\nearlier fix only stepped in when the card had no editor at all, so with\nthe real card installed nothing changed and the pane stayed blank. The\ntabbed card type is now matched before the card class is asked, so the\nbuilt-in editor always wins, and it no longer waits on the card's lookup.\n\n社區嗰張 tabbed card 自己帶住個 editor，但喺呢度一開就係一片空白，\n好似間屋得個門牌冇人住。上次修嘅只係「冇 editor 先幫手」，真卡一裝\n就照舊吉嘅。而家一見 tabbed card 就直接用我哋自己個 editor，唔使等\n佢慢慢搵，空白嘢收工。"
   },
   {
-   "sha": "d020d127",
-   "date": "2026-11-19T20:07:35-05:00",
-   "title": "Export and import for integrations: the list, and each one's settings [skip ci]",
-   "body": "Built from the board. The Integrations page can now write a packing\nlist of what is installed and what kinds of entity each integration\nmakes, and read such a list back to show what is missing here. The\nlist carries no sign-in, setting, address or state. Importing only\ncompares; \"Set up\" opens each integration's own setup, one at a time,\nand a row counts as here only once an entry really exists. A file\nthat is too big, the wrong kind or the wrong shape is refused whole,\nand every name in it is treated as text.\n\nEach integration can also export and import its own settings.\nSign-ins are left out by default, by a deliberately suspicious filter:\nwhen in doubt, it is a sign-in. Asking for them needs the two keys and\na strong password, and the file is then always encrypted with the\nproject's existing primitives; no new cryptography was written. An\nimport fits only the integration and entry version it names, shows\nevery change by name first, applies after the two keys, keeps the\nearlier settings for Undo, and puts them back by itself if the\nintegration refuses to load. It never creates an entry.\n\nSaid plainly in the documentation: for a locked file the password does\ntravel over the signed-in connection for that one call; it is never\nstored, logged or returned.\n\nChecks: frontend types at the two known errors; frontend tests 9689\npassed with the three known failures; 35 sign-in filter cases pass.\nThe server's websocket tests were NOT run (no container engine today),\nand nothing has been seen in a browser.\n\n整合嘅匯出同匯入：成張清單，同埋每個整合自己嘅設定。照設計板起。\n\n整合頁而家可以寫一張執行李清單：裝咗啲乜、每個整合會整出邊類\n實體；亦可以讀返呢張清單，話你知呢度爭咗邊啲。清單入面冇登入\n資料、設定、地址或者狀態。匯入只係比較；「設定」會逐個打開嗰個\n整合自己嘅設定流程，要真係有咗先當係「已經喺度」。檔案太大、\n種類唔啱或者格式唔啱，成個拒絕；入面每個名都只當文字處理。\n\n每個整合亦可以匯出同匯入自己嘅設定。登入資料預設唔放，個過濾器\n刻意多疑：唔肯定就當係登入資料。要放嘅話，要過兩條鑰匙加一個夠\n強嘅密碼，檔案一定用項目現有嘅加密元件加密，冇寫新嘅密碼學。\n匯入只啱返佢寫明嗰個整合同版本，會先逐項列出改動嘅名稱，過咗\n兩條鑰匙先套用，之前嘅設定會留低畀你還原；整合載入唔到嘅話會\n自己還原。永遠唔會新增項目。\n\n文件照直講：鎖住嘅檔案，密碼喺嗰一次呼叫會經已登入嘅連線傳送；\n唔會儲存、唔會寫入記錄、唔會傳返出嚟。\n\n檢查：前端型別得返兩個已知錯誤；前端測試 9689 個通過，三個已知\n失敗；登入資料過濾器 35 個個案全過。伺服器嘅 websocket 測試冇行到\n（今日冇容器引擎），亦未喺瀏覽器睇過。"
+   "sha": "ed3a4156",
+   "date": "2026-11-30T20:59:13-05:00",
+   "title": "Add the on/off switch to automation rows on phones",
+   "body": "On narrow screens the State column became plain \"Disabled\" text, so\nturning an automation on or off meant opening the row menu. Phone rows\nnow carry the same switch as the wide table, beside the row menu, with\nan accessible name and disabled while the automation is unavailable.\n\n手機睇自動化，開關一早變咗一行「已停用」字，想開想熄要撳入選單，\n行多兩步。而家手機每行都有返個開關，就喺選單隔籬，一撳就搞掂；\n自動化唔可用嗰陣個開關會灰咗，唔會亂撳。"
   },
   {
-   "sha": "901ed4ab",
-   "date": "2026-11-19T19:40:03-05:00",
-   "title": "Checking for updates no longer installs the Supervisor [skip ci]",
-   "body": "Reported by the owner: with automatic updates switched off, pressing\n\"Check for updates\" installed an update anyway. The Supervisor has a\nself-update setting of its own, on by default, that fires after every\nrefresh of the version list, at its own start, on its daily reload and\nwhen the channel changes. The switches on the Updates page never\ntouched it, so \"off\" was more of a suggestion.\n\nNow there is one installer per part. The Supervisor's own setting\ndefaults to off, and Core turns it off on existing installs at every\nrefresh; if that cannot be confirmed, the check skips asking the\nSupervisor to reload, so looking cannot install. The Supervisor is\ninstalled only by a press of Update, or by the owner's own switch\ninside its window with its waiting days and backup choice. The page\nshows a warning with \"Turn off now\" if the Supervisor still reports\nits own setting as on.\n\nSide effects, on purpose: Supervisor plugins no longer update on a\nschedule; they update as part of an install someone started, and the\nrepair of a missing plugin at start is unchanged. Restoring a backup\nfrom a newer Supervisor now asks for the Supervisor to be updated\nfirst instead of doing it silently.\n\nCore and operating system paths were audited and found gated by their\nswitches; a test now proves a check installs nothing with the switches\noff. Checks: frontend types at the two known errors; frontend tests\n9665 passed with the three known failures. The Python tests were NOT\nrun (no container engine today), and nothing was seen in a browser.\n\n檢查更新唔再會順手裝埋 Supervisor。\n\n擁有人報告：自動更新熄咗，撳「檢查更新」竟然照裝。原來 Supervisor\n自己有個自我更新設定，預設係開，每次重新整理版本清單、自己啟動、\n每日重新載入、轉頻道之後都會發動。更新頁嗰啲開關從來冇掂過佢，\n所以「熄咗」只係一個建議。\n\n而家每個部分只有一個安裝途徑。Supervisor 自己個設定預設關閉，\n舊有安裝會由 Core 每次重新整理嗰陣熄咗佢；如果確認唔到，檢查就\n唔會叫 Supervisor 重新載入，所以睇一睇唔會變成裝。Supervisor\n只會喺有人撳「更新」，或者擁有人自己開咗開關、喺指定時段、過咗\n等候日數同備份選擇之後先會裝。如果 Supervisor 仲話自己個設定係\n開，頁面會出警告同「即刻閂咗佢」。\n\n刻意嘅副作用：Supervisor 插件唔再定時自己更新，而係跟住有人發起\n嘅安裝一齊更新；啟動時修復唔見咗嘅插件就照舊。還原由較新\nSupervisor 做嘅備份，而家會叫你先更新 Supervisor，唔再靜靜雞自己做。\n\nCore 同作業系統嘅途徑都查過，確認受各自開關管住；新測試證明開關\n熄咗嗰陣檢查唔會裝任何嘢。檢查：前端型別得返兩個已知錯誤；前端\n測試 9665 個通過，三個已知失敗。Python 測試冇行到（今日冇容器\n引擎），亦未喺瀏覽器睇過。"
+   "sha": "e1dfe5c8",
+   "date": "2026-11-30T20:57:00-05:00",
+   "title": "Add a visual editor for the tabbed dashboard card",
+   "body": "The community tabbed card ships no visual editor, so every edit meant\nhand-written YAML. The card editor now offers a built-in visual editor\nfor custom:tabbed-card: add, pick, move, copy, cut and delete tab cards\nwith the full nested card editor, set each tab's label and icon, and\nchoose which tab shows first. Unknown keys on the card and its tabs are\nkept as they were.\n\n分頁卡以前一個圖形編輯器都冇，改少少都要手打 YAML，好似返咗石器時代。\n而家卡片編輯器自帶分頁卡編輯器：加卡、揀卡、搬位、複製、剪、刪，\n每個分頁嘅名同圖示都可以改，仲揀到邊個分頁行先。唔識嘅設定原封不動，\n一粒字都唔郁。"
   },
   {
-   "sha": "4ea84e6d",
-   "date": "2026-11-19T19:23:39-05:00",
-   "title": "Design board: export and import for integrations [skip ci]",
-   "body": "A board drawn before any code. The Integrations page gets a packing\nlist: export what is installed and what kinds of entity each one\nmakes, and import such a list to see what is missing and set it up one\nat a time. The list carries no sign-in, no setting and no state, and\nimporting installs nothing by itself.\n\nEach integration can also pack its own settings. Sign-ins stay out of\nthe suitcase unless the owner asks, and then the suitcase is always\nlocked with the owner's password behind the two keys. An import shows\nevery change by name first, applies only after the two keys and the\nslider, and keeps the earlier settings so Undo works.\n\n設計板：整合嘅匯出同匯入，未寫程式先畫板。整合頁多咗一張執行李\n清單：匯出裝咗啲乜、每個整合會整出邊類實體；匯入呢張清單就睇到\n爭咗邊啲，再逐個設定。清單入面冇登入資料、冇設定、冇狀態，匯入\n本身唔會自己裝任何嘢。\n\n每個整合亦可以將自己嘅設定執入喼。登入資料預設唔放入去，除非\n擁有人要求；要放嘅話，個喼一定用擁有人嘅密碼鎖住，仲要過兩條\n鑰匙。匯入會先逐項列出改動嘅名稱，過咗兩條鑰匙同滑桿先至套用，\n之前嘅設定會留低，方便還原。"
+   "sha": "93c90922",
+   "date": "2026-11-30T03:57:00-05:00",
+   "title": "Record the verified build 576 release [skip ci]",
+   "body": "Release v2026.11.3.576 is a normal release targeting 3920174d1 and carries 29\nassets. Every job of run 576 succeeded, the stable feed offers Core\n2026.11.3.576 and Supervisor 2026.11.1.576, and the container image pulls\nanonymously. Nothing has been run on a device.\n\n記低驗證咗嘅 build 576：正常 release、29 個附件、feed 已經指去新版本、\n鏡像匿名可拉。未喺裝置上面行過。"
   },
   {
-   "sha": "8ca81a02",
-   "date": "2026-11-19T17:56:16-05:00",
-   "title": "Repair the faults found in the build 528 check [skip ci]",
-   "body": "Bringing a pointer backup back failed in the check with \"this disk did\nnot accept the copy\" and left no trace in the log. The cause is not\nproven, so both suspects were removed: the copy is now written beside\nits final place and renamed there, instead of travelling between\nfolders; a file briefly held by another program is waited out; and\nevery failure is logged with its step and reason, never a password or\nkey. The reasons are finer and each says what to do next.\n\nThe Saving space page now listens: it shows a working card while a\npass runs, updates when it ends, and \"Save space now\" always finishes\nwith a result line instead of a polite silence. Bring back shows\nprogress from the first click.\n\nSmaller things: the two language tests pass again (two blocks were\nmissing from the Cantonese list, and three strings used plural rules\nthat file must not use); \"What's new\" stays inside the Core row; the\ngoing-back panel stops claiming the backup took 0:00 and leaves the\nduration out when it is not known; the history line names the backup's\ntime and keeps it after a reload; the delete proof switch has a name\nand a 48 px target.\n\nChecks: frontend types at the two known errors; frontend tests 9663\npassed, the three known failures remain and one timeout under load\npasses alone. The Python tests (13 new, 27 existing) were NOT run: the\ncontainer engine was not answering. Nothing has been seen in a browser.\n\n修好第 528 版檢查搵到嘅毛病。\n\n將指標備份攞返嚟嗰陣，檢查入面即刻失敗，話「呢個磁碟唔接受個副本」，\n記錄入面乜都冇。原因未證實，所以兩個疑犯一齊處理：副本而家直接寫喺\n目的地隔籬再改名，唔再喺資料夾之間搬嚟搬去；檔案畀其他程式暫時揸住\n嗰陣會等一等；每次失敗都會連步驟同原因寫入記錄，但永遠唔寫密碼或者\n鑰匙。原因分得更細，每個都講明下一步可以做乜。\n\n「慳空間」頁而家識得聽：有工作進行緊會出一張進度卡，完咗會自己更新；\n「即刻慳空間」每次都會以一行結果收尾，唔再禮貌地沉默。攞返備份由\n第一下撳掣開始就有進度。\n\n細嘢：兩個語言測試過返（廣東話清單漏咗兩個區塊，另外三句用咗嗰個\n檔案唔可以用嘅複數規則）；「有咩新嘢」留返喺 Core 嗰行入面；返轉頭\n面板唔再話備份用咗 0:00，唔知就乾脆唔寫；歷史嗰行會寫備份時間，\n重新載入之後都仲喺度；防刪除開關有名兼有 48 像素嘅撳位。\n\n檢查：前端型別得返兩個已知錯誤；前端測試 9663 個通過，三個已知失敗\n仍然喺度，另一個高負載下逾時、單獨行就過。Python 測試（13 個新、\n27 個舊）冇行到：容器引擎當時冇回應。未喺瀏覽器睇過。"
+   "sha": "7e67e8c0",
+   "date": "2026-11-30T00:16:45-05:00",
+   "title": "Record the refreshed issue sweep and release run 576 [skip ci]",
+   "body": "The issue sweep branch now sits on main at 442a7cf47, and release run 576\n(tag v2026.11.3.576) is the first build of the moved tree. Both records say\nplainly that the sweep is still unfinished and the release is not verified.\n\n記低更新咗嘅 issue sweep 同 release run 576。分支而家喺 442a7cf47，release\nrun 576 係搬遷後嘅第一個 build；兩份記錄都寫明 sweep 未完成、release 未驗證。"
   },
   {
-   "sha": "0146ab3f",
-   "date": "2026-11-19T17:17:56-05:00",
-   "title": "Move to upstream core 2026.11.2 and frontend 20261028.6 [skip ci]",
-   "body": "The vendored sources catch up with upstream: core 2026.11.1 to\n2026.11.2, frontend 20261028.5 to 20261028.6, and the landing page and\nversion files to the head of their default branches. Supervisor and\nthe operating system were already at the newest stable release, so\nthey stayed on the sofa.\n\nEach move applied the upstream difference with a three-way merge, so\nthis project's own changes stay in place. Four frontend files needed\na hand merge, because upstream swapped the per-group action slots in\ngrouped tables for a render function (a Safari scroll fix) in exactly\nthe places this project had redecorated. One duplicate import that the\nmerge produced was removed. UPSTREAM.md, versions.json and\ndocs/material-changes.md record the move.\n\nUpstream highlights: a security bump for the FTP library, an empty\nconfig schema that no longer logs configuration values, MQTT reload\nand unsubscribe fixes, diagnostics that redact secrets in two\nintegrations, and grouped tables that no longer stutter in Safari.\n\nChecks: frontend types at the two known errors; frontend tests 9656\npassed, with the three known failures plus one timeout under load that\npasses alone and two language-mode failures that were already present\nbefore this change. Core tests were NOT run: the container engine on\nthe build machine was not answering. Nothing has been seen in a\nbrowser. The next build will be tagged 2026.11.2.<build>.\n\n追上上游：core 由 2026.11.1 去 2026.11.2，frontend 由 20261028.5 去\n20261028.6，登陸頁同版本檔案去到預設分支最新。Supervisor 同作業系統\n本身已經係最新穩定版，所以佢哋繼續坐喺梳化度。\n\n每一步都係用三方合併套用上游嘅差異，呢個項目自己嘅改動全部留低。\n前端有四個檔案要人手合併，因為上游將分組表格嘅分組動作由插槽改成\n渲染函數（修 Safari 捲動），啱啱好撞正呢個項目裝修過嘅位置。合併\n整出嚟嘅一行重複 import 已經刪走。UPSTREAM.md、versions.json 同\ndocs/material-changes.md 有記低今次搬遷。\n\n上游重點：FTP 程式庫嘅安全更新、空白設定綱要唔再將設定值寫入記錄、\nMQTT 重新載入同取消訂閱嘅修正、兩個整合嘅診斷資料會遮住秘密、\n分組表格喺 Safari 唔再窒下窒下。\n\n檢查：前端型別得返兩個已知錯誤；前端測試 9656 個通過，三個已知失敗，\n另加一個喺高負載下逾時（單獨行就過）同兩個語言模式失敗（今次改動\n之前已經有）。Core 測試冇行到：建置機部容器引擎當時冇回應。未喺\n瀏覽器睇過。下一版嘅標籤會係 2026.11.2.<build>。"
+   "sha": "3920174d",
+   "date": "2026-11-30T00:14:58-05:00",
+   "title": "Move to upstream core 2026.11.3, frontend 20261028.8 and supervisor 2026.11.1",
+   "body": ""
   },
   {
-   "sha": "29c228dd",
-   "date": "2026-11-19T13:47:41-05:00",
-   "title": "Backup pointers to save disk space; seven faults from the 527 check [skip ci]",
-   "body": "Pointers: once a backup is in the container registry and has been read\nback in full with its size and checksum matching, the copy on the disk\ncan become a small pointer: the luggage tag stays, the suitcase goes\nto storage. Off by default. The newest backup stays whole unless told\notherwise. Any doubt (no answer, timed out, parts tampered, copy\ndiffers) keeps the whole copy and records why. A pointer holds no key.\nA daily check notices a missing registry copy and stops offering that\nbackup; it does not fetch the parts, so a damaged part is only found\nwhen bringing the backup back. A delete proof backup keeps its mark,\nand the backup made before going back stays whole until that has\nfinished.\n\nFaults repaired: every network step of the registry setup now ends\nwithin 30 seconds with a plain reason instead of spinning for minutes;\nthe recording page says \"set up, record a camera first\" instead of\n\"not set up\"; built-in additions can carry their own icon, and the\nregistry place gets a plain box with a lock rather than anyone's logo;\nthe first backup wizard lists its locations; the media player's slider\nfits a phone; \"What's new\" wraps inside its row; the Entities title\nfollows the language mode. The going-back card can mark its backup\ndelete proof in one tap.\n\nTests: 27 new pointer tests; registry and backup suites 867 passed\nwith one unrelated environment failure; registry flow 208 passed;\nfrontend types at the two known errors. Nothing here has been seen in\na browser, and no real registry was used.\n\n備份指標慳磁碟空間；527 檢查搵到嘅七個毛病。\n\n指標：備份入咗容器登記處，而且成份讀返出嚟、大細同核對碼都啱之後，\n磁碟上面嗰份可以變成一個細指標：行李牌留低，個喼送去倉。預設關閉。\n最新嗰個備份會成個留低，除非另有指示。只要有任何疑問（冇回應、\n逾時、部分被改、副本唔同），成份都會留低兼記低原因。指標入面冇\n鑰匙。每日檢查會發現登記處嗰份唔見咗，之後唔再提供嗰個備份；但\n唔會下載各部分，所以某部分壞咗要到攞返嗰陣先知。防刪除備份會保留\n標記，返轉頭之前做嘅備份喺成件事完成之前會成個留低。\n\n修好嘅毛病：登記處設定每一個網絡步驟而家三十秒內一定完，講明原因，\n唔再轉幾分鐘；錄影頁會講「已設定，先錄一個鏡頭」，唔再講「未設定」；\n內置新增嘅整合可以帶自己嘅圖示，登記處存放位用一個有鎖嘅普通箱，\n唔用任何人嘅商標；第一次備份精靈會列出存放位；媒體播放器條滑桿\n喺手機度放得落；「有咩新嘢」會喺自己嗰行入面換行；實體頁標題跟\n語言模式。返轉頭嗰張卡可以一撳就將個備份標記做防刪除。\n\n測試：指標新測試 27 個；登記處同備份 867 個通過，一個無關嘅環境\n失敗；登記處流程 208 個通過；前端型別得返兩個已知錯誤。呢度所有嘢\n都未喺瀏覽器睇過，亦冇用過真登記處。"
+   "sha": "a73ba86c",
+   "date": "2026-11-29T00:31:44-05:00",
+   "title": "Record the paused issue sweep and the build 574 release [skip ci]",
+   "body": "The sweep stopped before any code change at the weekly usage limit threshold.\nBuild 574 from ca155c427 is published; its contents are not yet checked.\n\n油缸見底，開工前先泊低寫張字條；574 出咗街，不過未試食。"
   },
   {
-   "sha": "1e61499d",
-   "date": "2026-11-19T13:01:20-05:00",
-   "title": "Going back always backs up first; delete proof backups [skip ci]",
-   "body": "Two rules, both held by the system and not merely by a polite page.\n\nGoing back to an earlier build: the Supervisor now makes and checks a\nbackup before installing an older Core, whoever asks and however they\nask. A backup that failed, timed out, was stopped or did not pass its\ncheck means nothing is installed. The one way past it is a single-use\npass the Supervisor issues for one version, one person and five\nminutes, and the page only asks for it after the two keys and four\ngames: whack-a-mole, four in a row, a coin until heads and a cookie to\n100. The games are a speed bump for a person, not a lock; the\ndocumentation says so. They are drawn by the page, work by keyboard,\nand have a form without movement.\n\nDelete proof: a backup can be marked so that nothing this system does\ncan delete it: the button, deleting several, tidy-up by count or age,\nthe Supervisor's own clean-ups. Marked backups are kept besides the\nnewest N. If the list of marks cannot be read, every delete is\nrefused, which is the right direction for a safe to fail in. Turning\nthe mark off needs the two keys and the slider.\n\nTests: Supervisor 501 passed for going back and 137 for the backup\nsuites; Core backup 632 passed with one unrelated environment failure;\nfrontend types at the two known errors. Nothing has been seen in a\nbrowser, and no real going back has been run.\n\n返轉頭一定先備份；防刪除備份。兩條規矩，都係由系統守住，唔係淨係靠\n個頁面有禮貌。\n\n返去舊版：而家無論邊個、用咩方法叫，Supervisor 都會先做備份兼核對，\n先至裝舊版 Core。備份失敗、逾時、被停、或者核對唔過，就乜都唔裝。\n唯一嘅例外係 Supervisor 發嘅一次性通行證，只限一個版本、一個人、\n五分鐘；頁面要過咗兩條鑰匙同四個遊戲先會去攞：打地鼠、四子棋、\n擲銀仔擲到公、撳曲奇撳到 100。遊戲係畀人諗清楚嘅減速壆，唔係鎖；\n文件有照直講。遊戲由頁面自己畫，用鍵盤玩得，亦有冇動態嘅版本。\n\n防刪除：備份可以加標記，之後呢部系統做嘅任何嘢都刪唔到佢：刪除掣、\n一次過刪幾個、按數量或者日子清理、Supervisor 自己嘅清理都唔得。\n有標記嘅備份係喺最新 N 個之外另外留。如果標記清單讀唔到，所有刪除\n一律拒絕；夾萬壞都應該係壞喺鎖住嗰邊。熄標記要兩條鑰匙加滑桿。\n\n測試：Supervisor 返轉頭 501 個通過，備份相關 137 個通過；Core 備份\n632 個通過，一個無關嘅環境失敗；前端型別得返兩個已知錯誤。未喺\n瀏覽器睇過，亦未真正返轉頭行過。"
+   "sha": "ca155c42",
+   "date": "2026-11-28T01:16:18-05:00",
+   "title": "Record the late merge and cleanup pass in the handoff [skip ci]",
+   "body": "Lists what reached main, which checks ran and which did not, where the\nunfinished issue sweep is saved, what was removed and what was kept, and two\nlayout defects seen in captures.\n\n寫低收咗乜、留低乜、邊啲未驗，下一手唔使靠估，亦唔使通靈。"
   },
   {
-   "sha": "a60194fc",
-   "date": "2026-11-19T12:08:53-05:00",
-   "title": "Design board: a pointer on the disk instead of the whole backup [skip ci]",
-   "body": "A board only. Once a backup is in the container registry and every\npart has been read back and checked, the copy on the disk can be\nreplaced by a small pointer: a luggage tag instead of the suitcase.\nThe swap happens only after a passed check; failed, unknown or \"did\nnot answer\" keeps the whole copy where it is.\n\nThe newest backup stays whole by default so one restore still works\nwith the network unplugged. A pointer holds no key. Pointers are\nchecked each day, and one whose registry copy has gone missing turns\nred and is never offered as something to restore. Whole copies and\npointers are counted apart, and the page says plainly that with only\npointers, losing the account or the password means losing those\nbackups.\n\n設計板：磁碟上面淨係留個指標，唔留成個備份。淨係設計板。備份入咗\n容器登記處，而且每一部分都讀返出嚟核對過之後，磁碟上面嗰份可以換成\n一個細細嘅指標：留行李牌，唔留成個喼。要核對通過先會換；失敗、唔知\n結果、或者「冇回應」，成份備份都會原地留低。\n\n最新嗰個備份預設會成個留低，所以拔咗網線都仲還原到一次。指標入面\n冇鑰匙。指標每日會核對一次，登記處嗰份唔見咗嘅話，嗰行會變紅，\n永遠唔會當成可以還原嘅嘢。完整副本同指標分開計數，頁面亦會照直講：\n得返指標嘅話，冇咗個帳戶或者密碼，即係冇咗嗰啲備份。"
+   "sha": "de762baa",
+   "date": "2026-11-27T22:40:47-05:00",
+   "title": "Merge the household experience work (#15) [skip ci]",
+   "body": "Briefings report unavailable sources, printer setup can search the local\nnetwork and test a connection first, and Home lists recent household changes.\nThe one conflict, in ROADMAP.md, keeps both sections. 56 briefing and printer\ntests, 85 dashboard tests and the frontend type check pass. Physical printer,\nmobile delivery and live dashboard checks remain open.\n\n屋企嗰堆功能入屋喇：邊個 sensor 失蹤會照直講。真機未試，唔好當試咗。"
   },
   {
-   "sha": "872e15cd",
-   "date": "2026-11-19T11:59:49-05:00",
-   "title": "Design board: delete proof backups [skip ci]",
-   "body": "A board only. A backup can be marked delete proof, and while the mark\nis on nothing this system does can delete it: not the Delete button,\nnot deleting several at once, not the automatic tidy-up by count or\nage, not an automation. The rule lives in the system, not in a button\nthat has merely been asked to look disabled.\n\nMarked backups are kept besides the newest N rather than counted among\nthem. Turning the mark on needs nothing; turning it off needs the two\nkeys and the slider, because that is the step that makes deleting\npossible again. When space runs low the page says how much the marked\nbackups use and never clears one to make room. A file removed in a\ncloud drive's own app is outside this system, and the page then says\nthe copy is missing instead of pretending.\n\n設計板：防刪除備份。淨係設計板。備份可以標記做防刪除，標記開住嗰陣，\n呢部系統做嘅任何嘢都刪唔到佢：刪除掣唔得，一次過刪幾個唔得，按數量\n或者日子自動清理唔得，自動化都唔得。條規矩住喺系統入面，唔係淨係\n叫個掣扮無效。\n\n有標記嘅備份係喺「保留最新 N 個」之外另外留住，唔會計入去。開標記\n唔使確認；熄標記要兩條鑰匙加滑桿，因為呢一步先會令刪除變返可能。\n空間唔夠嗰陣，頁面會講明有標記嘅備份用咗幾多，永遠唔會清走一個嚟\n騰位。喺雲端硬碟自己個程式度刪走嘅檔案唔關呢部系統事，頁面會照直講\n嗰份副本唔見咗，唔會扮冇事。"
+   "sha": "3b92283b",
+   "date": "2026-11-27T22:37:09-05:00",
+   "title": "Merge the integration documentation atlas links (#14) [skip ci]",
+   "body": "Integration setup, discovery, credentials and Marketplace documentation links\nopen the matching atlas page. The one conflict, a click call in the data entry\nflow test, keeps the typed form. The three focused test files pass: 46 tests.\n\n啲說明書連結今次識認路，唔使客人自己亂搵；撞車嗰行測試揀咗有型別嗰個版本。"
   },
   {
-   "sha": "2b171bef",
-   "date": "2026-11-19T11:58:12-05:00",
-   "title": "Design board: the four games, drawn like real things [skip ci]",
-   "body": "A board only. The games of the super confirmation now look like\nobjects you could pick up: moles rising out of dirt holes in a grass\nfield, a moulded blue rack with shaded discs, a struck metal coin on a\nfelt table, and a baked cookie on a steel tray. All drawn by the page\nwith gradients and shadows, so nothing is downloaded and it works with\nthe network unplugged. If one must earn the right to skip a backup, the\ncookie may as well look worth clicking.\n\nScore, turn, result and time stay as text, movement has a\nreduced-motion form, and every target is a real button.\n\n設計板：四個遊戲，畫到似真嘢。淨係設計板。超級確認嗰幾個遊戲而家\n睇落似攞得上手嘅實物：草地泥窿度鑽出嚟嘅地鼠、藍色膠架配有光暗嘅\n棋子、絨枱面上面一個鑄出嚟嘅金屬銀仔，同埋鋼盤上面一塊焗好嘅曲奇。\n全部由頁面用漸變同陰影畫出嚟，唔使下載任何嘢，拔咗網線都用得。\n既然要搏命先可以唔做備份，塊曲奇起碼要靚到值得撳。\n\n分數、輪到邊個、結果同時間照舊用文字，動作有減少動態嘅版本，每個\n目標都係真按鈕。"
+   "sha": "11b5da68",
+   "date": "2026-11-27T21:08:27-05:00",
+   "title": "Correct the follow-up branch names in the handoff [skip ci]",
+   "body": "Two follow-up branch names were missing the 3 in 8d3. This corrects them in the\ncontinuation handoff. No other change.\n\n兩個 follow-up branch 名漏咗個 3，串咗做 8d 而唔係 8d3。今次改返啱，其他嘢冇郁。"
   },
   {
-   "sha": "1d156ad4",
-   "date": "2026-11-19T11:52:51-05:00",
-   "title": "Design board: a backup before going back to an earlier build [skip ci]",
-   "body": "A board only, no code yet. Going back to an earlier build makes a\nbackup first, and the older build is installed only after that backup\nhas finished and passed its check. Failed, stopped, timed out or\nunknown all mean the same thing: nothing is changed. The rule is held\nby the system, not just by a polite page.\n\nThe one way past it is a super confirmation, good for that single\ngoing back: the two keys and the slider, then win at whack-a-mole, win\nfour in a row, spin a coin until it lands heads, and click a cookie to\n100. Anyone still determined after all that has at least had time to\nreconsider. Every game works with a keyboard and a screen reader and\nhas a mode with no time limit: hard on purpose, never impossible.\n\n設計板：返去舊版之前先備份。淨係設計板，未有程式碼。返去舊版之前\n會先做備份，要備份完成兼通過檢查，先會裝返舊版。失敗、停咗、逾時、\n或者唔知結果，全部都係同一個意思：乜都唔改。呢條規矩由系統守住，\n唔係淨係靠個頁面有禮貌。\n\n唯一嘅例外係超級確認，只限嗰一次返轉頭：兩條鑰匙加滑桿，之後要\n打地鼠贏、四子棋贏、擲銀仔擲到公為止、再撳曲奇撳到 100。做完呢堆\n仲係咁堅持嘅人，起碼有時間諗清楚。每個遊戲都用得鍵盤同螢幕閱讀器，\n亦有冇時限嘅模式：係特登難，但唔會冇可能。"
+   "sha": "c496a901",
+   "date": "2026-11-27T21:07:19-05:00",
+   "title": "Close out merged branches and refresh the handoff [skip ci]",
+   "body": "Seven branches had already handed all their work to main and were still loitering on the\nremote like guests who will not take the hint. This removes them and refreshes the\ncontinuation handoff. Every unmerged branch stays: the two open pull requests still conflict,\nthe card editor candidate is still unverified, the acceptance lanes are pinned to build 572,\nand channel is the update feed. No source changed beyond the two handoff files.\n\n七條 branch 早就將啲嘢交晒俾 main，仲賴死喺 remote 唔肯走，好似食完飯仲霸住張枱嘅客人。\n今次請佢哋離開，順手更新交接文件。未 merge 嘅一律留低：兩個 PR 仲有衝突，card editor 未驗，\nacceptance lane 綁死喺 build 572，channel 就係更新頻道。除咗兩份交接文件，冇改過任何原始碼。"
   },
   {
-   "sha": "8b031b93",
-   "date": "2026-11-18T21:46:47-05:00",
-   "title": "Registry place: the page speaks the server's commands, stricter password check [skip ci]",
-   "body": "Two faults found by the workers' own reports, repaired.\n\nThe settings page called seven commands that did not exist; it had\nbeen ordering from a menu the kitchen never printed. It now uses the\nten commands the server really offers, and both sides hold the same\nhand-written list with a test that fails if either drifts. No command\ncarries a password: changing it opens the integration's own flow.\n\nThe password check was length times alphabet with a short blacklist,\nso \"Capitalword2024word\" passed. It now prices dictionary words,\nyears and dates, keyboard runs, sequences, repeats and leetspeak, and\ntakes the cheapest way to guess. That example scores 33 bits and is\nrefused; the bar is 60. Five uncommon words still pass. Known limit:\ntwo unlisted words joined together can still pass.\n\n243 Core tests passed and 15 frontend tests passed. Not seen in a\nbrowser. Two packaging check findings remain (manifest categories and\nthe quality scale level).\n\n登記處存放位：頁面講返伺服器嘅指令，密碼檢查嚴啲。工人自己報告\n搵到嘅兩個毛病，修好。\n\n設定頁之前叫緊七個唔存在嘅指令，等於照住廚房冇印過嘅餐牌落單。\n而家用返伺服器真係有嘅十個指令，兩邊各自有同一份人手寫嘅清單，\n有測試守住，任何一邊走樣都會失敗。冇任何指令會帶住密碼：改密碼\n會開整合自己嘅流程。\n\n密碼檢查之前只係長度乘字符種類，加一張好短嘅黑名單，所以\n「Capitalword2024word」過到關。而家會計字典字、年份同日期、鍵盤\n連打、順序、重複同火星文，再揀最平嘅估法。嗰個例子得 33 位元，\n會被拒絕；門檻係 60。五個冷門字仍然過到。已知限制：兩個唔喺清單\n嘅字連埋一齊仍然可能過到。\n\nCore 測試 243 個通過，前端測試 15 個通過。未喺瀏覽器睇過。仲有\n兩個封裝檢查發現未處理（清單類別同品質等級）。"
+   "sha": "ddc8aea3",
+   "date": "2026-11-26T21:36:21-05:00",
+   "title": "Preserve modified files before reinstall",
+   "body": ""
   },
   {
-   "sha": "38895562",
-   "date": "2026-11-18T21:44:47-05:00",
-   "title": "Docs: record build 526, what was seen and what was not [skip ci]",
-   "body": "Handoff, roadmap, feature status and the feature pages now describe\nthe tree as it shipped in build 526: what was proven in a browser,\nwhat was proven only against pretend hosts, and what nobody has looked\nat yet. An honest \"not seen\" ages better than an optimistic tick.\n\n文件：記錄第 526 版，睇過咩同未睇過咩。交接、路線圖、功能狀態同\n功能頁而家照第 526 版出貨嘅樣寫：邊啲喺瀏覽器證實過，邊啲只對住\n假主機證實過，邊啲仲未有人睇過。老實寫「未睇過」，放耐咗都好過\n樂觀剔個剔。"
+   "sha": "30b46fad",
+   "date": "2026-11-27T01:43:08Z",
+   "title": "Ship the licensed first-start page typeface [skip ci]",
+   "body": ""
   },
   {
-   "sha": "a3cb56d3",
-   "date": "2026-11-18T20:40:00-05:00",
-   "title": "Integration pass: connect today's new work, both-language tabs, registry place [skip ci]",
-   "body": "Everything that was waiting in shared files, committed together\nbecause the pieces only stand up when they lean on each other.\n\nConnected: the transit integration's cards, page and dashboard entry;\nlinked media in the media browser and its two action editors; keeping\nlive views and snapshots; sending recordings to a cloud drive; sending\nthe problem log to a private repository; and a container registry as\nan encrypted place for recordings and backups. The registry place is\nincluded while its security review is still running: it is off until\nset up, and should stay that way until that review reports.\n\nFixed by the integration look: tab labels, page titles and the\nbreadcrumb on tabbed settings pages now follow the language mode (they\nhad been speaking English at a Cantonese dinner); ten page captions\ngained Cantonese; sliders on the camera recording page no longer sit\non their own labels; a failed test clip no longer says its reason\ntwice per language. The defenders, the Cantonese settings pages and\nthe documentation lanes are included.\n\nChecks on this tree: types at the two known errors; 9,588 frontend\ntests pass with the three known build-script failures; camera and\nregistry Core tests 187 passed on a writable copy. Seen in a browser\nat phone width in three modes: dashboard, lists, sheets, updates,\ndefenders and the recording check. Not seen: the transit cards, the\nproblem log page, the registry pages, linked media rows, and much of\nthe small-fix list; no real camera, drive, registry or speaker.\n\n整合：接駁今日嘅新嘢、雙語分頁、登記處存放位。喺共用檔案度等緊嘅\n嘢一次過提交，因為呢啲部件要互相挨住先企得穩。\n\n接駁咗：公共交通整合嘅卡片、頁面同儀表板入口；媒體瀏覽器入面嘅\n連結媒體同佢兩個動作編輯器；留低直播同快照；錄影送去雲端硬碟；\n問題記錄送去私人儲存庫；仲有用容器登記處做加密存放位，放錄影同\n備份。登記處存放位嘅保安審查仲行緊就已經包埋：未設定之前係關閉嘅，\n審查未有結果之前都應該保持咁。\n\n整合睇過之後修正：有分頁嘅設定頁，分頁標籤、頁面標題同路徑而家會\n跟語言模式（之前喺廣東話飯局度講英文）；十個頁面標題加咗廣東話；\n鏡頭錄影頁嘅滑桿唔再壓住自己個標籤；測試片段失敗嗰句唔再每種語言\n講兩次原因。防護器、廣東話設定頁同文件嗰幾條線都包埋。\n\n呢棵樹嘅檢查：型別得返兩個已知錯誤；前端 9,588 個測試通過，三個\n已知嘅建置腳本失敗照舊；鏡頭同登記處嘅 Core 測試喺可寫副本上面\n187 個通過。喺瀏覽器用手機闊度、三種模式睇過：儀表板、清單、\n詳情頁、更新、防護器同錄影檢查。未睇過：公共交通卡片、問題記錄頁、\n登記處頁面、連結媒體嗰幾行，同埋好多小修正；冇真鏡頭、真硬碟、\n真登記處、真喇叭。"
+   "sha": "99830f13",
+   "date": "2026-11-27T01:43:08Z",
+   "title": "Register both printer cards under the dashboard factory tag",
+   "body": ""
   },
   {
-   "sha": "2a6ee4b5",
-   "date": "2026-11-18T20:02:50-05:00",
-   "title": "Problem log to a private repository: the new files [skip ci]",
-   "body": "A checkpoint of the new files only. The problem log can be sent to a\nprivate repository so a helper can read what went wrong without being\nlet into the home. Off by default, administrators only.\n\nPrivate only: visibility and write access are read from the host\nbefore every send, and public, unknown or \"could not check\" all mean\nnothing goes. Redaction is one pure module that hides secrets, sign-in\naddresses, network addresses, host names, coordinates, people and\nplace names, and swaps the names of things for stable labels such as\n\"camera 1\". It fails closed: if hiding stumbles, nothing is sent,\nwhich is the correct way for a curtain to fail. The preview runs the\nsame code as the real send, and a test proves the two are identical.\n\nOne send an hour in total, by hand or hourly, remembered across a\nrestart. Any problem can be held back. It only ever sends: one commit\nof five kinds of file, and the only thing read back is where the\nbranch currently ends.\n\nSign-in with a code is built but waits for the project to have its\nown app identity on the host; nobody else's was borrowed. Until then\nthe page offers a token limited to one repository and says why.\n\n66 new tests against a pretend host only. Never run against the real\nhost, not seen in a browser. The lines that connect these files to the\npage follow with the integration pass.\n\n問題記錄送去私人儲存庫：新檔案。呢個係淨係新檔案嘅存檔點。問題記錄\n可以送去私人儲存庫，等幫手嘅人睇到出咗咩事，又唔使放佢入屋。預設\n關閉，只限管理員。\n\n只限私人：每次送之前都會向主機查可見度同寫入權限，公開、唔知、或者\n「查唔到」，一律唔送。遮蓋係一個獨立純模組，遮住秘密、帶登入嘅網址、\n網絡地址、主機名、座標、人名同地方名，再將啲嘢嘅名換成固定標籤，\n例如「camera 1」。佢係失敗就收手：遮蓋一出事就乜都唔送，窗簾壞都\n應該係壞喺閂埋嗰邊。預覽同真送用同一段程式，有測試證明兩者一模一樣。\n\n每個鐘合共最多送一次，人手或者每小時都計，重啟之後都記得。任何一條\n問題都可以扣起。佢只會送出去：一個提交、五類檔案，讀返嚟嘅只有分支\n而家去到邊。\n\n用短碼登入已經寫好，但要等項目喺主機有自己嘅應用程式身份；冇借用\n其他人嘅。喺嗰之前頁面會提供只限一個儲存庫嘅權杖，兼講明原因。\n\n66 個新測試，只對住假主機。未對真主機行過，未喺瀏覽器睇過。將呢啲\n檔案接駁去頁面嗰幾行，會跟整合嗰轉一齊嚟。"
+   "sha": "4bfd5671",
+   "date": "2026-11-27T01:37:57Z",
+   "title": "Exercise the current flow menu button in the dismissal test [skip ci]",
+   "body": ""
   },
   {
-   "sha": "e33f1d2a",
-   "date": "2026-11-18T19:57:47-05:00",
-   "title": "TTC transit: vehicles near a stop, a line's last day, a dashboard strategy [skip ci]",
-   "body": "A checkpoint of the integration's own files.\n\nVehicles near your stop: positions of the buses and streetcars heading\nfor the chosen stops, asked for only while a card is actually on\nscreen. A test counts the requests: none before anyone looks, two per\npoll while someone does, none after they leave. The feed is not a\ntelevision left on in an empty room.\n\nA line's last 24 hours as one strip, read from the history the system\nalready keeps. A dashboard strategy builds the transit board afresh\neach time it opens, so it follows changes to routes and stops instead\nof remembering last month's.\n\nSaid plainly where the agency offers nothing: subway arrival times\nhave no public feed without a key, so a subway station name is refused\nwith that reason; and the alerts list only the elevators that are out,\nnever a station's total, so \"3 of 4 working\" is not invented. Each\nelevator out does say where it no longer reaches step-free.\n\nDocumentation added under docs/features/transit. 79 tests from saved\nsamples. Nothing built, nothing seen in a browser. The lines in shared\nfiles follow with the integration pass.\n\n多倫多公共交通：車站附近嘅車、一條線過去一日、儀表板策略。呢個係\n整合自己檔案嘅存檔點。\n\n車站附近嘅車：去緊你揀嗰啲站嘅巴士同電車位置，只會喺真係有卡片\n喺畫面上嗰陣先問。測試數住啲請求：冇人睇就零，有人睇每次輪詢兩個，\n人走咗又返零。資料源唔係冇人喺廳都開住嘅電視。\n\n一條線過去 24 小時畫成一條帶，讀系統本身已經留住嘅歷史。儀表板策略\n每次打開都重新砌過個交通板，所以會跟住路線同車站嘅改動，唔會記住\n上個月嗰個。\n\n交通機構冇提供嘅就照直講：地鐵到站時間冇唔使鑰匙嘅公開資料源，所以\n打地鐵站名會被拒絕兼講明原因；通告只列壞咗嘅升降機，從來冇講一個站\n總共有幾多部，所以唔會作「四部有三部正常」。每部壞咗嘅升降機都會講\n邊度去唔到無障礙。\n\n文件加咗喺 docs/features/transit。79 個測試，用存低嘅樣本。未建置，\n未喺瀏覽器睇過。共用檔案嗰幾行會跟整合嗰轉一齊嚟。"
+   "sha": "376efb32",
+   "date": "2026-11-27T01:30:35Z",
+   "title": "Prepare first-start restore UI release [skip ci]",
+   "body": ""
   },
   {
-   "sha": "da4a0abc",
-   "date": "2026-11-18T19:38:27-05:00",
-   "title": "Linked media: radio streams, an allowed folder, action editors [skip ci]",
-   "body": "A checkpoint of the integration's own files.\n\nLive streams such as internet radio are now recognised (audio with no\nlength), always passed straight through and never written to disk. A\nriver cannot be put in a bucket, so \"keep\" and \"fetch\" politely refuse\none, and a player asking to jump to a position is told there is none.\nThe overall time limit on pass-through streams is gone, so a long play\nis no longer cut off mid-song; only 30 s of silence ends it.\n\nFetched files are handed out from a hidden folder inside the media\nfolder, which other integrations are already allowed to read, instead\nof a temp folder they were not. It is wiped at start, unload and stop.\n\nThe two actions get real editors: a picker of the owner's linked files\nby name (never the address) and a seconds slider. Times follow the\n24-hour rule and show seconds.\n\nNot done: a Recordings tab, because nothing serves camera recordings\nas a media source yet. 63 tests with the network unplugged. Not built,\nnot seen in a browser, not played on a real speaker. The lines in\nshared files follow with the integration pass.\n\n連結媒體：電台串流、可以讀嘅資料夾、動作編輯器。呢個係整合自己檔案\n嘅存檔點。\n\n網上電台呢類直播串流而家認得出（冇長度嘅聲音），一律直接傳過去，\n唔會寫落磁碟。條河裝唔落水桶，所以「保留」同「攞取」會有禮貌咁拒絕，\n播放器想跳去某個位置亦會話畀佢知冇位置可言。直通串流嘅總時間上限\n攞走咗，長時間播放唔會再唱到一半被斬；只有靜咗 30 秒先會完。\n\n攞返嚟嘅檔案改由媒體資料夾入面一個隱藏資料夾派出，其他整合本身已經\n讀得到，唔再用佢哋讀唔到嘅暫存資料夾。開機、卸載同停止嗰陣都會清走。\n\n兩個動作有咗真正嘅編輯器：用名揀主人嘅連結檔案（永遠唔顯示網址），\n同埋秒數滑桿。時間跟 24 小時制，連秒都顯示。\n\n未做：錄影分頁，因為暫時未有嘢將鏡頭錄影當媒體來源提供。63 個測試，\n拔咗網線跑。未建置、未喺瀏覽器睇過、未喺真喇叭播過。共用檔案嗰幾行\n會跟整合嗰轉一齊嚟。"
+   "sha": "ad709683",
+   "date": "2026-11-27T01:30:35Z",
+   "title": "Package the matching first-start restore UI in landing images",
+   "body": ""
   },
   {
-   "sha": "71adeccd",
-   "date": "2026-11-18T19:23:58-05:00",
-   "title": "Keep what is watched: the new files [skip ci]",
-   "body": "A checkpoint of the new files only. Every live view and every snapshot\ncan now be kept, so \"I saw it happen\" and \"there is a recording\" stop\nbeing two different things. A camera that streams only through its\nservice is pulled once by the home; watching and keeping share that one\nsession, however many screens show it, and the session closes a short\nwhile after the last viewer leaves. Snapshots are kept at most once per\nrepeat time and only when the picture changed, except when a person or\nan automation asked for one by name: those are always kept. Each row\nsays who asked and, when nothing was kept, why.\n\nThe lines that connect these files to the rest follow with the\nintegration pass. Proven with a pretend camera service on a network\nwith no way out: one offer for two viewers plus the keeper. Not built\ninto the interface bundle, not seen in a browser, not run on a real\ncamera.\n\n睇過嘅都留低：新檔案。呢個係淨係新檔案嘅存檔點。每次睇直播同每張\n快照而家都可以留低，「我親眼見到」同「有錄影」唔再係兩回事。只經\n服務商串流嘅鏡頭，屋企只會拉一次；睇同錄共用同一個連線，幾多個畫面\n睇都係一個，最後一個人走咗之後一陣先收線。快照每個重複時間最多留\n一張，而且要畫面有變先留；不過如果係人或者自動化指明要影嘅，就一定\n留。每一行都講明邊個要嘅，冇留低嘅話亦會講原因。\n\n將呢啲檔案接駁去其他部分嗰幾行，會跟整合嗰轉一齊嚟。用假鏡頭服務\n喺冇出路嘅網絡度驗證過：兩個觀眾加埋錄影只開咗一個連線。未放入介面\n套件，未喺瀏覽器睇過，亦未喺真鏡頭行過。"
+   "sha": "592303d7",
+   "date": "2026-11-27T01:26:14Z",
+   "title": "Integrate verified camera fixes and phone editor checks [skip ci]",
+   "body": ""
   },
   {
-   "sha": "031411f5",
-   "date": "2026-11-18T19:22:49-05:00",
-   "title": "Design board: send the problem log to a private repository [skip ci]",
-   "body": "A board only, no code yet. The problem log can be sent to a repository\nso whoever helps with this home can read what went wrong without being\nhanded the front door key. Sign-in is guided: a short code, one page to\nopen, approve, done (a token is the fallback). Private repositories\nonly, checked before every send; a repository that has gone public gets\nnothing and the page says why. Secrets and private details are hidden\nbefore anything leaves, and a preview shows the exact text first. Any\nproblem can be held back. At most one send an hour, by hand or by\nitself, so a bad evening does not become a hundred commits. It only\never sends: nothing in the repository is read back as an instruction.\n\n設計板：將問題記錄送去私人儲存庫。淨係設計板，未有程式碼。問題記錄\n可以送去一個儲存庫，等幫手嘅人睇到出咗咩事，又唔使將屋企大門鎖匙交\n畀佢。登入有人帶住做：一個短碼，開一頁，批准，搞掂（權杖係後備）。\n只限私人儲存庫，每次送之前都會查；變咗公開就乜都唔送，頁面會講原因。\n秘密同私人資料送出之前會遮住，仲可以預先睇到實際送出嘅文字。任何\n一條問題都可以扣起。每個鐘最多送一次，人手或者自動都係，咁一晚黑仔\n都唔會變成一百個提交。佢只會送出去：儲存庫入面嘅嘢唔會當成指示讀返。"
+   "sha": "875394ca",
+   "date": "2026-11-27T01:26:01Z",
+   "title": "Keep provider exception details out of camera refusal logs",
+   "body": ""
   },
   {
-   "sha": "7828de21",
-   "date": "2026-11-18T19:16:33-05:00",
-   "title": "Linked media and TTC transit: the new files [skip ci]",
-   "body": "A checkpoint of two new integrations' own files.\n\nLinked media: a media file that lives at a web address. It is fetched\nonly when something plays or shows it and thrown away after, like\nborrowing a book from the library and returning it the same day. Only\naddresses the owner added are fetched; loopback and this system's own\naddresses are always refused, home network addresses only when the\nowner says so, every redirect is checked, and an address with a key\nin it is never shown again. 57 tests, with the network unplugged.\n\nTTC transit: route status and delays, next departures, elevators and\nescalators out, a new-alert event, six automation triggers, its own\npage and six dashboard cards. It reads two public feeds that need no\nkey, asks once a minute at most, and marks old figures as old. 74\ntests from saved samples of the real feeds.\n\nThe lines that register the cards, the page routes and the wording\nsit in shared files and follow with the integration pass. Neither\nhas been built or seen in a browser, and nothing was played on a\nreal speaker.\n\n連結媒體同多倫多公共交通：新檔案。兩個新整合自己嘅檔案嘅存檔點。\n\n連結媒體：擺喺網址嘅媒體檔案。有嘢要播或者要顯示先去攞，用完就掉，\n好似去圖書館借書即日還咁。只會攞主人加嘅網址；本機同呢部系統自己\n嘅地址一律拒絕，屋企網絡嘅地址要主人講明先得，每次轉址都會查，\n網址入面有鑰匙嘅話之後唔會再顯示。57 個測試，拔咗網線先跑。\n\n多倫多公共交通：路線狀態同延誤、下一班車、壞咗嘅升降機同扶手電梯、\n新通告事件、六個自動化觸發、自己一頁同六張儀表板卡。讀兩個唔使\n鑰匙嘅公開資料源，最多每分鐘問一次，舊數字會講明係舊。74 個測試，\n用真資料源存低嘅樣本。\n\n登記卡片、頁面路徑同字句嗰幾行喺共用檔案度，會跟整合嗰轉一齊嚟。\n兩個都未建置、未喺瀏覽器睇過，亦未喺真喇叭播過。"
+   "sha": "b6b2134a",
+   "date": "2026-11-27T01:25:44Z",
+   "title": "Record camera, printer and phone editor verification",
+   "body": ""
   },
   {
-   "sha": "a7aa50fe",
-   "date": "2026-11-18T18:56:50-05:00",
-   "title": "Camera recordings to OneDrive or Google Drive: the new files [skip ci]",
-   "body": "A checkpoint of the new files only. Recordings can be sent to OneDrive\nor Google Drive through the integrations that already hold the\nsign-in: nothing is signed in again, no token is read or copied, and\nneither drive integration is edited. A queue that survives a restart\nsends one file at a time, never touches the recording at its usual\nplace, and waits politely when the drive says no. Off by default, and\nturning a drive on means saying yes to \"video leaves the home\".\n\nThe lines that connect these files to the rest (setup, the page, the\nwording) follow with the integration pass, so on its own this commit\nis furniture still in its boxes.\n\nTested with pretend drives only. Nothing has been sent to a real\ndrive or seen in a browser.\n\n鏡頭錄影送去 OneDrive 或者 Google Drive：新檔案。呢個係淨係新檔案嘅\n存檔點。錄影可以經本身已經登入咗嘅整合送上 OneDrive 或者 Google\nDrive：唔使再登入，唔會讀或者抄權杖，兩個雲端硬碟整合都冇改過。\n佇列重啟之後仲喺度，一次送一個檔案，唔會掂原位嘅錄影，雲端硬碟話\n唔得就有禮貌咁等。預設關閉，要開就要先同意「影片會離開屋企」。\n\n將呢啲檔案接駁去其他部分（設定、頁面、字句）嗰幾行，會跟整合嗰轉\n一齊嚟，所以單靠呢個提交，仲係未拆箱嘅傢俬。\n\n只用假雲端硬碟測試過。未送過去真硬碟，亦未喺瀏覽器睇過。"
+   "sha": "c5d857fe",
+   "date": "2026-11-27T01:25:44Z",
+   "title": "Keep the camera filter clear when focus returns to the field",
+   "body": ""
   },
   {
-   "sha": "76691f38",
-   "date": "2026-11-18T18:41:06-05:00",
-   "title": "Design: a public container registry as a place, password required [skip ci]",
-   "body": "A board for keeping camera recordings and backups in a free public\ncontainer registry. Free means public, and public means anyone can\ncopy the files, so the board makes the lock the whole point: a\npassword typed twice, long, never stored or sent, and no way to skip\nit. Like leaving your suitcase in a busy station: fine, as long as\nthe padlock is a good one and you remember the code. One repository\nby default, any camera can have its own, a guided sign-in with an\naccess token, and older recordings play straight from the registry.\n\n設計：用公開嘅容器登記庫做存放位置，一定要密碼。呢塊畫板畫咗將鏡頭\n錄影同備份放入免費公開嘅容器登記庫。免費即係公開，公開即係人人都\n抄得走啲檔案，所以成塊畫板嘅重點就係把鎖：密碼要打兩次、要夠長、\n唔會儲低亦唔會送出去，冇得跳過。好似將行李放喺人來人往嘅車站，冇\n問題，只要把鎖夠穩陣，你又記得個密碼。預設一個儲存庫，每部鏡頭可以\n有自己嗰個，有引導式登入用存取權杖，舊錄影可以直接由登記庫播放。"
+   "sha": "cbdb464a",
+   "date": "2026-11-27T01:24:52Z",
+   "title": "Record the verified phone card editor reproduction",
+   "body": ""
   },
   {
-   "sha": "71824ce1",
-   "date": "2026-11-18T18:39:13-05:00",
-   "title": "State words seen in a browser: English untouched, gaps closed [skip ci]",
-   "body": "Looked at for real. In English mode 1,474 texts on the dashboard,\nlists and sheets were compared with the published build and none\nchanged. In Cantonese and both modes the tiles, rows and sheets speak\nproperly, and a tile holds both languages on one line at phone width.\n\nFound and fixed: words an integration supplies itself (a fan mode\nthat says \"Off\") stayed English, so they now borrow the common\nCantonese word when the English is exactly the same; groups,\nschedules, calendars and cameras had no Cantonese states at all; the\nUpdates page had lost its \"What's new\" button entirely, which is the\nopposite of what was asked, and now always shows exactly one; and an\nupload button on the Backups page was 40 px.\n\nStill English: about a hundred attribute names, long dates, and the\nvalues only one integration uses.\n\n真係開瀏覽器睇過。英文模式下，儀表板、清單同面板一共 1,474 段文字對返\n已發佈嘅版本，一個字都冇變。廣東話同雙語模式，磚塊、清單行同面板都\n講得啱，手機闊度一塊磚一行擺得落兩種語言。\n\n搵到又修好嘅：整合自己提供嘅字（例如風扇模式個「Off」）一直係英文，\n而家英文完全一樣嗰陣會借用通用嘅廣東話；群組、時間表、日曆同鏡頭\n本來完全冇廣東話狀態；更新頁個「有乜新嘢」掣成個唔見咗，同要求啱啱\n相反，而家一定有而且只有一個；備份頁有個上載掣得 40 px。\n\n仲係英文：大約一百個屬性名、長日期，同埋得一個整合用嘅數值。"
+   "sha": "1fe47b5d",
+   "date": "2026-11-27T01:19:57Z",
+   "title": "Integrate camera recording, printer cards, SSH access and first-start restore [skip ci]",
+   "body": ""
   },
   {
-   "sha": "91b74c3f",
-   "date": "2026-11-18T18:34:12-05:00",
-   "title": "Design: keep what is watched, and start live video by itself [skip ci]",
-   "body": "A board for two asks that belong together: live video starts by\nitself whenever a camera is on screen, and every live view and every\nsnapshot is kept, whoever or whatever asked for it. The picture says\nwhen it is being kept, one live view from the camera service is\nshared for watching and keeping, and a dashboard that refreshes its\npicture all day is kept once a minute at most, so the disk does not\nfill up with ten thousand photos of an empty porch.\n\n設計：睇到乜就留低乜，直播自己開。一塊畫板講兩樣拍住上嘅要求：鏡頭\n一出現喺畫面，直播就自己開；每次直播、每張快照，唔理係邊個或者乜嘢\n要求，都會留低。畫面會講明留緊，睇同錄共用供應商一條直播，成日自動\n更新畫面嘅儀表板最多每分鐘留一張，唔會將一萬張空門口相塞爆個碟。"
+   "sha": "a5f04a15",
+   "date": "2026-11-27T01:11:53Z",
+   "title": "Merge remote-tracking branch 'origin/main' into ai/finish-20261127",
+   "body": ""
   }
  ],
  "latest": [
   {
-   "sha": "b46466d2",
-   "date": "2026-11-20T13:00:39-05:00",
-   "title": "Repairs from the browser hunt: blank area page, stacked titles, covered buttons"
+   "sha": "466e468f",
+   "date": "2026-12-09T23:24:24-05:00",
+   "title": "Sanitize wording in the public site"
   },
   {
-   "sha": "77a7687e",
-   "date": "2026-11-20T11:42:35-05:00",
-   "title": "Polish pass: scrolling and fit repairs, floating tool pills, more search bars, action moments"
+   "sha": "d6a5994b",
+   "date": "2026-12-07T13:55:17-05:00",
+   "title": "Let people choose how many times a busy update is retried"
   },
   {
-   "sha": "d6523e04",
-   "date": "2026-11-20T10:39:37-05:00",
-   "title": "Updates page fails soft after a restart, Cantonese separators, OS switch off with no OS"
+   "sha": "4c1f4da9",
+   "date": "2026-12-07T12:07:55-05:00",
+   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings"
   },
   {
-   "sha": "37b882b1",
-   "date": "2026-11-20T08:04:33-05:00",
-   "title": "An update run keeps its start time across a restart, empty lists wrap on phones"
+   "sha": "1587f2c4",
+   "date": "2026-12-04T16:11:43-05:00",
+   "title": "Make Pages artifacts unique per workflow attempt"
   }
  ],
  "hero": {},
@@ -1390,9 +1411,19 @@ window.SITE = {
      "Docker on this computer was run end to end in a test on 10 November 2026: two instances side by side, a backup, a restore and a removal; the card writer wrote and read back a test image through the packaged app. Versions 1.1 to 1.3 add the two-pane deploy wizard, extensions, offline project pages, QR scanning, an update self-test, ADHD modes, a narrator, schedule rules, two-key confirmation, logo upload, exports in eleven formats, record history and a live chart; they were checked in the browser demo and in Electron on Linux. Not seen on Windows or macOS hardware, auto-update has not been seen applying a real release, and SSH hosts, VirtualBox, VMware and a real card are not seen working. deploy-assistant/FEATURES.md lists every contract feature, including those not started (virtual disks, game servers, local models, drawing). Open review findings are in HANDOFF.md. Later commits by another lane (not run or seen by this work) add a Convert tab (PDF, images, ZIP, data and text), a Base64 toolkit, a QR maker, a ZIP of every export, a drawing tab, shared School mode with an unlock ladder, Windows Snap layouts and an extension manager."
     ],
     [
+     "Backup archive pointers",
+     "Partly built",
+     "Google Drive, OneDrive and container-registry uploads now use streamed readback and size/SHA-256 checks, and successful uploads schedule the pointer pass. Bring-back validates the downloaded temporary file before placement, refuses to replace an existing local archive, leaves the local path untouched on final mismatch, and preserves the pointer. Incoming local uploads also refuse occupied paths. The source repair is unverified: no tests, build, or live-provider upload/restore check has run. See core/homeassistant/components/backup/pointer.py, core/homeassistant/components/backup/backup.py, core/homeassistant/components/backup/manager.py, core/homeassistant/components/google_drive/backup.py, core/homeassistant/components/onedrive/backup.py and docs/features/backups/pointers.md."
+    ],
+    [
      "Dedicated build application",
      "Not started",
      "Nothing exists in the repository."
+    ],
+    [
+     "Visual web app builder",
+     "Not started",
+     "No builder surface, project exchange, deployment flow, or matching design board exists in the inspected source. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
     ],
     [
      "Project website",
@@ -2220,6 +2251,721 @@ window.SITE = {
      "Frameless desktop title bar",
      "Not applicable",
      "Runs in a browser or companion app"
+    ]
+   ]
+  },
+  {
+   "title": "Universal feature crosswalk, December 2026",
+   "head": [
+    "Required capability",
+    "State",
+    "Evidence or next action"
+   ],
+   "rows": [
+    [
+     "Root build.bat and build-installer.bat",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One fresh Microsoft Windows build-and-run command",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One-command setup with an interactive TUI for every value",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One-click dependency or prerequisite fetcher",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Every application bundles its dependencies and prerequisites",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Genuine Squirrel.Windows installers",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Installing puts the application's command on PATH",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A local build-installer.bat publishes a GitHub release",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required-format self-signing only",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Chrome-style automatic updates",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Original logo and packaged icon",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Universal local file converter",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full local Base64 toolkit",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal quicktype type generator and GUI JSON editor",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full Microsoft Windows virtual disk manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Quick pack on a public GitHub Actions GitHub Actions runner",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal throwaway Windows 11 test virtual machine creator and manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal visual installer builder",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal Docker-hosted web app builder studio",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full Minecraft server creator and manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Minecraft whitelist-player Docker-hosted web app",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Minecraft world generator in every server tab",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal local Ollama suite manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "External editor and VS Code hand-off",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Browser-extension download hand-off surfaces",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Publishing to a forge",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Progress where it started, recovery where it broke",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Drawing and annotation with Drawesome",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Per-surface completeness inventory and parity",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Front-screen version and updated-at provenance",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Real screenshots wherever a surface is described",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "committed screen recording",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Checked-in design-reference parity",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Design surfaces live in the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "layout clipping defect matrix for every built surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public screenshot gallery at usage limit reached",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A Material Design 3 GitHub Pages carrying every feature",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A mobile-friendly GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Verified installer download on Home",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One detailed article per feature on the GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Complete, scripted font vendoring",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A real picture when a link is pasted into Discord",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The GitHub Pages linked from the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "private vocabulary only after authentication",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Private GitHub Pages delivered as a packaged desktop application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "mobile PDF edition of every GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Job Experience Document default product wording",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Language modes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Funny-level sliders and the dialog emoji switch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Local personal-vocabulary JSON upload",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Drop a personal-vocabulary JSON onto the application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal School mode",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Spoken narrator and voice pickers",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Polished action sounds with a Settings switch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Scheduled and external settings sources",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Renaming the application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "ADHD modes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Dim sum surprise",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public dim-sum photo source",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Material Design 3 conformance",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Workflow navigation and window chrome",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Material Design 3 motion with a complete reduced-motion path",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Live charts in the Liveline style",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "\"Did you clean the mess yet?\" every 3 hours",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "\"Update coming soon\" with detailed progress",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Per-element appearance editor",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Infinite colour picker and translator",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "application logo customization",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Overlays and panels",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Collapsible filters and statistics",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Accessibility, sizing, and layout without layout clipping defect",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Functional UI and truthful empty states",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Practical in-app onboarding",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "application extension support",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Browser-style tabbed navigation",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Regex builder on every search surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Ctrl+Shift+F command palette",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A context menu on every element",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Context menus show working shortcuts",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Rich controls wherever a value is shown",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Guided forms",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Per-control info icon buttons",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Settings that explain themselves",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Quick add beside every Settings pointer",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Choose the profile folder and save folder; the profile folder is an repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A drop helper beside every folder and file path box",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Presets for blank-slate editors",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Local version history",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Export everything, in every format",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Bulk actions everywhere",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Changelog viewer",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Offline documentation browser in every application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Provider-authored text is rendered",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Non-blocking notifications and their centre",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Workspaces use dockview",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Every rich text box uses TinyMCE",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A real release on every push",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "End-to-end workflow timing in release notes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Line counts counted by GitHub Actions",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public dim-sum photo references in releases",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Dim sum release code names",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "GitHub Actions dependency or prerequisite bootstrap and safe outputs",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Live GitHub Actions runner selection",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Encrypted public builder for private repositories",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A tabbed README, not a scroll",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "How long a human would have taken",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Sanitized instruction mirror",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Sanitized vocabulary-discipline block in AGENTS.md",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Vocabulary hash lock",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "ROADMAP.md checklist",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One Markdown file per feature",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Postman collections for HTTP APIs",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Wiki and GitHub Pages source kept current",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "HANDOFF.md and the GitHub handoff section",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "pushed CLOSEOUT_PROMPT.md",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Discussions as the running record",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "GitHub Project linked to the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "repository operational skill",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Two-key super confirmation",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Toy locks on every element",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Support Tickets recovery desk",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The unlock ladder",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Built-in authenticator",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "QR pairing for OTP registration",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Free by default, honest when paid, never nagging",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The first account created becomes the owner",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Status Hub registration and status surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Discord status bridge",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Verified panic dispatch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Tidbyt status frames",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
     ]
    ]
   }
@@ -3658,6 +4404,86 @@ window.SITE = {
      "title": "Automations list"
     }
    ]
+  },
+  {
+   "id": "43-grow-light",
+   "title": "Grow light integration",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Grow light card"
+    }
+   ]
+  },
+  {
+   "id": "45-pickers-and-discovery",
+   "title": "Pickers, card editor and 3D printer discovery",
+   "boards": []
+  },
+  {
+   "id": "46-scroll-fixes-and-polish",
+   "title": "Scroll fixes and polish",
+   "boards": []
+  },
+  {
+   "id": "47-scroll-fixes-round-two",
+   "title": "Scroll fixes and polish, round two",
+   "boards": []
+  },
+  {
+   "id": "48-camera-list-and-search",
+   "title": "Camera recording: one folding row per camera, with search",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Camera list, phone"
+    }
+   ]
+  },
+  {
+   "id": "49-3d-printer-cards",
+   "title": "3D printer status and control cards",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "3D printer status card, phone"
+    }
+   ]
+  },
+  {
+   "id": "50-ssh-access",
+   "title": "SSH access with your own public key",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "SSH access page, phone"
+    }
+   ]
+  },
+  {
+   "id": "51-restore-while-preparing",
+   "title": "Restore a backup while the first start is preparing",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Preparing page with a backup, phone"
+    }
+   ]
+  },
+  {
+   "id": "52-tabbed-card-editor",
+   "title": "Tabbed card editor",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Editor and live preview"
+    }
+   ]
+  },
+  {
+   "id": "53-update-queue-and-recordings",
+   "title": "Queued updates and camera recordings in backups",
+   "boards": []
   }
  ],
  "deployVersion": "1.6.0"

@@ -10,10 +10,11 @@ import hashlib
 import io
 from itertools import chain
 import json
+import os
 from pathlib import Path, PurePath, PureWindowsPath
-import shutil
 import sys
 import tarfile
+import tempfile
 import time
 from typing import (
     IO,
@@ -81,7 +82,7 @@ from .models import (
     Folder,
     InvalidBackupFilename,
 )
-from .pointer import BackupPointers
+from .pointer import BackupPointers, PointerCapableAgent
 from .self_check import SelfCheckRunner, decode_stored
 from .store import BackupStore
 from .util import (
@@ -1200,6 +1201,12 @@ class BackupManager:
         )
         await written_backup.release_stream()
         self.known_backups.add(written_backup.backup, agent_errors, {}, {}, [])
+        if any(
+            agent_id not in agent_errors
+            and isinstance(self.backup_agents.get(agent_id), PointerCapableAgent)
+            for agent_id in agent_ids
+        ):
+            self.pointers.async_schedule_pass()
         return written_backup.backup.backup_id
 
     async def async_create_backup(
@@ -2059,6 +2066,15 @@ class CoreBackupReaderWriter(BackupReaderWriter):
             raise BackupReaderWriterError(str(err)) from err
         else:
             backup = replace(backup, size=size_in_bytes)
+            if local_agent_tar_file_path:
+                local_agent = manager.local_backup_agents[self._local_agent_id]
+                try:
+                    tar_file_path = await local_agent.async_store_backup(
+                        tar_file_path, backup
+                    )
+                except BaseException:
+                    await self._hass.async_add_executor_job(tar_file_path.unlink, True)
+                    raise
 
             async_add_executor_job = self._hass.async_add_executor_job
 
@@ -2120,15 +2136,27 @@ class CoreBackupReaderWriter(BackupReaderWriter):
         tar_file_path: Path | None,
     ) -> tuple[Path, int]:
         """Generate backup contents and return the size."""
-        if not tar_file_path:
+        is_local_backup = tar_file_path is not None
+        if tar_file_path is None:
             tar_file_path = self.temp_backup_dir / f"{backup_data['slug']}.tar"
+        output_path = tar_file_path
         try:
-            make_backup_dir(tar_file_path.parent)
+            make_backup_dir(output_path.parent)
         except OSError as err:
             raise BackupReaderWriterError(
-                f"Failed to create dir {tar_file_path.parent}: "
+                f"Failed to create dir {output_path.parent}: "
                 f"{err} ({err.__class__.__name__})"
             ) from err
+
+        temporary_path = None
+        write_path = output_path
+        if is_local_backup:
+            file_descriptor, temporary_name = tempfile.mkstemp(
+                prefix=".backup-", suffix=".tmp", dir=output_path.parent
+            )
+            os.close(file_descriptor)
+            temporary_path = Path(temporary_name)
+            write_path = temporary_path
 
         excludes = EXCLUDE_FROM_BACKUP + self._recording_patterns
         if not database_included:
@@ -2147,37 +2175,43 @@ class CoreBackupReaderWriter(BackupReaderWriter):
 
             return False
 
-        with SecureTarArchive(
-            tar_file_path,
-            "w",
-            bufsize=BUF_SIZE,
-            create_version=SECURETAR_CREATE_VERSION,
-            password=password,
-        ) as outer_secure_tarfile:
-            raw_bytes = json_bytes(backup_data)
-            fileobj = io.BytesIO(raw_bytes)
-            tar_info = tarfile.TarInfo(name="./backup.json")
-            tar_info.size = len(raw_bytes)
-            tar_info.mtime = int(time.time())
-            outer_secure_tarfile.tar.addfile(tar_info, fileobj=fileobj)
-            with outer_secure_tarfile.create_tar(
-                "./homeassistant.tar.gz",
-                gzip=True,
-            ) as core_tar:
-                atomic_contents_add(
-                    tar_file=core_tar,
-                    origin_path=Path(self._hass.config.path()),
-                    file_filter=is_excluded_by_filter,
-                    arcname="data",
-                )
+        succeeded = False
         try:
-            stat_result = tar_file_path.stat()
-        except OSError as err:
-            raise BackupReaderWriterError(
-                f"Error getting size of {tar_file_path}: "
-                f"{err} ({err.__class__.__name__})"
-            ) from err
-        return (tar_file_path, stat_result.st_size)
+            with SecureTarArchive(
+                write_path,
+                "w",
+                bufsize=BUF_SIZE,
+                create_version=SECURETAR_CREATE_VERSION,
+                password=password,
+            ) as outer_secure_tarfile:
+                raw_bytes = json_bytes(backup_data)
+                fileobj = io.BytesIO(raw_bytes)
+                tar_info = tarfile.TarInfo(name="./backup.json")
+                tar_info.size = len(raw_bytes)
+                tar_info.mtime = int(time.time())
+                outer_secure_tarfile.tar.addfile(tar_info, fileobj=fileobj)
+                with outer_secure_tarfile.create_tar(
+                    "./homeassistant.tar.gz",
+                    gzip=True,
+                ) as core_tar:
+                    atomic_contents_add(
+                        tar_file=core_tar,
+                        origin_path=Path(self._hass.config.path()),
+                        file_filter=is_excluded_by_filter,
+                        arcname="data",
+                    )
+            try:
+                stat_result = write_path.stat()
+            except OSError as err:
+                raise BackupReaderWriterError(
+                    f"Error getting size of {write_path}: "
+                    f"{err} ({err.__class__.__name__})"
+                ) from err
+            succeeded = True
+            return (write_path, stat_result.st_size)
+        finally:
+            if temporary_path and not succeeded:
+                temporary_path.unlink(missing_ok=True)
 
     async def _receive_and_move_backup(
         self,
@@ -2210,9 +2244,7 @@ class CoreBackupReaderWriter(BackupReaderWriter):
             manager = self._hass.data[DATA_MANAGER]
             if self._local_agent_id in agent_ids:
                 local_agent = manager.local_backup_agents[self._local_agent_id]
-                tar_file_path = local_agent.get_new_backup_path(backup)
-                await async_add_executor_job(make_backup_dir, tar_file_path.parent)
-                await async_add_executor_job(shutil.move, temp_file, tar_file_path)
+                tar_file_path = await local_agent.async_store_backup(temp_file, backup)
             else:
                 tar_file_path = temp_file
         except Exception, asyncio.CancelledError:

@@ -38,6 +38,14 @@ class BackupAgent(abc.ABC):
         """Return the agent_id."""
         return f"{self.domain}.{self.unique_id}"
 
+    @property
+    def supports_conditional_delete(self) -> bool:
+        """Return whether deletion can be bound to verified file contents."""
+        return (
+            type(self).async_delete_backup_if_matches
+            is not BackupAgent.async_delete_backup_if_matches
+        )
+
     @abc.abstractmethod
     async def async_download_backup(
         self,
@@ -81,6 +89,18 @@ class BackupAgent(abc.ABC):
         :param backup_id: The ID of the backup that was returned in async_list_backups.
         """
 
+    async def async_delete_backup_if_matches(
+        self,
+        backup_id: str,
+        *,
+        expected_size: int,
+        expected_sha256: str,
+    ) -> None:
+        """Delete only when the current copy matches the verified copy."""
+        raise BackupAgentError(
+            f"Conditional deletion is unavailable for backup agent {self.agent_id}"
+        )
+
     @abc.abstractmethod
     async def async_list_backups(self, **kwargs: Any) -> list[AgentBackup]:
         """List backups."""
@@ -99,6 +119,17 @@ class BackupAgent(abc.ABC):
 
 class LocalBackupAgent(BackupAgent):
     """Local backup agent."""
+
+    async def async_store_backup(
+        self,
+        source: Path,
+        backup: AgentBackup,
+        *,
+        expected_size: int | None = None,
+        expected_sha256: str | None = None,
+    ) -> Path:
+        """Store a validated archive without replacing an existing path."""
+        raise NotImplementedError
 
     @abc.abstractmethod
     def get_backup_path(self, backup_id: str) -> Path:

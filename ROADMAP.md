@@ -13,6 +13,28 @@ is being verified; `docs/feature-status.md` is the older row-by-row record up to
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
+## Remaining required feature catalogue, 9 December 2026
+
+- [ ] Complete the 130 applicable catalogue entries across the installed product, public
+      documentation and repository duties. The working crosswalk in `docs/feature-status.md`
+      has all 130 rows marked pending; implementation, documentation mapping and required proof
+      are not complete.
+- [ ] Build the visual web app editor. It is absent from source; its design, implementation and
+      built interaction proof remain pending.
+- [ ] Finish and verify Google Drive and OneDrive backup pointer support. Streamed readback and
+      received-upload scheduling are written locally. Two source reviews confirmed that bring-back
+      could replace an existing local archive before checking downloaded bytes. A source repair now
+      validates before placement, refuses occupied local paths on incoming uploads, keeps the
+      current file and pointer after a final mismatch. These source changes have no test, build or
+      live-provider evidence and are not integrated into `main`.
+- [ ] Verify the privacy correction on the deployed public documentation. Source is on `main` at
+      `466e468ff3a802c67b8abbc784b197eb6cf621fc`. Project page run `48472054493` succeeded, and
+      the affected JavaScript files returned HTTP 200 with a clean isolated vocabulary scan on both
+      hosts. A complete browser review is still open. Release run `48472054457` remains in progress.
+- [ ] Resolve a supported transfer route for the pre-existing local snapshot before claiming all
+      local changes reached `main`. The `source.pack` file is 177,795,980 bytes; the files remain
+      preserved in the primary checkout and are not partially staged.
+
 ## Layout defects seen in captures, 27 November 2026
 
 - [ ] Appearance editor at 360 px wide: the Typeface, Weight, Capitals and Alignment menus show
@@ -652,6 +674,8 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [ ] "What's new" links on the Supervisor and operating system rows. Not done.
 
 ### Backups
+
+- [ ] Saving space after verified Google Drive, OneDrive, or container registry uploads: Core stages archives to unique files, uses digest-bound conditional deletion under a shared local lock, and schedules the existing pointer pass after successful uploads. Six focused test cases pass. The full suite, product build, browser capture and live-provider verification remain pending. Supervisor-only local storage is not eligible because its API cannot accept the expected digest for deletion. The existing Saving space setting remains opt-in and its retention choices remain active (`docs/features/backups/pointers.md`).
 
 - [~] Backup progress ([`backup-progress.md`](docs/features/backups/backup-progress.md)): a real
       local backup with its stage list was seen; per-place upload rows were not seen with a real
@@ -1335,6 +1359,10 @@ matches its board, checked side by side.
 - [ ] Appliance variant of the operating system that boots straight into a single container application
 - [ ] Add-on repository for the owner's own container applications
 - [ ] Dedicated build application
+- [ ] Visual web app builder in the installed product and project website. Not started: no palette,
+      canvas, layers, full inspector, project manager, import/export, deployment targets, browser
+      counterpart, history or rollback exist. Design board and built proof remain pending; see
+      [`visual-web-app-builder.md`](docs/features/interface/visual-web-app-builder.md).
 - [~] Project website with one article per feature: the site is published; one article per
       feature is not
 - [ ] Dark theme boards for every screen

@@ -14,6 +14,9 @@ from homeassistant.components.backup import (
     BackupAgentError,
     BackupNotFound,
     OnProgressCallback,
+    RemoteCopyCheck,
+    async_check_remote_backup_present,
+    async_read_remote_backup,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -173,6 +176,23 @@ class GoogleDriveBackupAgent(BackupAgent):
             translation_key="backup_not_found",
             translation_placeholders={"backup_id": backup_id},
         )
+
+    @override
+    async def async_read_back_backup(
+        self,
+        backup_id: str,
+        *,
+        on_progress: Callable[[int, int, int, int], None] | None = None,
+    ) -> RemoteCopyCheck:
+        """Read back the full Google Drive copy and check its bytes."""
+        return await async_read_remote_backup(
+            self, backup_id, on_progress=on_progress
+        )
+
+    @override
+    async def async_check_backup_present(self, backup_id: str) -> RemoteCopyCheck:
+        """Check whether a fresh Google Drive listing still contains the backup."""
+        return await async_check_remote_backup_present(self, backup_id)
 
     @override
     async def async_delete_backup(

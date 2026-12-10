@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import re
 import tarfile
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import (
     ANY,
@@ -41,6 +42,7 @@ from homeassistant.components.backup import (
     BackupReaderWriterError,
     Folder,
     LocalBackupAgent,
+    PointerCapableAgent,
     async_get_manager,
     store,
 )
@@ -2211,6 +2213,132 @@ async def test_receive_backup_valid_filename(
 
     assert resp.status == 201
     read_backup_mock.assert_called_once_with(expected_path)
+
+
+@pytest.mark.parametrize(
+    ("pointer_capable", "upload_succeeds", "schedule_pass"),
+    [
+        (True, True, True),
+        (True, False, False),
+        (False, True, False),
+    ],
+)
+async def test_receive_backup_schedules_pointer_pass_for_verified_place(
+    hass: HomeAssistant,
+    pointer_capable: bool,
+    upload_succeeds: bool,
+    schedule_pass: bool,
+) -> None:
+    """Only a successful upload to a full-readback place schedules the pass."""
+    await setup_backup_integration(hass)
+    manager = hass.data[DATA_MANAGER]
+    agent_id = "test.remote"
+    remote_agent = SimpleNamespace(agent_id=agent_id, name="Remote")
+    if pointer_capable:
+        remote_agent.async_read_back_backup = AsyncMock()
+        remote_agent.async_check_backup_present = AsyncMock()
+    manager.backup_agents[agent_id] = remote_agent
+
+    written_backup = SimpleNamespace(
+        backup=SimpleNamespace(backup_id="backup-id"),
+        open_stream=Mock(),
+        release_stream=AsyncMock(),
+    )
+    agent_errors = (
+        {} if upload_succeeds else {agent_id: HomeAssistantError("upload failed")}
+    )
+
+    with (
+        patch.object(
+            manager._reader_writer,
+            "async_receive_backup",
+            AsyncMock(return_value=written_backup),
+        ),
+        patch.object(manager, "_async_upload_backup", AsyncMock(return_value=agent_errors)),
+        patch.object(manager.known_backups, "add"),
+        patch.object(manager.pointers, "async_schedule_pass") as schedule_mock,
+    ):
+        await manager.async_receive_backup(
+            agent_ids=[agent_id], contents=SimpleNamespace(filename="backup.tar")
+        )
+
+    if schedule_pass:
+        schedule_mock.assert_called_once_with()
+    else:
+        schedule_mock.assert_not_called()
+
+
+async def test_local_conditional_delete_preserves_changed_archive(
+    hass: HomeAssistant,
+) -> None:
+    """Pointer cleanup keeps bytes that differ from its verified digest."""
+    await setup_backup_integration(hass)
+    manager = hass.data[DATA_MANAGER]
+    local_agent = manager.local_backup_agents[LOCAL_AGENT_ID]
+    backup = TEST_BACKUP_ABC123
+    path = local_agent.get_new_backup_path(backup)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"new")
+    local_agent._backups[backup.backup_id] = (backup, path)
+    local_agent._loaded_backups = True
+
+    with (
+        patch(
+            "homeassistant.components.backup.backup.read_backup",
+            return_value=backup,
+        ),
+        pytest.raises(BackupAgentError, match="changed before local removal"),
+    ):
+        await local_agent.async_delete_backup_if_matches(
+            backup.backup_id,
+            expected_size=3,
+            expected_sha256="0" * 64,
+        )
+
+    assert path.read_bytes() == b"new"
+    assert local_agent.get_backup_path(backup.backup_id) == path
+
+
+async def test_local_backup_storage_refuses_to_replace_existing_archive(
+    hass: HomeAssistant,
+) -> None:
+    """A concurrent same-name backup cannot replace an occupied local path."""
+    await setup_backup_integration(hass)
+    manager = hass.data[DATA_MANAGER]
+    local_agent = manager.local_backup_agents[LOCAL_AGENT_ID]
+    backup = TEST_BACKUP_ABC123
+    target = local_agent.get_new_backup_path(backup)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(b"existing")
+    source = Path(hass.config.path("incoming-backup.tmp"))
+    source.write_bytes(b"replacement")
+
+    with pytest.raises(FileExistsError):
+        await local_agent.async_store_backup(source, backup)
+
+    assert target.read_bytes() == b"existing"
+    assert source.read_bytes() == b"replacement"
+
+
+async def test_pointer_availability_requires_conditional_local_delete(
+    hass: HomeAssistant,
+) -> None:
+    """A remote copy alone cannot enable unsafe pointer conversion."""
+    await setup_backup_integration(hass)
+    manager = hass.data[DATA_MANAGER]
+    manager.local_backup_agents.clear()
+    manager.backup_agents["hassio.local"] = SimpleNamespace(
+        agent_id="hassio.local", supports_conditional_delete=False
+    )
+    manager.backup_agents["test.remote"] = SimpleNamespace(
+        agent_id="test.remote",
+        name="Remote",
+        async_read_back_backup=AsyncMock(),
+        async_check_backup_present=AsyncMock(),
+    )
+
+    assert manager.pointers.conditional_local_agent_ids() == []
+    assert manager.pointers.available is False
 
 
 @pytest.mark.parametrize(

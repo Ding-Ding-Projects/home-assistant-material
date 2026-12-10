@@ -1,5 +1,98 @@
 # Handoff
 
+## Current status, 10 December 2026
+
+The active task branch `ai/feature/20261209-backup-cloud-retention` is still based on
+`466e468ff3a802c67b8abbc784b197eb6cf621fc`. Its current source and documentation changes are
+local and have not yet received a new commit. Two independent source reviews refuted the
+same-ID pointer deletion race for supported Core writes. Core now stages generated archives and
+uses the same locked, no-replace placement path for creation, uploads, and bring-back; deletion
+rechecks the expected size and SHA-256 under that lock. A local adapter without conditional
+deletion is excluded from pointer availability. The Supervisor-only local location is therefore
+not eligible until the Supervisor interface can accept the expected digest.
+
+Six focused cases pass in the Linux test environment: changed-byte deletion refusal, no-replace
+storage, conditional-local-capability availability, and the three upload-trigger scheduling
+cases. The full Core suite and interface suite remain unrun. Real Google Drive, OneDrive, and
+registry uploads, restore, browser interaction, and a live instance remain unverified.
+
+The documentation page data contains 71 entries, and its hand-written site inventory found all
+70 required page features, including the backup-pointer entry. The documentation build generated
+173 pages in an isolated local output; the complete browser, accessibility, network, and visual
+audit is still pending. A source-language checker also stopped at a missing Python Playwright
+package, so it has no browser verdict.
+
+The project feature crosswalk remains incomplete: 130 applicable catalogue entries still need an
+implementation and evidence mapping, and the visual web app builder remains unbuilt. The
+pre-existing `build-companion/` snapshot in the primary checkout remains preserved and has no
+verified transfer route for its 177,795,980-byte source archive.
+
+## Cloud backup pointer support, 9 December 2026
+
+The privacy-only source correction is on `main` at
+`466e468ff3a802c67b8abbc784b197eb6cf621fc`. The Project page run
+[48472054493](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/48472054493)
+completed successfully. The affected JavaScript files returned HTTP 200 from GitHub Pages and
+Cloudflare Pages. An isolated vocabulary scan of both files from both hosts returned exit 0; this
+does not establish a complete browser audit. The task branch
+`ai/feature/20261209-backup-cloud-retention` points to that privacy correction only; it does not
+contain the uncommitted backup implementation.
+
+The local backup implementation extends streamed remote readback to Google Drive and OneDrive,
+and schedules the existing pointer pass after successful received uploads are registered. The
+container registry keeps its full verification route. Local removal still requires the existing
+Saving space option, matching size and SHA-256, and the existing rollback and retention checks.
+The English and Cantonese setting copy names all three providers.
+
+Independent read-only reviews confirmed two bring-back data-loss paths. The first could replace an
+existing local archive before checking the downloaded digest. The second involved an incoming
+archive with the same name and date replacing the restored target before mismatch cleanup. The
+local source now validates temporary bytes before placement, refuses to replace occupied paths for
+both bring-back and incoming local uploads, preserves existing local files after mismatch, and
+keeps the pointer after a failed final readback. This repair is awaiting independent source review.
+No tests, product build, live-provider upload, or restore check has run; the backup implementation
+remains unverified.
+
+Release run
+[48472054457](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/48472054457)
+was still building appliance images at the last readback.
+
+The backup article, category index, roadmap, documentation data, and frontend changelog data were
+updated locally. The documentation data generator and changelog synchronization command completed,
+but those changes have not reached `main`. The work remains tracked by issue
+[#25](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/25) and Discussion
+[#26](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/26).
+
+The primary checkout still contains a pre-existing generated companion snapshot with 7,358
+untracked files. Its 177,795,980-byte `source.pack` has no supported large-file transfer path in
+this repository and cannot be sent as an ordinary Git file. That snapshot remains preserved in
+its original checkout and is not partially staged.
+
+## Remaining required product features, 9 December 2026
+
+The task scope now includes every remaining required feature across the installed product,
+Deploy Assistant, and public documentation site. `docs/feature-status.md` has 233 rows, but a
+contract-by-contract crosswalk is not complete. The missing visual web app builder is now listed in
+the feature inventory, roadmap, and interface documentation. It remains unbuilt, with no matching
+design board or runtime evidence.
+
+The expanded work is tracked by issue
+[#27](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/27) and Discussion
+[#28](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/28). The backup
+pointer task remains on issue
+[#25](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/25) and Discussion
+[#26](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/26).
+
+The website generator omits the body for historical commit
+`3920174d1f8d23686528d9631cd53a86c36ae5e5` while retaining its identifier, date, and title. That
+historical commit remains unchanged. The targeted scan of task-touched files found two exact
+weather-sensor identifiers, `dew_point` and `rainmachine__dewpoint`, in
+`frontend/src/translations/en.json`; both were reviewed and retained. A broader scan reported 100
+lexical matches across 24,457 tracked paths, mostly unchanged upstream source, so that broad result
+is not a clean scan. Sixteen open issues, 160 releases, and eight discussions were inventoried.
+The applicable feature crosswalk still has 130 rows marked pending, and no tests or product build
+has run for the expanded feature set.
+
 ## Update notes routing and stable source work, 4 December 2026
 
 The `main` branch contains the update-note routing and current stable-source changes at

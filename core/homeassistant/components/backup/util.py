@@ -4,13 +4,18 @@ import asyncio
 from collections.abc import AsyncIterator, Callable, Coroutine
 import copy
 from dataclasses import dataclass, replace
+import errno
+import hashlib
 from io import BytesIO
 import json
+import os
 from pathlib import Path, PurePath, PureWindowsPath
 from queue import SimpleQueue
 import re
+import shutil
 import tarfile
 import threading
+import time
 from typing import IO, Any, cast
 
 import aiohttp
@@ -185,6 +190,70 @@ def suggested_filename_from_name_date(name: str, date_str: str) -> str:
 def suggested_filename(backup: AgentBackup) -> str:
     """Suggest a filename for the backup."""
     return suggested_filename_from_name_date(backup.name, backup.date)
+
+
+def move_file_no_replace(source: Path, target: Path) -> None:
+    """Move a complete file into place without replacing an existing target."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(source, target)
+    except OSError as err:
+        unsupported_link_errnos = {
+            errno.EXDEV,
+            errno.EACCES,
+            errno.EPERM,
+            getattr(errno, "ENOTSUP", errno.EPERM),
+            getattr(errno, "EOPNOTSUPP", errno.EPERM),
+        }
+        if err.errno == errno.EEXIST or err.errno not in unsupported_link_errnos:
+            raise
+        file_mode = source.stat().st_mode & 0o777
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+        target_fd = os.open(target, flags, file_mode)
+        target_stat = os.fstat(target_fd)
+        try:
+            with os.fdopen(target_fd, "wb") as target_file:
+                with source.open("rb") as source_file:
+                    shutil.copyfileobj(source_file, target_file, length=BUF_SIZE)
+        except BaseException:
+            try:
+                current_stat = target.stat()
+                if (
+                    current_stat.st_dev == target_stat.st_dev
+                    and current_stat.st_ino == target_stat.st_ino
+                ):
+                    target.unlink()
+            except OSError:
+                pass
+            raise
+    source.unlink()
+
+
+def move_file_no_replace_with_retry(source: Path, target: Path) -> None:
+    """Retry short-lived filesystem refusals without replacing the target."""
+    disk_refused_errnos = {errno.EACCES, errno.EPERM, errno.EROFS, errno.EBUSY, errno.ETXTBSY}
+    for attempt in range(4):
+        try:
+            move_file_no_replace(source, target)
+        except FileExistsError:
+            raise
+        except OSError as err:
+            if err.errno not in disk_refused_errnos or attempt == 3:
+                raise
+            time.sleep(0.5)
+        else:
+            return
+
+
+def hash_file(path: Path) -> tuple[int, str]:
+    """Return a file's byte count and SHA-256 digest."""
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as handle:
+        while chunk := handle.read(BUF_SIZE):
+            digest.update(chunk)
+            size += len(chunk)
+    return size, digest.hexdigest()
 
 
 def validate_password(path: Path, password: str | None) -> bool:

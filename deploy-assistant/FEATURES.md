@@ -82,3 +82,4 @@ other kinds of project, are listed so nothing is silently skipped.
 | Job Experience Document wording | Not applicable | The app has no job-related workflows. |
 | Download hand-off, Status Hub bridges, Tidbyt, panic webhooks | Not applicable | These belong to the browser extension and the Status Hub. |
 | Evidence duties (completeness parity, provenance, product evidence, design reference parity, clipping matrix, vendored fonts) | Not checked | Project-level evidence, kept outside this table. |
+| Full visual web app builder | Not started | The installed product and public website need the shared drag-and-drop studio, project/version manager, project import/export, and deployment targets. No builder source or matching design board exists. See [`visual-web-app-builder.md`](../docs/features/interface/visual-web-app-builder.md). |

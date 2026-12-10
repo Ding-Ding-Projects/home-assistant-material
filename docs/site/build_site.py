@@ -82,6 +82,7 @@ F = [
  ('rendered-provider-text', 'Records', 'Release notes shown as text, not code', 'Notes from upstream projects are shown formatted, never as raw markup.', 'Changes shows each change as formatted text.', 'designed', 'Designed; not built.', 'changes:top'),
  ('notifications', 'Records', 'Notifications and their centre', 'Messages never block the page; each also lands in a centre where it can be read again.', 'The bell in the top bar.', 'partly', 'Partly built and seen working.', 'home:top'),
  # Tools
+ ('backup-pointers', 'Tools', 'Save space with verified backup pointers', 'After a full remote readback confirms the same bytes, eligible local archives can become small restorable pointers. Core serializes local placement and digest-checked deletion; a local adapter without conditional deletion keeps its full copy.', 'In Home Assistant: Settings, System, Backups, Saving space. This page explains the workflow and its limits; it does not run a backup operation.', 'written', 'Six focused test cases pass. The full registry suite, browser interaction, real provider readback, and live instance verification remain pending. Supervisor-only local storage is excluded until its API can accept a digest-bound delete.', 'home:top'),
  ('file-converter', 'Tools', 'File converter', 'Convert files locally: here, JSON, CSV and YAML-style text between each other.', 'Tools, Convert.', 'designed', 'Designed; not built.', 'tools:convert'),
  ('base64-tools', 'Tools', 'Base64 toolkit', 'Encode and decode Base64 text and files, with URL-safe and padding options.', 'Tools, Base64.', 'built', 'Built and seen working in a running instance.', 'tools:base64'),
  ('ollama-suite', 'Tools', 'Local AI models', 'Manage local Ollama models from the product.', 'Not on this page: it would need a server on your machine. The design board shows it.', 'designed', 'Designed; not built.', 'design:top'),
@@ -107,6 +108,20 @@ F = [
  ('private-site-app', 'Page', 'Packaged page for private projects', 'Private projects ship their page as a packaged app instead of a website.', 'Not needed: this project is public, so its page is a website.', 'na', 'Not applicable: the repository is public.', 'home:top'),
  ('site-kept-current', 'Page', 'Kept current with the repository', 'This page is rebuilt from the repository whenever it changes.', 'Built by docs/site/build_site.py and published on every change.', 'built', 'pages.yml.', 'home:top'),
 ]
+
+ARTICLE_TRANSLATIONS = {
+    'backup-pointers': {
+        'name': '已驗證備份指標',
+        'group': '備份',
+        'what': '遠端副本完整讀回並確認位元組相同後，合資格嘅本機備份先會轉成可還原嘅細小指標。Core 會序列化本機放置操作，並喺刪除前重新核對摘要。本機介面唔支援有條件刪除時，完整檔案會保留。',
+        'here': '喺 Home Assistant 開啟「設定 > 系統 > 備份 > 節省空間」。呢個頁面解釋流程同限制，唔會代你執行備份操作。',
+        'product': 'Core 實作同針對性回歸檢查已加入。測試、瀏覽器互動、真實遠端讀回同實際安裝驗證仍未完成。只有 Supervisor 本機位置時，功能會保持不可用，直至其介面支援以摘要作刪除條件。',
+        'guides': {
+            'en': 'guides/features/backups/pointers.html',
+            'yue': 'guides/features/backups/pointers-yue.html',
+        },
+    },
+}
 
 
 def read_json(path):
@@ -288,6 +303,12 @@ def main():
             body = ''
         changes.append({'sha': h[:8], 'date': d, 'title': s, 'body': body.strip()})
     feats = [{'id': i, 'group': c, 'name': n, 'what': w, 'here': h, 'state': st, 'product': p, 'try': t} for i, c, n, w, h, st, p, t in F]
+    for feature in feats:
+        if translation := ARTICLE_TRANSLATIONS.get(feature['id']):
+            feature['yue'] = {
+                key: value for key, value in translation.items() if key != 'guides'
+            }
+            feature['guides'] = translation['guides']
     ids = [f['id'] for f in feats]
     assert len(ids) == len(set(ids)), 'a feature id repeats'
     icons_all = read_json(os.path.join(ROOT, 'design', 'source', 'icons.json'))

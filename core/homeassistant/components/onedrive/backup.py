@@ -23,6 +23,9 @@ from homeassistant.components.backup import (
     BackupAgentError,
     BackupNotFound,
     OnProgressCallback,
+    RemoteCopyCheck,
+    async_check_remote_backup_present,
+    async_read_remote_backup,
     suggested_filename,
 )
 from homeassistant.core import HomeAssistant, callback
@@ -152,6 +155,30 @@ class OneDriveBackupAgent(BackupAgent):
             f"{self._folder_id}:/{backup_filename}:", timeout=TIMEOUT
         )
         return stream.iter_chunked(1024)
+
+    @handle_backup_errors
+    @override
+    async def async_read_back_backup(
+        self,
+        backup_id: str,
+        *,
+        on_progress: Callable[[int, int, int, int], None] | None = None,
+        **kwargs: Any,
+    ) -> RemoteCopyCheck:
+        """Read back the full OneDrive copy and check its bytes."""
+        self._cache_expiration = 0
+        return await async_read_remote_backup(
+            self, backup_id, on_progress=on_progress
+        )
+
+    @handle_backup_errors
+    @override
+    async def async_check_backup_present(
+        self, backup_id: str, **kwargs: Any
+    ) -> RemoteCopyCheck:
+        """Check a fresh OneDrive listing without downloading the archive."""
+        self._cache_expiration = 0
+        return await async_check_remote_backup_present(self, backup_id)
 
     @handle_backup_errors
     @override

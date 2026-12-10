@@ -290,7 +290,9 @@ Not checked:
 | Operating system updates over the air | Built, not yet seen in a running build | Wired; the two signing secrets are set since 10 November 2026. No build has finished its operating system images since, and no update between two such builds has been watched. |
 | `build.sh`, `build.bat`, `build-installer.bat`, dependency installers | Built, not yet seen in a running build | Written at the repository root; not run end to end. `deploy-assistant\build.bat` (builds the Deploy Assistant installer on Windows) was added by another lane and has not been run. |
 | Deploy Assistant (`deploy-assistant/`, version 1.3.0) | Partly built | Docker on this computer was run end to end in a test on 10 November 2026: two instances side by side, a backup, a restore and a removal; the card writer wrote and read back a test image through the packaged app. Versions 1.1 to 1.3 add the two-pane deploy wizard, extensions, offline project pages, QR scanning, an update self-test, ADHD modes, a narrator, schedule rules, two-key confirmation, logo upload, exports in eleven formats, record history and a live chart; they were checked in the browser demo and in Electron on Linux. Not seen on Windows or macOS hardware, auto-update has not been seen applying a real release, and SSH hosts, VirtualBox, VMware and a real card are not seen working. `deploy-assistant/FEATURES.md` lists every contract feature, including those not started (virtual disks, game servers, local models, drawing). Open review findings are in `HANDOFF.md`. Later commits by another lane (not run or seen by this work) add a Convert tab (PDF, images, ZIP, data and text), a Base64 toolkit, a QR maker, a ZIP of every export, a drawing tab, shared School mode with an unlock ladder, Windows Snap layouts and an extension manager. |
+| Backup archive pointers | Partly built | Google Drive, OneDrive and container-registry uploads now use streamed readback and size/SHA-256 checks, and successful uploads schedule the pointer pass. Bring-back validates the downloaded temporary file before placement, refuses to replace an existing local archive, leaves the local path untouched on final mismatch, and preserves the pointer. Incoming local uploads also refuse occupied paths. The source repair is unverified: no tests, build, or live-provider upload/restore check has run. See `core/homeassistant/components/backup/pointer.py`, `core/homeassistant/components/backup/backup.py`, `core/homeassistant/components/backup/manager.py`, `core/homeassistant/components/google_drive/backup.py`, `core/homeassistant/components/onedrive/backup.py` and `docs/features/backups/pointers.md`. |
 | Dedicated build application | Not started | Nothing exists in the repository. |
+| Visual web app builder | Not started | No builder surface, project exchange, deployment flow, or matching design board exists in the inspected source. See [`visual-web-app-builder.md`](features/interface/visual-web-app-builder.md). |
 | Project website | Built and seen in a running build | Published on GitHub Pages; `docs/site/check_site.py` opened it in Chrome at 1440 and 360 px: twelve tabs open by default, including the Deploy Assistant with its downloads and a demo of its window, the status page and every design board. Nothing links away except downloads. `docs/site/`. |
 
 ## Checked in published images
@@ -473,3 +475,198 @@ the section above.
 | Browser-extension download hand-off | Not applicable | No browser extension in this product |
 | Job document wording | Not applicable | Applies to job-related products |
 | Frameless desktop title bar | Not applicable | Runs in a browser or companion app |
+
+
+## Universal feature crosswalk, December 2026
+
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Each row starts as Crosswalk pending until it is mapped to project source, existing documentation, and the contract proof. The inventory does not claim that a related feature is complete.
+
+### Build and install
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Root `build.bat` and `build-installer.bat` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| One fresh Microsoft Windows build-and-run command | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| One-command setup with an interactive TUI for every value | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| One-click dependency or prerequisite fetcher | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Every application bundles its dependencies and prerequisites | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Genuine Squirrel.Windows installers | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Installing puts the application's command on PATH | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A local build-installer.bat publishes a GitHub release | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Required-format self-signing only | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Chrome-style automatic updates | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Original logo and packaged icon | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Built-in tools and hand-off
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Universal local file converter | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Full local Base64 toolkit | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal quicktype type generator and GUI JSON editor | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Full Microsoft Windows virtual disk manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Quick pack on a public GitHub Actions GitHub Actions runner | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal throwaway Windows 11 test virtual machine creator and manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal visual installer builder | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal Docker-hosted web app builder studio | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Full Minecraft server creator and manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Minecraft whitelist-player Docker-hosted web app | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Minecraft world generator in every server tab | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal local Ollama suite manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| External editor and VS Code hand-off | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Browser-extension download hand-off surfaces | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Publishing to a forge | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Progress where it started, recovery where it broke | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Drawing and annotation with Drawesome | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Completeness and evidence
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Per-surface completeness inventory and parity | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Front-screen version and updated-at provenance | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Real screenshots wherever a surface is described | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| committed screen recording | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Checked-in design-reference parity | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Design surfaces live in the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| layout clipping defect matrix for every built surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Public screenshot gallery at usage limit reached | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### GitHub Pages and shared links
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| A Material Design 3 GitHub Pages carrying every feature | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A mobile-friendly GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Verified installer download on Home | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| One detailed article per feature on the GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Complete, scripted font vendoring | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A real picture when a link is pasted into Discord | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| The GitHub Pages linked from the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| private vocabulary only after authentication | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Private GitHub Pages delivered as a packaged desktop application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| mobile PDF edition of every GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Language, voice, and personalization
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Job Experience Document default product wording | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Language modes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Funny-level sliders and the dialog emoji switch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Local personal-vocabulary JSON upload | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Drop a personal-vocabulary JSON onto the application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal School mode | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Spoken narrator and voice pickers | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Polished action sounds with a Settings switch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Scheduled and external settings sources | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Renaming the application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| ADHD modes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Dim sum surprise | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Public dim-sum photo source | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Material Design 3, appearance, and layout
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Material Design 3 conformance | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Workflow navigation and window chrome | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Material Design 3 motion with a complete reduced-motion path | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Live charts in the Liveline style | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| "Did you clean the mess yet?" every 3 hours | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| "Update coming soon" with detailed progress | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Per-element appearance editor | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Infinite colour picker and translator | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| application logo customization | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Overlays and panels | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Collapsible filters and statistics | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Accessibility, sizing, and layout without layout clipping defect | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Functional UI and truthful empty states | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Navigation, search, and commands
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Practical in-app onboarding | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| application extension support | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Browser-style tabbed navigation | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Regex builder on every search surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| `Ctrl+Shift+F` command palette | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A context menu on every element | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Context menus show working shortcuts | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Rich controls wherever a value is shown | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Guided forms | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Per-control info icon buttons | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Settings that explain themselves | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Quick add beside every Settings pointer | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Choose the profile folder and save folder; the profile folder is an repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A drop helper beside every folder and file path box | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Presets for blank-slate editors | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Records, history, and messages
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Local version history | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Export everything, in every format | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Bulk actions everywhere | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Changelog viewer | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Offline documentation browser in every application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Provider-authored text is rendered | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Non-blocking notifications and their centre | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Workspaces use dockview | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Every rich text box uses TinyMCE | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Release pipeline
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| A real release on every push | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| End-to-end workflow timing in release notes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Line counts counted by GitHub Actions | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Public dim-sum photo references in releases | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Dim sum release code names | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| GitHub Actions dependency or prerequisite bootstrap and safe outputs | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Live GitHub Actions runner selection | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Encrypted public builder for private repositories | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### repository records and README
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| A tabbed README, not a scroll | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| How long a human would have taken | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Sanitized instruction mirror | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Sanitized vocabulary-discipline block in `AGENTS.md` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Vocabulary hash lock | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| `ROADMAP.md` checklist | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| One Markdown file per feature | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Postman collections for HTTP APIs | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Wiki and GitHub Pages source kept current | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| `HANDOFF.md` and the GitHub handoff section | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| pushed `CLOSEOUT_PROMPT.md` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Discussions as the running record | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| GitHub Project linked to the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| repository operational skill | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Safety, locks, and authentication
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Two-key super confirmation | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Toy locks on every element | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Support Tickets recovery desk | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| The unlock ladder | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Built-in authenticator | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| QR pairing for OTP registration | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Free by default, honest when paid, never nagging | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| The first account created becomes the owner | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+
+### Status Hub
+
+| Required capability | State | Evidence or next action |
+| --- | --- | --- |
+| Status Hub registration and status surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Discord status bridge | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Verified panic dispatch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Tidbyt status frames | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |

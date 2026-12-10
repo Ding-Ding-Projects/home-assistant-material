@@ -6,6 +6,18 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-09
+
+- Added full remote readback support for Google Drive and OneDrive backup locations. When the
+  existing Saving space option is enabled, a successful uploaded copy can replace the local
+  archive with a restorable pointer after its size and SHA-256 match. Core serializes local
+  archive placement and digest-bound deletion; a local adapter without conditional deletion keeps
+  its full copy. Six focused tests pass; the full suite and live-provider verification remain
+  pending.
+- Updated pointer bring-back locally to verify downloaded bytes before placement, keep existing
+  local paths on mismatch and refuse incoming local uploads that would overwrite an occupied
+  path. The full product build, browser verification and provider verification remain pending.
+
 ## 2026-12-07
 
 - Added: an update the Supervisor refuses because it is not ready yet (for example "Supervisor is

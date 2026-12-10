@@ -25,7 +25,7 @@
   function momentum() {
     if (!adhd('momentum')) return;
     D.instances.forEach(function (i) {
-      if ((i.state === 'failed' || i.state === 'stopped') && !nudged[i.id]) { nudged[i.id] = 1; toast(i.name + ' has been ' + w(i.state).toLowerCase() + ' for a while. Start it, look at its logs, or leave it; all fine.', { emoji: '🌱' }); }
+      if ((i.state === 'failed' || i.state === 'stopped') && !nudged[i.id]) { nudged[i.id] = 1; toast(i.name + ' has been ' + w(i.state).toLowerCase() + ' for a while. Start it, look at its logs, or leave it; all fine.', { emoji: '⏸️' }); }
     });
   }
   setInterval(function () { var c = $('#clock'); if (c) c.innerHTML = icon('ClockOutline', 's') + clockText(); }, 30000);

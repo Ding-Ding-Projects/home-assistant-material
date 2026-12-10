@@ -61,6 +61,8 @@ from .pointer import (
     CHECK_UNKNOWN,
     PointerCapableAgent,
     RemoteCopyCheck,
+    async_check_remote_backup_present,
+    async_read_remote_backup,
 )
 from .services import async_setup_services
 from .util import suggested_filename, suggested_filename_from_name_date
@@ -107,7 +109,9 @@ __all__ = [
     "RestoreBackupState",
     "UploadBackupEvent",
     "WrittenBackup",
+    "async_check_remote_backup_present",
     "async_get_manager",
+    "async_read_remote_backup",
     "parse_delete_proof_marks",
     "suggested_filename",
     "suggested_filename_from_name_date",

@@ -2,6 +2,7 @@
 
 | File | Feature | State (current state: `../../../ROADMAP.md`) |
 | --- | --- | --- |
+| [`visual-web-app-builder.md`](visual-web-app-builder.md) | Visual web app builder in the installed product and project website | Not started |
 | [`notifications-export-selection.md`](notifications-export-selection.md) | Notifications, export, the selection bar | Partly built |
 | [`entity-dialogs.md`](entity-dialogs.md) | Entity dialogs, the dialog frame, shared state controls | Partly built |
 | [`accessibility-fonts-colour.md`](accessibility-fonts-colour.md) | Line and letter spacing, the fonts dialog, the colour picker in the appearance editor | Built, not yet seen in a running build |

@@ -26,13 +26,15 @@ Cantonese and bilingual mode. The [current checklist](ROADMAP.md#current-checkli
 records the acceptance steps and remaining interface work. Several features on
 the boards are not built at all. [`ROADMAP.md`](ROADMAP.md) says, item by item, which is which,
 [`HANDOFF.md`](HANDOFF.md) says what is live, and [`docs/features/`](docs/features/README.md)
-documents each feature. [`docs/feature-status.md`](docs/feature-status.md) is the older
-row-by-row record up to 13 November 2026. The Deploy Assistant
+documents each feature. [`docs/feature-status.md`](docs/feature-status.md) is the current
+row-by-row feature record and universal requirement crosswalk. The Deploy Assistant
 desktop app has its own [folder](deploy-assistant/README.md).
 
 | I want to | Go to |
 | --- | --- |
 | Run it in Docker | [Run the container](#run-the-container) |
+| Save space after verified cloud backups | [Backups kept as pointers](docs/features/backups/pointers.md) |
+| Create a web app visually | [Visual web app builder](docs/features/interface/visual-web-app-builder.md), not started |
 | Flash a Raspberry Pi or start a VirtualBox VM | [Operating system images](#operating-system-images) |
 | Build it myself | [Build](#build) |
 | Deploy in one click (Docker, SSH host, VirtualBox, VMware, Raspberry Pi card) | [`deploy-assistant/`](deploy-assistant/README.md), downloads on the project page |

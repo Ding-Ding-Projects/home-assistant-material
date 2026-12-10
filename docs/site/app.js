@@ -73,6 +73,35 @@
   function w(k) { var p = W[k] || [k, k]; return st.lang === 'yue' ? (p[1] || p[0]) : p[0]; }
   // A label in the chosen language; in Both, the second language sits small beside it.
   function L(k) { var p = W[k] || [k, k]; if (st.lang === 'both' && p[1] && p[1] !== p[0]) return esc(p[0]) + '<span class="l2" lang="yue">' + esc(p[1]) + '</span>'; return esc(w(k)); }
+  function featureText(f, key) {
+    var english = f[key] || '';
+    var yue = f.yue && f.yue[key];
+    if (!yue || st.lang === 'en') return esc(english);
+    if (st.lang === 'yue') return esc(yue);
+    return esc(english) + '<span class="l2" lang="yue">' + esc(yue) + '</span>';
+  }
+  function featurePreview(f, key, limit) {
+    var english = f[key] || '';
+    var yue = f.yue && f.yue[key];
+    if (!yue || st.lang === 'en') return esc(english.slice(0, limit)) + '…';
+    if (st.lang === 'yue') return esc(yue.slice(0, limit)) + '…';
+    return esc(english.slice(0, limit)) + '…<span class="l2" lang="yue">' + esc(yue.slice(0, limit)) + '…</span>';
+  }
+  function featureSearchText(f) {
+    var translated = f.yue ? Object.keys(f.yue).map(function (key) { return f.yue[key]; }).join(' ') : '';
+    return [f.name, f.group, f.what, f.here, f.product, f.id, translated].join(' ');
+  }
+  function featureGuideLinks(f) {
+    if (!f.guides) return '';
+    var links = st.lang === 'yue'
+      ? [['yue', '閱讀完整粵語指南']]
+      : st.lang === 'both'
+        ? [['en', 'Complete English guide'], ['yue', '完整粵語指南']]
+        : [['en', 'Read the complete guide']];
+    return '<p class="bs">' + links.map(function (item) {
+      return '<a href="' + esc(f.guides[item[0]]) + '">' + esc(item[1]) + '</a>';
+    }).join(' · ') + '</p>';
+  }
 
   // Messages with five levels of playfulness per language. Facts never change between levels.
   var M = {
@@ -300,7 +329,7 @@
   R.features = function () {
     var m = matcher(q.features); var counts = {}; var cats = [];
     S.features.forEach(function (f) { counts[f.state] = (counts[f.state] || 0) + 1; if (cats.indexOf(f.group) < 0) cats.push(f.group); });
-    var list = S.features.filter(function (f) { return (view.featState === 'all' || f.state === view.featState) && (view.featCat === 'all' || f.group === view.featCat) && m.test(f.name + ' ' + f.what + ' ' + f.id); });
+    var list = S.features.filter(function (f) { return (view.featState === 'all' || f.state === view.featState) && (view.featCat === 'all' || f.group === view.featCat) && m.test(featureSearchText(f)); });
     var chip = function (k, v, label, cur) { return '<button class="chip' + (cur === v ? ' sel' : '') + '" aria-pressed="' + (cur === v) + '" data-' + k + '="' + v + '">' + label + '</button>'; };
     var filters = '<div class="chipline" role="group" aria-label="State">' + chip('fstate', 'all', 'All ' + S.features.length, view.featState) + ['built', 'partly', 'written', 'designed', 'na'].map(function (s) { return chip('fstate', s, stateTag(s) + ' ' + (counts[s] || 0), view.featState); }).join('') + '</div>' +
       '<div class="chipline" role="group" aria-label="Group">' + chip('fcat', 'all', 'Every group', view.featCat) + cats.map(function (c) { return chip('fcat', c, esc(c), view.featCat); }).join('') + '</div>';
@@ -308,7 +337,7 @@
       '<div class="toolbar" id="filters">' + findField('fsearch', 'Search features', q.features) + '<button class="btn text sm" data-act="toggle-filters" aria-expanded="' + view.filtersOpen + '">' + (view.filtersOpen ? 'Hide filters and counts' : 'Show filters and counts') + icon(view.filtersOpen ? 'ChevronUp' : 'ChevronDown', 's') + '</button><span class="grow"></span><button class="btn text sm" data-export="features">' + icon('Export', 's') + L('export') + '</button></div>' +
       (view.filtersOpen ? filters : '') + (m.ok ? '' : '<p class="field-err" role="alert">' + L('badPattern') + esc(m.error) + '</p>') +
       '<p class="bs mu" aria-live="polite">' + list.length + ' shown</p>' +
-      (list.length ? list.map(function (f) { return '<div class="row-item" data-k="f-' + f.id + '" id="f-' + f.id + '"><div class="col grow" style="gap:6px"><div class="chipline"><span class="tm">' + esc(f.name) + '</span>' + stateTag(f.state) + '<span class="tag">' + esc(f.group) + '</span></div><span class="bm mu">' + esc(f.what) + '</span><span class="bs"><b>' + L('onThisPage') + ':</b> ' + esc(f.here) + '</span></div><button class="btn text sm" data-article="' + f.id + '">' + L('articles') + '</button></div>'; }).join('') : '<p class="bm mu">' + L('noMatch') + '</p>') +
+      (list.length ? list.map(function (f) { return '<div class="row-item" data-k="f-' + f.id + '" id="f-' + f.id + '"><div class="col grow" style="gap:6px"><div class="chipline"><span class="tm">' + featureText(f, 'name') + '</span>' + stateTag(f.state) + '<span class="tag">' + featureText(f, 'group') + '</span></div><span class="bm mu">' + featureText(f, 'what') + '</span><span class="bs"><b>' + L('onThisPage') + ':</b> ' + featureText(f, 'here') + '</span></div><button class="btn text sm" data-article="' + f.id + '">' + L('articles') + '</button></div>'; }).join('') : '<p class="bm mu">' + L('noMatch') + '</p>') +
       '</div>' + foot();
   };
   R.articles = function () {
@@ -316,16 +345,16 @@
       var f = feat(view.article); if (!f) { view.article = null; return R.articles(); }
       var next = S.features.filter(function (x) { return x.group === f.group && x.id !== f.id; }).slice(0, 3);
       return '<article class="article" id="top" data-k="a-' + f.id + '"><button class="btn text sm" data-article="" style="align-self:flex-start">' + icon('ChevronLeft', 's') + 'All articles</button>' +
-        '<h1 class="hl">' + esc(f.name) + '</h1><div class="chipline">' + stateTag(f.state) + '<span class="tag">' + esc(f.group) + '</span></div>' + (st.lang !== 'en' ? '<p class="bs mu">' + esc(W.articlesEnglish[1]) + '</p>' : '') +
-        '<h2 class="tl">' + L('whatItDoes') + '</h2><p class="bl">' + esc(f.what) + '</p><h2 class="tl">' + L('tryHere') + '</h2><p class="bl">' + esc(f.here) + '</p><div><button class="btn tonal" data-go="' + f.try + '">' + L('tryHere') + icon('ChevronRight', 's') + '</button></div>' +
-        '<h2 class="tl">' + L('inProduct') + '</h2><p class="bl">' + esc(f.product) + ' <a href="#status" data-go="status:top">The status page</a> has the details.</p>' +
-        '<h2 class="tl">' + L('readNext') + '</h2><div class="grid3">' + next.map(function (x) { return '<button class="feat" style="text-align:left" data-article="' + x.id + '"><span class="tm" style="padding:10px 10px 0">' + esc(x.name) + '</span><span class="bs mu">' + esc(x.what.slice(0, 110)) + '…</span></button>'; }).join('') + '</div></article>' + foot();
+        '<h1 class="hl">' + featureText(f, 'name') + '</h1><div class="chipline">' + stateTag(f.state) + '<span class="tag">' + featureText(f, 'group') + '</span></div>' + (st.lang !== 'en' && !f.yue ? '<p class="bs mu">' + esc(W.articlesEnglish[1]) + '</p>' : '') +
+        '<h2 class="tl">' + L('whatItDoes') + '</h2><p class="bl">' + featureText(f, 'what') + '</p><h2 class="tl">' + L('tryHere') + '</h2><p class="bl">' + featureText(f, 'here') + '</p><div><button class="btn tonal" data-go="' + f.try + '">' + L('tryHere') + icon('ChevronRight', 's') + '</button></div>' +
+        '<h2 class="tl">' + L('inProduct') + '</h2><p class="bl">' + featureText(f, 'product') + ' <a href="#status" data-go="status:top">' + (st.lang === 'yue' ? '狀態頁' : st.lang === 'both' ? 'Status page · 狀態頁' : 'Status page') + '</a> ' + (st.lang === 'yue' ? '有詳細資料。' : st.lang === 'both' ? 'has the details. · 有詳細資料。' : 'has the details.') + '</p>' + featureGuideLinks(f) +
+        '<h2 class="tl">' + L('readNext') + '</h2><div class="grid3">' + next.map(function (x) { return '<button class="feat" style="text-align:left" data-article="' + x.id + '"><span class="tm" style="padding:10px 10px 0">' + featureText(x, 'name') + '</span><span class="bs mu">' + featurePreview(x, 'what', 110) + '</span></button>'; }).join('') + '</div></article>' + foot();
     }
-    var m = matcher(q.articles); var list = S.features.filter(function (f) { return m.test(f.name + ' ' + f.what + ' ' + f.here); });
+    var m = matcher(q.articles); var list = S.features.filter(function (f) { return m.test(featureSearchText(f)); });
     return '<div class="section" id="top"><h1 class="hl">' + L('articles') + '</h1><p class="bl mu">One article per feature: what it does, how to try it here, where the product stands, and what to read next. They all work offline once this page has loaded.</p>' +
       '<div class="chipline"><a class="btn tonal" href="guides/features/">Complete guides</a><a class="btn out" href="guides/wiki/">Project wiki</a></div>' +
       findField('asearch', 'Search articles', q.articles) + (m.ok ? '' : '<p class="field-err" role="alert">' + L('badPattern') + esc(m.error) + '</p>') +
-      '<div class="grid3">' + (list.length ? list.map(function (f) { return '<button class="feat" style="text-align:left" data-k="ac-' + f.id + '" data-article="' + f.id + '"><span class="chipline" style="padding:10px 10px 0"><span class="tm">' + esc(f.name) + '</span></span><span class="bs mu">' + esc(f.what.slice(0, 120)) + '…</span><span>' + stateTag(f.state) + '</span></button>'; }).join('') : '<p class="bm mu">' + L('noMatch') + '</p>') + '</div></div>' + foot();
+      '<div class="grid3">' + (list.length ? list.map(function (f) { return '<button class="feat" style="text-align:left" data-k="ac-' + f.id + '" data-article="' + f.id + '"><span class="chipline" style="padding:10px 10px 0"><span class="tm">' + featureText(f, 'name') + '</span></span><span class="bs mu">' + featurePreview(f, 'what', 120) + '</span><span>' + stateTag(f.state) + '</span></button>'; }).join('') : '<p class="bm mu">' + L('noMatch') + '</p>') + '</div></div>' + foot();
   };
   R.design = function () {
     var m = matcher(q.design); var total = 0;

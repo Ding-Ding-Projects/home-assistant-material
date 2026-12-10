@@ -1,30 +1,73 @@
 # Continuation handoff
 
-Updated 4 December 2026. The requested update-note routing and stable-source work are on `main`
-through product-source commits `47590fb3ff1cd540311e5eafac11dc42fe74a880`,
-`9fcd95e0ec9202606d54730cdb3f772c71c2c2a8` and `c0d1913cc29205763e7d5f56fd0854f0b58a27eb`.
-The Pages workflow retry fix is in `1587f2c48ee1da410bd3d446229121becfaf19db`.
-Core, Supervisor and operating-system update links use the project updates log, with a build-specific
-page where the target is valid and the index as fallback. Completed system records use stable entity
-IDs and saved target versions. The backend and frontend parsers use matching validation rules.
+Updated 10 December 2026. The objective covers all 130 applicable entries in the current project
+feature crosswalk across the installed product, Deploy Assistant, and public documentation
+website. The backup pointer work is one subtask. The Saving space setting remains opt-in, and
+newest-backup retention and rollback protections remain active.
 
-Pages run [47426218643](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47426218643)
-completed successfully and deployed the generated documentation output to
-[GitHub Pages](https://ding-ding-projects.github.io/home-assistant-material/) and
-[Cloudflare Pages](https://b022dfe5.home-assistant-material.pages.dev). The updates log is at
-https://ding-ding-projects.github.io/home-assistant-material-updates/. The latest product Release run
-[47424084265](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47424084265)
-was still building operating-system images at the last readback. No release or installed update has
-been verified for this candidate.
+## Expanded feature scope
 
-The project home page loaded in the live browser audit, but its default favicon request returned 404.
-The icon fix and a complete browser audit of the homepage, Cloudflare copy and update-note routes are
-unfinished. No local tests were run for this task. The checked-in design previews still need owner
-URLs before the Canvas page can be completed. The existing public image gallery remains linked from
-the source README; this task captured no new images.
+The project feature-status file has 233 historical rows and a 130-row crosswalk, but the current
+crosswalk has not yet mapped entries to implementation or evidence. The visual web app builder is
+absent. Its inventory row and documentation are present; design, implementation, and runtime
+evidence remain unfinished.
 
-Continue from issue [#21](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/21),
-the rolling Discussion [#22](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/22),
+The full-scope work is tracked by issue
+[#27](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/27) and Discussion
+[#28](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/28). The backup
+subtask remains on issue [#25](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/25)
+and Discussion [#26](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/26).
+
+## Current candidate
+
+The task branch `ai/feature/20261209-backup-cloud-retention` is based on
+`466e468ff3a802c67b8abbc784b197eb6cf621fc`; its current source and documentation edits are still
+local and have no new commit. The shared streamed readback path covers Google Drive and OneDrive.
+Uploaded backups schedule the existing pointer pass after successful locations are registered. A
+full size and SHA-256 match is required before local removal. Core now stages generated archives and
+uses one locked, no-replace path for creation, uploads, bring-back, and conditional deletion. A
+local adapter without conditional deletion is not eligible for pointer conversion, so Supervisor-only
+local storage remains unsupported until its API can accept the expected digest. The container
+registry keeps its existing verification path. English and Cantonese setting copy names all three
+providers.
+
+Six focused cases pass: changed-byte deletion refusal, no-replace storage, conditional-local
+capability availability, and the three upload-trigger scheduling cases. The full suite and
+interface tests remain unrun. Real provider upload, restore, live-instance, and browser verification
+remain pending. The documentation data contains 71 entries; its hand-written 70-item site inventory
+includes the backup-pointer entry, and the full documentation builder produced 173 pages in a
+temporary output. The actual browser, network, accessibility, and visual audit remains pending.
+
+## Public record and scan status
+
+The site generator withholds the body of historical commit
+3920174d1f8d23686528d9631cd53a86c36ae5e5 while keeping its date, title, and identifier visible.
+The history remains unchanged. The isolated scan of the four deployed JavaScript assets returned
+exit 0. The broader source scan still has 100 lexical matches across 24,457 paths, mostly unchanged
+upstream source; this is not a whole-project clean-scan result. The static site inventory check found
+all 70 required site feature identifiers, then its browser portion stopped because Python Playwright
+is unavailable. Six focused backup test cases pass, but the full suite and browser run remain
+unverified.
+
+## Main integration and preserved local work
+
+user directed this work to reach the repository's `main` and requested the same for existing local
+changes. The primary checkout contains 7,358 untracked companion files. Its 177,795,980-byte
+`build-companion/.snapshot/source.pack` exceeds the single-file upload limit, and no supported
+large-file transfer route is available. Those files remain untouched in their original checkout;
+they have not been staged or partially transferred. This blocks an all-work push to `main` until a
+supported transfer route is available.
+
+## Next steps
+
+Review and commit the completed backup changes on the task branch, push it for preservation, then
+integrate the verified task contribution into `main`. Preserve the primary checkout's existing
+local files and do not stage or drop the oversized source pack. Read back the exact Git remote refs after
+each push. Track the Pages and release runs, and verify deployment and runtime/provider behavior
+before claiming the feature is complete. Leave all missing checks explicit.
+
+Continue from issue [#25](https://github.com/Ding-Ding-Projects/home-assistant-material/issues/25),
+the rolling Discussion [#26](https://github.com/Ding-Ding-Projects/home-assistant-material/discussions/26),
 [HANDOFF.md](HANDOFF.md) and [ROADMAP.md](ROADMAP.md). Previous detailed continuation notes begin
 below; the newest state above controls.
 

@@ -20,6 +20,7 @@ qr-pairing honest-monetization local-history exports bulk-actions changelog offl
 notifications file-converter base64-tools ollama-suite progress-recovery completeness-parity front-provenance
 product-evidence design-reference-parity nothing-cut-off picture-gallery landing-site phone-site
 installer-download-button feature-articles vendored-fonts shared-link-embed homepage-link vocabulary-unlock-boundary
+backup-pointers
 private-site-app status-hub dim-sum-code-names site-kept-current'''.split()
 
 with open(os.path.join(HERE, 'data.js'), encoding='utf-8') as fh:
@@ -29,6 +30,12 @@ have = {f['id'] for f in data['features']}
 missing = [r for r in REQUIRED if r not in have]
 if missing:
     sys.exit('Missing from the page: ' + ', '.join(missing))
+
+backup_pointers = next(f for f in data['features'] if f['id'] == 'backup-pointers')
+if not all(key in backup_pointers.get('yue', {}) for key in ('name', 'group', 'what', 'here', 'product')):
+    sys.exit('The backup pointers article is missing Cantonese copy')
+if not {'en', 'yue'} <= set(backup_pointers.get('guides', {})):
+    sys.exit('The backup pointers article is missing its full guide links')
 
 # The "New in the latest builds" row comes from the change list: every entry must be a real change,
 # with its markers removed.

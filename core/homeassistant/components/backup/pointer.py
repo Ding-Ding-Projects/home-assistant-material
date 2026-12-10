@@ -1,9 +1,9 @@
-"""Keep only a pointer on this disk for backups that are safely in a registry.
+"""Keep only a pointer on this disk for backups with a verified remote copy.
 
 When the owner turns this on, a backup whose copy in a place that can be read
-back in full (a container registry place) was read back and checked part by
-part has its copy on this disk replaced by a small record: the pointer. The
-backup stays listed, because the registry place still lists it.
+back in full was read back and checked has its copy on this disk replaced by a
+small record: the pointer. The backup stays listed because its remote place
+still lists it.
 
 The pointers and the setting are kept in ``backups/pointers.json`` inside the
 configuration folder, next to the delete proof marks, so a restore does not
@@ -15,8 +15,8 @@ Rules kept here:
 
 - Off until turned on, and only offered when a place that can be read back
   in full is set up and unlocked.
-- The copy on this disk is removed only after the registry copy was read back,
-  every part opened, and its size and SHA-256 matched the copy on this disk.
+- The copy on this disk is removed only after the remote copy was read back,
+  its contents were checked, and its size and SHA-256 matched the copy on this disk.
   Anything else keeps the whole copy and records why.
 - The newest backups chosen by the owner (none, one or three) stay whole.
 - The backup made before going back to an earlier build stays whole until the
@@ -34,8 +34,6 @@ from datetime import timedelta
 import errno
 import hashlib
 from pathlib import Path
-import shutil
-import time
 from typing import TYPE_CHECKING, Any, Final, Protocol, runtime_checkable
 
 import orjson
@@ -45,11 +43,12 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.json import save_json
 from homeassistant.util import dt as dt_util
+from homeassistant.util.async_iterator import async_close_iterator
 
 from .agent import BackupAgent, LocalBackupAgent
 from .const import LOGGER
 from .models import BackupManagerError, BackupNotFound
-from .util import read_backup, receive_file
+from .util import hash_file as _hash_file, read_backup, receive_file
 
 if TYPE_CHECKING:
     from .manager import BackupManager, ManagerBackup
@@ -96,11 +95,8 @@ _DISK_FULL_ERRNOS: Final = frozenset({errno.ENOSPC, errno.EDQUOT})
 _DISK_REFUSED_ERRNOS: Final = frozenset(
     {errno.EACCES, errno.EPERM, errno.EROFS, errno.EBUSY, errno.ETXTBSY}
 )
-# A file another program briefly holds open (a virus scanner or a sync tool on
-# the host of a mounted folder) refuses a move for a moment; try a few times.
-_MOVE_ATTEMPTS: Final = 4
-_MOVE_WAIT_SECONDS: Final = 0.5
-
+# A mounted folder or another program can briefly refuse a link while a file is
+# held open; retry a few times.
 _SECRET_WORDS: Final = ("key", "password", "token", "secret")
 
 
@@ -150,6 +146,48 @@ class PointerCapableAgent(Protocol):
 
     async def async_check_backup_present(self, backup_id: str) -> RemoteCopyCheck:
         """Check, without reading the parts, that the copy is still there."""
+
+
+async def async_read_remote_backup(
+    agent: BackupAgent,
+    backup_id: str,
+    *,
+    on_progress: Callable[[int, int, int, int], None] | None = None,
+) -> RemoteCopyCheck:
+    """Read a remote backup in bounded chunks and return its size and SHA-256."""
+    try:
+        backup = await agent.async_get_backup(backup_id)
+        stream = await agent.async_download_backup(backup_id)
+    except BackupNotFound:
+        return RemoteCopyCheck(state=CHECK_MISSING)
+
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        async for chunk in stream:
+            digest.update(chunk)
+            size += len(chunk)
+            if on_progress is not None:
+                on_progress(size, backup.size, 0, 0)
+    finally:
+        await async_close_iterator(stream)
+
+    return RemoteCopyCheck(
+        state=CHECK_OK,
+        size=size,
+        sha256=digest.hexdigest(),
+    )
+
+
+async def async_check_remote_backup_present(
+    agent: BackupAgent, backup_id: str
+) -> RemoteCopyCheck:
+    """Check a fresh remote listing for one backup without downloading its archive."""
+    try:
+        await agent.async_get_backup(backup_id)
+    except BackupNotFound:
+        return RemoteCopyCheck(state=CHECK_MISSING)
+    return RemoteCopyCheck(state=CHECK_OK)
 
 
 @dataclass(kw_only=True, slots=True)
@@ -258,35 +296,8 @@ def assert_no_secret(data: dict[str, Any]) -> None:
             raise ValueError(f"A pointer must not have a field named {name}")
 
 
-def _hash_file(path: Path) -> tuple[int, str]:
-    digest = hashlib.sha256()
-    size = 0
-    with path.open("rb") as handle:
-        while chunk := handle.read(_READ_SIZE):
-            digest.update(chunk)
-            size += len(chunk)
-    return size, digest.hexdigest()
-
-
 def _now() -> str:
     return dt_util.utcnow().isoformat()
-
-
-def _move_into_place(source: Path, target: Path) -> None:
-    """Move a received backup into the backup folder, waiting out a brief lock."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    for attempt in range(_MOVE_ATTEMPTS):
-        try:
-            shutil.move(source, target)
-        except OSError as err:
-            if err.errno not in _DISK_REFUSED_ERRNOS or attempt + 1 == _MOVE_ATTEMPTS:
-                # A move across devices copies first; never leave half a copy.
-                if source.exists():
-                    target.unlink(missing_ok=True)
-                raise
-            time.sleep(_MOVE_WAIT_SECONDS)
-        else:
-            return
 
 
 class BackupPointers:
@@ -462,10 +473,18 @@ class BackupPointers:
             ids.append(SUPERVISOR_LOCAL_AGENT_ID)
         return ids
 
+    def conditional_local_agent_ids(self) -> list[str]:
+        """Return local agents that can safely condition deletion on file contents."""
+        return [
+            agent_id
+            for agent_id in self.local_agent_ids()
+            if self._manager.backup_agents[agent_id].supports_conditional_delete
+        ]
+
     @property
     def available(self) -> bool:
         """Return True when a place that can be read back in full is set up."""
-        return bool(self.pointer_agents()) and bool(self.local_agent_ids())
+        return bool(self.pointer_agents()) and bool(self.conditional_local_agent_ids())
 
     async def async_set_settings(
         self, *, enabled: bool | None = None, keep_whole: int | None = None
@@ -620,7 +639,7 @@ class BackupPointers:
         local_id = next(
             (
                 agent_id
-                for agent_id in self.local_agent_ids()
+                for agent_id in self.conditional_local_agent_ids()
                 if agent_id in backup.agents
             ),
             None,
@@ -711,7 +730,11 @@ class BackupPointers:
         self._state.kept.pop(backup_id, None)
         await self._async_save()
         try:
-            await local_agent.async_delete_backup(backup_id)
+            await local_agent.async_delete_backup_if_matches(
+                backup_id,
+                expected_size=check.size,
+                expected_sha256=check.sha256,
+            )
         except Exception as err:
             LOGGER.warning(
                 "The copy of backup %s here could not be removed: %s", backup_id, err
@@ -816,7 +839,7 @@ class BackupPointers:
                 self._notify()
                 yield chunk
 
-        step = "asking the registry for the copy"
+        step = "asking the remote location for the copy"
         try:
             stream = await agent.async_download_backup(backup_id)
             step = "receiving the copy into the temporary folder"
@@ -830,6 +853,11 @@ class BackupPointers:
                 )
                 step = "registering the copy with the local backup location"
                 try:
+                    if (
+                        transfer.bytes_done != pointer.size
+                        or f"sha256:{digest.hexdigest()}" != pointer.check_value
+                    ):
+                        raise PointerError("check_failed")
                     await local_agent.async_upload_backup(
                         open_stream=written.open_stream,
                         backup=written.backup,
@@ -884,10 +912,6 @@ class BackupPointers:
             transfer.state = "failed"
             transfer.reason = "check_failed"
             self._notify()
-            try:
-                await local_agent.async_delete_backup(backup_id)
-            except Exception as err:  # noqa: BLE001
-                LOGGER.warning("Could not remove a copy that failed its check: %s", err)
             raise PointerError("check_failed")
 
         del self._state.pointers[backup_id]
@@ -904,7 +928,7 @@ class BackupPointers:
         """Write the copy into the backup folder, then put it in place and list it.
 
         The copy is written beside its final name in the same folder, so the last
-        step is a rename within one folder rather than a move between folders.
+        step is atomic. An existing destination is checked and kept, never replaced.
         """
         partial = self._path.parent / f".{pointer.filename}.part"
         run = self._hass.async_add_executor_job
@@ -921,18 +945,15 @@ class BackupPointers:
                 raise PointerError("check_failed", "unreadable archive") from err
             if backup.backup_id != pointer.backup_id:
                 raise PointerError("check_failed", "different backup")
-            target = local_agent.get_new_backup_path(backup)
+            size, sha = await run(_hash_file, partial)
+            if size != pointer.size or f"sha256:{sha}" != pointer.check_value:
+                raise PointerError("check_failed")
             step = "moving the copy into place"
-            await run(_move_into_place, partial, target)
-            step = "listing the copy in the local backup location"
-
-            async def open_target() -> AsyncIterator[bytes]:
-                return _read_chunks(self._hass, target)
-
-            await local_agent.async_upload_backup(
-                open_stream=open_target,
+            await local_agent.async_store_backup(
+                partial,
                 backup=backup,
-                on_progress=lambda **kwargs: None,
+                expected_size=pointer.size,
+                expected_sha256=sha,
             )
         except BaseException as err:
             await run(partial.unlink, True)
