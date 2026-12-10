@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Surface style row in Personal settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+.seg{transition:background .25s,color .25s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; min-height: 860px; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{ground}}; color: {{ink}}">
+  <div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; border-radius: 50%; right: 40px; top: 120px; background: {{accent}}; opacity: .5; filter: blur(100px)"></div>
+  <div style="position: relative; max-width: 920px; margin: 0 auto; padding: 40px 28px; display: flex; flex-direction: column; gap: 18px">
+    <span style="font-size: 14px; color: {{sub}}">Settings › Personal › Attention and comfort</span>
+    <h1 style="margin: 0; font-size: 30px; font-weight: 680">Personal</h1>
+    <section style="box-sizing: border-box; padding: 24px; border-radius: 28px; display: flex; flex-direction: column; gap: 14px; background: {{panelBg}}; backdrop-filter: {{panelBlur}}; -webkit-backdrop-filter: {{panelBlur}}; border: 1px solid {{edge}}">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px">
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 650">Surface style</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{sub}}">How cards, bars, the sidebar and dialogs are drawn. Glass lets the colour behind show through softly, frosted is thicker glass, and solid draws plain surfaces. Low stimulation and the system's reduce-transparency setting always use solid.</p>
+          <span style="font-size: 13px; color: {{sub}}">Default: Glass. Active on every page.</span>
+        </div>
+        <button style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{edge}}; background: transparent; color: {{ink}}; font: inherit">Reset to default</button>
+      </div>
+      <div role="radiogroup" aria-label="Surface style" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; align-self: flex-start; background: {{chip}}; border: 1px solid {{edge}}">
+        <sc-for list="{{choices}}" as="c" hint-placeholder-count="3">
+          <button class="seg" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div aria-hidden="true" style="position: relative; height: 260px; border-radius: 24px; overflow: hidden; background: {{previewGround}}">
+        <div style="position: absolute; width: 260px; height: 260px; border-radius: 50%; left: 40px; top: 20px; background: {{accent}}; filter: blur(30px); opacity: .9"></div>
+        <div style="position: absolute; width: 200px; height: 200px; border-radius: 50%; right: 80px; top: 60px; background: #ffb38a; filter: blur(30px); opacity: .9"></div>
+        <div style="position: absolute; left: 50%; top: 50%; width: 340px; transform: translate(-50%, -50%); box-sizing: border-box; padding: 20px; border-radius: 28px; display: flex; align-items: center; gap: 14px; background: {{cardBg}}; backdrop-filter: {{cardBlur}}; -webkit-backdrop-filter: {{cardBlur}}; border: 1px solid {{edge}}; box-shadow: 0 12px 30px rgba(20,30,70,.2); transition: background .3s">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: {{accent}}"></span>
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-weight: 620">Living room lamp</span>
+            <span style="font-size: 13px; color: {{sub}}">Lights, Living room</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3d6bff","options":["#3d6bff","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"motion":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { style: 'glass' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#3d6bff';
+    const dark = this.props.dark ?? false;
+    const motion = this.props.motion ?? true;
+    const s = this.state.style;
+    const ink = dark ? '#eef1fb' : '#141826';
+    const fill = { glass: dark ? 'rgba(27,33,51,.55)' : 'rgba(255,255,255,.56)', frosted: dark ? 'rgba(27,33,51,.82)' : 'rgba(255,255,255,.82)', solid: dark ? '#1b2133' : '#ffffff' };
+    const blur = s === 'solid' ? 'none' : (s === 'frosted' ? 'blur(30px) saturate(160%)' : 'blur(18px) saturate(170%)');
+    const choices = [['glass','Glass'],['frosted','Frosted'],['solid','Solid']].map(([id, label]) => ({ label, on: s === id ? 'true' : 'false',
+      pick: () => this.setState({ style: id }),
+      style: `min-height:44px;padding:0 22px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer;background:${s === id ? accent : 'transparent'};color:${s === id ? '#fff' : ink};${motion ? '' : 'transition:none'}` }));
+    return { accent, ink, choices, sub: dark ? '#b8bfd4' : '#4a5168',
+      edge: dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)',
+      chip: dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.6)',
+      panelBg: fill.glass, panelBlur: 'blur(22px) saturate(170%)',
+      cardBg: fill[s], cardBlur: blur,
+      previewGround: dark ? '#141a2a' : '#e6eaf4', ground: dark ? '#0d111c' : '#eef1f8' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solid fallback states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{ground}}; color: {{ink}}">
+  <h1 style="margin: 0; font-size: 28px; font-weight: 680">When glass turns solid</h1>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="position: relative; height: 340px; border-radius: 28px; overflow: hidden; background: {{field}}">
+      <div aria-hidden="true" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; left: 30px; top: 10px; background: {{accent}}; filter: blur(50px); opacity: .85"></div>
+      <span style="position: absolute; left: 24px; top: 20px; font-weight: 650">Glass</span>
+      <div style="position: absolute; left: 24px; right: 24px; bottom: 24px; padding: 22px; border-radius: 24px; background: {{glassBg}}; backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); border: 1px solid {{edge}}; animation: {{rise}}">
+        <div style="font-weight: 620">Front door</div><div style="font-size: 13px; color: {{sub}}">Locked · 2 minutes ago</div>
+      </div>
+    </div>
+    <div style="position: relative; height: 340px; border-radius: 28px; overflow: hidden; background: {{field}}">
+      <div aria-hidden="true" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; left: 30px; top: 10px; background: {{accent}}; filter: blur(50px); opacity: .85"></div>
+      <span style="position: absolute; left: 24px; top: 20px; font-weight: 650">Solid</span>
+      <div style="position: absolute; left: 24px; right: 24px; bottom: 24px; padding: 22px; border-radius: 24px; background: {{solidBg}}; border: 1px solid {{line}}; animation: {{rise}}; animation-delay: .1s">
+        <div style="font-weight: 620">Front door</div><div style="font-size: 13px; color: {{sub}}">Locked · 2 minutes ago</div>
+      </div>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+      <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="{{r.style}}">
+        <span style="font-weight: 650">{{r.title}}</span>
+        <span style="font-size: 13px; line-height: 1.5; color: {{sub}}">{{r.body}}</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3d6bff","options":["#3d6bff","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"motion":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: 0 }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#3d6bff';
+    const dark = this.props.dark ?? false;
+    const motion = this.props.motion ?? true;
+    const ink = dark ? '#eef1fb' : '#141826';
+    const list = [['Low stimulation is on','The Personal comfort setting softens colour and shortens motion; it also turns every surface solid.'],['The system asks for less transparency','Browsers that report prefers-reduced-transparency get solid surfaces, whatever is chosen.'],['The browser cannot blur','Without backdrop-filter support, translucent surfaces would only look washed out, so they are drawn solid.']];
+    const reasons = list.map(([title, body], i) => { const on = this.state.picked === i; return { title, body, on: on ? 'true' : 'false',
+      pick: () => this.setState({ picked: i }),
+      style: `display:flex;flex-direction:column;gap:8px;text-align:left;padding:20px;border-radius:24px;font:inherit;color:${ink};cursor:pointer;background:${dark ? '#1b2133' : '#ffffff'};border:${on ? `2px solid ${accent}` : `1px solid ${dark ? 'rgba(255,255,255,.12)' : 'rgba(20,24,38,.12)'}`}` }; });
+    return { accent, ink, reasons, sub: dark ? '#b8bfd4' : '#4a5168',
+      glassBg: dark ? 'rgba(27,33,51,.55)' : 'rgba(255,255,255,.56)', solidBg: dark ? '#1b2133' : '#ffffff',
+      edge: dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)', line: dark ? 'rgba(255,255,255,.12)' : 'rgba(20,24,38,.12)',
+      field: dark ? '#141a2a' : '#e6eaf4', ground: dark ? '#0d111c' : '#eef1f8',
+      rise: motion ? 'rise .5s cubic-bezier(.2,.8,.2,1) backwards' : 'none' };
+  }
+}
+</script>
+</body>
+</html>

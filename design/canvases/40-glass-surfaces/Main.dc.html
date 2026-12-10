@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview dashboard on glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
+.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.card:hover{transform:translateY(-3px)}
+.still .card,.still .card:hover{transition:none;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position: relative; overflow: hidden; min-height: 820px; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{ground}}; color: {{ink}}">
+  <div aria-hidden="true" style="position: absolute; width: 620px; height: 620px; border-radius: 50%; left: -140px; top: -160px; background: {{accent}}; opacity: .55; filter: blur(90px); animation: {{drift}}"></div>
+  <div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; border-radius: 50%; right: -120px; top: 260px; background: {{second}}; opacity: .5; filter: blur(100px); animation: {{drift}}; animation-delay: -6s"></div>
+  <div style="position: relative; display: flex; flex-wrap: wrap; min-height: 820px">
+    <nav aria-label="Sidebar" style="flex: 0 0 232px; box-sizing: border-box; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border-right: 1px solid {{edge}}">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px">
+        <span style="width: 34px; height: 34px; border-radius: 12px; background: {{accent}}; display: grid; place-items: center; color: #fff; font-weight: 700">H</span>
+        <span style="font-weight: 650; font-size: 17px">Home</span>
+      </div>
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+        <a href="#" style="{{n.style}}">{{n.label}}</a>
+      </sc-for>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 28px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border-bottom: 1px solid {{edge}}">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 650; flex: 1 1 auto">Overview</h1>
+        <div role="tablist" aria-label="Dashboards" style="display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: {{chip}}">
+          <button role="tab" aria-selected="true" style="border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; background: {{accent}}; color: #fff">Overview</button>
+          <button role="tab" aria-selected="false" style="border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; background: transparent; color: {{ink}}">Energy</button>
+          <button role="tab" aria-selected="false" style="border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; background: transparent; color: {{ink}}">Cameras</button>
+        </div>
+        <button aria-label="Search" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid {{edge}}; background: {{chip}}; color: {{ink}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+      </header>
+      <section style="padding: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px">
+        <sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+          <button class="card" onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="{{t.style}}">
+            <span style="width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: {{t.iconBg}}; color: {{t.iconInk}}; font-weight: 700">{{t.glyph}}</span>
+            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+              <span style="font-weight: 620; font-size: 15px">{{t.name}}</span>
+              <span style="font-size: 13px; color: {{sub}}">{{t.state}}</span>
+            </span>
+          </button>
+        </sc-for>
+        <div class="card" style="grid-column: span 2; min-width: 0; box-sizing: border-box; padding: 20px; border-radius: 28px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border: 1px solid {{edge}}; box-shadow: {{shadow}}; animation: {{rise}}; animation-delay: .24s">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-weight: 620">Energy today</span>
+            <span style="font-size: 28px; font-weight: 680">14.2 <span style="font-size: 14px; color: {{sub}}">kWh</span></span>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 8px; height: 120px; margin-top: 16px" aria-hidden="true">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
+              <span style="flex: 1; border-radius: 8px 8px 4px 4px; height: {{b.h}}; background: {{b.c}}"></span>
+            </sc-for>
+          </div>
+        </div>
+        <div class="card" style="box-sizing: border-box; padding: 20px; border-radius: 28px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border: 1px solid {{edge}}; box-shadow: {{shadow}}; animation: {{rise}}; animation-delay: .3s; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-weight: 620">Living room climate</span>
+          <span style="font-size: 44px; font-weight: 300; letter-spacing: -1px">21.5°</span>
+          <span style="font-size: 13px; color: {{sub}}">Heating to 22° · humidity 41%</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3d6bff","options":["#3d6bff","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"surface":{"editor":"enum","options":["glass","frosted","solid"],"default":"glass"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: { lights: true, lock: true, fan: false, door: false } }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#3d6bff';
+    const dark = this.props.dark ?? false;
+    const surface = this.props.surface ?? 'glass';
+    const motion = this.props.motion ?? true;
+    const ink = dark ? '#eef1fb' : '#141826';
+    const sub = dark ? '#b8bfd4' : '#4a5168';
+    const glassBg = surface === 'solid' ? (dark ? '#1b2133' : '#ffffff') : surface === 'frosted' ? (dark ? 'rgba(27,33,51,.80)' : 'rgba(255,255,255,.80)') : (dark ? 'rgba(27,33,51,.55)' : 'rgba(255,255,255,.56)');
+    const blur = surface === 'solid' ? 'none' : 'blur(22px) saturate(170%)';
+    const edge = dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)';
+    const shadow = dark ? '0 10px 30px rgba(0,0,0,.35)' : '0 10px 30px rgba(40,52,90,.12)';
+    const rise = motion ? 'rise .6s cubic-bezier(.2,.8,.2,1) backwards' : 'none';
+    const chip = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.6)';
+    const defs = [['lights','Living room lights','L','On · 80%','Off'],['lock','Front door','D','Locked','Unlocked'],['fan','Bedroom fan','F','On · speed 2','Off'],['door','Garage door','G','Open','Closed']];
+    const tiles = defs.map(([id, name, glyph, onText, offText], i) => {
+      const on = this.state.on[id];
+      return { name, glyph, on: on ? 'true' : 'false', state: on ? onText : offText,
+        iconBg: on ? accent : chip, iconInk: on ? '#fff' : ink,
+        toggle: () => this.setState({ on: { ...this.state.on, [id]: !on } }),
+        style: `display:flex;align-items:center;gap:14px;min-height:84px;padding:18px;border-radius:28px;font:inherit;color:${ink};cursor:pointer;text-align:left;background:${glassBg};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};border:1px solid ${on ? accent : edge};box-shadow:${shadow};animation:${rise};animation-delay:${i * 0.06}s` };
+    });
+    const nav = ['Overview','Map','Energy','Logbook','History','Settings'].map((label, i) => ({ label,
+      style: `display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:${i === 0 ? 650 : 450};color:${i === 0 ? accent : ink};background:${i === 0 ? (dark ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.75)') : 'transparent'}` }));
+    const hs = [30,22,18,26,48,70,84,62,55,76,92,64];
+    const bars = hs.map((h, i) => ({ h: h + '%', c: i === 10 ? accent : (dark ? 'rgba(255,255,255,.22)' : 'rgba(40,52,90,.16)') }));
+    return { accent, ink, sub, glassBg, blur, edge, shadow, rise, chip, tiles, nav, bars,
+      ground: dark ? '#0d111c' : '#eef1f8', second: dark ? '#0f9d8a' : '#ffb38a',
+      drift: motion ? 'drift 18s ease-in-out infinite alternate' : 'none', rootClass: motion ? '' : 'still' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deploy Assistant on glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tc{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.tc:hover{transform:translateY(-2px)}
+.still .tc:hover{transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position: relative; overflow: hidden; min-height: 820px; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{field}}; color: {{ink}}">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; min-height: 64px; box-sizing: border-box; background: {{bar}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}">
+    <span style="width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: {{accent}}; color: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19c2-6 6-12 14-14-2 8-8 12-14 14z"></path><path d="M9 15l-3 3"></path></svg></span>
+    <b style="font-size: 16px; flex: 1 1 auto">Home Assistant Material Deploy Assistant</b>
+    <button style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; border: 0; font: inherit; font-weight: 600; background: {{tonal}}; color: {{ink}}">Search <span style="font-size: 12px; padding: 2px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px {{edge}}">Ctrl Shift F</span></button>
+  </header>
+  <nav role="tablist" aria-label="Pages" style="display: flex; gap: 4px; padding: 6px 12px 10px; flex-wrap: wrap">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+      <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+    </sc-for>
+  </nav>
+  <main style="padding: 0 16px 24px">
+    <section style="border-radius: 32px; padding: 28px; display: flex; flex-direction: column; gap: 20px; background: {{pane}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; box-shadow: inset 0 0 0 1px {{edge}}, 0 12px 40px rgba(24,28,32,.08)">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 500">Where should it run?</h1>
+        <p style="margin: 0; color: {{sub}}">Pick a place. A free port and a name are chosen for you, and the link opens when it is ready.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px">
+        <sc-for list="{{targets}}" as="c" hint-placeholder-count="4">
+          <button class="tc" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">
+            <span style="width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; font-weight: 700; background: {{c.iconBg}}; color: {{c.iconInk}}">{{c.glyph}}</span>
+            <span style="font-size: 16px; font-weight: 600">{{c.name}}</span>
+            <span style="font-size: 13px; color: {{sub}}">{{c.hint}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <button style="height: 56px; padding: 0 28px; border-radius: 28px; border: 0; font: inherit; font-size: 16px; font-weight: 600; background: {{accent}}; color: #fff">Deploy to {{picked}}</button>
+        <span style="color: {{sub}}">or press Ctrl Enter</span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"surface":{"editor":"enum","options":["glass","solid"],"default":"glass"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Deploy', target: 'Docker here' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#00639B';
+    const dark = this.props.dark ?? false;
+    const glass = (this.props.surface ?? 'glass') === 'glass';
+    const motion = this.props.motion ?? true;
+    const ink = dark ? '#E0E2E8' : '#181C20';
+    const surf = dark ? '#0B0F13' : '#EEF1F6';
+    const field = glass ? `radial-gradient(ellipse 55% 45% at 6% 0%, ${accent}55, transparent 70%), radial-gradient(ellipse 45% 40% at 100% 55%, ${dark ? '#4F4061' : '#EEDBFF'}, transparent 70%), ${surf}` : surf;
+    const edge = dark ? 'rgba(224,226,232,.10)' : 'rgba(24,28,32,.09)';
+    const blur = glass ? 'blur(22px) saturate(170%)' : 'none';
+    const pane = glass ? (dark ? 'rgba(20,24,29,.62)' : 'rgba(255,255,255,.62)') : (dark ? '#14181D' : '#FFFFFF');
+    const card = glass ? (dark ? 'rgba(25,29,34,.58)' : 'rgba(247,249,253,.58)') : (dark ? '#191D22' : '#F7F9FD');
+    const tabs = ['Deploy','Instances','Hosts','Backups','Tools','Settings'].map((label) => { const sel = this.state.tab === label; return { label, sel: sel ? 'true' : 'false',
+      pick: () => this.setState({ tab: label }),
+      style: `height:40px;padding:0 16px;border-radius:20px;border:0;font:inherit;font-weight:600;cursor:pointer;background:${sel ? (dark ? '#E0E2E8' : '#2D3135') : 'transparent'};color:${sel ? (dark ? '#2D3135' : '#EFF1F6') : (dark ? '#C2C7CF' : '#42474E')};box-shadow:${sel && glass ? '0 4px 14px rgba(45,49,53,.25)' : 'none'}` }; });
+    const defs = [['Docker here','D','This computer, in a container'],['SSH host','S','A Linux machine you can reach'],['VirtualBox','V','A full virtual machine'],['VMware','W','Workstation or Player']];
+    const targets = defs.map(([name, glyph, hint], i) => { const on = this.state.target === name; return { name, glyph, hint, on: on ? 'true' : 'false',
+      iconBg: on ? accent : (dark ? '#32363C' : '#FFFFFF'), iconInk: on ? '#fff' : ink,
+      pick: () => this.setState({ target: name }),
+      style: `display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:28px;text-align:left;font:inherit;color:${ink};cursor:pointer;border:0;background:${card};box-shadow:inset 0 0 0 ${on ? 2 : 1}px ${on ? accent : edge};animation:${motion ? 'rise .5s cubic-bezier(.2,.8,.2,1) backwards' : 'none'};animation-delay:${i * 0.05}s` }; });
+    return { accent, ink, field, edge, blur, pane, tabs, targets, picked: this.state.target,
+      sub: dark ? '#C2C7CF' : '#42474E', bar: glass ? (dark ? 'rgba(11,15,19,.55)' : 'rgba(238,241,246,.55)') : surf,
+      tonal: dark ? '#3A4857' : '#D5E4F6', rootClass: motion ? '' : 'still' };
+  }
+}
+</script>
+</body>
+</html>

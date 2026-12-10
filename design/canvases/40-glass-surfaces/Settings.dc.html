@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings front on glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-50px,40px) scale(1.1)}}
+.row{transition:background .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.row:hover{transform:translateX(3px)}
+.still .row:hover{transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="position: relative; overflow: hidden; min-height: 820px; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{ground}}; color: {{ink}}">
+  <div aria-hidden="true" style="position: absolute; width: 560px; height: 560px; border-radius: 50%; right: -100px; top: -120px; background: {{accent}}; opacity: .5; filter: blur(100px); animation: {{drift}}"></div>
+  <div aria-hidden="true" style="position: absolute; width: 480px; height: 480px; border-radius: 50%; left: 120px; bottom: -200px; background: {{second}}; opacity: .45; filter: blur(110px); animation: {{drift}}; animation-delay: -7s"></div>
+  <div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 40px 28px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+      <h1 style="margin: 0; font-size: 30px; font-weight: 680; flex: 1 1 auto">Settings</h1>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 999px; min-width: 280px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border: 1px solid {{edge}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search settings</span>
+        <input placeholder="Search settings" style="border: 0; background: transparent; font: inherit; color: {{ink}}; outline: none; flex: 1">
+      </label>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+        <section style="{{g.style}}">
+          <h2 style="margin: 4px 10px 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: {{sub}}">{{g.title}}</h2>
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+            <button class="row" onClick="{{r.pick}}" style="{{r.style}}">
+              <span style="width: {{tile}}; height: {{tile}}; border-radius: 12px; flex: none; display: grid; place-items: center; font-weight: 700; color: #fff; background: {{r.color}}">{{r.glyph}}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0">
+                <span style="font-weight: 620">{{r.name}}</span>
+                <span style="font-size: 13px; color: {{sub}}">{{r.hint}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3d6bff","options":["#3d6bff","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"surface":{"editor":"enum","options":["glass","frosted","solid"],"default":"glass"},"density":{"editor":"enum","options":["compact","comfortable","cosy"],"default":"compact"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: 'Devices & services' }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#3d6bff';
+    const dark = this.props.dark ?? false;
+    const surface = this.props.surface ?? 'glass';
+    const density = this.props.density ?? 'compact';
+    const motion = this.props.motion ?? true;
+    const ink = dark ? '#eef1fb' : '#141826';
+    const sub = dark ? '#b8bfd4' : '#4a5168';
+    const glassBg = surface === 'solid' ? (dark ? '#1b2133' : '#ffffff') : surface === 'frosted' ? (dark ? 'rgba(27,33,51,.80)' : 'rgba(255,255,255,.80)') : (dark ? 'rgba(27,33,51,.55)' : 'rgba(255,255,255,.56)');
+    const blur = surface === 'solid' ? 'none' : 'blur(22px) saturate(170%)';
+    const edge = dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)';
+    const rowH = { compact: 52, comfortable: 60, cosy: 44 }[density];
+    const tile = { compact: '34px', comfortable: '36px', cosy: '30px' }[density];
+    const rise = motion ? 'rise .55s cubic-bezier(.2,.8,.2,1) backwards' : 'none';
+    const data = [
+      ['Home', [['Devices & services','D','#3d6bff','Integrations, devices and entities'],['Automations & scenes','A','#0f9d8a','What runs on its own'],['Areas, labels & zones','Z','#e8613c','Where things are'],['Dashboards','B','#8a4dff','Pages people open']]],
+      ['You and the system', [['Personal','P','#c2477a','Language, surfaces, sounds'],['People','U','#2d8a4e','Who lives here'],['System','S','#5b6478','Backups, updates, network'],['About','i','#5b6478','Version and build']]]
+    ];
+    let n = 0;
+    const groups = data.map(([title, rows], gi) => ({ title,
+      style: `box-sizing:border-box;padding:12px;border-radius:28px;display:flex;flex-direction:column;gap:${density === 'comfortable' ? 8 : 4}px;background:${glassBg};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};border:1px solid ${edge};box-shadow:${dark ? '0 10px 30px rgba(0,0,0,.35)' : '0 10px 30px rgba(40,52,90,.10)'};animation:${rise};animation-delay:${gi * 0.1}s`,
+      rows: rows.map(([name, glyph, color, hint]) => { const on = this.state.picked === name; n++; return { name, glyph, color, hint,
+        pick: () => this.setState({ picked: name }),
+        style: `display:flex;align-items:center;gap:14px;min-height:${Math.max(44, rowH)}px;padding:6px 12px;border-radius:18px;font:inherit;color:${ink};cursor:pointer;border:1px solid ${on ? accent : 'transparent'};background:${on ? (dark ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.8)') : 'transparent'};box-shadow:${on ? `0 0 0 3px ${accent}33` : 'none'}` }; }) }));
+    return { accent, ink, sub, glassBg, blur, edge, groups, tile,
+      ground: dark ? '#0d111c' : '#eef1f8', second: dark ? '#0f9d8a' : '#ffb38a',
+      drift: motion ? 'drift 20s ease-in-out infinite alternate' : 'none', rootClass: motion ? '' : 'still' };
+  }
+}
+</script>
+</body>
+</html>

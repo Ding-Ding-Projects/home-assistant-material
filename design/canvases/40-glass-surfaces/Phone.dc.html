@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone dashboard on glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: 'Roboto Flex', system-ui, sans-serif; background: {{ground}}; color: {{ink}}">
+  <div aria-hidden="true" style="position: absolute; width: 360px; height: 360px; border-radius: 50%; left: -120px; top: 60px; background: {{accent}}; opacity: .55; filter: blur(70px)"></div>
+  <div aria-hidden="true" style="position: absolute; width: 300px; height: 300px; border-radius: 50%; right: -100px; top: 420px; background: {{second}}; opacity: .5; filter: blur(80px)"></div>
+  <header style="position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: {{glassBg}}; backdrop-filter: {{blur}}; -webkit-backdrop-filter: {{blur}}; border-bottom: 1px solid {{edge}}">
+    <button aria-label="Open the sidebar" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: {{ink}}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 650; flex: 1">Overview</h1>
+  </header>
+  <div style="position: relative; padding: 90px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+      <button onClick="{{t.toggle}}" aria-pressed="{{t.on}}" style="{{t.style}}">
+        <span style="width: 44px; height: 44px; border-radius: 14px; flex: none; display: grid; place-items: center; font-weight: 700; background: {{t.iconBg}}; color: {{t.iconInk}}">{{t.glyph}}</span>
+        <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
+          <span style="font-weight: 620">{{t.name}}</span>
+          <span style="font-size: 13px; color: {{sub}}">{{t.state}}</span>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3d6bff","options":["#3d6bff","#0f9d8a","#e8613c","#8a4dff"]},"dark":{"editor":"boolean","default":false},"surface":{"editor":"enum","options":["glass","frosted","solid"],"default":"glass"},"motion":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: { a: true, b: true, c: false, d: false, e: true } }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#3d6bff';
+    const dark = this.props.dark ?? false;
+    const surface = this.props.surface ?? 'glass';
+    const motion = this.props.motion ?? true;
+    const ink = dark ? '#eef1fb' : '#141826';
+    const glassBg = surface === 'solid' ? (dark ? '#1b2133' : '#ffffff') : surface === 'frosted' ? (dark ? 'rgba(27,33,51,.80)' : 'rgba(255,255,255,.80)') : (dark ? 'rgba(27,33,51,.55)' : 'rgba(255,255,255,.56)');
+    const blur = surface === 'solid' ? 'none' : 'blur(22px) saturate(170%)';
+    const edge = dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)';
+    const chip = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.6)';
+    const defs = [['a','Living room lights','L','On · 80%','Off'],['b','Front door','D','Locked','Unlocked'],['c','Bedroom fan','F','On','Off'],['d','Garage door','G','Open','Closed'],['e','Kitchen speaker','S','Playing','Paused']];
+    const tiles = defs.map(([id, name, glyph, onText, offText], i) => { const on = this.state.on[id]; return { name, glyph, on: on ? 'true' : 'false', state: on ? onText : offText,
+      iconBg: on ? accent : chip, iconInk: on ? '#fff' : ink,
+      toggle: () => this.setState({ on: { ...this.state.on, [id]: !on } }),
+      style: `display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 16px;border-radius:24px;font:inherit;color:${ink};cursor:pointer;background:${glassBg};backdrop-filter:${blur};-webkit-backdrop-filter:${blur};border:1px solid ${on ? accent : edge};animation:${motion ? 'rise .5s cubic-bezier(.2,.8,.2,1) backwards' : 'none'};animation-delay:${i * 0.06}s` }; });
+    return { accent, ink, glassBg, blur, edge, tiles, sub: dark ? '#b8bfd4' : '#4a5168',
+      ground: dark ? '#0d111c' : '#eef1f8', second: dark ? '#0f9d8a' : '#ffb38a' };
+  }
+}
+</script>
+</body>
+</html>
