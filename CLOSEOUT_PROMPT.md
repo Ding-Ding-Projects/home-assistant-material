@@ -2,37 +2,44 @@
 
 ## Objective
 
-Complete all remaining applicable requirements in the 130-entry project feature catalogue across the installed product, Deploy Assistant, documentation site, and repository duties. Build a complete mapping from each requirement to current source, documentation, and required evidence. Implement every unfinished item within the authorized scope. Keep this work incomplete until all applicable requirements and their evidence are complete.
+Complete all 130 applicable requirements in the project feature crosswalk across the installed product, Deploy Assistant, documentation site, public capture gallery, and repository duties. Map each requirement to current source, documentation, and required evidence. Implement every unfinished applicable item and integrate verified work into main. Keep the goal active until the full requirement set and its proof are complete.
 
 ## Latest user direction
 
-All completed project work must reach the remote main branch. Preserve existing local changes and include them only when a supported, safe transfer route is available. Do not force-push, discard local data, or claim unverified work as complete.
+All completed work must reach main. Preserve existing local data and dirty work. Do not force-push, delete, or partially transfer files. Public source and records use ordinary professional English.
 
-## Current source and verification
+## Current source state
 
-The remote main branch reads `122fe72241f48850f9c1a3ad2569c77d0dd708e6`. It integrates the backup pointer candidate `dff17d5fd8ea98a50c5b89ded99362353407a719` and the Postman documentation candidate `afea54057003239093c8290021de3f9ae8d9c59d`. Both source branches remain available on the remote.
+The Git remote's main reads f2a3c1d5439468ae38a579d8a8367c9eb2b7b02b. Backup implementation, Postman documentation, handoff, roadmap, and feature-status updates are integrated. Backup task candidate: dff17d5fd8ea98a50c5b89ded99362353407a719. Postman documentation candidate: afea54057003239093c8290021de3f9ae8d9c59d.
 
-The backup implementation adds streamed Google Drive and OneDrive readback, schedules pointer conversion after successful uploads, uses locked no-replace local placement, and checks the expected size and SHA-256 before local deletion. Six focused cases pass on Linux. The full Core and interface suites, product build, live provider upload and restore, and browser verification remain pending. Supervisor-only local storage stays excluded until its API can accept the expected digest.
+Backup code verifies streamed remote copies, schedules pointer conversion after successful uploads, uses locked no-replace local storage, and checks expected size and SHA-256 before deletion. The existing Saving space option remains opt-in. Supervisor-only storage is excluded because its current API cannot accept the expected digest. Two focused Linux runs each reported 3 passed and 180 deselected. Full Core/interface suites, product build, live provider upload/restore, and browser verification remain unverified.
 
-The Postman work adds a source-derived backup HTTP guide, category and master collections, and generated documentation. The documentation builder produced 174 pages. Three copied images match their source files. Both collections parse as JSON; correctness and security/privacy reviews found no confirmed issue. Live Postman import, API requests, and browser verification remain pending.
+The Postman guide and collections are source-derived. The documentation builder produced 174 pages; both collection JSON files parse; three copied images match their source files. Independent correctness and security reviews were dry. Live Postman import, requests, and browser verification remain pending.
 
-The Project page, Deploy Assistant, and Release workflows for `122fe72241f48850f9c1a3ad2569c77d0dd708e6` were in progress at the latest readback: runs `48508691879`, `48508691727`, and `48508691801`. Read back each terminal result before reporting it.
+## Public capture gallery audit
 
-The targeted scan of 214 changed files found only two reviewed weather-sensor identifiers in the English translation file. The broader repository scan still reports legacy lexical matches, so do not claim a clean whole-project scan. The feature-status file now records the backup work as partial and the Postman collection work as partly mapped. Most catalogue items remain unmapped or unfinished. The visual web app builder is absent.
+The existing gallery repository is Ding-Ding-Projects/home-assistant-material-gallery, public, main 0923636e95e4275c72700339d44eee4b48851494, at https://ding-ding-projects.github.io/home-assistant-material-gallery/. The live home page and three sampled image URLs returned HTTP 200; this is not a full browser audit.
 
-## Preserved local data and blocker
+A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches existing gallery image bytes. No new image was published. One source image has unresolved privacy and rights status and remains excluded from gallery publication until verified. Gallery issue 3 about source hashes overflowing at 360 pixels remains open.
 
-A pre-existing local companion snapshot remains untouched in the primary checkout: 7,358 untracked files, including a 177,795,980-byte source pack. No supported large-file transfer route is available. Do not stage or partially transfer it through ordinary Git. It remains preserved locally, and the all-work transfer request is incomplete until a safe route exists.
+## Current feature and evidence state
+
+The project crosswalk contains 130 applicable rows: Postman documentation and the public capture gallery are partly mapped; 128 rows remain pending. The visual web app builder is absent. Other required product evidence, live provider verification, browser/accessibility/network checks, and applicable screenshots remain unfinished.
+
+The Project page run 48510591130 for f2a3c1d5439468ae38a579d8a8367c9eb2b7b02b succeeded. Release run 48510590932 for that SHA is pending with no jobs started. Release run 48508691801 for 122fe72241f48850f9c1a3ad2569c77d0dd708e6 remained in progress with four operating-system image jobs at the 09:58 UTC readback. Its one-hour observation limit elapsed by 10:05 UTC; it was not restarted or canceled. Wait for the exact runs to reach terminal states; do not report a release or runtime result before proof.
+
+Sixteen bugs or failures were open in the latest source repository inventory. bugs or failures 25 and 27 and Discussions 26 and 28 have current bilingual handoffs; the other open bugs or failures remain unaudited. The GitHub Projects item was not updated. No Status Hub update or live status page was delivered because no verified SSH host inventory or Hub endpoint was available.
+
+## Preserved local data and blockers
+
+The primary Git worktree retains 7,358 pre-existing untracked files under build-companion, including build-companion/.snapshot/source.pack at 177,795,980 bytes. No supported large-file transfer route is available. Do not stage or partially transfer it through ordinary Git; it remains preserved locally and outside main.
 
 ## Next steps
 
-1. Resume the remaining feature mapping from `docs/feature-status.md`, the project feature catalogue, and the open task issues. Keep every unfinished requirement visible.
-2. Implement each applicable gap with its own documentation, translations, security and accessibility behavior, and required evidence. The visual web app builder still needs its required design, implementation, and built runtime proof.
-3. Run the required focused and full verification for each completed unit. Keep live provider, browser, deployment, release, and fresh-environment evidence separate and truthful.
-4. Read back the three current workflow runs, then verify the live documentation deployment and required page behavior.
-5. Inventory all local changes and branches. Preserve the large local source pack and all other pre-existing data; do not claim every local change reached main while its supported transfer path is unavailable.
-6. Keep the task active and continue integrating verified work into main. Do not close issues or mark the goal complete until all applicable requirements and required evidence are complete.
-
-## Current completion state
-
-The goal is active and incomplete. The backup source and Postman documentation are integrated, but runtime evidence, the full catalogue mapping, most remaining features, and the local source-pack transfer are unfinished.
+1. Continue the contract-by-contract implementation and evidence mapping for all 130 applicable rows.
+2. Build the visual web app editor with its required design, documentation, functionality, and built proof.
+3. Complete focused and full gates, build/package verification, live provider upload/restore, Postman use, browser/accessibility/network checks, and required screenshots.
+4. Continue the gallery provenance review only from validated receipts and source revisions; keep unverified images withheld. Fix and verify gallery issue 3.
+5. Read and triage the remaining open bugs or failures, update the GitHub Projects item, and establish the verified SSH Status Hub route.
+6. Find a supported large-file transfer route for the pre-existing source pack.
+7. Integrate each verified unit into main, read back the exact Git remote ref, and keep the task active until all applicable requirements and evidence are complete.

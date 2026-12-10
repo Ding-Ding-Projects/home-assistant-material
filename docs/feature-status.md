@@ -530,7 +530,7 @@ This inventory records every currently applicable requirement for the installed 
 | Checked-in design-reference parity | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
 | Design surfaces live in the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
 | layout clipping defect matrix for every built surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Public screenshot gallery at usage limit reached | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Public screenshot gallery at usage limit reached | Partly mapped | The existing public gallery is live at `https://ding-ding-projects.github.io/home-assistant-material-gallery/`; its main source is `0923636e95e4275c72700339d44eee4b48851494`. A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches an existing gallery asset by bytes, so no new image was published. The live home page and three sampled image URLs returned HTTP 200, which is not a full browser audit. Gallery issue 3 remains open for long-hash overflow at 360 pixels. Further publication requires source-bound receipts and privacy review.
 
 ### GitHub Pages and shared links
 
