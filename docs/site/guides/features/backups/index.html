@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="backups">Backups</h1>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Feature</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="official-backups.html"><code>official-backups.md</code></a></td>
+<td>Restoring official Home Assistant backups, the version rule</td>
+<td>Fixed in source, see the file for what was verified</td>
+</tr>
+<tr>
+<td><a href="host-workflow.html"><code>host-workflow.md</code></a></td>
+<td>Start a separate hosted copy from a selected or uploaded backup</td>
+<td>Implemented source; final build and runtime verification pending</td>
+</tr>
+<tr>
+<td><a href="hosting-native.html"><code>hosting-native.md</code></a></td>
+<td>Desktop upload, provisioning jobs and protected restoration</td>
+<td>Implemented source; target runtime verification pending</td>
+</tr>
+<tr>
+<td><a href="hosting-protocol.html"><code>hosting-protocol.md</code></a></td>
+<td>Approved computer pairing and Core job coordination</td>
+<td>Implemented source; final integration tests pending</td>
+</tr>
+<tr>
+<td><a href="appliance-bootstrap.html"><code>appliance-bootstrap.md</code></a></td>
+<td>Fresh appliance media and destination identity</td>
+<td>Helper built; synthetic checks passed; real media and first boot pending</td>
+</tr>
+<tr>
+<td><a href="backup-progress.html"><code>backup-progress.md</code></a></td>
+<td>Stages, per-place upload rows, live output and results for a running backup</td>
+<td>Local backup stage list seen; real cloud places not seen</td>
+</tr>
+<tr>
+<td><a href="backup-self-check.html"><code>backup-self-check.md</code></a></td>
+<td>Light, full or off self-check, three kinds of copy, the full hosting fix</td>
+<td>Fix proven on a throwaway full-hosting copy and seen passing 4 of 4 in a real run of build 523; the card refresh is on main only</td>
+</tr>
+<tr>
+<td><a href="pointers.html"><code>pointers.md</code></a></td>
+<td>Keep only a pointer on this disk for backups verified in the container registry, bring back and restore</td>
+<td>Built in Core and the interface with tests against the in-memory registry; not seen in a browser or on a running instance</td>
+</tr>
+<tr>
+<td><a href="delete-proof.html"><code>delete-proof.md</code></a></td>
+<td>Delete proof mark: a backup that nothing in Home Assistant can delete until the mark is removed</td>
+<td>Built in Core, Supervisor and the interface with tests; not seen in a browser or on a running instance</td>
+</tr>
+<tr>
+<td><a href="restore-while-preparing.html"><code>restore-while-preparing.md</code></a></td>
+<td>Upload and queue a backup restore on the first-start preparing page; the Supervisor runs it by itself once Core is installed</td>
+<td>Built in the Supervisor, landing page server and landing page with tests; not seen in a browser or on a running first start; the Core route the onboarding note needs is not built</td>
+</tr>
+</tbody></table>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

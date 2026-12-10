@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup form controls | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="setup-form-controls">Setup form controls</h1>
+<p>One shared form draws the setup, options and sign-in-again steps of about 1,000 integrations.
+Commit <code>c86deec24</code>; the sign-in form was brought onto the same field rules in <code>117f536c0</code>.</p>
+<h2 id="how-a-control-is-chosen">How a control is chosen</h2>
+<p>A field's name and kind choose its control:</p>
+<ul>
+<li>Passwords, tokens, keys and PINs are hidden, with a show and hide toggle.</li>
+<li>Email, host and code fields get the right keyboard and saved-value hints.</li>
+<li>Ports, scan intervals, timeouts, latitude and longitude get sensible limits and units when the
+integration declares none.</li>
+<li>Whole numbers with a small range are a slider with a number box; others have minus and plus
+buttons.</li>
+<li>Yes or no is a switch with its explanation beside it.</li>
+<li>Up to five choices are tiles; more are a searchable list; several-of-many are chips.</li>
+<li>Help text is always visible under its field, and an error sits under the field that caused it.</li>
+</ul>
+<h2 id="keeping-it-complete">Keeping it complete</h2>
+<p>A typed table maps every selector kind to a control, so a new kind breaks the type check until
+someone gives it one. Tests pin the value each kind sends back, which is unchanged.</p>
+<h2 id="automation-editor-entries-from-the-same-change">Automation editor entries from the same change</h2>
+<ul>
+<li>Time pattern hours, minutes and seconds: "every", "every N", "at exactly" or a custom pattern,
+with a slider. Stored values are read into the right mode and an untouched trigger is saved
+unchanged.</li>
+<li>Time trigger offset is a signed duration control. Geolocation source is a list of the sources
+actually seen.</li>
+<li>A test lists all 46 built-in trigger, condition and action kinds by hand and fails if one loses
+its editor.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>Event type, notification id, sentences and stop reason stay plain text by nature. Nothing here was
+seen in a browser when it was written; the later local build pass (<code>900ceccca</code>) used a real
+sign-in and integration editors but did not walk every setup form.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/setup/setup-form-controls.md">View source</a></p></article>
+  </main>
+</body>
+</html>

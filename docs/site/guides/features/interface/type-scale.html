@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Type scale | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="type-scale">Type scale</h1>
+<p>Code: <code>frontend/src/common/appearance/type-scale.ts</code>,
+<code>frontend/src/components/appearance/ha-appearance-fonts.ts</code>.
+Tests: <code>frontend/test/common/appearance/type-scale.test.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>The fonts dialog has a type scale section. A base size (the body size, 12 to 20 px) and a
+ratio produce five steps: caption, body, title, headline and display. Caption is the base
+divided by the ratio; title, headline and display are the base times the ratio once, twice
+and three times.</p>
+<ul>
+<li>Ratio: 1.125, 1.2, 1.25, 1.333 or a custom value from 1.05 to 1.6.</li>
+<li>Each step can have its own size (8 to 96 px), which replaces the computed one until it is
+cleared with the button beside it.</li>
+<li>A live preview shows all five steps at their sizes, even while the scale is off.</li>
+<li>Reset fonts also turns the scale off and clears the choices.</li>
+</ul>
+<h2 id="how-it-is-applied">How it is applied</h2>
+<p>When the scale is on, the steps are set on the document root as theme size variables:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Variable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>caption</td>
+<td><code>--ha-font-size-s</code></td>
+</tr>
+<tr>
+<td>body</td>
+<td><code>--ha-font-size-m</code></td>
+</tr>
+<tr>
+<td>title</td>
+<td><code>--ha-font-size-xl</code></td>
+</tr>
+<tr>
+<td>headline</td>
+<td><code>--ha-font-size-3xl</code></td>
+</tr>
+<tr>
+<td>display</td>
+<td><code>--ha-font-size-5xl</code></td>
+</tr>
+</tbody></table>
+<p>Each value is <code>calc(&lt;size&gt;px * var(--ha-font-size-scale, 1))</code>, so it multiplies with the
+Text size choice of the accessibility tools. The dialog says so. With the scale off nothing is
+written and the theme's sizes hold. The theme sizes <code>--ha-font-size-xs</code>, <code>-l</code>, <code>-2xl</code> and
+<code>-4xl</code> have no step of their own; while the scale is on they are written as the geometric
+mean of the steps next to them (<code>xs</code> is the caption size times caption over body), so the
+sizes from <code>xs</code> to <code>5xl</code> never shrink at any base, ratio or override.</p>
+<h2 id="storage-and-sanitising">Storage and sanitising</h2>
+<p>The choice is kept in this browser under the key <code>typeScale</code>. All reading goes through
+<code>normalizeTypeScale</code>: non-numbers, NaN and infinity fall back to the defaults, the ratio,
+base and sizes are clamped and rounded, unknown keys are dropped and a value stored as JSON
+text is parsed.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li>The appearance bundle saved on the instance (<code>appearance-sync.ts</code>) does not yet include the
+type scale, so the choice stays on this device until that bundle carries it.</li>
+<li><code>startTypeScale()</code> is called from <code>ha-accessibility-tools</code>, which the main layout keeps
+mounted, so a stored scale applies at startup and follows changes from other tabs.</li>
+<li>No Cantonese strings were added: the <code>ui.accessibility_tools</code> block has none yet.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Built and unit tested. Not seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/type-scale.md">View source</a></p></article>
+  </main>
+</body>
+</html>

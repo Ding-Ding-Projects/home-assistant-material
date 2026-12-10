@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared band and handovers | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="shared-band-and-handovers">Shared band and handovers</h1>
+<p>AC Defender is the brother and Heat Defender the sister. When both look after the same unit they
+know each other (design: canvas 39, <code>32d3a7134</code>; built in <code>d78560d34</code>).</p>
+<ul>
+<li>One comfort band for the room, which both respect.</li>
+<li>They hand the room to each other in plain words instead of fighting over the remote.</li>
+<li>One shared log.</li>
+<li>Each page shows the other defender on top.</li>
+<li>A comfort band bar on each page shows her floor, the shared band and the safety mark
+(<code>b62a3e0ef</code>).</li>
+</ul>
+<p>The arbiter that holds one band per room lives in <code>ac_defender/arbiter.py</code>, and the sibling logic
+in <code>ac_defender/siblings.py</code>.</p>
+<h2 id="what-the-first-real-run-found">What the first real run found</h2>
+<p>The two were caught arguing over the thermostat: the sister put the heating back on while her
+brother insisted he was "putting it back". Fixed in <code>b62a3e0ef</code>:</p>
+<ul>
+<li>She now only ever restores "off", or her cap while the room is under it, and never touches
+cooling.</li>
+<li>When the brother is held back, he says he is waiting for his sister.</li>
+</ul>
+<h2 id="what-the-whole-day-test-found">What the whole-day test found</h2>
+<p>A test that plays a whole day with both on one unit (<code>7cd4d5189</code>) found that the shared log said
+AC Defender had stopped when it was not even running. That was fixed. The sibling row also
+gained an Open link to the other defender's page. See
+<a href="guard-descriptions-and-reasons.html"><code>guard-descriptions-and-reasons.md</code></a>.</p>
+<h2 id="failure-modes-inferred-from-the-design-not-read-from-a-commit-record">Failure modes (inferred from the design, not read from a commit record)</h2>
+<ul>
+<li>If only one defender is set up for a unit, there is no band to share and it acts alone.</li>
+<li>Band errors show as plain messages, not raw errors.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Seen once in a real Home Assistant instance, which found the quarrel above. After the fix the band
+bar and the waiting message were seen. Not seen with a real air conditioner and heater on the same
+unit.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/defenders/shared-band-and-handovers.md">View source</a></p></article>
+  </main>
+</body>
+</html>

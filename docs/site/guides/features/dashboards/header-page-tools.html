@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page tools in the dashboard header | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="page-tools-in-the-dashboard-header">Page tools in the dashboard header</h1>
+<p>Every page header has a cluster of page tools: search this page, edit
+appearance, read aloud, history, export, lock and help. Dashboards used to
+have only a footer and the right-click menu. The dashboard toolbar now carries
+the same cluster.</p>
+<h2 id="which-tools-show">Which tools show</h2>
+<p>The decision lives in <code>frontend/src/panels/lovelace/dashboard-page-tools.ts</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Dashboard mode</th>
+<th>Tools shown</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View</td>
+<td>All seven tools, using the shared <code>ha-page-tools</code> cluster</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Edit appearance, history, export and help (lock and read aloud are hidden)</td>
+</tr>
+<tr>
+<td>Locked</td>
+<td>Unlock only</td>
+</tr>
+</tbody></table>
+<h2 id="phones">Phones</h2>
+<p>On a narrow screen the cluster collapses into one overflow button that opens
+the tools panel, so the title and view tabs stay readable at 320 px. Every
+button is at least 44 px square.</p>
+<h2 id="behaviour-that-is-unchanged">Behaviour that is unchanged</h2>
+<p>All existing toolbar items and keyboard shortcuts keep working. The cluster
+sits outside the inert action items, so Unlock stays usable on a locked
+dashboard. Embedded dashboards show no cluster, as they show no action items.
+The footer, the dashboard tools dialog and history pages are not changed.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The shared cluster always shows every tool. For edit and locked modes the
+header therefore draws its own buttons, which fire the same events
+(<code>hass-pick-appearance</code>, <code>hass-page-tool</code>) as the shared cluster.</li>
+<li>Search this page is part of the shared cluster only, so it is not shown in
+edit mode. Showing it there needs a hide option on the shared component.</li>
+<li>Nothing here sends data outside the instance.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Unit tests in <code>frontend/test/panels/lovelace/dashboard-page-tools.test.ts</code>
+cover the mode decision, the tool lists and the phone overflow. The header
+itself has not been checked in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/header-page-tools.md">View source</a></p></article>
+  </main>
+</body>
+</html>

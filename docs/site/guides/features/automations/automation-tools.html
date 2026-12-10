@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automation tools | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="automation-tools">Automation tools</h1>
+<p>A Tools entry in the automation editor's menu opens a dialog on a wide window and a bottom sheet
+on a phone. The tools are listed in <code>frontend/src/panels/config/automation/tools/registry.ts</code>.
+Built in batches 44 and 48.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flow</td>
+<td>The automation as a flow with a minimap; a node jumps to its step</td>
+</tr>
+<tr>
+<td>Trace</td>
+<td>Lists stored runs</td>
+</tr>
+<tr>
+<td>Simulator</td>
+<td>Dry run on the existing check: time, weekday, zone, state, numeric, and explicit trigger-ID conditions; anything else is reported as "cannot tell"; never calls a service</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Replays a recorded day from real history</td>
+</tr>
+<tr>
+<td>Conflicts</td>
+<td>Static detection of possible conflicts and loops, worded as possibilities</td>
+</tr>
+<tr>
+<td>Plain language</td>
+<td>The configuration as sentences; two sentence patterns turn into a draft (more patterns in batch 48)</td>
+</tr>
+<tr>
+<td>Steps and locks</td>
+<td>Turn steps on and off; lock a step with <code>editor_locked</code></td>
+</tr>
+<tr>
+<td>Variables</td>
+<td>Variable and template inspector with live previews</td>
+</tr>
+<tr>
+<td>Blueprint maker</td>
+<td>Builds blueprint YAML to copy, plus a snippet library kept per browser</td>
+</tr>
+<tr>
+<td>Health</td>
+<td>A score with its formula shown on screen</td>
+</tr>
+<tr>
+<td>Week ahead</td>
+<td>When time and time-pattern triggers fire</td>
+</tr>
+<tr>
+<td>Entity swap</td>
+<td>Replace an entity across automations with a review and one save per automation</td>
+</tr>
+<tr>
+<td>Breakpoints</td>
+<td>Pause a live run with Step, Continue and Stop, through the server's existing trace debugging commands</td>
+</tr>
+<tr>
+<td>Test cases and coverage</td>
+<td>Saved cases per automation (see <code>named-test-cases.md</code>) with a coverage map</td>
+</tr>
+</tbody></table>
+<p>Also in the editor: each trigger and condition row shows its entity's current state, and a
+condition says whether it passes now, using the existing condition test call, throttled.</p>
+<h2 id="fast-mode-groups-relationships-and-levels-batch-52">Fast mode, groups, relationships and levels (batch 52)</h2>
+<ul>
+<li><strong>Fast mode:</strong> a collapsed branch no longer builds its children, and long lists draw 40 rows at
+a time. A synthetic 530-row configuration builds 5 rows with its branches closed (unit test).</li>
+<li><strong>Trigger groups:</strong> triggers can carry <code>editor_group</code>. The server accepts and drops it, like
+<code>editor_locked</code>; this was run for real on a throwaway instance.</li>
+<li><strong>Relationships:</strong> a tool that shows what an automation connects to, and "From ..." chips on
+rows that came from somewhere.</li>
+<li><strong>Levels:</strong> Simple, Advanced and YAML.</li>
+</ul>
+<h2 id="add-a-step-here-and-keys-batch-54">Add a step here and keys (batch 54)</h2>
+<p>An "Add a step here" control sits between any two steps and inserts at that position, in the
+root list and in nested lists. Placed inside a trigger group it joins that group. It respects
+fast mode and folded groups. In the visual editor the keys T, C and A add a trigger, a condition
+and an action. They do nothing in fields or dialogs, and only work when keyboard shortcuts are
+on. Ctrl Shift F was not rebound. Unit tested, not seen in a browser. The string builder
+(<code>../interface/string-builder.md</code>) is reached from action text fields.</p>
+<h2 id="locks-on-steps">Locks on steps</h2>
+<p>A locked step carries <code>editor_locked: true</code>. The server accepts and drops this field on
+automation steps (<code>helpers/config_validation.py</code>), so the automation runs normally. The lock
+only stops edits in this editor. It is a guard against slips, not a security measure.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Simulations never decide what they cannot read; they say "cannot tell" with the reason.</li>
+<li>Conflict and loop findings are static and can be wrong in either direction.</li>
+<li>Test cases are kept in this browser, as described in <code>named-test-cases.md</code>.</li>
+<li>The health score is a rule of thumb, not a measurement of correctness.</li>
+<li>Breakpoints use the server's own trace commands; replay uses real history only.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested. The step validation was run for real on a throwaway instance (steps carrying
+<code>editor_locked</code> validate). Nothing in the tool dialogs has been seen in a browser except that the
+editor shows one floating action bar and one Save in published build 348. State: built, unit
+tested, not yet seen in a running build.</p>
+<h2 id="trace-to-editor-navigation">Trace-to-editor navigation</h2>
+<p>Selecting a recorded trace step now offers <strong>Show this step in the editor</strong>.
+Navigation is available only when the step at that path still matches the recorded
+configuration, so a historical run cannot silently point to a different edited or
+reordered step. Changed or removed steps retain their recorded details in the
+trace tool. Hidden rows produce guidance to expand their parents or use the visual
+editor; they are not automatically unfolded.</p>
+<p>Rapid run selection discards older responses, clears obsolete details while loading,
+and leaves the run picker available after a failed request. No automation is executed
+by this navigation. The matching logic has focused unit coverage; browser verification
+is still required.</p>
+<h3 id="simulated-trigger-conditions">Simulated trigger conditions</h3>
+<p>The Simulator and editor test-case situation form accept an optional simulated trigger ID. This lets a test follow <code>trigger</code> conditions inside branches without firing a real trigger. The ID is retained when editor test cases are saved or exported. An unset ID leaves trigger conditions undecided; it does not assume the first configured trigger. Templates that read trigger variables remain undecided. Simulation never calls a service or writes entity state.</p>
+<p>Verified with focused simulation, saved-case, and dry-run unit tests. Running-UI verification remains pending.</p>
+<h3 id="isolated-situations">Isolated situations</h3>
+<p>The Simulator and editor test-case situation form can disable current-state fallback. With <strong>Use current states for entities without overrides</strong> off, only explicitly supplied states exist in the simulated run. No live attributes are inherited for those entities. Missing entities produce an unknown result, not a guessed pass or failure. The setting is saved with test cases; older cases keep their previous live-fallback behavior. This makes scenarios repeatable when the real household state changes. No device actions are executed in either mode.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/automation-tools.md">View source</a></p></article>
+  </main>
+</body>
+</html>

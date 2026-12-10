@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings that explain themselves: the General page | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="settings-that-explain-themselves-the-general-page">Settings that explain themselves: the General page</h1>
+<p>The General page (<code>Settings &gt; System &gt; General</code>) explains every control it shows and lets you put most of them back to their defaults.</p>
+<h2 id="what-each-setting-shows">What each setting shows</h2>
+<p>An information button sits beside each setting: name, country, language, time zone, currency, unit system, location and elevation. It opens the shared <code>ha-setting-info</code> panel with four plain-language parts:</p>
+<ul>
+<li>what the setting does,</li>
+<li>its default,</li>
+<li>where it takes effect (for example, the time zone reaches dates and the clock times automations run at),</li>
+<li>what holds the value right now.</li>
+</ul>
+<p>The button has a link to the bundled help article. It opens inside the interface and never goes to an outside address.</p>
+<h2 id="reset">Reset</h2>
+<p>Name, country, language, time zone, currency, unit system and elevation show a Reset button whenever the value differs from its default. Choosing it asks first. After you confirm, the field returns to its default in the form. The change is not stored until you choose Save, and Discard still brings back the saved values. Location has no default, so it has no Reset button.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>Home</td>
+</tr>
+<tr>
+<td>Country</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>English</td>
+</tr>
+<tr>
+<td>Time zone</td>
+<td>UTC</td>
+</tr>
+<tr>
+<td>Currency</td>
+<td>EUR</td>
+</tr>
+<tr>
+<td>Unit system</td>
+<td>Metric</td>
+</tr>
+<tr>
+<td>Elevation</td>
+<td>0 meters</td>
+</tr>
+</tbody></table>
+<h2 id="where-it-lives">Where it lives</h2>
+<ul>
+<li><code>frontend/src/panels/config/core/general-setting-help.ts</code> lists each setting, its translation keys, its default and its help article.</li>
+<li>The text is in <code>en.json</code> and <code>yue-own.json</code> under <code>ui.panel.config.core.section.core.general_help</code>.</li>
+<li><code>frontend/test/panels/config/core/general-setting-help.test.ts</code> checks that every setting the page shows has an entry, that no text is empty in English or Cantonese, and that help paths are bundled articles.</li>
+</ul>
+<h2 id="known-limit">Known limit</h2>
+<p>The "Find my ISO code" link under Currency still points to an outside page. It predates this work and was left unchanged.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/settings-explain-general.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat Defender | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="heat-defender">Heat Defender</h1>
+<p>Heat Defender is the sister of AC Defender. Where that one keeps cooling on, this one keeps the
+heating off, or no warmer than a chosen number, so the home does not get hot. It is set up from
+Add integration, gets one device with a switch per guard, and has its own page with Now, Guards,
+Cost and Log.</p>
+<h2 id="the-floor-which-is-not-negotiable">The floor, which is not negotiable</h2>
+<p>Comfort never outranks pipes or people. Below the floor the heating is allowed to run whatever
+anyone chose.</p>
+<ul>
+<li>Nothing under 10 degrees can be set through the setup flow, the options, the number entity, the
+websocket or a stored value.</li>
+<li>Heating is always allowed below the floor; it cannot be switched off there.</li>
+<li>Freezing weather outside raises the floor.</li>
+<li>With no room reading, the defender stands down.</li>
+</ul>
+<p>These rules live in the shared engine and have tests; the floor values were checked through each
+route listed (<code>d78560d34</code>, <code>32949f117</code>).</p>
+<h2 id="what-it-does-to-the-unit">What it does to the unit</h2>
+<p>After the first real run (<code>b62a3e0ef</code>) it only ever restores "off", or its own cap while the room
+is under it, and it never touches cooling. Someone who turns the heating on by hand gets a courtesy wait before it is turned off again.
+The wait is a setting, 0 to 30 minutes with 10 as the default; zero turns it off at once (<code>7cd4d5189</code>).
+The wait was first ignored whenever the mode guard was on, and is now the only wait (<code>090bf8e62</code>).
+Below her floor a unit that is cooling is now switched over to heat; before, she never did that
+(found by the whole-day test, see
+<a href="guard-descriptions-and-reasons.html"><code>guard-descriptions-and-reasons.md</code></a>).</p>
+<h2 id="remembering-across-a-restart">Remembering across a restart</h2>
+<p>Same as AC Defender: pause, stop everything, running time and cost, who holds the room and the
+last hundred log lines are saved; after a restart it waits for a fresh reading.</p>
+<h2 id="failure-modes-inferred-from-the-design-not-read-from-a-commit-record">Failure modes (inferred from the design, not read from a commit record)</h2>
+<ul>
+<li>No room temperature reading: stands down and does nothing.</li>
+<li>A restored cap while the room is above it is not applied.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<ul>
+<li>Engine tests include the heat safety rules (a floor that cannot go under 10, always allowed
+below it, a higher floor in freezing weather, stand down with no reading).</li>
+<li>First run in a real Home Assistant instance: the sibling quarrel was seen and fixed, and the
+band bar showing her floor, the shared band and the safety mark was seen on the page.</li>
+<li>Seen in a real run on build 523 (a test unit, not a real heater): switching a cooling unit to heat below her floor, the courtesy wait at zero turning the heating off within two seconds, and a pause surviving a restart.</li>
+<li>Never run on a real heater. A real floor, real freezing weather and real heat flow are unproven.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/defenders/heat-defender.md">View source</a></p></article>
+  </main>
+</body>
+</html>

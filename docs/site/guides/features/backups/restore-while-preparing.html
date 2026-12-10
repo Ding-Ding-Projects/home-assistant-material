@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restore a backup while the first start is preparing | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="restore-a-backup-while-the-first-start-is-preparing">Restore a backup while the first start is preparing</h1>
+<p>On a first start the page shows "Preparing Home Assistant" for many minutes while Core downloads. A backup used to be restorable only after that finished, from the welcome step. The preparing page now has a card, <strong>Restore a backup while you wait</strong>: upload a backup, check it, and press <strong>Continue</strong>. The restore is queued on the server and carries on by itself, so the page can be closed.</p>
+<p>State: source built, Supervisor, landing page server, Core onboarding views and frontend unit tests pass; not yet seen in a browser against a running first start. The Core onboarding routes are built (see "How it works"), so the progress and failure views are reachable after the install too.</p>
+<h2 id="what-the-person-does">What the person does</h2>
+<ol>
+<li>Choose a <code>.tar</code> file (or drop it on a wide window). The upload starts at once and shows size, speed and time left, with <strong>Cancel</strong>.</li>
+<li>The details appear: name, date, size, what it holds, and whether it is protected. A protected backup asks for its encryption key, with <strong>Check key</strong>; <strong>Continue</strong> stays off until the key opens the backup.</li>
+<li><strong>Continue</strong> queues the restore. The card lists four steps (preparing, restoring, starting, ready to sign in), each with its state written as text. The page can be closed.</li>
+<li><strong>Cancel restore</strong> asks first and works only until the restore starts.</li>
+<li>If the restore fails, the page says what went wrong and offers <strong>Try again</strong> (a protected backup asks for its key again) or <strong>Set up without the backup</strong>, which removes the uploaded backup only after a confirmation.</li>
+</ol>
+<p>When Core answers again the page reloads to the usual sign-in screen.</p>
+<h2 id="what-happens-when-core-is-installed">What happens when Core is installed</h2>
+<p>Pulling the Core image stops the landing page container, so the landing page is gone as soon as the install ends. With a restore queued, the Supervisor does not start an empty Core first: it starts the restore, which starts Core with the restored configuration, so onboarding is never offered for the empty system. This is why the progress, failed, <strong>Try again</strong> and <strong>Set up without the backup</strong> views of the landing page card can only be seen before the install ends. After that the person reaches the Core address, which answers once the restore has finished. A failed restore has no screen on the landing page then; its failure message is kept in the record and is shown by the Core onboarding page through the routes below.</p>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>The landing page has no sign in, so its proxy only passes requests that come from the page itself: a request that changes something needs the <code>X-Requested-With</code> header, a matching <code>Origin</code> when there is one, and a JSON (or, for the upload, multipart) body. No query string is forwarded.</li>
+<li>The Supervisor only queues a restore while Home Assistant is not installed, and only a restore queued then may start by itself. A restore that was running when the Supervisor stopped is marked failed ("interrupted") and is never run again automatically; the person chooses <strong>Try again</strong>, which asks for the key again.</li>
+<li>A backup newer than any available Supervisor, or too large for the free space, is refused when it is queued. A backup whose slug is not a plain name is refused on import.</li>
+<li>An uploaded backup that is never queued can be discarded (<code>DELETE /backups/restore/pending</code> with its <code>slug</code>) at first start. The card does this when a different file is chosen.</li>
+</ul>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><strong>Landing page</strong> (<code>frontend/landing-page</code>): the card is <code>landing-page-restore</code>; the preparing page, logs and network check stay on the left. The columns stack at phone width, with the backup card directly under the progress. Strings are under <code>landing-page.restore</code> in <code>en.json</code>, with Cantonese in <code>yue-own.json</code>.</li>
+<li><strong>Landing page server</strong> (<code>landingpage/</code>): forwards only <code>POST /backups/new/upload</code>, <code>GET /backups/{slug}/info</code>, <code>POST /backups/{slug}/check_password</code>, <code>POST /backups/{slug}/restore/full/when_ready</code> and <code>GET</code>/<code>DELETE /backups/restore/pending</code>. Anything else under <code>/backups</code> is refused, path traversal checks stay, and the upload is streamed with no size limit.</li>
+<li><strong>Supervisor</strong> (<code>supervisor/backups/pending_restore.py</code>):<ul>
+<li><code>POST /backups/{slug}/check_password</code> checks a key without restoring.</li>
+<li><code>POST /backups/{slug}/restore/full/when_ready</code> (optional <code>password</code>) validates the backup and key, then stores one pending record in the Supervisor data folder. The password goes in its own file with mode 600 and is deleted as soon as the restore has used it.</li>
+<li>When Core's install finishes and the Supervisor is running, the Supervisor starts the full restore by itself, in place of the first start of Core. A Supervisor restart while queued carries on; one during the restore marks it failed. A Supervisor update in the way keeps it queued. The restore is the ordinary full restore job, so its progress is in the jobs API.</li>
+<li><code>GET /backups/restore/pending</code> returns the record (<code>queued</code>, <code>running</code>, <code>done</code>, <code>failed</code>, with the failure message kept). <code>DELETE</code> cancels a queued restore or dismisses a finished or failed one; it is refused while the restore is running. <code>remove_backup: true</code> also deletes the uploaded backup.</li>
+</ul>
+</li>
+<li><strong>Onboarding</strong> (<code>frontend/src/onboarding</code>): when a pending or finished restore exists, the welcome step is replaced by its progress, then by the sign-in note or the failure.
+ A failed restore offers <strong>Try again</strong> (a protected backup asks for its key) and <strong>Set up without the backup</strong>, which asks first and then removes the uploaded backup.</li>
+<li><strong>Core routes</strong> (<code>core/homeassistant/components/onboarding/views.py</code>), all without sign in, not registered once onboarding is done (404), and 404 without a Supervisor:<ul>
+<li><code>GET /api/onboarding/restore/pending</code> returns <code>pending_restore</code> with only <code>name</code>, <code>state</code>, <code>size_bytes</code>, <code>protected</code>, <code>error</code>, <code>queued_at</code>, <code>started_at</code> and <code>finished_at</code> (never the slug, job id or key), or <code>null</code>.</li>
+<li><code>DELETE /api/onboarding/restore/pending</code> (<code>remove_backup</code>) discards the record, and the uploaded backup when asked.</li>
+<li><code>POST /api/onboarding/restore/pending/retry</code> (optional <code>password</code>) asks the Supervisor to run a failed restore again.</li>
+<li>Changes are spaced at least two seconds apart (429 otherwise), so a key cannot be guessed quickly.</li>
+</ul>
+</li>
+<li><strong>Supervisor retry</strong> (<code>POST /backups/restore/pending/retry</code>): only for a failed record. It checks the key against the backup first, then queues the restore again and starts it at once when Core is idle. The landing page proxy does not forward it.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One restore can be queued at a time.</li>
+<li>Only a full backup can be queued.</li>
+<li>The restore cannot be cancelled once it has started.</li>
+<li>Differences from the design board, on purpose: the preparing intro keeps its existing logo and bar, and the "Step 1 of 3" strip on the phone card is not built.</li>
+<li>The onboarding page shows no backup date, step or progress percentage: the record keeps only the state, the error and the times.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/restore-while-preparing.md">View source</a></p></article>
+  </main>
+</body>
+</html>

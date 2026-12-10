@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grow light | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="grow-light">Grow light</h1>
+<p>A helper that keeps a plug on for a set number of hours each day and switches it off while a door
+is open. It can also follow a crop: pick one of the catalogue's vegetables or legumes and the light
+hours and watering follow the crop's growth stage, counted from the day it was sown.</p>
+<p>Add it from <strong>Settings &gt; Devices &amp; services &gt; Helpers &gt; Create helper &gt; Grow light</strong>. Boards:
+<a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/design/canvases/43-grow-light/README.md"><code>design/canvases/43-grow-light</code></a>.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>The name of the grow light and its entities.</td>
+</tr>
+<tr>
+<td>Plug or switch</td>
+<td>The <code>switch</code>, <code>light</code> or <code>input_boolean</code> that powers the light.</td>
+</tr>
+<tr>
+<td>Crop</td>
+<td>Optional. A searchable list of the crop catalogue, each row with a photo of the plant, its group, day-length type, days to the end and the photo credit. "None, set my own hours" keeps the fixed hours below.</td>
+</tr>
+<tr>
+<td>Sown or planted on</td>
+<td>The day the growth stage is counted from. Defaults to today.</td>
+</tr>
+<tr>
+<td>Start time</td>
+<td>When the light turns on each day. Watering is due at this time too.</td>
+</tr>
+<tr>
+<td>Hours per day</td>
+<td>Used only without a crop. 0.5 to 24 hours in half-hour steps. A window that passes midnight works, for example 20:00 for 8 hours ends at 04:00. 24 means always on.</td>
+</tr>
+<tr>
+<td>Pause when open</td>
+<td>Optional door or window sensors (<code>binary_sensor</code>).</td>
+</tr>
+<tr>
+<td>Water every</td>
+<td>Days between waterings without a crop; 0 means no watering schedule. With a crop the stage sets it.</td>
+</tr>
+<tr>
+<td>Watering pump or valve</td>
+<td>Optional <code>switch</code> or <code>input_boolean</code>. When set, the helper waters by itself when watering is due.</td>
+</tr>
+<tr>
+<td>Watering run</td>
+<td>How many minutes the pump or valve runs each time.</td>
+</tr>
+<tr>
+<td>Soil moisture sensor</td>
+<td>Optional <code>sensor</code> with the moisture device class. Scheduled watering is skipped while the soil reads wet, and soil going dry starts watering or a reminder.</td>
+</tr>
+<tr>
+<td>Water when soil is below</td>
+<td>The dry threshold in percent for the soil moisture sensor. Default 30.</td>
+</tr>
+<tr>
+<td>Send alerts to</td>
+<td>Optional notify actions, for example <code>notify.mobile_app_phone</code>. Any notify action can be typed in.</td>
+</tr>
+<tr>
+<td>Sow a new batch every</td>
+<td>Optional days between sowings for batch crops such as radish, lettuce or mung beans. 0 means no reminder.</td>
+</tr>
+<tr>
+<td>Light power</td>
+<td>Optional rated watts of the light, used to count its energy.</td>
+</tr>
+<tr>
+<td>Plug power sensor</td>
+<td>Optional <code>sensor</code> with the power device class. When set, the energy count uses its readings instead of the light power.</td>
+</tr>
+<tr>
+<td>Electricity price</td>
+<td>Optional price per kWh in the instance's currency. 0 hides the cost sensor.</td>
+</tr>
+</tbody></table>
+<p>All of them except the name can be changed later from the helper's <strong>Options</strong>; the helper reloads
+with the new settings.</p>
+<h2 id="how-it-behaves">How it behaves</h2>
+<ul>
+<li>Inside the on hours, with every door closed, the plug is turned on.</li>
+<li>When the on hours end, the plug is turned off.</li>
+<li>When any listed door opens (its state is <code>on</code>), the plug is turned off at once.</li>
+<li>When the last open door closes, the plug is turned back on <strong>only if it is still inside the on
+hours</strong>. Closing a door outside the on hours leaves the light off.</li>
+<li>With a crop, the on hours each day are the light hours of the stage the crop is in on the day the
+window starts. Germination usually has 0 hours, so the light stays off until the seedlings are
+due; the next window start after a stage change brings the new hours. After the last stage the
+crop stays in it.</li>
+<li>Watering is due at the start time, every so many days after the last watering (the first one on
+the sowing day). With a pump or valve, the helper turns it on for the watering run and records
+the watering. Without one, press <strong>Watered</strong> after watering by hand. Watering ignores the doors
+and stops while the schedule switch is off.</li>
+<li>The helper only switches the plug when something changes: the on hours start or end, a door
+opens or closes, the schedule switch changes, Home Assistant starts, or the plug comes back
+online after being unavailable. Switching the plug by hand is left alone until the next change.</li>
+<li>A door that is <code>unavailable</code> or <code>unknown</code> counts as closed.</li>
+<li>With a soil moisture sensor, a watering that falls due while the soil reads at or above the
+threshold is put off to the same time the next day. When the reading drops below the threshold,
+the pump runs at once (or a "soil dry" reminder is sent). A dry reading within 6 hours of a
+watering is ignored, since the water may still be soaking in.</li>
+<li>Alerts are sent for a new growth stage, the harvest stage, watering due (only without a pump, and
+once per due time), a pump watering run, dry soil and the sowing reminder. Each one fires the
+<code>grow_light_alert</code> event (<code>name</code>, <code>kind</code>, <code>message</code>), updates the <strong>Alerts</strong> event entity and goes
+to every notify action chosen. Stage alerts are only sent for changes after Home Assistant
+started, so a restart does not repeat them.</li>
+<li>Energy is counted while the plug is on, from the plug's power sensor or else the light power, and
+is kept across restarts.</li>
+</ul>
+<h2 id="entities">Entities</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Switch <strong>Schedule</strong></td>
+<td>Turns the helper on or off. Turning it off switches the plug off and stops all automatic switching and watering until it is turned on again. Its state is kept across restarts.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Status</strong></td>
+<td><code>on</code>, <code>paused</code> (a door is open), <code>off_hours</code> or <code>schedule_off</code>. The <code>open_doors</code> attribute lists the doors open now.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Next change</strong></td>
+<td>When the on hours next start or end. Empty while the schedule is off or when the light is on all day or not at all.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Growth stage</strong></td>
+<td>Only with a crop. The stage, with the crop's photo as its picture, and attributes for the day in the stage, days since sowing, today's light hours, watering interval and note, and every stage of the crop.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Next watering</strong></td>
+<td>When watering is next due; empty without a watering schedule. <code>watering</code> is true while the pump runs.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Last watered</strong></td>
+<td>The last watering, by hand or by the pump. Kept across restarts.</td>
+</tr>
+<tr>
+<td>Button <strong>Watered</strong></td>
+<td>Records a watering done by hand.</td>
+</tr>
+<tr>
+<td>Button <strong>Sown again</strong></td>
+<td>Only with a crop. Sets the sowing date to today and reloads, so the stages start over.</td>
+</tr>
+<tr>
+<td>Event <strong>Alerts</strong></td>
+<td>The latest alert, with its <code>message</code>. Event types: <code>stage_changed</code>, <code>ready_to_harvest</code>, <code>water_due</code>, <code>watered</code>, <code>soil_dry</code>, <code>sow_next</code>.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Next sowing</strong></td>
+<td>Only with a crop and a sowing interval. When the next batch is due.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Light energy</strong></td>
+<td>Only with a light power or power sensor. kWh used so far; can go on the Energy dashboard.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Light cost</strong></td>
+<td>Only with energy and a price. The energy times the price.</td>
+</tr>
+</tbody></table>
+<p>The Next watering sensor also carries <code>soil_moisture</code> and <code>dry_below</code> when a soil moisture sensor is
+set.</p>
+<h2 id="cards">Cards</h2>
+<ul>
+<li><strong>Grow light card</strong> (<code>type: grow-light-card</code>, <code>entity:</code> the grow light's Status sensor): the crop
+photo, stage with a stage bar, light status, light hours, next change, watering, soil moisture,
+energy, cost, next sowing, and the Watered and Sown again buttons where those entities exist.
+Without a crop it shows the light parts only.</li>
+<li><strong>Grow light overview card</strong> (<code>type: grow-light-overview-card</code>, optional <code>title</code>): every grow
+light side by side, one column on a phone.</li>
+</ul>
+<p>Both are in the card picker. Not yet seen in a browser.</p>
+<h2 id="crop-catalogue">Crop catalogue</h2>
+<p>The catalogue is <code>core/homeassistant/components/grow_light/plants.json</code>, with one photo per crop in
+<code>photos/</code> and the photo credits in <code>photos/CREDITS.md</code>. The photos are bundled and served by Home
+Assistant itself at <code>/grow_light/photos/&lt;crop&gt;.jpg</code>, so the picker works without internet access.</p>
+<p><strong>Read the numbers as starting points.</strong> Day-length types and total days to harvest come from the
+sources listed for each crop (mostly RHS grow-your-own pages, Wikipedia and Purdue NewCrop; several
+university extension pages could not be read). The split into stages, the light hours for each
+stage and the watering intervals are practical indoor-growing estimates for pots under a grow
+light; the sources give watering only as general advice such as "keep the soil moist". Adjust to
+your pots, soil and room: a crop can be replaced with "None, set my own hours" at any time.</p>
+<p>Known weak spots: celery and parsnip are shown by their wild forms, collard greens by Portuguese
+kale and rutabaga by a field of swede; the pepper entries borrow their stage pattern from aubergine;
+asparagus is modelled on its first year only; onions differ by long-day, intermediate and short-day
+variety, which the note explains.</p>
+<h3 id="the-68-crops">The 68 crops</h3>
+<p>Each stage is shown as its length in days, the grow-light hours and the days between waterings.</p>
+<table>
+<thead>
+<tr>
+<th>Crop</th>
+<th>Group</th>
+<th>Day length</th>
+<th>Stages: days, light hours, water every</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adzuki bean (<em>Vigna angularis</em>)</td>
+<td>Legume</td>
+<td>Short-day</td>
+<td>germination 7 d, 0 h, 2 d; seedling 12 d, 16 h, 3 d; vegetative 30 d, 16 h, 4 d; flowering 14 d, 12 h, 2 d; fruiting 35 d, 12 h, 2 d; harvest 15 d, 12 h, 5 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Adzuki_bean">1</a></td>
+</tr>
+<tr>
+<td>Arugula (<em>Eruca vesicaria</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 5 d, 0 h, 1 d; seedling 10 d, 12 h, 2 d; vegetative 14 d, 12 h, 2 d; harvest 21 d, 12 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/rocket/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Asparagus (<em>Asparagus officinalis</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 21 d, 0 h, 1 d; seedling 60 d, 16 h, 3 d; vegetative 300 d, 14 h, 7 d; harvest 56 d, 12 h, 5 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/asparagus/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Beetroot (<em>Beta vulgaris subsp. vulgaris</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 12 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 21 d, 14 h, 3 d; fruiting 21 d, 12 h, 4 d; harvest 7 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/beetroot">1</a> <a href="https://extension.umd.edu/resource/growing-beets-home-garden">2</a></td>
+</tr>
+<tr>
+<td>Bok choy (<em>Brassica rapa subsp. chinensis</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 5 d, 0 h, 1 d; seedling 10 d, 12 h, 2 d; vegetative 20 d, 12 h, 2 d; harvest 20 d, 12 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/pak-choi/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Broad bean (fava) (<em>Vicia faba</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 10 d, 0 h, 3 d; seedling 14 d, 15 h, 3 d; vegetative 40 d, 16 h, 3 d; flowering 14 d, 16 h, 3 d; fruiting 35 d, 16 h, 3 d; harvest 14 d, 14 h, 5 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/broad-beans/grow-your-own">1</a> <a href="https://hort.purdue.edu/newcrop/duke_energy/Vicia_faba.html">2</a></td>
+</tr>
+<tr>
+<td>Broccoli (<em>Brassica oleracea var. italica</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 28 d, 16 h, 2 d; vegetative 60 d, 14 h, 3 d; harvest 30 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/broccoli/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Brussels sprouts (<em>Brassica oleracea var. gemmifera</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 35 d, 16 h, 2 d; vegetative 90 d, 14 h, 4 d; harvest 60 d, 12 h, 4 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/brussels-sprouts/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Bush green bean (<em>Phaseolus vulgaris</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 2 d; seedling 10 d, 16 h, 3 d; vegetative 20 d, 16 h, 3 d; flowering 10 d, 14 h, 2 d; fruiting 15 d, 14 h, 2 d; harvest 14 d, 12 h, 4 d</td>
+<td><a href="https://hort.purdue.edu/newcrop/duke_energy/Phaseolus_vulgaris.html">1</a></td>
+</tr>
+<tr>
+<td>Butternut squash (<em>Cucurbita moschata</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 35 d, 14 h, 3 d; flowering 20 d, 14 h, 3 d; fruiting 60 d, 14 h, 3 d; harvest 21 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/pumpkins/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Cabbage (<em>Brassica oleracea var. capitata</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 28 d, 16 h, 2 d; vegetative 60 d, 14 h, 3 d; harvest 60 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/cabbages/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Cantaloupe (<em>Cucumis melo</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 25 d, 16 h, 2 d; flowering 15 d, 14 h, 2 d; fruiting 35 d, 14 h, 2 d; harvest 14 d, 14 h, 4 d</td>
+<td><a href="https://www.rhs.org.uk/fruit/melons/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Carrot (<em>Daucus carota subsp. sativus</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 14 d, 0 h, 1 d; seedling 21 d, 12 h, 2 d; vegetative 28 d, 14 h, 4 d; fruiting 28 d, 12 h, 5 d; harvest 7 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/carrots/grow-your-own">1</a> <a href="https://extension.umd.edu/resource/growing-carrots-home-garden">2</a></td>
+</tr>
+<tr>
+<td>Cauliflower (<em>Brassica oleracea var. botrytis</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 10 d, 0 h, 1 d; seedling 42 d, 16 h, 2 d; vegetative 60 d, 14 h, 3 d; harvest 30 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/cauliflower/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Celeriac (<em>Apium graveolens var. rapaceum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 21 d, 12 h, 2 d; seedling 56 d, 14 h, 3 d; vegetative 60 d, 14 h, 3 d; fruiting 60 d, 12 h, 4 d; harvest 14 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/celeriac/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Celery (<em>Apium graveolens var. dulce</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 14 d, 0 h, 1 d; seedling 56 d, 16 h, 1 d; vegetative 75 d, 14 h, 2 d; harvest 30 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/celery/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Cherry tomato (<em>Solanum lycopersicum var. cerasiforme</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 1 d; seedling 28 d, 16 h, 2 d; vegetative 20 d, 16 h, 2 d; flowering 15 d, 14 h, 2 d; fruiting 35 d, 14 h, 1 d; harvest 45 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/tomatoes/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Chickpea (<em>Cicer arietinum</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 3 d; seedling 14 d, 15 h, 4 d; vegetative 45 d, 16 h, 4 d; flowering 20 d, 16 h, 3 d; fruiting 40 d, 16 h, 3 d; harvest 15 d, 14 h, 6 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Chickpea">1</a></td>
+</tr>
+<tr>
+<td>Chili pepper (<em>Capsicum annuum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 14 d, 0 h, 1 d; seedling 45 d, 16 h, 2 d; vegetative 35 d, 16 h, 3 d; flowering 25 d, 14 h, 3 d; fruiting 55 d, 14 h, 3 d; harvest 45 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/aubergines/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Collard greens (<em>Brassica oleracea var. viridis</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 45 d, 14 h, 3 d; harvest 60 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/kale/grow-your-own">1</a> <a href="https://www.rhs.org.uk/vegetables/cabbages/grow-your-own">2</a></td>
+</tr>
+<tr>
+<td>Cowpea (black-eyed pea) (<em>Vigna unguiculata</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 6 d, 0 h, 3 d; seedling 10 d, 16 h, 3 d; vegetative 25 d, 16 h, 4 d; flowering 12 d, 14 h, 3 d; fruiting 25 d, 14 h, 3 d; harvest 14 d, 12 h, 6 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Cowpea">1</a></td>
+</tr>
+<tr>
+<td>Cucumber (<em>Cucumis sativus</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 1 d; vegetative 21 d, 14 h, 2 d; flowering 14 d, 14 h, 2 d; fruiting 30 d, 14 h, 1 d; harvest 30 d, 14 h, 1 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/cucumbers/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Daikon (<em>Raphanus sativus var. longipinnatus</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 5 d, 0 h, 1 d; seedling 10 d, 12 h, 2 d; vegetative 20 d, 12 h, 3 d; fruiting 30 d, 11 h, 3 d; harvest 7 d, 11 h, 4 d</td>
+<td><a href="https://extension.umd.edu/resource/growing-radishes-home-garden">1</a></td>
+</tr>
+<tr>
+<td>Dry common bean (kidney, black, pinto) (<em>Phaseolus vulgaris</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 2 d; seedling 12 d, 16 h, 3 d; vegetative 30 d, 16 h, 3 d; flowering 12 d, 14 h, 2 d; fruiting 35 d, 14 h, 2 d; harvest 20 d, 12 h, 6 d</td>
+<td><a href="https://hort.purdue.edu/newcrop/duke_energy/Phaseolus_vulgaris.html">1</a></td>
+</tr>
+<tr>
+<td>Eggplant (<em>Solanum melongena</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 12 d, 0 h, 1 d; seedling 40 d, 16 h, 2 d; vegetative 30 d, 16 h, 2 d; flowering 25 d, 14 h, 2 d; fruiting 50 d, 14 h, 2 d; harvest 40 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/aubergines/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Endive (<em>Cichorium endivia</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 14 h, 2 d; vegetative 35 d, 14 h, 2 d; harvest 35 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/endive/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Fennel (Florence) (<em>Foeniculum vulgare var. azoricum</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 10 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 35 d, 12 h, 2 d; fruiting 28 d, 12 h, 2 d; harvest 7 d, 12 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/florence-fennel/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Garden pea (<em>Pisum sativum</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 2 d; seedling 12 d, 15 h, 3 d; vegetative 25 d, 16 h, 3 d; flowering 10 d, 16 h, 2 d; fruiting 20 d, 16 h, 2 d; harvest 10 d, 14 h, 4 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Photoperiodism">1</a></td>
+</tr>
+<tr>
+<td>Garlic (<em>Allium sativum</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 21 d, 0 h, 7 d; vegetative 120 d, 12 h, 7 d; fruiting 90 d, 14 h, 6 d; harvest 14 d, 14 h, 14 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/garlic/grow-your-own">1</a> <a href="https://extension.umd.edu/resource/growing-garlic-home-garden">2</a></td>
+</tr>
+<tr>
+<td>Globe artichoke (<em>Cynara cardunculus var. scolymus</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 14 d, 0 h, 1 d; seedling 50 d, 16 h, 2 d; vegetative 100 d, 14 h, 4 d; flowering 30 d, 14 h, 4 d; fruiting 30 d, 14 h, 4 d; harvest 60 d, 14 h, 5 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/globe-artichokes/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Green onion (scallion) (<em>Allium fistulosum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 10 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 28 d, 14 h, 3 d; fruiting 7 d, 12 h, 3 d; harvest 7 d, 12 h, 4 d</td>
+<td><a href="https://extension.umd.edu/resource/growing-onions-home-garden">1</a> <a href="https://www.rhs.org.uk/vegetables/onions/grow-your-own">2</a></td>
+</tr>
+<tr>
+<td>Horseradish (<em>Armoracia rusticana</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 21 d, 0 h, 5 d; seedling 21 d, 12 h, 4 d; vegetative 90 d, 14 h, 5 d; fruiting 90 d, 12 h, 6 d; harvest 14 d, 12 h, 14 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/horseradish/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Kale (<em>Brassica oleracea var. sabellica</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 45 d, 16 h, 3 d; harvest 60 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/kale/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Kohlrabi (<em>Brassica oleracea var. gongylodes</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 30 d, 14 h, 2 d; harvest 30 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/kohl-rabi/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Leek (<em>Allium ampeloprasum var. porrum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 14 d, 0 h, 2 d; seedling 56 d, 14 h, 3 d; vegetative 90 d, 14 h, 4 d; fruiting 30 d, 12 h, 4 d; harvest 7 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/leeks/grow-your-own">1</a> <a href="https://extension.umd.edu/resource/growing-leeks-home-garden">2</a></td>
+</tr>
+<tr>
+<td>Lentil (<em>Lens culinaris</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 3 d; seedling 14 d, 15 h, 4 d; vegetative 35 d, 16 h, 4 d; flowering 18 d, 16 h, 3 d; fruiting 30 d, 16 h, 3 d; harvest 14 d, 14 h, 6 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Lentil">1</a></td>
+</tr>
+<tr>
+<td>Lettuce (<em>Lactuca sativa</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 5 d, 0 h, 1 d; seedling 14 d, 14 h, 2 d; vegetative 21 d, 14 h, 2 d; harvest 14 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/lettuce/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Lima bean (<em>Phaseolus lunatus</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 2 d; seedling 10 d, 16 h, 3 d; vegetative 25 d, 16 h, 3 d; flowering 12 d, 14 h, 2 d; fruiting 20 d, 14 h, 2 d; harvest 10 d, 12 h, 5 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Lima_bean">1</a></td>
+</tr>
+<tr>
+<td>Lupin bean (white lupin) (<em>Lupinus albus</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 3 d; seedling 14 d, 15 h, 4 d; vegetative 50 d, 16 h, 4 d; flowering 20 d, 16 h, 3 d; fruiting 45 d, 16 h, 3 d; harvest 15 d, 14 h, 6 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Lupinus_albus">1</a></td>
+</tr>
+<tr>
+<td>Mung bean (<em>Vigna radiata</em>)</td>
+<td>Legume</td>
+<td>Short-day</td>
+<td>germination 5 d, 0 h, 2 d; seedling 10 d, 16 h, 3 d; vegetative 20 d, 16 h, 3 d; flowering 12 d, 12 h, 2 d; fruiting 25 d, 12 h, 2 d; harvest 10 d, 12 h, 5 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Photoperiodism">1</a></td>
+</tr>
+<tr>
+<td>Mustard greens (<em>Brassica juncea</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 4 d, 0 h, 1 d; seedling 10 d, 12 h, 2 d; vegetative 20 d, 12 h, 2 d; harvest 21 d, 12 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/pak-choi/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Napa cabbage (<em>Brassica rapa subsp. pekinensis</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 7 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 35 d, 12 h, 2 d; harvest 25 d, 12 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/pak-choi/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Okra (<em>Abelmoschus esculentus</em>)</td>
+<td>Vegetable</td>
+<td>Short-day</td>
+<td>germination 8 d, 0 h, 1 d; seedling 30 d, 14 h, 2 d; vegetative 30 d, 13 h, 3 d; flowering 20 d, 12 h, 3 d; fruiting 25 d, 12 h, 3 d; harvest 60 d, 12 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/okra/grow-your-own">1</a> <a href="https://en.wikipedia.org/wiki/Okra">2</a></td>
+</tr>
+<tr>
+<td>Onion (<em>Allium cepa</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 14 d, 0 h, 2 d; seedling 28 d, 12 h, 3 d; vegetative 56 d, 14 h, 4 d; fruiting 56 d, 14 h, 5 d; harvest 14 d, 14 h, 14 d</td>
+<td><a href="https://extension.umd.edu/resource/growing-onions-home-garden">1</a> <a href="https://www.rhs.org.uk/vegetables/onions/grow-your-own">2</a></td>
+</tr>
+<tr>
+<td>Parsnip (<em>Pastinaca sativa</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 21 d, 0 h, 2 d; seedling 21 d, 12 h, 3 d; vegetative 56 d, 14 h, 5 d; fruiting 70 d, 12 h, 6 d; harvest 14 d, 12 h, 10 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/parsnips">1</a></td>
+</tr>
+<tr>
+<td>Peanut (<em>Arachis hypogaea</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 3 d; seedling 14 d, 16 h, 3 d; vegetative 35 d, 16 h, 4 d; flowering 25 d, 14 h, 3 d; fruiting 60 d, 14 h, 3 d; harvest 15 d, 12 h, 6 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Peanut">1</a></td>
+</tr>
+<tr>
+<td>Pigeon pea (<em>Cajanus cajan</em>)</td>
+<td>Legume</td>
+<td>Short-day</td>
+<td>germination 8 d, 0 h, 3 d; seedling 14 d, 16 h, 4 d; vegetative 60 d, 16 h, 5 d; flowering 30 d, 12 h, 3 d; fruiting 60 d, 12 h, 3 d; harvest 20 d, 12 h, 7 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Pigeon_pea">1</a></td>
+</tr>
+<tr>
+<td>Pole bean (<em>Phaseolus vulgaris</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 2 d; seedling 12 d, 16 h, 3 d; vegetative 30 d, 16 h, 3 d; flowering 12 d, 14 h, 2 d; fruiting 18 d, 14 h, 2 d; harvest 30 d, 12 h, 4 d</td>
+<td><a href="https://hort.purdue.edu/newcrop/duke_energy/Phaseolus_vulgaris.html">1</a></td>
+</tr>
+<tr>
+<td>Potato (<em>Solanum tuberosum</em>)</td>
+<td>Vegetable</td>
+<td>Short-day</td>
+<td>germination 28 d, 0 h, 5 d; seedling 21 d, 14 h, 3 d; vegetative 28 d, 14 h, 3 d; flowering 14 d, 12 h, 2 d; fruiting 35 d, 12 h, 3 d; harvest 7 d, 12 h, 10 d</td>
+<td><a href="https://extension.umd.edu/resource/growing-potatoes-home-garden">1</a> <a href="https://www.rhs.org.uk/vegetables/potatoes/grow-your-own">2</a></td>
+</tr>
+<tr>
+<td>Pumpkin (<em>Cucurbita pepo</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 35 d, 14 h, 3 d; flowering 20 d, 14 h, 3 d; fruiting 50 d, 14 h, 3 d; harvest 21 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/pumpkins/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Radish (<em>Raphanus sativus</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 4 d, 0 h, 1 d; seedling 7 d, 12 h, 1 d; vegetative 10 d, 12 h, 2 d; fruiting 10 d, 12 h, 2 d; harvest 3 d, 12 h, 3 d</td>
+<td><a href="https://extension.umd.edu/resource/growing-radishes-home-garden">1</a></td>
+</tr>
+<tr>
+<td>Runner bean (<em>Phaseolus coccineus</em>)</td>
+<td>Legume</td>
+<td>Day-neutral</td>
+<td>germination 10 d, 0 h, 2 d; seedling 14 d, 16 h, 2 d; vegetative 35 d, 16 h, 2 d; flowering 14 d, 14 h, 2 d; fruiting 21 d, 14 h, 2 d; harvest 30 d, 12 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/runner-beans/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Rutabaga (swede) (<em>Brassica napus subsp. rapifera</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 42 d, 13 h, 4 d; fruiting 70 d, 12 h, 4 d; harvest 14 d, 12 h, 7 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/swede/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Shallot (<em>Allium cepa Aggregatum Group</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 14 d, 0 h, 5 d; seedling 21 d, 12 h, 4 d; vegetative 42 d, 14 h, 5 d; fruiting 42 d, 14 h, 6 d; harvest 14 d, 14 h, 14 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/shallots/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Snow pea (<em>Pisum sativum var. saccharatum</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 2 d; seedling 12 d, 15 h, 3 d; vegetative 25 d, 16 h, 3 d; flowering 10 d, 16 h, 2 d; fruiting 12 d, 16 h, 2 d; harvest 14 d, 14 h, 3 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Photoperiodism">1</a></td>
+</tr>
+<tr>
+<td>Soybean (edamame) (<em>Glycine max</em>)</td>
+<td>Legume</td>
+<td>Short-day</td>
+<td>germination 7 d, 0 h, 2 d; seedling 10 d, 16 h, 3 d; vegetative 30 d, 16 h, 3 d; flowering 14 d, 12 h, 2 d; fruiting 45 d, 12 h, 2 d; harvest 20 d, 12 h, 5 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Soybean">1</a> <a href="https://en.wikipedia.org/wiki/Photoperiodism">2</a></td>
+</tr>
+<tr>
+<td>Spinach (<em>Spinacia oleracea</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 7 d, 0 h, 1 d; seedling 14 d, 12 h, 2 d; vegetative 21 d, 12 h, 2 d; harvest 21 d, 12 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/spinach/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Sugar snap pea (<em>Pisum sativum var. macrocarpon</em>)</td>
+<td>Legume</td>
+<td>Long-day</td>
+<td>germination 8 d, 0 h, 2 d; seedling 12 d, 15 h, 3 d; vegetative 28 d, 16 h, 3 d; flowering 10 d, 16 h, 2 d; fruiting 18 d, 16 h, 2 d; harvest 14 d, 14 h, 3 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Photoperiodism">1</a></td>
+</tr>
+<tr>
+<td>Sweet corn (<em>Zea mays</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 35 d, 14 h, 2 d; flowering 14 d, 14 h, 2 d; fruiting 21 d, 14 h, 2 d; harvest 10 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/sweetcorn/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Sweet pepper (<em>Capsicum annuum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 12 d, 0 h, 1 d; seedling 40 d, 16 h, 2 d; vegetative 30 d, 16 h, 3 d; flowering 25 d, 14 h, 3 d; fruiting 50 d, 14 h, 2 d; harvest 40 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/aubergines/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Sweet potato (<em>Ipomoea batatas</em>)</td>
+<td>Vegetable</td>
+<td>Short-day</td>
+<td>germination 21 d, 0 h, 3 d; seedling 14 d, 12 h, 2 d; vegetative 42 d, 13 h, 3 d; fruiting 60 d, 12 h, 3 d; harvest 7 d, 12 h, 10 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/sweet-potatoes/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Swiss chard (<em>Beta vulgaris subsp. vulgaris</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 10 d, 0 h, 1 d; seedling 21 d, 14 h, 2 d; vegetative 35 d, 14 h, 3 d; harvest 60 d, 14 h, 3 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/chard/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Tomatillo (<em>Physalis philadelphica</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 1 d; seedling 35 d, 16 h, 2 d; vegetative 30 d, 16 h, 3 d; flowering 20 d, 14 h, 3 d; fruiting 50 d, 14 h, 3 d; harvest 30 d, 14 h, 4 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Tomatillo">1</a></td>
+</tr>
+<tr>
+<td>Tomato (<em>Solanum lycopersicum</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 8 d, 0 h, 1 d; seedling 30 d, 16 h, 2 d; vegetative 25 d, 16 h, 2 d; flowering 20 d, 14 h, 2 d; fruiting 45 d, 14 h, 1 d; harvest 30 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/tomatoes/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Turnip (<em>Brassica rapa subsp. rapa</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 5 d, 0 h, 1 d; seedling 10 d, 12 h, 2 d; vegetative 18 d, 13 h, 3 d; fruiting 21 d, 12 h, 3 d; harvest 7 d, 12 h, 5 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/turnips/grow-your-own">1</a></td>
+</tr>
+<tr>
+<td>Watercress (<em>Nasturtium officinale</em>)</td>
+<td>Vegetable</td>
+<td>Long-day</td>
+<td>germination 7 d, 0 h, 1 d; seedling 14 d, 14 h, 1 d; vegetative 28 d, 14 h, 1 d; harvest 21 d, 14 h, 1 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Watercress">1</a></td>
+</tr>
+<tr>
+<td>Watermelon (<em>Citrullus lanatus</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 30 d, 16 h, 3 d; flowering 20 d, 16 h, 3 d; fruiting 45 d, 16 h, 3 d; harvest 14 d, 14 h, 5 d</td>
+<td><a href="https://en.wikipedia.org/wiki/Watermelon">1</a></td>
+</tr>
+<tr>
+<td>Zucchini (<em>Cucurbita pepo</em>)</td>
+<td>Vegetable</td>
+<td>Day-neutral</td>
+<td>germination 7 d, 0 h, 1 d; seedling 21 d, 16 h, 2 d; vegetative 21 d, 14 h, 2 d; flowering 14 d, 14 h, 2 d; fruiting 30 d, 14 h, 2 d; harvest 40 d, 14 h, 2 d</td>
+<td><a href="https://www.rhs.org.uk/vegetables/courgettes/grow-your-own">1</a></td>
+</tr>
+</tbody></table>
+<h2 id="verification">Verification</h2>
+<ul>
+<li><code>tests/components/grow_light/test_schedule.py</code>: the on-hours window, including across midnight.</li>
+<li><code>tests/components/grow_light/test_plants.py</code>: stage counting from the sowing day, every catalogue
+entry valid with a bundled photo, and the crops grown at home present.</li>
+<li><code>tests/components/grow_light/test_init.py</code>, <code>test_crop.py</code>, <code>test_config_flow.py</code>: start-up, door
+pause and resume, door closed outside the hours, end of the window, schedule switch off,
+germination keeping the light off, seedling hours, the stage change turning the light on, the
+pump watering when due and stopping after the run, the Watered button, own watering days, and the
+setup step. Run on Linux; see <code>ROADMAP.md</code> for the latest result.</li>
+<li><code>tests/components/grow_light/test_alerts.py</code>: the stage change alert to a notify action, one
+watering reminder per due time, wet soil putting the pump off and dry soil starting it, the dry
+soil reminder without a pump, energy and cost from the light power, no energy sensor without a
+power source, the sowing reminder, and the Sown again button.</li>
+<li>Not yet seen in a running build with a real plug, door sensor, pump or soil sensor.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/grow-light.md">View source</a></p></article>
+  </main>
+</body>
+</html>

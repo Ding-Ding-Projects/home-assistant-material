@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No data sent out, and the problem log | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="no-data-sent-out-and-the-problem-log">No data sent out, and the problem log</h1>
+<p>Code: <code>core/homeassistant/components/problem_log/</code>, <code>frontend/src/panels/config/problem-log/</code>,
+<code>frontend/src/data/problem_log.ts</code>; edits to vendored folders are in <code>../../material-changes.md</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Nothing about the installation is sent out. The analytics integration, its page and its
+first-run step are gone, the supervisor's crash reports and diagnostics are off and cannot be
+turned on, and the buttons that reported an issue or gave feedback are removed.</p>
+<p>Problems are kept on the system instead. Settings, System, Problem log lists every warning and
+error, one entry per problem with a count and when it was first and last seen. They are files
+in a Git repository in the configuration folder (<code>problem_log</code>), written with passwords,
+tokens, addresses and other private values removed. At most 500 files are kept, commits are
+made at most once a minute, and nothing leaves the system unless the person adds a remote.</p>
+<p>An installation set up by an earlier build no longer logs an error about analytics at start.</p>
+<h2 id="sending-the-problem-log-to-a-private-repository">Sending the problem log to a private repository</h2>
+<p>Code: <code>send_manager.py</code>, <code>send_host.py</code>, <code>send_files.py</code>, <code>send_redact.py</code>, <code>send_wording.py</code>
+and <code>send_websocket.py</code> in <code>core/homeassistant/components/problem_log/</code>;
+<code>ha-problem-log-send.ts</code> and <code>problem-log-send-logic.ts</code> in
+<code>frontend/src/panels/config/problem-log/</code>; <code>frontend/src/data/problem_log_send.ts</code>.</p>
+<p>Off until the owner turns it on, and only an admin can change anything. The settings card has
+three steps: sign in, where to send, and wording. The only host this feature contacts is GitHub
+(<code>api.github.com</code>, and <code>github.com</code> for the code sign-in), and only after the owner has started
+something. The sign-in is kept in a private store and never appears in a command result, an
+event, a log line or a sent file.</p>
+<h3 id="signing-in-and-the-client-id">Signing in, and the client ID</h3>
+<p>There are two ways to sign in. A <strong>token</strong> is pasted on the page: a classic token with the
+<code>repo</code> permission can list and make private repositories; a fine-grained token for one
+repository, with read and write access to Contents, can only send there, so its address is
+typed instead of chosen. <strong>Signing in with a code</strong> shows a short code that the owner types on
+<code>github.com/login/device</code> and approves.</p>
+<p>The code sign-in needs the client ID of a GitHub OAuth app. None is built in, on purpose: the
+approval page names the app that asks, and a public project must not make that page name an
+app the owner did not make. The owner makes one on GitHub under Settings, Developer settings,
+OAuth Apps, New OAuth App, ticks <strong>Enable Device Flow</strong>, and copies its Client ID into the
+setting. A client ID is not a secret; it only names the app. The page and the server both check
+its shape (10 to 40 letters, digits, dots, hyphens or underscores). Until one is set, the page
+leads with the token and says that the code route needs the ID. While a code is waiting, the
+page repeats: "GitHub will name the app that asks. Check it is the one you expect before
+approving."</p>
+<h3 id="choosing-or-making-the-repository">Choosing or making the repository</h3>
+<p>After signing in, the page lists the owner's repositories with a search field. The server reads
+<code>GET /user/repos</code> (affiliation owner and organization member, newest first, 100 a page, at most
+500), keeps the list in memory for five minutes, and filters it by the typed text; a pattern
+such as <code>/log$/</code> is matched on the page instead. The sign-in is never returned with the list.</p>
+<ul>
+<li>Private repositories can be chosen. Public ones are listed as "Public · cannot be used" and
+cannot be chosen; the server refuses them too, whatever the page sends.</li>
+<li>A private repository that already holds files can be chosen. If its <code>README.md</code> was not
+written by this feature, the problem log goes in a folder of its own, <code>problem-log/</code>, and the
+repository's own files are left alone. The README this feature writes starts with the line
+<code>&lt;!-- problem-log: home-assistant-material --&gt;</code>; a README from an earlier build is recognised
+by its opening sentence. An empty repository, or one with that README, gets the files at its
+root. The README is only searched for that marker; nothing in it is acted on.</li>
+<li><strong>Or make a new one</strong>: a name (default <code>home-problem-log</code>, up to 100 letters, digits, dots,
+hyphens and underscores), on the account or on an organization from the list, behind the
+confirmation with the two keys and the slider. It is made with <code>private: true</code>, no template,
+no first commit, and a one-line description saying what writes there. It is then read back,
+and used only if GitHub reports it as private. A name already in use, or a sign-in without the
+<code>repo</code> permission (or, for a fine-grained token, without permission to make repositories),
+gives a plain message.</li>
+<li>Typing an address by hand still works, as a fallback.</li>
+</ul>
+<p>Whether the repository is private is read from GitHub again before every send. If it has become
+public, nothing is sent and the page says why.</p>
+<h3 id="wording">Wording</h3>
+<p>When a personal wording file is loaded in this browser, the page offers "Use my wording file in
+what is sent", off by default. Turning it on sends the already checked entries once to the
+server, which checks them again with the same limits (256 KiB, keys up to 160 characters, values
+up to 1000, no control characters, no unsafe keys) and keeps them in a private store,
+<code>.storage/problem_log.send_wording</code>, which is left out of backups. The problem log is not a
+config entry, so the store is not part of the integrations export. Turning the switch off
+deletes the stored copy. The entries are never logged, returned or written to the repository as
+a list.</p>
+<p>When it is on, the wording applies only to this feature's own text: the headings and labels of
+the Markdown files, the README, and the commit subject. It never touches a log line, a
+traceback, a logger name, code, an identifier, a path, an integration name, or anything inside
+a fenced block, and the problem titles in <code>problems/index.json</code> stay exact. The replacement
+follows the browser's rules: the longest key wins, case matters, whole words only, and a key
+next to <code>_</code>, <code>/</code>, <code>\</code>, <code>@</code> or inside <code>word.word</code> is left alone. Hiding runs over the whole file
+after the wording is placed in the fixed phrases, so a wording value can never carry a private
+name out.</p>
+<h3 id="what-is-hidden-and-what-is-never-rewritten">What is hidden, and what is never rewritten</h3>
+<p>Hidden before anything leaves: passwords, tokens and keys, values from <code>secrets.yaml</code>, web
+addresses with sign-ins and query strings, network addresses, host names, places and
+coordinates, people's names, and the names given to things, which are shown as stable labels
+such as "camera 2".</p>
+<p>The names of programs are never rewritten, so the log can be read:</p>
+<ul>
+<li>Logger names and module paths (<code>homeassistant.components.recorder.db_schema</code>), file paths in
+tracebacks, the logger, build and integration lines this feature writes, and the program
+fields of <code>problems/index.json</code> are set aside before names are looked for.</li>
+<li>The product's own name, every integration domain and name the loader knows, and common
+library names (<code>dbus_fast</code>, <code>sqlalchemy</code>, <code>aiohttp</code> and others) are never treated as a name
+somebody gave a thing. <code>system.md</code> holds only the build, versions and integration domains and
+is not passed through name hiding; it is still checked for the sign-in and for secrets.</li>
+<li>A thing's name is replaced where it appears as given (case matters) or as its slug
+(<code>front_door</code>), as a whole word or phrase. A name shorter than four characters, or equal to an
+ordinary word such as "sun", "update" or "device", is only replaced in quotes or as a
+<code>friendly_name</code> field. People's and places' names are still matched in any case.</li>
+<li>A value from <code>secrets.yaml</code> of eight characters or more is removed wherever it appears; a
+shorter one only where it stands on its own, so it cannot cut a library name in half.</li>
+<li>The host name <code>homeassistant</code>, the default on the operating system, is not hidden as a host
+name, since it is also the product's module name; <code>homeassistant.local</code> is still hidden.</li>
+</ul>
+<p>Entity ids (<code>binary_sensor.front_window</code>) are replaced by the label of their entity wherever they
+appear, including inside quoted dictionaries and lists in an automation's condition dump, and
+also for entities that no longer exist: <code>['binary_sensor.front_window']</code> becomes
+<code>['[binary sensor 1]']</code>. A file name such as <code>sensor.py</code> is not mistaken for an entity id.</p>
+<h2 id="verification">Verification</h2>
+<p>Started in a container made from these files: it starts clean, first-run setup has three steps,
+and a forced error produced files and a commit in the problem log repository. The page that
+lists problems has not been seen. The supervisor's own tests still expect the removed crash
+reporter and need rewriting.</p>
+<p>Choosing, making and wording (2026-11-19): the hiding, file layout and wording rules were run
+with their tests outside Home Assistant (the pure modules only). The tests that need a running
+Home Assistant (<code>test_send.py</code>) were written but not run, no request reached GitHub, and the
+page has not been seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/help-and-privacy/problem-log.md">View source</a></p></article>
+  </main>
+</body>
+</html>

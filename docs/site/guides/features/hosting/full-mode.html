@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full hosting mode | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="full-hosting-mode">Full hosting mode</h1>
+<p>The plain hosting mode (<code>compose.yaml</code>) runs the core alone in one container. Everything Home
+Assistant does through its Supervisor is missing there: the app store, apps opening inside the
+interface, backups that include apps, real core and Supervisor updates with the install
+progress screen, and the host and system pages.</p>
+<p>The full mode (<code>compose.full.yaml</code>) adds that. <strong>One outer container runs its own small Docker
+engine. Inside it, the Supervisor starts, and the Supervisor starts the core and every app as
+sub-containers</strong>, in the same way it does on the operating system image. The computer that
+hosts the outer container sees one container and nothing else.</p>
+<pre><code>your computer
+└── Docker
+    └── home-assistant-material-full          (one privileged container)
+        └── inner Docker engine
+            ├── hassio_supervisor
+            ├── homeassistant                  (the core, this product's interface)
+            ├── hassio_dns, hassio_audio, hassio_multicast, hassio_observer, hassio_cli
+            └── app_&lt;name&gt;                     (one per installed app)
+</code></pre>
+<h2 id="what-becomes-possible">What becomes possible</h2>
+<p>All of the following were run against a real instance in this mode (see "What was verified").</p>
+<ul>
+<li>The app store, with the official repository, the community repository and any repository you
+add by its address.</li>
+<li>Installing, starting, stopping and removing apps; app pages open inside the interface
+(ingress) on a phone-width and a wide screen.</li>
+<li>Full and partial backups that include apps, and restoring them, including bringing back an
+app that was uninstalled.</li>
+<li>Installing a core update from Settings, System, Updates with the install progress screen.</li>
+<li>A clean stop and start: stopping the outer container stops the core and the apps in order,
+and starting it brings everything back by itself with its data.</li>
+</ul>
+<h2 id="what-stays-impossible-and-why">What stays impossible, and why</h2>
+<ul>
+<li><strong>Physical hardware.</strong> USB devices, serial adapters, Bluetooth and radios are not passed
+into the outer container, so apps that need them fail or warn. This is deliberate.</li>
+<li><strong>Restarting or shutting down the computer.</strong> The interface still shows "Reboot system" and
+"Shut down system", because the Supervisor reports itself as having a host. Pressing them
+does nothing to the computer: the Supervisor answers "No reboot D-Bus connection available"
+(or "No shutdown ..."), because there is no D-Bus and no systemd inside the container. The
+worst case of any host control is an error message.</li>
+<li><strong>Host pages that need an operating system.</strong> Hardware, host storage, network settings of
+the host, operating system updates and the host's logs report nothing (<code>hostname</code>, <code>kernel</code>
+and <code>operating_system</code> are empty in the Supervisor's host information).</li>
+<li><strong>Device discovery by broadcast.</strong> The inner engine has its own network, so mDNS and SSDP
+from the real network are not seen by the core. Add such devices by address.</li>
+<li><strong>Home Assistant's own support rules do not apply to this mode.</strong> There is deliberately no
+operating system under the Supervisor, so the Supervisor's checks that only state "there is
+no operating system here" are skipped. The outer container starts the Supervisor with
+<code>SUPERVISOR_CONTAINER_HOST=1</code>, and with it the Supervisor does not run the evaluations for
+<code>apparmor</code> (no AppArmor in the inner engine's kernel view), <code>dbus</code>, <code>systemd</code>,
+<code>systemd_journal</code> and <code>systemd_resolved</code> (no D-Bus or systemd in the container),
+<code>network_manager</code>, <code>os</code> and <code>os_agent</code> (no operating system or its agent), and
+<code>docker_configuration</code> (the inner engine logs with <code>json-file</code>, because there is no journald
+to log to, which the check wants). None of these can be met by the start script, so none is
+reported: the Supervisor shows <code>supported: true</code> and the Repairs page has no "Unsupported
+system" cards. Every other check still runs and still reports a real problem (Docker
+version, privileged mode, content trust, source modifications, restart policy and the
+rest). An instance started before this change needs the outer container restarted on the new
+outer image (the Supervisor container is then recreated with the switch) and a Supervisor of
+the matching build; an older Supervisor ignores the switch and keeps reporting the nine
+reasons, which the interface now explains in plain sentences without outside links.</li>
+</ul>
+<h2 id="what-privileged-means-here">What "privileged" means here</h2>
+<p>Docker cannot run a Docker engine inside a container without <code>--privileged</code> (the compose file
+sets <code>privileged: true</code>). A privileged container has nearly the same rights over the Docker
+host as a process running on it as root. Nothing broader is requested: the container does not
+use the host network, the host process namespace or the host's Docker socket, and it mounts only
+its own named volume. Even so, a bug that escapes a privileged container reaches the host, so
+only run the image you trust, and do not run it on a machine whose other containers must be
+isolated from a possible escape. Apps installed from third-party repositories run as
+sub-containers with the rights they ask for, inside this boundary.</p>
+<h2 id="requirements-and-cost">Requirements and cost</h2>
+<ul>
+<li>Docker with Compose, on Linux, Windows (Docker Desktop) or macOS. The data volume must be a
+Linux filesystem, which a named Docker volume is. Do not replace it with a Windows or macOS
+folder.</li>
+<li>Memory, as measured on Docker Desktop 6.18 (WSL2): about 745 MiB with the core and the
+Supervisor's plugins and no apps, about 900 MiB to 1 GiB with four small apps running (the
+core about 420 MiB, the Supervisor about 125 MiB, a small app 7 to 90 MiB).</li>
+<li>Disk, as measured: about 7.1 GB on the data volume right after a first start (the inner
+engine's images), about 8.4 GB after installing six apps and a core update. Add the space for
+the apps you install and for backups.</li>
+<li>Time, as measured on a fast connection: about 2 minutes from an empty volume until the core
+answers, including all downloads (166 s with a local image, 2 min 1 s through <code>host.bat --full</code>
+with the published images). A start with everything already present took 17 to 31 seconds.</li>
+<li>Network: the first start and every install download from <code>ghcr.io</code>, GitHub and Docker Hub.</li>
+</ul>
+<h2 id="start">Start</h2>
+<pre><code>host.bat --full --detached        (Windows)
+./host.sh --full --detached       (Linux, macOS)
+</code></pre>
+<p>or</p>
+<pre><code>docker compose -f compose.full.yaml pull
+docker compose -f compose.full.yaml up -d
+</code></pre>
+<p>Open <code>http://&lt;this machine&gt;:8123</code> (the port is <code>HA_MATERIAL_PORT</code>). <code>--full</code> can be combined
+with <code>--logs</code> and <code>--stop</code>. The first start downloads several gigabytes, so the wait is longer
+than in the plain mode; <code>host.bat</code> and <code>host.sh</code> wait up to 20 minutes in the full mode.</p>
+<p>The outer image is tagged with the core version, as <code>home-assistant-material-full:&lt;version&gt;</code>,
+and <code>latest</code>. The compose file uses <code>latest</code> unless you set <code>HA_MATERIAL_FULL_TAG</code>. The core,
+the Supervisor and the plugins inside are downloaded by the Supervisor from this product's
+update feed (the <code>channel</code> branch, <code>stable.json</code>), the same feed the operating system images
+use, not from upstream's.</p>
+<h2 id="stop">Stop</h2>
+<p><code>docker compose -f compose.full.yaml stop</code> or <code>host.bat --full --stop</code>. The outer container asks
+the Supervisor to stop (which stops the core and the apps), stops anything left, then stops the
+inner engine. This takes about ten seconds on an idle instance. The compose file allows three
+minutes before Docker gives up. Data is kept on the volume <code>ha-material-full-data</code>.</p>
+<p>The compose file uses <code>restart: always</code>, so a stopped container starts again when the Docker
+engine next starts (for example after the computer restarts). To keep it away, remove it with
+<code>docker compose -f compose.full.yaml down</code>; the data volume is kept. <code>always</code> was chosen over
+<code>unless-stopped</code> because, after an unclean engine exit, the engine can treat a running container
+as stopped by hand and leave it down.</p>
+<h2 id="memory-limit">Memory limit</h2>
+<p>Everything in the outer container (the Supervisor, the core and every app) shares one memory
+limit, 6 GB unless <code>HA_MATERIAL_FULL_MEMORY</code> is set (for example <code>8g</code>). It keeps a runaway app
+from starving the rest of the computer. If the instance itself is short of memory, raise it and
+run <code>docker compose -f compose.full.yaml up -d</code> again.</p>
+<h2 id="update">Update</h2>
+<ul>
+<li><strong>The core, apps and plugins</strong> update from the interface (Settings, System, Updates), as on any
+Supervisor-based install.</li>
+<li><strong>The Supervisor</strong> updates itself: it downloads the new image and exits, and the outer
+container starts the new one. The core and the apps keep running during that.</li>
+<li><strong>The outer image</strong> (the inner engine and the start script) updates with
+<code>docker compose -f compose.full.yaml pull</code> and <code>up -d</code>. The volume is kept.</li>
+</ul>
+<h2 id="back-up">Back up</h2>
+<p>Use the interface (Settings, System, Backups); backups include apps and are stored on the
+volume. A backup that never leaves the volume is not a safe backup: download it from the
+backup's page or copy it out of the volume. To copy the whole volume:</p>
+<pre><code>docker run --rm -v ha-material-full-data:/data:ro -v "$PWD":/out alpine tar czf /out/ha-material-full-data.tar.gz -C /data .
+</code></pre>
+<p>Stop the container first for a consistent copy.</p>
+<h2 id="move-the-settings-of-a-plain-instance-into-the-full-mode-optional">Move the settings of a plain instance into the full mode (optional)</h2>
+<p>This copies the plain instance's <code>config</code> folder into the full mode's volume. The plain folder
+is not changed or moved. Do it before the first start of the full mode, with the plain
+container stopped:</p>
+<pre><code>docker volume create ha-material-full-data
+docker run --rm -v "$PWD/config:/from:ro" -v ha-material-full-data:/to alpine sh -c "mkdir -p /to/supervisor/homeassistant &amp;&amp; cp -a /from/. /to/supervisor/homeassistant/ &amp;&amp; sed -i 's/\"server_port\": 8123/\"server_port\": 80/' /to/supervisor/homeassistant/.storage/http"
+</code></pre>
+<p>The last part of that command matters. In the full mode the core listens on port 80 inside the
+outer container (the Supervisor decides this). A plain instance's <code>.storage/http</code> says port
+8123, and with that value copied over the core starts but the published port never answers.</p>
+<p>This was rehearsed on 11 November 2026 with a copy of a real instance's <code>config</code> folder (11 MB,
+copied while that instance was running) and the published images of release 2026.11.1.122: after
+the copy and the port change the core answered 17.6 seconds after the start, its log had no
+errors, and the areas, dashboards, persons, devices and entities matched the copy (the
+<code>hassio</code> integration and its devices and entities were added). The recorder warned that its
+database had not been shut down cleanly, which is expected for a copy taken from a running
+instance: stop the plain container before copying to avoid it. Integrations that depend on the
+plain mode's host networking (device discovery) behave as described under "What stays
+impossible".</p>
+<p>If a reverse proxy in front of the plain container addressed it as
+<code>home-assistant-material:8123</code>, point it at <code>home-assistant-material-full:80</code> instead; both
+containers are on the same compose network.</p>
+<h2 id="go-back-to-the-plain-mode">Go back to the plain mode</h2>
+<p><code>docker compose -f compose.full.yaml down</code> removes the container and keeps the volume. Start the
+plain mode with <code>host.bat</code> or <code>./host.sh</code> (without <code>--full</code>). The plain mode reads <code>./config</code>,
+not the volume, so copy the settings out first if you want them
+(<code>docker cp home-assistant-material-full:/var/lib/ha-material/supervisor/homeassistant/. ./config</code>
+with the container running or stopped). Remove the volume with <code>docker volume rm ha-material-full-data</code> only when you no longer need anything in it.</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>hosting/full/Dockerfile</code> builds the outer image on the official <code>docker:29.4.0-dind</code> image
+(pinned by version). <code>hosting/full/entrypoint.sh</code> is the equivalent of the operating system's
+<code>haos-supervisor</code> service:</p>
+<ol>
+<li>Start the inner Docker engine with its data on the volume, and wait until it answers.</li>
+<li>Add the firewall rules the Supervisor normally asks systemd to add, so that its bridge
+gateway is protected from outside traffic. They are added in the outer container's own
+network namespace, where the bridge lives. The Supervisor is told, with
+<code>SUPERVISOR_FIREWALL_EXTERNAL=1</code>, not to try itself (it cannot: there is no systemd).</li>
+<li>Download the Supervisor image for this processor architecture, at the version the update
+feed names (or <code>HA_SUPERVISOR_VERSION</code> if set), and create its container with the same
+arguments the operating system service uses, minus what only a real host has.</li>
+<li>Forget the stored boot time, so that the Supervisor treats starting the outer container as a
+boot and starts the core and the apps. (A container does not change the host's boot time, so
+without this the Supervisor would think only it had restarted and leave the core stopped.)</li>
+<li>Supervise: when the Supervisor exits (after updating itself) start it again.</li>
+<li>On a stop signal: stop the Supervisor, stop anything left, stop the engine.</li>
+</ol>
+<p>The core runs with host networking inside the outer container, so its port is the outer
+container's own port; that is why the compose file publishes container port 80.</p>
+<h2 id="what-was-verified">What was verified</h2>
+<p>Run on Docker Desktop 6.18 (WSL2, Docker 29.6) with a throwaway container, using a Supervisor
+image rebuilt locally from this repository (see below):</p>
+<ul>
+<li>The inner engine starts, the Supervisor runs inside it and reports healthy, the core is
+downloaded and started by the Supervisor, and the interface answers on the published port.</li>
+<li>The app store lists 96 apps from five repositories (official 24, community 62, Music Assistant
+7, ESPHome 3), and 141 more after adding <code>https://github.com/alexbelgium/hassio-addons</code>
+through the Repositories page.</li>
+<li>File editor, Mosquitto broker, Terminal &amp; SSH, The Lounge, CEC Scanner, Dnsmasq and AirCast
+installed; File editor, Mosquitto, Terminal &amp; SSH, The Lounge and AirCast started and ran as
+sub-containers (<code>docker ps</code> inside the outer container) while <code>docker ps</code> on the host showed
+only the outer container. File editor and The Lounge opened inside the interface at 390 px
+and 1440 px. Mosquitto was uninstalled and brought back from a backup.</li>
+<li>CEC Scanner (hardware) stops at once with exit code 0 and nothing found; The Lounge (needs
+options) stopped with a clear log message until configured; AirCast, which asks for host
+networking, runs on the outer container's network, not the computer's. None of this affected
+the Supervisor.</li>
+<li>A full backup including six apps was created and a full restore completed (an app installed
+after the backup was removed, as a full restore does).</li>
+<li>Downgrading the core to the previous build made an update available; installing it from
+Settings, System, Updates showed the progress screen and ended on the newer version.</li>
+<li>Stopping and starting the outer container brought the core back in about 30 seconds and the
+apps after it.</li>
+<li>"Reboot system" in the interface and the Supervisor's reboot and shutdown calls changed
+nothing on the computer or on its other containers.</li>
+</ul>
+<h2 id="what-was-not-verified-and-known-limits">What was not verified, and known limits</h2>
+<ul>
+<li>The first checks above used a Supervisor image rebuilt locally. Since release 2026.11.1.122
+the published images work: the workflow's job built and published the outer image, and on
+11 November 2026 <code>host.bat --full --detached</code> was run end to end with the published outer
+image and the published Supervisor 2026.11.0.122, which reported <code>healthy: true</code> (an older
+Supervisor reports <code>docker_gateway_unprotected</code> in this mode and refuses installs, updates and
+backups: use release 122 or later). File editor was installed from the store by clicking and
+opened at 390 and 1440 px; <code>--logs</code>, <code>--stop</code> and a second start worked.</li>
+<li>Before the <code>SUPERVISOR_CONTAINER_HOST</code> switch the Supervisor reported <code>supported: false</code>
+here, listing what an operating system would provide. That never stopped installs, backups
+or updates; the switch only removes the false alarm (see above).</li>
+<li>The compose file fixes the container name, the volume name and the bind address, so two full
+instances cannot run side by side without editing a copy of it.</li>
+<li>Only <code>amd64</code> ran. <code>arm64</code> is built by the workflow and untested; the machine name used for
+<code>arm64</code> is <code>qemuarm-64</code>.</li>
+<li>Apps that ask for host network access, privileged mode or devices are not blocked by this
+mode: they get the outer container's network and none of the computer's devices.</li>
+<li>Updating the Supervisor itself was not exercised, because no newer build existed.</li>
+<li>No app update was exercised, because none of the installed apps had a newer version.</li>
+<li>On a host with a different storage setup than Docker Desktop's, the inner <code>overlay2</code> engine
+may not start. The entrypoint prints the inner engine's log when it fails.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/full-mode.md">View source</a></p></article>
+  </main>
+</body>
+</html>

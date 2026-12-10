@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starting points for an empty automation and an empty script | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="starting-points-for-an-empty-automation-and-an-empty-script">Starting points for an empty automation and an empty script</h1>
+<p>Status: built, not seen in a running build.</p>
+<p>When an automation has no triggers, no conditions and no actions, or a script has no actions, the
+editor shows six cards (<code>ha-starting-points</code>) above the sections. Choosing a card fills in a
+complete example through the editor's own normal change path, so the draft, undo and save behave as
+for any other edit.</p>
+<h2 id="the-examples">The examples</h2>
+<p>Automations: at sunset send a notification, every day at a chosen time (7:00, changed in the
+editor), when something changes state (the person picks the entity), wait then notify, choose
+between two options, and repeat until a condition is met.</p>
+<p>Scripts: send a notification, wait for sunset then notify, wait for a state change (the person picks
+the entity), wait then notify, choose between two options, and repeat until a condition is met.</p>
+<p>None names an entity that might be missing. Notifications use <code>persistent_notification.create</code>,
+which every system has, and the state examples leave the entity for the person to pick.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>The cards disappear as soon as anything is added, and also while the editor is read-only or saving.</li>
+<li>Choosing a card never overwrites content: it does nothing once anything exists, and an alias the
+person already typed is kept.</li>
+<li>All text is localized in English and Cantonese under <code>ui.components.starting_points</code>.</li>
+</ul>
+<h2 id="where-it-lives">Where it lives</h2>
+<ul>
+<li><code>frontend/src/components/starting-points/automation-starting-points.ts</code> holds the examples.</li>
+<li><code>manual-automation-editor.ts</code> and <code>manual-script-editor.ts</code> show the cards.</li>
+</ul>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p><code>frontend/test/components/starting-points/automation-starting-points.test.ts</code> validates every example
+against the existing structs, checks ids are unique, no entity is named, and every localization key
+exists in both languages. The editors were not opened in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/starting-points-automations.md">View source</a></p></article>
+  </main>
+</body>
+</html>

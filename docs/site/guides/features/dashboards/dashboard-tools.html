@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard tools | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="dashboard-tools">Dashboard tools</h1>
+<p>Edit mode on a dashboard has a Dashboard tools dialog that works on the whole dashboard at once.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Outline.</strong> Every view, section and card, nested cards included, with a pattern-aware search
+(plain text or <code>/pattern/flags</code>), multi-select, and bulk duplicate, delete (with confirmation),
+move to any view or section, and copy as YAML.</li>
+<li><strong>Find and replace.</strong> Replaces an entity ID across views, sections, badges and cards, with a live
+count of the places that will change.</li>
+<li><strong>Check.</strong> Reports missing and unavailable entities, empty views and sections, duplicate view
+paths and cards without a type.</li>
+<li><strong>Card templates.</strong> Saved to the person's account and inserted anywhere.</li>
+<li><strong>Statistics and preview width.</strong> Counts of views, sections and cards, and a phone, tablet or
+desktop preview width.</li>
+</ul>
+<p>Every change goes through the dashboard's saved configuration, so the toolbar undo and redo cover
+it.</p>
+<h2 id="where-the-code-lives">Where the code lives</h2>
+<ul>
+<li><code>frontend/src/panels/lovelace/editor/dashboard-tools.ts</code>: the pure editing functions.</li>
+<li><code>frontend/src/panels/lovelace/editor/dashboard-tools-dialog/</code>: the dialog.</li>
+<li><code>frontend/src/panels/lovelace/hui-root.ts</code>: the entry in edit mode.</li>
+<li><code>frontend/test/panels/lovelace/editor/dashboard-tools.test.ts</code>: tests of the editing functions.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Only the unit tests of the editing functions have run. The dialog has not been opened in a browser,
+so its layout, search, bulk actions and undo have not been seen working.</p>
+<h2 id="failure-modes-and-security">Failure modes and security</h2>
+<ul>
+<li>A delete asks first and can be undone from the toolbar.</li>
+<li>Templates are stored for the signed-in account only.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/dashboard-tools.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft server manager | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="minecraft-server-manager">Minecraft server manager</h1>
+<p>Status: second slice built, with the per-server page in four tabs. Server definitions, target detection, SSH hosts, version discovery, and the first real target, a Docker host over SSH (Java servers only). The other four targets are defined and detected but nothing starts on them yet.</p>
+<p>The manager lets a person create and run Minecraft servers from Settings. This document is the design and the record of what exists.</p>
+<h2 id="the-problem-this-product-usually-runs-in-a-container">The problem: this product usually runs in a container</h2>
+<p>Most installs run inside a container, and a container cannot start a sibling container by itself. The manager therefore offers five targets, listed in order of preference. The first available one is the default.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Target id</th>
+<th>What it does</th>
+<th>How it is detected</th>
+<th>Needs</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>ssh_docker</code></td>
+<td>Signs in over SSH to a machine that has Docker and runs the server in a container there.</td>
+<td>Always possible to define.</td>
+<td>An SSH host with a key this instance generated.</td>
+<td>Built (Java).</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>supervisor</code></td>
+<td>The Home Assistant supervisor runs the server as a managed container.</td>
+<td>The <code>hassio</code> component is loaded.</td>
+<td>Home Assistant OS or Supervised install.</td>
+<td>Not built.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>docker_socket</code></td>
+<td>Uses the Docker engine of the host this app runs on.</td>
+<td><code>/var/run/docker.sock</code> exists and is readable and writable.</td>
+<td>The person mounted the socket on purpose. Opt-in.</td>
+<td>Not built.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>local_process</code></td>
+<td>Runs Java inside this container.</td>
+<td><code>java</code> is found on <code>PATH</code>.</td>
+<td>Java installed here.</td>
+<td>Not built.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ssh_process</code></td>
+<td>Runs Java directly on a remote machine over SSH.</td>
+<td>Always possible to define.</td>
+<td>A remote machine with Java.</td>
+<td>Not built.</td>
+</tr>
+</tbody></table>
+<p>A target that is not available stays visible with the reason and cannot be selected. A server on a target that cannot start yet can be saved; its page says it cannot be started here yet. Bedrock servers on the SSH Docker target are refused with a clear message, because the Java image does not run Bedrock.</p>
+<h2 id="data-model">Data model</h2>
+<p>A server definition has these fields.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>Generated, opaque.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>1 to 48 characters, letters, digits, spaces, dots, dashes and underscores, starting with a letter or digit. Unique, ignoring case. Two names that give the same container name are also treated as a duplicate.</td>
+</tr>
+<tr>
+<td><code>edition</code></td>
+<td><code>java</code> or <code>bedrock</code>.</td>
+</tr>
+<tr>
+<td><code>flavour</code></td>
+<td>Java: <code>vanilla</code>, <code>paper</code>, <code>purpur</code>, <code>spigot</code>, <code>fabric</code>, <code>forge</code>, <code>neoforge</code>. Bedrock: <code>vanilla</code>.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td><code>latest</code> or a version string of 1 to 40 characters from letters, digits, dots, dashes, plus signs and underscores.</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>Whole number from 1024 to 65535. Two servers cannot share a port on the same target.</td>
+</tr>
+<tr>
+<td><code>memory_mb</code></td>
+<td>Whole number from 512 to 65536.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>One of the five target ids.</td>
+</tr>
+<tr>
+<td><code>host_id</code></td>
+<td>Optional. The SSH host that runs the server (the SSH Docker target).</td>
+</tr>
+<tr>
+<td><code>eula_accepted</code></td>
+<td>Set only by the person ticking "I accept the Minecraft EULA" on the server page. Starting is refused until it is true.</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>defined</code>. The live state (<code>running</code>, <code>starting</code>, <code>stopped</code>, <code>absent</code>) is read from the host on request.</td>
+</tr>
+</tbody></table>
+<p>The validation rules live in <code>validation.py</code> and <code>host_validation.py</code> on the server and are mirrored in <code>frontend/src/data/minecraft_manager.ts</code>; the server is the authority.</p>
+<h2 id="ssh-hosts">SSH hosts</h2>
+<p>A host has a name, an address (a dotted decimal IPv4 address, a plain IPv6 literal or a real host name), a port, and a user. Authentication is by key only. There is no password path. Scoped addresses (<code>%</code>), hexadecimal and other numeric forms such as <code>0x7f.1</code>, and addresses that point at this machine or its own link (loopback, link-local, unspecified, and the name <code>localhost</code>) are refused when a host is created and again before a stored host is probed, trusted or tested. A host name that resolves to such an address is not detected.</p>
+<ol>
+<li>Creating a host makes an ed25519 key pair for it. The private key is written to <code>&lt;config&gt;/minecraft_manager/keys/&lt;host id&gt;.key</code> with permissions <code>0600</code> (the folder is <code>0700</code>), is never stored in the host record, never returned by any command, and never logged. The private key lives in the configuration folder, so it is included in any backup of that folder; keep those backups private. If the folder cannot hold owner-only permissions (a mount where <code>chmod</code> does nothing) the key is removed again and creating the host fails with <code>key_permissions</code>; reading a key that cannot be tightened fails the same way. The record is saved after the key file is written, and the key file is removed again when the save fails. The page shows the public key, a copy button, and one command for the host: it creates <code>~/.ssh</code> with mode 700, adds the key on a new line of <code>authorized_keys</code> with the <code>restrict</code> option (no port or agent forwarding and no terminal, commands still run), and sets the file to mode 600. The page warns that an account allowed to run Docker is equal to root on that host, so use a dedicated user.</li>
+<li>Host key trust on first use: the person presses "Read the host key", sees its SHA-256 fingerprint, compares it with what the host shows, and confirms. The key is read again on confirmation and stored only if it still matches the confirmed fingerprint.</li>
+<li>Every later connection accepts only the stored key. A changed key is refused with <code>host_key_changed</code>; so is a host that now offers only a different key type than the trusted one (the failed key exchange is followed by a read of what the host offers). A stored key line that cannot be read fails with <code>host_key_invalid</code>. The probe shows the key type that was presented and names the matching <code>/etc/ssh/ssh_host_&lt;type&gt;_key.pub</code> file to compare with. The person can replace the stored key with a deliberate, separate action that names the host, shows both fingerprints, says what replacing means, and asks for confirmation.</li>
+<li>Changing a host's address or port drops its stored key, so trust is never carried to a different machine.</li>
+<li>"Test connection" signs in and reports the Docker version and whether this user can run Docker.</li>
+<li>Deleting a host deletes its key pair here only. Nothing on the host changes, so the person must remove the line from <code>authorized_keys</code> on the host; the confirmation says so.</li>
+</ol>
+<p>The SSH library is <code>asyncssh</code>, which core already ships. Both the connection and the host key probe pass <code>config=[]</code>, so the instance user's own <code>~/.ssh/config</code> is never read (no <code>Hostname</code> redirect, <code>ProxyCommand</code> or <code>ProxyJump</code>), and agent forwarding, X11 forwarding, environment sending and agents are off, as are passwords and keyboard-interactive sign-in. Remote output is read in 16 KiB chunks and the channel is closed when a stream reaches the cap, so a command that prints without end costs a bounded amount of memory; the log command is also cut on the host with <code>head -c 65536</code>.</p>
+<h2 id="server-container">Server container</h2>
+<ul>
+<li>Image: release <code>itzg/minecraft-server:2026.11.0</code>, fixed in <code>const.py</code>, in the Java variant the game version needs (<code>image_for_version</code> in <code>commands.py</code>): <code>-java25</code> for 26.1 and newer and for <code>latest</code>, <code>-java21</code> for 1.20.5 to 1.21.x, <code>-java17</code> for 1.17 to 1.20.4, <code>-java8</code> for older versions. The chosen image is shown on the server page. The tag is never <code>latest</code>. Until build 109 every server used the Java 21 variant, and a real run showed 26.3 crash-looping on it; the Java 25 variant was then run by hand on the same host and started vanilla 26.3 and Paper 26.3. In build 111 all four variants were run through the manager: vanilla 26.3 and Paper 26.3 on Java 25, 1.21.8 on Java 21, 1.20.1 on Java 17 and 1.16.5 on Java 8, each to the server's own "Done" line.</li>
+<li>The tag pins the image; it is not a digest, and no digest is recorded.</li>
+<li>Container name <code>mc-&lt;slug of the name&gt;</code>; data in the named volume <code>mc-&lt;slug&gt;-data</code> mounted at <code>/data</code>. The container and the volume both carry the label <code>minecraft_manager.server_id=&lt;server id&gt;</code>. The volume is created first with <code>docker volume create --label</code>. Before any start, stop, restart, remove, status or data delete, the label is read (<code>docker inspect --type container</code>, <code>docker volume inspect</code>); an object whose label is missing or names another server is never adopted, stopped, removed or deleted, and the operation fails with <code>not_managed</code> ("not created by this manager"). A volume made without the label by an earlier build is treated the same way.</li>
+<li>The container is started with <code>--security-opt no-new-privileges</code>, <code>--pids-limit 1024</code>, and the <code>json-file</code> log driver limited to three files of 10 MB.</li>
+<li>The game port is published on the host's local network address only: the address this instance reached the host at, and only if it is a private, loopback or link-local unicast address. Unspecified, multicast, broadcast, reserved, documentation and benchmarking ranges and scoped addresses are refused both by the start operation (<code>host_not_lan</code>) and by the command builder itself. If the address this instance reaches is not an address of the host itself (for example through NAT), Docker refuses the bind and the person sees <code>bind_failed</code>.</li>
+<li>Memory: the game heap is the configured memory; the container limit adds a quarter (at least 512 MB) for the Java runtime.</li>
+<li>The EULA is passed to the container only after the person accepted it for that server.</li>
+<li>Changing a server's settings takes effect after the container is removed and started again; world data is kept in the volume.</li>
+</ul>
+<p>Every remote command is an argument list quoted with <code>shlex.join</code>. Every value that reaches a command (name, version, port, memory, bind address, id, log line count) is validated again in <code>commands.py</code> before the command exists, so a hostile value raises an error and no command is built. Nothing from the browser is passed through as text. Error text from the remote side is never returned: failures are mapped to stable codes such as <code>docker_missing</code>, <code>docker_permission</code>, <code>port_in_use</code>.</p>
+<h2 id="operations">Operations</h2>
+<p>Start (checks the image, pulls it if missing, creates the labelled volume if needed, runs or starts the container, then checks the game port from this instance for up to 15 seconds), stop, restart, status, last N log lines (1 to 500, size capped, terminal codes removed), remove container (keeps the data; refused while running), and delete data (a separate action that requires the container to be gone, the volume label to match, and the server name typed back). A container state this manager does not know is <code>command_failed</code>, never "stopped". Every command has a timeout. Commands for one server are serialized.</p>
+<p>Changing a server's name, host or target is refused while its container exists on the old host, or while that cannot be verified, so a running container is never orphaned. Deleting a definition is refused with <code>container_exists</code> while its container exists; when the host cannot be reached to check, the person is asked, and the delete can be repeated with <code>force</code>, which only skips an unreachable host.</p>
+<p>The status call opens a TCP connection to the game port from this instance and reports whether it answered. The server page shows the local network address, the port, and the full address to type into Minecraft, and says plainly when the check failed.</p>
+<h2 id="version-discovery">Version discovery</h2>
+<p>Only when the person presses "Refresh versions", never in the background.</p>
+<ul>
+<li>Java vanilla: Mojang's version manifest at <code>https://piston-meta.mojang.com/mc/game/version_manifest_v2.json</code> (releases and snapshots).</li>
+<li>Paper: <code>https://fill.papermc.io/v3/projects/paper</code> (the earlier address was retired by the service).</li>
+<li>Fixed hosts over HTTPS, redirects are never followed, a 4 MB size cap and a 20 second timeout apply, every id is checked against the version pattern, and both lists are cached with the time they were fetched. If either lookup fails nothing is cached and the error code is shown.</li>
+<li>The wizard's version field is a typed field with a list below it, filtered by Releases, Snapshots or All and narrowed by what is typed. A typed version is always accepted. Other flavours have no list yet and say so.</li>
+<li>Downloads and hash checks of server jars are not done by this manager: the container image downloads the jar. Other flavours and Bedrock sources are still to do.</li>
+</ul>
+<h2 id="storage">Storage</h2>
+<p>Definitions are kept in <code>minecraft_manager.servers</code>, hosts and their trusted host keys in <code>minecraft_manager.hosts</code>, and the version cache in <code>minecraft_manager.versions</code>, all private stores. World data stays on the target, never in the configuration folder.</p>
+<h2 id="websocket-commands">Websocket commands</h2>
+<p>All commands require an administrator.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>minecraft_manager/targets</code>, <code>list</code>, <code>create</code>, <code>update</code>, <code>delete</code></td>
+<td>Targets and definitions. <code>create</code> and <code>update</code> also check <code>host_id</code>. <code>update</code> and <code>delete</code> hold the server's lock and check the container as described under Operations; <code>delete</code> answers <code>{ok: true}</code> or <code>{ok: false, code}</code> and takes an optional <code>force</code>.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/hosts/list</code>, <code>create</code>, <code>update</code>, <code>delete</code></td>
+<td>Manage hosts. <code>create</code> returns the public key. <code>delete</code> is refused while a server uses the host.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/hosts/probe</code></td>
+<td>Read the host key and compare it with the stored one (<code>new</code>, <code>match</code>, <code>changed</code>), with its algorithm and the matching key file type. Stores nothing.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/hosts/trust</code></td>
+<td>Store the host key whose fingerprint was confirmed; replacing a different stored key needs <code>replace</code>.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/hosts/test</code></td>
+<td>Sign in and report the Docker version.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/versions/list</code>, <code>refresh</code></td>
+<td>Cached lists, and the fetch the person asked for.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/set_eula</code></td>
+<td>Record the EULA choice for a server.</td>
+</tr>
+<tr>
+<td><code>minecraft_manager/status</code>, <code>start</code>, <code>stop</code>, <code>restart</code>, <code>logs</code>, <code>remove_container</code>, <code>delete_data</code></td>
+<td>Operate a server. Results are <code>{ok: true, ...}</code> or <code>{ok: false, code}</code>.</td>
+</tr>
+</tbody></table>
+<h2 id="pages">Pages</h2>
+<p>Settings, Minecraft servers (<code>/config/minecraft</code>):</p>
+<ul>
+<li>The server list: each row opens the server page, shows the live state read from the status command (Unknown for servers on targets that cannot start yet), and has a delete action. A link to SSH hosts, and an empty state with the wizard.</li>
+<li>A create wizard (Basics, Type and version, Where it runs, Review) with live validation, the searchable version picker with its refresh button, target cards, and a Docker host choice for the SSH Docker target.</li>
+<li>SSH hosts: the list with trust state, and an add-host wizard (Details, Sign-in key, Host key, Test).</li>
+<li>A server page with four tabs and the state and Start, Stop and Restart controls above them (busy states and localized error codes):<ul>
+<li>Overview: version, memory, host, port, the EULA tick, the address to join with a copy button and the reachability result. Uses <code>status</code>, <code>start</code>, <code>stop</code>, <code>restart</code>, <code>set_eula</code>.</li>
+<li>Logs: the last 150 lines from <code>logs</code>, refresh, pause, wrap toggle, copy, and a note that only the last part is shown. It polls every 5 seconds only while the Logs tab and the browser page are visible and it is not paused.</li>
+<li>Settings: name, port, memory and the version picker, saved through <code>update</code>. The server type, edition and host are fixed here. When the server refuses a rename because the container exists, the message sits next to the field and says to remove the container first.</li>
+<li>Danger zone: remove container, delete world data (the name typed back), and delete the definition, including the repeated delete with <code>force</code> that is offered with its own confirmation when the host cannot be reached.</li>
+</ul>
+</li>
+</ul>
+<h2 id="not-built-yet">Not built yet</h2>
+<p>The board shows more tabs and controls than the commands support. None of these is faked.</p>
+<ul>
+<li>Console (commands through RCON): needs RCON enabled in the container with a generated password kept private, and a command that sends one line and returns bounded output.</li>
+<li>Players (online list, allow list, operators): needs RCON or the server query for the online list, and a way to read and write the allow list and operator files in the data volume.</li>
+<li>Plugins: needs a command that copies a file the person provides into the data volume of a stopped server, with size and name checks.</li>
+<li>World generator: needs per-version jar extraction and a bounded generation command, with folder or archive output.</li>
+<li>Backups of worlds: needs a command that archives the data volume to a size-capped file and a place to keep and restore it.</li>
+<li>Difficulty, game mode, view distance, player limit and the other server properties: need a command that reads and writes server.properties through the container environment, then applies on restart.</li>
+<li>Bedrock and the other targets (supervisor, Docker socket, local process, SSH process): need their own start, stop, status and log commands; their server pages only offer deleting the definition.</li>
+<li>Join address as a QR code: a Minecraft address has no standard QR form that the game scans, so it is not drawn.</li>
+</ul>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>Hosting a server for the public internet, port forwarding, or any tunnel.</li>
+<li>Mod and plugin marketplaces beyond installing a file the person provides.</li>
+<li>Replacing the existing <code>minecraft_server</code> integration, which watches a server as a client. It is untouched.</li>
+</ul>
+<h2 id="what-was-and-was-not-verified">What was and was not verified</h2>
+<h3 id="run-against-a-real-ssh-and-docker-host-on-11-november-2026">Run against a real SSH and Docker host on 11 November 2026</h3>
+<p>The manager in build 2026.11.1.106 was run against a real host: a throwaway container running
+its own Docker engine and an SSH server, on a private container network, with a throwaway copy
+of the product beside it. Nothing was pointed at a real machine. What was seen working:</p>
+<ul>
+<li>Adding a host, the generated key pair, and the copyable <code>authorized_keys</code> command run in the
+host's own shell (it created <code>~/.ssh</code> with mode 700 and the file with mode 600, with a
+<code>restrict</code> line).</li>
+<li>Probe, the fingerprint hint naming the right host key file, a wrong fingerprint refused, the
+right one stored, and the host test reporting the Docker version.</li>
+<li>Creating a Java server, the licence refusal, a real start (the pinned image was pulled on the
+host, 862 MB), the container's limits and label, the port published on the host's network
+address only and reachable from another machine on that network, status, real log lines
+including the server's "Done" line, stop, restart, and start while already running.</li>
+<li>Every refusal: rename while the container exists, remove while running, delete data with the
+wrong name, and delete of a definition whose name collides with a container the manager did
+not create.</li>
+<li>A container and a volume created by hand with the manager's naming but without its label were
+never touched: every operation answered <code>not_managed</code>, and the container's uptime was unbroken.</li>
+<li>After the host's key was regenerated, every command answered <code>host_key_changed</code> and did not
+connect, until the new key was trusted with <code>replace</code>.</li>
+</ul>
+<p>One defect was found and fixed by that run: the Paper version list address had been retired by
+its service (it answered HTTP 410), so refreshing versions always failed. The list now comes
+from the service's current address, and its grouped answer is flattened.</p>
+<p>A second run the same day, on build 109, refreshed both version lists for real (850 vanilla
+entries, 68 Paper entries), started vanilla 1.21.8, and found that vanilla 26.3 and Paper 26.3
+could not start on the Java 21 image. The image now follows the game version, and a third run on build
+111 started all five through the manager.</p>
+<p>Not covered: the other four targets, and Bedrock. A
+server whose container keeps restarting is still reported as running, with reachable false.</p>
+<h3 id="earlier-checks">Earlier checks</h3>
+<ul>
+<li>Run: type checks, lint, formatting and the unit tests of the validation and version helpers in the interface; the Python files compile; and a real SSH round trip with the repository's own code against a throwaway <code>asyncssh</code> server (key sign-in, trust on first use, changed key refused, a host offering only another key type, a damaged stored key, unknown key refused, a user <code>~/.ssh/config</code> with a <code>Hostname</code> redirect ignored, never-ending output bounded, a one-line 5 MB log bounded, start, status, logs, stop, remove container, delete data, foreign containers and volumes left alone, the private key never appearing in a result). The Docker side of that round trip is a stand-in that answers the commands, including <code>rm</code> and <code>volume create</code>, <code>inspect</code> and <code>rm</code>, so the real Docker behaviour, the label templates, the pinned image and the <code>itzg</code> environment variables were not exercised.</li>
+<li>The websocket handlers (host trust flows, the rename, host change and delete refusals, the key permission failure) were driven directly with in-memory fakes of the websocket layer and storage, because the Home Assistant test harness could not be installed on the machine used. The tests in <code>test_websocket_flows.py</code> that use the real fixtures (each of the 22 commands refusing a non-administrator, and the same flows) were written but not run, and neither were the version-fetch tests with a mocked HTTP client.</li>
+<li>At the time of those earlier checks nothing had been run against a real Docker host, the real Mojang and Paper services, or a browser; the section above records the later run that did.</li>
+</ul>
+<h2 id="next-slice">Next slice</h2>
+<ol>
+<li>Settings of a running server (difficulty, game mode, view distance, players), the Players, Console and Backups tabs.</li>
+<li>Other flavours' version sources and the remaining targets (supervisor, Docker socket, local process, SSH process).</li>
+<li>Bedrock on its own image.</li>
+</ol>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/minecraft-server/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

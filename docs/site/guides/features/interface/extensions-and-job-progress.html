@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extensions page and progress for app jobs | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="extensions-page-and-progress-for-app-jobs">Extensions page and progress for app jobs</h1>
+<p>Built in batch 48.</p>
+<h2 id="extensions">Extensions</h2>
+<p>A page for dashboard resources and custom panels with <strong>recorded consent</strong>: each one is listed
+with what it is, and a person's consent is recorded before it is used. Running a resource or a panel
+means running code in the browser, so consent matters. Consent is a record, not a sandbox.</p>
+<p>Not built: enabling or disabling a resource from this page (the resource has no such field).</p>
+<h2 id="progress-for-app-jobs">Progress for app jobs</h2>
+<p>Progress shows the failed step, a Start again button and Copy details. Not built: resuming a job
+part way, because the Supervisor cannot.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Check what Copy details contains before pasting it anywhere.</li>
+<li>Start again restarts the job from the beginning.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested. Not seen in a browser. State: built, unit tested, not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/extensions-and-job-progress.md">View source</a></p></article>
+  </main>
+</body>
+</html>

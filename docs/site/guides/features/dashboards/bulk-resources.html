@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk delete on the Resources list | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="bulk-delete-on-the-resources-list">Bulk delete on the Resources list</h1>
+<p>The Resources list (Settings, Dashboards, Resources) lets you tick several
+resources and delete them in one go. The same selection bar is used on the
+Helpers and Labels lists.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>Tick rows. A bar appears at the bottom with how many are selected, and
+buttons to select everything the list shows, invert the selection, or clear
+it.</li>
+<li>Press <strong>Delete</strong>. A preview opens that names every resource that will be
+deleted. A local resource shows its address, for example <code>/local/card.js</code>.
+A resource loaded from another host shows only that host and is marked as an
+outside address.</li>
+<li>Press <strong>Delete</strong> in the preview, then press the button again to confirm.
+Nothing is deleted before the second press.</li>
+<li>After the work finishes you are asked to refresh the page, as with a single
+delete.</li>
+</ol>
+<p>Selected resources that the search or filter currently hides are included in
+the delete. The bar and the preview both say how many are hidden.</p>
+<h2 id="dashboards-that-load-a-resource">Dashboards that load a resource</h2>
+<p>Deleting a resource that a dashboard still loads breaks that dashboard. The
+preview is built to list one warning line per resource that a dashboard
+references. The Resources page does not load dashboard configurations, so it
+cannot read that today. The preview therefore says plainly that this page
+cannot tell whether dashboards still load these resources, instead of guessing.
+The warning lines appear as soon as the page is given the dashboards that load
+each resource.</p>
+<h2 id="failures">Failures</h2>
+<p>Each resource is deleted on its own request. If some fail, the ones that were
+deleted leave the list, the ones that failed stay in the list and stay
+selected, and a message names them so you can retry.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Resources in YAML mode cannot be changed from the interface, so rows cannot
+be selected there.</li>
+<li>Deleting cannot be undone from the page. Add the resource again to restore
+it.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>The rules (outside address detection, preview lines, hidden selection and
+partial failure) live in
+<code>frontend/src/panels/config/lovelace/resources/resource-bulk-actions.ts</code> and are
+covered by <code>frontend/test/panels/config/lovelace/resource-bulk-actions.test.ts</code>.
+The page itself has not been checked in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/bulk-resources.md">View source</a></p></article>
+  </main>
+</body>
+</html>

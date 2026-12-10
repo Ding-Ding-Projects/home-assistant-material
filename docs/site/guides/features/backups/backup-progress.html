@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup progress | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="backup-progress">Backup progress</h1>
+<p>A running backup used to be five small bar segments in one line with their labels cut off, and a
+blank button with a spinner. Commit <code>15f5ff0a6</code>; refined in <code>11e60d596</code> and <code>28e6e9e7d</code>. Design:
+board 38 of <code>design/canvases/38-progress-drafts-entities</code>.</p>
+<h2 id="what-it-shows">What it shows</h2>
+<ul>
+<li><strong>Stages as a list</strong>, each with its full name and a state: Home Assistant, apps, folders and
+media, waiting for apps to restart, uploading, removing old backups.</li>
+<li><strong>One row per upload place</strong>, with bytes done of total, a percentage, and speed and estimate
+once enough real samples exist. Start and finish times use the person's own time zone and clock
+choice (24-hour by default). A place that reports nothing gets an indeterminate bar and says so.
+One slow or failed place does not hide behind the others.</li>
+<li><strong>Live output</strong> from the backup and storage logs, three lines by default, with secrets masked
+before anything reaches the screen or the clipboard.</li>
+<li><strong>The button</strong> says "Backup running" and that it cannot be cancelled, because the server has no
+cancel command.</li>
+<li><strong>At the end:</strong> size, duration and where the backup now lives, or the failed stage and place
+with the reason.</li>
+<li>Location cards are smaller. The run survives leaving the page and a reload.</li>
+</ul>
+<h2 id="what-the-server-does-not-provide">What the server does not provide</h2>
+<p>No numbers for building the archive itself, no events for delete, download or the self-check, and
+no way to retry one upload place. None of those are shown.</p>
+<h2 id="verification">Verification</h2>
+<p>Seen in a local build: a real local backup with its stage list (<code>900ceccca</code>). Per-place upload
+rows were not seen with a real cloud place. Stage times following the person's time zone were
+changed in <code>28e6e9e7d</code> and not seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/backup-progress.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -14,6 +14,7 @@ is the older row-by-row record (10 to 13 November 2026), kept for its history.
 | [`language-and-voice/`](language-and-voice/README.md) | Language modes, playfulness, narrator and read aloud, School mode, attention modes, schedules and shared defaults, settings saved on the instance |
 | [`help-and-privacy/`](help-and-privacy/README.md) | Offline help, the problem log, link confirmation |
 | [`backups/`](backups/README.md) | Restoring official Home Assistant backups and the version rule |
+| [`http-api/`](http-api/README.md) | Source-derived Postman collections and guidance for HTTP API routes; the backup category is the initial entry |
 | [`integrations/`](integrations/README.md) | Exporting and importing the list of integrations and one integration's settings |
 | [`tools/`](tools/README.md) | File converter and drawing board |
 | [`automations/`](automations/README.md) | Testing and running a Choose step, the automation and script editors |
@@ -36,9 +37,11 @@ Other documents: [`../automation-repositories.md`](../automation-repositories.md
 repository of each automation, and [`../../deploy-assistant/FEATURES.md`](../../deploy-assistant/FEATURES.md)
 for the Deploy Assistant.
 
-This product has no HTTP API of its own beyond the upstream one, so there is no Postman
-collection for these categories. The server commands each feature adds are WebSocket commands,
-listed in the file for that feature.
+This product adds no custom HTTP API beyond the upstream API. The current Postman collection
+documents the upstream Home Assistant Core backup HTTP routes. The master collection currently
+contains only this initial category; other applicable API categories remain uninventoried. WebSocket
+commands added by features remain listed in their feature documentation and are not included in the
+HTTP collections.
 
 ## Not built yet
 

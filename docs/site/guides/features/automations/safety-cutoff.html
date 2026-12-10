@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safety cutoff | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="safety-cutoff">Safety cutoff</h1>
+<p>Safety cutoff is a helper that cuts power to pumps, lights and similar loads when a leak sensor turns on or a load stays too high, and keeps them off until you press Reset. It suits a grow shelf with a water pump and light plugs.</p>
+<h2 id="set-up">Set up</h2>
+<p>Add it from Settings, Devices and services, Helpers, Safety cutoff.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>Name of the helper and its device.</td>
+</tr>
+<tr>
+<td>Leak sensors</td>
+<td>One or more binary sensors. When any turns on, the cutoff trips.</td>
+</tr>
+<tr>
+<td>Switches to cut</td>
+<td>Switches, lights or input booleans that are turned off on a trip.</td>
+</tr>
+<tr>
+<td>Power sensor</td>
+<td>Optional. A sensor with the power device class to watch.</td>
+</tr>
+<tr>
+<td>Power limit</td>
+<td>Watts. The cutoff trips when the power sensor stays above it.</td>
+</tr>
+<tr>
+<td>For longer than</td>
+<td>Seconds the power must stay above the limit. Shorter spikes are ignored.</td>
+</tr>
+<tr>
+<td>Cut on power limit</td>
+<td>When on, a power trip switches everything off. When off, a power trip only latches and notifies.</td>
+</tr>
+<tr>
+<td>Notify</td>
+<td>Notify services to call on a trip and on a reset. The list is built from the notify services that exist; you can also type one such as <code>notify.mobile_app_phone</code>.</td>
+</tr>
+</tbody></table>
+<h2 id="behavior">Behavior</h2>
+<ul>
+<li>A trip is latched. It stays tripped until you press Reset, even after the leak dries.</li>
+<li>While tripped, any listed switch that is turned back on is turned off again.</li>
+<li>A leak always cuts. If a power trip is already latched and a leak then appears, the cause becomes leak, everything is cut and a notification is sent.</li>
+<li>Reset is refused with an error while any leak sensor is still on.</li>
+<li>The Armed switch controls cutting. When it is off, a trip is still latched, recorded and notified, but nothing is switched off. Turning it back on while tripped cuts immediately.</li>
+<li>An unknown or unavailable sensor is not treated as a leak.</li>
+<li>The latch and the Armed state survive a restart. On start, a latched cutoff cuts again, and a sensor that is already wet trips it.</li>
+</ul>
+<h2 id="entities">Entities</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tripped (binary sensor, problem)</td>
+<td>On while latched. Attributes <code>cause</code> and <code>since</code>.</td>
+</tr>
+<tr>
+<td>Cause (sensor, enum)</td>
+<td><code>leak</code>, <code>power</code> or <code>none</code>.</td>
+</tr>
+<tr>
+<td>Reset (button)</td>
+<td>Clears the trip when every leak sensor is dry.</td>
+</tr>
+<tr>
+<td>Armed (switch)</td>
+<td>Whether a trip cuts the switches.</td>
+</tr>
+</tbody></table>
+<h2 id="event">Event</h2>
+<p>Each new trip fires <code>safety_cutoff_tripped</code> with <code>entry_id</code>, <code>name</code>, <code>cause</code>, <code>cut</code> (whether switches were turned off) and <code>entities</code> (the switches that were cut).</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A notify service that does not exist is logged as a warning and does not stop the cutoff.</li>
+<li>A cutoff only acts on entities Home Assistant can reach. If a switch is unavailable it cannot be turned off; check the Tripped sensor and the switch state.</li>
+<li>This helper is a convenience layer in software. It does not replace a hardware leak shutoff or a fused supply.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Tests live in <code>core/tests/components/safety_cutoff</code> and cover the flow, leak trips, repeated cutting, power trips and short spikes, reset rules, the Armed switch and restore after a restart.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/safety-cutoff.md">View source</a></p></article>
+  </main>
+</body>
+</html>

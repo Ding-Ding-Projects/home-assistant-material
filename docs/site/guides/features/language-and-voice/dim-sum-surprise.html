@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dim sum surprise | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="dim-sum-surprise">Dim sum surprise</h1>
+<p>Code: <code>frontend/src/components/dim-sum/ha-dim-sum-surprise.ts</code>, <code>frontend/src/common/dim-sum/</code>,
+<code>frontend/src/data/dim_sum.ts</code>, <code>core/homeassistant/components/dim_sum/</code>. Design board: <code>DimSum</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>About one start in ten, one small card drops by in the bottom corner of the interface with a
+picture of a dim sum dish and its name in English and Cantonese, then leaves by itself after
+about six seconds.</p>
+<ul>
+<li><strong>The draw.</strong> Each launch (one page load of the app shell) takes one random draw. A value
+below 0.1 shows a dish, anything else shows nothing. The draw is never repeated in the same
+launch, so moving around the app never shows a second card. A page load is a new launch.</li>
+<li><strong>Never in the way.</strong> The card is not a dialog, never takes focus, and never delays the
+interface: it loads after the shell. Hovering over it or focusing it pauses the timer and the
+progress bar; there is a close button. It is announced once through a polite live region and
+the picture has alt text with the dish name. Reduced motion (the browser setting, the
+accessibility tool or low stimulation) removes the fade and the bar movement. The action sound
+service plays a short tone only when sounds are on, not muted and not in quiet hours.</li>
+<li><strong>When it must not appear</strong> (<code>common/dim-sum/dim-sum-draw.ts</code>, <code>dim-sum-state.ts</code>): School mode
+is on; first-run setup or the sign in page; the connection is down or reconnecting; the server
+is starting, stopping or in recovery mode, or an update is installing; an error screen is
+showing; a dialog is open; a page has unsaved changes. While the shell is still loading or
+the connection is not up the draw waits at most five seconds and is then lost; for a dialog,
+an error or unsaved changes the draw for that launch is lost at once.</li>
+<li><strong>Language and playfulness.</strong> The dish name follows the language mode (English, Cantonese or
+both, one language per line). The greeting line follows the two playfulness levels. The dish
+name itself is never altered.</li>
+<li><strong>It cannot be turned off.</strong> Settings, Personal settings, Language and playfulness shows a
+"Dim sum surprise" switch that is on. Turning it off does nothing: the switch slides back on
+and a short message says so, in the chosen language and playfulness. Nothing is stored for it
+(<code>dim-sum-switch.ts</code> returns "on, nothing stored" for every request).</li>
+<li><strong>School mode</strong> removes the card, the switch and every mention of it, as if the feature were
+not installed.</li>
+</ul>
+<h2 id="where-the-pictures-come-from">Where the pictures come from</h2>
+<p>Nothing is bundled and no picture is committed. The server component <code>dim_sum</code> reads only the
+public catalogue repository <code>Ding-Ding-Projects/dim-sum-photos</code>:</p>
+<ul>
+<li>the dish names from <code>catalog/index.json</code> on <code>raw.githubusercontent.com</code>;</li>
+<li>the list of published releases from <code>api.github.com</code> (only releases tagged <code>catalog-v1*</code>,
+never drafts), to find which dishes have a published picture;</li>
+<li>the pictures from those releases' download addresses on <code>github.com</code>.</li>
+</ul>
+<p><strong>This is the one outbound request this feature makes.</strong> It is a plain GET with a generic
+user agent and an <code>Accept</code> header. It sends no cookie, no token, no instance name, address or
+version, and nothing about the signed-in person. It runs in the background after startup, at
+most once a day for the catalogue (a failure is retried after an hour), and one request per
+picture that is not cached yet. The catalogue is up to 32 MiB, a release list page up to 16 MiB,
+a picture up to 12 MiB; a response that is larger, is not an image type (<code>image/png</code> or a plain
+byte stream) or does not start with the PNG signature is refused and never cached.</p>
+<p>Cache, in the configuration folder's <code>.storage</code> area (never in the repository): the catalogue
+with its source address, a revision (a short hash of the file) and the fetch time, and up to
+48 pictures. The component works fully offline from the cache; with nothing cached and no
+network it simply reports no dish and the interface shows nothing.</p>
+<p>WebSocket command <code>dim_sum/random</code> (any signed-in person) returns
+<code>{ id, name_en, name_yue, picture_url, content_type }</code> or <code>null</code>. <code>picture_url</code> is a signed path
+for <code>/api/dim_sum/picture/&lt;id&gt;</code>, valid for five minutes, because an image cannot send a token.
+The view is authenticated and serves only a cached picture for a plain lower-case id.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Uses the catalogue's own names (for example "Dai Pai Dong-Style Salt and Pepper Squid"), not
+shorter dim sum names.</li>
+<li>The catalogue is still in progress upstream, so only the dishes with a published picture are
+used.</li>
+<li>A real draw has a one in ten chance; verification forced the draw in a development build.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Server: 48 tests with the network mocked (<code>core/tests/components/dim_sum/</code>). Interface: unit
+tests of the decision, the switch outcome, the server-busy rule and the error-screen search
+(<code>frontend/test/common/dim-sum/</code>). A development build was run in a container with the real
+catalogue and seen in a headless browser at 1440x900 and 390x800: the card in English,
+Cantonese and both languages; no card at a draw of 0.5 or exactly 0.1; no card and no switch in
+School mode; the switch springing back with its message; the card leaving after about six
+seconds, staying while hovered, closing with its button, never taking focus, and not
+returning in the same launch; nothing on the sign in page. Not seen: the "must not appear"
+moments other than School mode and the sign in page (dialog open, unsaved changes, connection
+down, update running, error screen; covered by unit tests only), first-run setup (the test
+instance was already set up), a screen reader, and the sound.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/dim-sum-surprise.md">View source</a></p></article>
+  </main>
+</body>
+</html>

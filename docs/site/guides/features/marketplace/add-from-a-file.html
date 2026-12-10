@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add from a file (ZIP archive) in the Marketplace | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="add-from-a-file-zip-archive-in-the-marketplace">Add from a file (ZIP archive) in the Marketplace</h1>
+<p>Built in batch 51, beside "Add from a GitHub link". A person uploads a ZIP of a repository
+folder; the product works out what is inside, says what it found and, after confirmation, places
+the chosen item. The archive does not need a <code>.git</code> folder.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Detection reads marker files, not history.</strong> An integration manifest, a dashboard card
+script, theme files, templates, blueprints, an app repository or an app are recognised through
+wrapper folders up to three deep, shallowest match first. A <code>.git</code> folder, when present, only
+adds the origin and the branch as information.</li>
+<li><strong>The browser checks first and sends nothing until Add.</strong> It reads the archive's directory
+and unpacks only the small marker files. Code: <code>frontend/src/data/marketplace/archive-zip.ts</code>,
+<code>archive-detect.ts</code>, <code>archive-upload.ts</code>, <code>ha-marketplace-archive-found.ts</code>.</li>
+<li><strong>The server checks everything again</strong> (<code>upload_archive.py</code>): the upload is at most 50 MiB, at
+most 20,000 entries, at most 100 MiB unpacked, with a bounded compression ratio; it refuses <code>..</code>,
+absolute paths, drive letters, symlinks, encrypted entries and ZIP64, and paths longer than
+512 characters or deeper than 32 levels.</li>
+<li><strong>A "Repository found" or "App found" dialog</strong> lists each item, how it was recognised and what
+Add will do.</li>
+</ul>
+<h2 id="the-endpoint">The endpoint</h2>
+<p><code>POST /api/marketplace/upload</code> (<code>upload.py</code>) is for administrators only and needs the
+Marketplace warning to have been accepted by that user. One upload runs at a time. The form
+carries <code>kind</code>, <code>source</code> and the archive as <code>file</code>. It answers 201 with the kind, name, path,
+whether a restart is needed and the resource address. It never overwrites anything it did not
+create, refuses the domains of built-in integrations, and runs the same follow-up steps as an
+install.</p>
+<h2 id="security-notes">Security notes</h2>
+<p><strong>An uploaded archive can run code.</strong> An integration, a card script or a panel runs with the
+reach of the instance or the browser. Items that run code need the two-step confirmation. Apps are
+recognised but not added from a file. Only add archives you trust.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Apps are recognised and named, not installed from a file.</li>
+<li>A malformed or hostile archive is refused with a specific reason; nothing is written.</li>
+<li>Detection is by marker files: a repository with unusual layout may not be recognised.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Server endpoint run for real on a throwaway instance: an integration archive was placed (201)
+with its marker file and no <code>.git</code>, a repeat replaced it, a wrong path, a <code>../</code> entry, a built-in
+domain and a non-archive were each refused (400), a request without a token got 401, and a theme
+was placed. The detection rules pass the same 19 shared cases in both languages and 545
+interface tests in the touched areas pass. Not confirmed: the refusal before the Marketplace
+warning is accepted (the test account had already accepted it). The server view tests (pytest)
+could not run on this machine, and the dialog has not been seen in a browser. State: server
+endpoint run on a throwaway instance; dialog built, not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/marketplace/add-from-a-file.md">View source</a></p></article>
+  </main>
+</body>
+</html>

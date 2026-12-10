@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permanent record of the Activity page | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="permanent-record-of-the-activity-page">Permanent record of the Activity page</h1>
+<p>Code: <code>core/homeassistant/components/activity_record/</code>, <code>frontend/src/panels/config/activity-record/</code>,
+<code>frontend/src/data/activity_record.ts</code>, the "Permanent record" entry in the overflow menu of
+<code>frontend/src/panels/logbook/ha-panel-logbook.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>The Activity page (the logbook) reads from the recorder database, and the recorder purges old
+rows. This integration keeps a second copy that is never purged: every entry the Activity page
+shows is also appended to a Git repository inside the configuration folder.</p>
+<p>Nothing is ever deleted, rewritten, purged or squashed. <strong>The record grows for ever by design.</strong></p>
+<h3 id="what-never-lost-means-and-what-can-still-be-lost">What "never lost" means, and what can still be lost</h3>
+<p>The record is written for a small machine (a Raspberry Pi with an SD card), so it makes four
+promises and no more:</p>
+<ul>
+<li>An entry that reaches the disk is kept for ever.</li>
+<li>A write that fails (disk full, read-only card) does not discard entries. The batch goes back to
+the front of the queue, in order, and is tried again after 5, 10, 30 and then every 60 seconds.
+Only the part of a batch that did not reach the disk is retried, so nothing is written twice.</li>
+<li>Entries are dropped only when the in-memory queue (5000 entries) is full. The first drop of a run
+is written to the record at once, in a slot reserved beyond the queue bound, with the time it
+started, and a summary with the count and the first and last drop time follows when the queue is
+empty again. The total is also kept in an ignored file beside the record, so it survives a
+restart.</li>
+<li>An entry that cannot be masked or written is not lost with its batch: a line of kind
+<code>unwritable</code> stands in for it and says why.</li>
+</ul>
+<p>These entries can still be lost:</p>
+<ul>
+<li>Entries that arrive in the last few seconds before a power cut, a crash of the host or a kill of
+the process. They are held in memory for about 3 seconds before they are written (so that a
+quiet home does one disk flush for many entries, not one per entry), and a failed write keeps
+them only in memory until it succeeds. If Home Assistant stops while the disk is still failing,
+the final attempt at shutdown can fail too.</li>
+<li>Entries dropped because the queue was full (they are counted, and the count is on the page).</li>
+<li>Entries that happened while Home Assistant was stopped.</li>
+<li>Entries the Activity page itself never showed.</li>
+<li>The part of a line that was being written when the power went (an unfinished last line is left in
+the file, skipped on reading, and the next entry starts on a new line).</li>
+<li>The drop total of the last seconds before a crash: the opening drop line is queued at once, but
+the total in the ignored file is saved after the next write.</li>
+<li>Two Home Assistants on one folder: the second does not record (see below).</li>
+</ul>
+<h2 id="what-is-recorded">What is recorded</h2>
+<p>Exactly what the Activity page shows. The integration does not define its own idea of an
+event. It subscribes to the same live stream the logbook builds (<code>logbook/helpers.py</code>
+<code>async_subscribe_events</code>, filtered with the logbook's own entity filter) and turns each event
+into an entry with the logbook's own <code>EventProcessor.humanify</code>. So it records:</p>
+<ul>
+<li>state changes the logbook considers worth showing (continuous sensors are left out, as on the page),</li>
+<li>automation and script runs,</li>
+<li>entries other integrations describe through their logbook platform,</li>
+<li>manual logbook entries.</li>
+</ul>
+<p>Event types that integrations register after start are picked up: they are checked every 3
+seconds until Home Assistant has started, again when it has started, and then every commit
+interval.</p>
+<p>Each entry is one JSON line with: <code>when</code> (UTC, ISO), <code>kind</code>, <code>name</code>, <code>message</code>, <code>entity_id</code>,
+<code>domain</code>, <code>state</code>, <code>context_id</code>, <code>context_parent_id</code>, <code>context_user_id</code>, and what caused it
+(<code>context_entity_id</code>, <code>context_entity_id_name</code>, <code>context_domain</code>, <code>context_service</code>,
+<code>context_name</code>, <code>context_message</code>, <code>context_source</code>, <code>context_state</code>), plus <code>item_id</code> and
+<code>run_id</code> for automation and script runs. Other kinds of line: <code>dropped</code> (see above), <code>unwritable</code>
+(an entry that could not be written) and <code>restored</code> (a hand edit was undone).</p>
+<h3 id="cut-entries">Cut entries</h3>
+<p>Values are limited so a line stays small: text fields are cut at 2000 characters, at most 8
+simple attributes are kept, and attributes that are not text, numbers, booleans or empty (lists,
+nested values) are left out. An entry where anything was cut has <code>"cut": true</code>, and the page says
+so. An entry whose time cannot be read is filed at the time it arrived and keeps the original value
+as <code>when_raw</code>.</p>
+<h3 id="what-is-masked-and-what-is-not">What is masked, and what is not</h3>
+<p>Before a line is written, the text fields (<code>name</code>, <code>message</code>, <code>state</code>, <code>source</code> and the context
+name, message, source and state fields) and the attribute keys and values go through the problem
+log's redaction (<code>problem_log.problem_core.redact</code>) and every exact value in <code>secrets.yaml</code> is
+removed. That hides values that look like passwords, tokens, bearer headers, URL credentials,
+email addresses, long hexadecimal strings and long random runs. The object part of an <code>entity_id</code>
+(and <code>context_entity_id</code>) and the <code>item_id</code> are replaced by <code>[removed]</code> when they look like a random
+token. <strong>Masking cannot be undone</strong>: the original value is not stored anywhere.</p>
+<p>Masking is a heuristic. These still land in the record as they are: short codes and PINs shown in a
+state or message, names of people, devices and rooms, locations, calendar and to-do titles, the
+values of text helpers, and anything else that does not look like a token. The page says so.
+Treat the record as private.</p>
+<h2 id="where">Where</h2>
+<p><code>&lt;config&gt;/activity_record/</code>, a Git repository. Each UTC day is stored in chunks:</p>
+<pre><code class="language-text">activity_record/
+  README.md
+  .gitignore                    allows only README.md, .gitignore and YYYY/MM/*.jsonl
+  .lock                         held while a Home Assistant records here (ignored)
+  .activity_state.json          drop total and chunk counts (ignored)
+  2026/11/2026-11-11.001.jsonl  chunks of one day, a new one at about 1 MB
+  2026/11/2026-11-11.002.jsonl
+  2026/11/2026-11-10.jsonl      a day file of the first version, read as chunk 0, never rewritten
+</code></pre>
+<p>A new chunk starts when the active one reaches about 1 MB (an entry is never split) and at the day
+change. Only the active chunk changes, so a commit stores about 1 MB at most instead of the whole
+day again, which keeps Git objects and repacking small. Listing, reading, counting and search group
+the chunks of a day. Chunks of finished days are never opened for writing again.</p>
+<p>The folder is part of the configuration folder, so it is <strong>included in backups</strong>, together with
+its Git history.</p>
+<h2 id="when-it-is-written">When it is written</h2>
+<ul>
+<li>Entries wait in memory for about 3 seconds so one flush takes many entries (a flush starts at
+once at 1000 queued entries and at stop), then are written to the active chunk with one flush to
+disk per chunk. The folder is flushed too when a chunk or a folder was created.</li>
+<li>Commits are batched: at most one per <code>commit_interval</code> seconds (default <strong>600</strong>, 60 to 3600) and
+one when Home Assistant stops. Writing does not wait for a commit; the commit takes only a short
+moment of the write lock, to add the files.</li>
+<li>Only chunk files that were written (and the README and <code>.gitignore</code>) are added, by name. A
+stray file, a key or a note dropped into the folder is never swept into a commit, and nothing
+staged by hand is committed.</li>
+<li>A file that was deleted by hand, or a <code>.jsonl</code> file from which lines were removed or changed, is
+<strong>not committed</strong>. It is restored from the last commit (lines that were added are kept), a copy of
+the edited file is kept beside it (<code>*.hand-edited.&lt;time&gt;</code>, ignored by Git), a line of kind
+<code>restored</code> is written, and the status on the page shows it.</li>
+<li>After a crash the lines already on disk survive. The next start commits whatever is on disk. A
+<code>.git/index.lock</code> left by a Git that was killed (by the time limit or a power cut) is removed
+when it is older than 5 minutes, or at once when our own Git was killed by its time limit; it is
+never removed while a Git of this integration runs. Commits have a 180 second time limit.</li>
+<li>Home Assistant keeps recording until the final write stage of shutdown, then flushes and commits.</li>
+<li>Git is configured on every start with <code>gc.auto=500</code>, <code>pack.threads=1</code>, <code>pack.windowMemory=32m</code>,
+<code>core.bigFileThreshold=1m</code> and <code>repack.writeBitmaps=false</code>.</li>
+<li>One Home Assistant per folder: the folder is locked on start (<code>.lock</code>). When another process
+holds it, this one does not record and the status says so.</li>
+</ul>
+<pre><code class="language-yaml">activity_record:
+  commit_interval: 900
+</code></pre>
+<h2 id="size-and-cost">Size and cost</h2>
+<p>An entry is a few hundred bytes (a typical test entry is around 250 bytes). Plan on roughly
+<strong>0.3 MB of text per thousand entries</strong>, and expect the Git history to add of the order of the
+same again once packed (an estimate, not a measurement on a real installation). A home that
+records 20 000 entries a day grows by roughly 6 MB of files a day, about 2 GB of files a year,
+before Git's history. The folder is never pruned. Move or archive it yourself if disk space
+becomes a problem.</p>
+<p>Counting entries does not read the whole record: the lines of the active chunk are counted as they
+are written, and the counts of the other chunks are kept in the ignored <code>.activity_state.json</code>
+and rebuilt chunk by chunk when a file changed. Search reads at most 16 MB by default (64 MB at
+most), one search at a time, tests the text on the raw line before parsing it, pauses regularly,
+and stops when the page that asked has gone. Reading a day uses a cursor (a chunk and a byte
+position in an append-only file), so "Show older entries" shows no duplicates while new entries
+arrive.</p>
+<h2 id="safety-and-privacy">Safety and privacy</h2>
+<ul>
+<li>Entries can contain names, places and state values. They never leave the instance unless an
+administrator sets a Git remote and presses Push now.</li>
+<li>The remote follows the same rules as the other history repositories: <code>https://</code>, <code>ssh://</code> or
+<code>git@host:path</code>, no user name, password, token, query or fragment, no loopback, link-local or
+unspecified address. Push is never forced. Every command is administrator only.</li>
+<li><strong>SSH key.</strong> Git runs with its home in the record folder, but SSH is pointed at a folder outside
+it: <code>&lt;config&gt;/.activity_record_ssh/</code>. Put the private key there (<code>id_ed25519</code>, <code>id_ecdsa</code> or
+<code>id_rsa</code>, without a passphrase) and a <code>known_hosts</code> file that lists the host (host key checking
+is strict, so an unknown host fails). SSH does not read any other configuration or key. A key
+in that folder is never inside the repository, so it is never committed or pushed. An <strong>https
+remote cannot sign in here</strong> (no password or token is accepted), so use an <code>ssh://</code> or <code>git@</code>
+address; a public https remote can only be read. The page shows the folder.</li>
+<li>A push runs in the background, in steps of at most 200 commits, so a long first push does not
+need one transfer that fits in 5 minutes; the page shows "step N of M". A later push resumes from
+what the remote already holds.</li>
+<li>All file and Git work runs in the executor. The in-memory queue is bounded (5000 entries). A
+failure is logged once, not per event, and shown in the status.</li>
+</ul>
+<h2 id="websocket-commands-administrator-only">WebSocket commands (administrator only)</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>activity_record/status</code></td>
+<td>Entries today and in total, days, files, size, last commit, uncommitted entries, queue depth, dropped total, last error, retrying, lock held, hand edits undone, remote or none, push progress, SSH folder.</td>
+</tr>
+<tr>
+<td><code>activity_record/days</code></td>
+<td>Days that have a file, newest first, with entry and chunk counts. Optional <code>limit</code>, <code>offset</code>.</td>
+</tr>
+<tr>
+<td><code>activity_record/read</code></td>
+<td>One day (<code>day</code>) across its chunks, with an optional <code>cursor</code> (from <code>next_cursor</code> of the previous page), <code>limit</code> (up to 1000) and <code>newest_first</code>.</td>
+</tr>
+<tr>
+<td><code>activity_record/search</code></td>
+<td>Bounded plain-text search: <code>start</code>, <code>end</code> (days), <code>entity_id</code>, <code>text</code>, <code>limit</code> (up to 1000), <code>max_bytes</code> (default 16 MB, at most 64 MB). One at a time (error code <code>busy</code> otherwise); reports whether it was cut short and why.</td>
+</tr>
+<tr>
+<td><code>activity_record/set_remote</code></td>
+<td>Set or remove (<code>url: null</code>) the Git remote.</td>
+</tr>
+<tr>
+<td><code>activity_record/push</code></td>
+<td>Start a push in the background (answers <code>{"started": true}</code>); progress is on the status.</td>
+</tr>
+</tbody></table>
+<h2 id="the-page">The page</h2>
+<p>Settings, System entries list "Permanent record", and the Activity page has a "Permanent record"
+item in its overflow menu (administrators only, when the integration is loaded). The page
+<code>/config/activity-record</code> shows what is kept and that nothing is deleted, the status (including a
+lock held by another Home Assistant, a failed write that is being retried, the dropped total, the
+last error, and hand edits that were undone), the days with counts, one day newest first (paged,
+200 at a time by cursor; choosing an entry with a known entity opens its details), a search of
+the loaded day with the pattern builder beside it, "Search all days" with its own pattern builder
+(the server searches plain text only, so a pattern is applied in the page to the rows the server
+returns, and the page says so), and the Git remote settings with the push progress and the SSH key
+location. A direct visit when the integration is not loaded shows a plain "not available" message.</p>
+<h2 id="verification">Verification</h2>
+<p>Backend: the tests in <code>core/tests/components/activity_record/</code> (pure helpers, real Git in a
+temporary folder, live recording through the logbook, WebSocket commands, admin only) pass in a
+throwaway Linux container. They cover a failed write and its recovery in order, a partial
+multi-day write, a placeholder for a bad entry, the drop record and its survival of a restart,
+hand-deleted and hand-edited files being restored and not committed, stray and hand-staged files,
+a stale <code>index.lock</code>, chunk roll-over, an old day file read as chunk 0, a second process on the
+folder, crafted day and cursor strings, one search at a time, and cursor paging while new entries
+arrive. The page has not been seen in a browser; its checks are lint, the template check, type
+check and the search-field catalogue test.</p>
+<p>Not done: a retention or archive tool (by design nothing is removed), pushing on a schedule
+(a push is always asked for), and recording entries that happened while Home Assistant was
+stopped (the recorder database is the only place those might exist, and they are not imported).</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/activity-record/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

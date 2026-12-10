@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hosting | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="hosting">Hosting</h1>
+<p>How the product is hosted from the published container images.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="full-mode.html"><code>full-mode.md</code></a></td>
+<td>The full hosting mode: one container with its own Docker engine, in which the Supervisor, the core and every app run, so the app store, apps, backups with apps and real updates work. What stays impossible, the privileged requirement, cost, start, stop, update, back up and going back.</td>
+</tr>
+<tr>
+<td><a href="usb-recovery.html"><code>usb-recovery.md</code></a></td>
+<td>Repairing or fully resetting a device from a USB stick labelled <code>HA-RECOVERY</code>, without opening the case: reinstall the operating system, reset the app storage, or erase everything. What it covers, what it cannot repair, how to prepare the stick by hand, the one-shot rule and the result file. Tested with pretend hardware only so far.</td>
+</tr>
+<tr>
+<td><a href="offline-update-pack.html"><code>offline-update-pack.md</code></a></td>
+<td>The offline update pack: one folder with a manifest and the update parts of a build, checked part by part and installed from a USB stick without internet. The format, the Supervisor route and install order, which parts install offline today (only the operating system), how the release builds packs, the Deploy Assistant stick maker, failure modes and what is verified.</td>
+</tr>
+<tr>
+<td><a href="cloud-host.html"><code>cloud-host.md</code></a></td>
+<td>The cloud host: reach the instance from outside through a tunnel, without a router port. The risks, setup with <code>host.bat --cloud</code> and in the full mode, the Supervisor API, failure modes, and what is verified.</td>
+</tr>
+<tr>
+<td><a href="ssh-access.html"><code>ssh-access.md</code></a></td>
+<td>Settings &gt; System &gt; SSH access: sign in over SSH with your own public key, keys only. The page, the two backends (Home Assistant OS and the full mode container), the Supervisor API, fingerprints, security and what is verified.</td>
+</tr>
+<tr>
+<td><a href="release-recovery.html"><code>release-recovery.md</code></a></td>
+<td>Recover a release from the files preserved by its build.</td>
+</tr>
+<tr>
+<td><a href="release-build-wording.html"><code>release-build-wording.md</code></a></td>
+<td>The project's own English wording merged into the release build, and the rule that every commit carries a skip marker with one build dispatched per batch</td>
+</tr>
+</tbody></table>
+<p>The plain mode (core only, <code>compose.yaml</code>) is described in the main README.</p>
+<p>There is no HTTP API of its own here, so there is no Postman collection for this category.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

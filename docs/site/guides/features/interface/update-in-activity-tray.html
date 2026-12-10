@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update installs in the activity tray | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="update-installs-in-the-activity-tray">Update installs in the activity tray</h1>
+<p>A running or just finished update install appears as a row in the activity
+tray, so progress stays visible while you move around the interface.</p>
+<h2 id="what-a-row-shows">What a row shows</h2>
+<ul>
+<li>The name of the update and its current stage: making a backup, getting ready,
+installing, waiting for Home Assistant to come back, checking the new
+version, installed.</li>
+<li>A progress bar when the update entity reports a percentage. Without one the
+bar is indeterminate; no number is invented.</li>
+<li>A note when the install has stayed on "getting ready" for a long time.</li>
+<li>When the install failed: the recovery card with the plain-words message, a
+Try again action (when the install can be sent again) and the technical
+details with credentials hidden.</li>
+</ul>
+<p>Selecting <strong>Show update</strong> opens the update dialog of that entity again.
+<strong>Dismiss</strong> removes a finished row, and <strong>Clear finished</strong> removes all of them.</p>
+<h2 id="how-long-a-row-stays">How long a row stays</h2>
+<p>A finished row leaves the tray one minute after it finished. A failed row stays
+until it is dismissed or tried again. A restart that takes a long time is never
+reported as a failed update: the row stays on "waiting" or "checking" until the
+new version is read back or the tracker's own grace period for the version check
+runs out.</p>
+<h2 id="where-the-data-comes-from">Where the data comes from</h2>
+<p>The rows come from the update install tracker
+(<code>frontend/src/components/update-progress/update-install-tracker.ts</code>), which
+follows each install outside any page. It exposes <code>subscribe</code>, <code>list()</code> and the
+pure <code>deriveUpdateTrayRows(runs, now)</code>. The tracker's own plain activity entry
+for the same install is left out of the plain list so an install is shown once.</p>
+<h2 id="privacy">Privacy</h2>
+<p>Failure details pass through the same redaction as every other copied or
+shown activity detail. Nothing is sent outside the instance.</p>
+<h2 id="verification">Verification</h2>
+<p>Row derivation is covered by
+<code>frontend/test/components/update-progress/update-tray-rows.test.ts</code>. The tray
+rendering was not seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/update-in-activity-tray.md">View source</a></p></article>
+  </main>
+</body>
+</html>

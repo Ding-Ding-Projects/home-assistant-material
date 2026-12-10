@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes and &quot;What&#39;s new in build N&quot; | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="notes-and-whats-new-in-build-n">Notes and "What's new in build N"</h1>
+<p>Both open a build's own page on the public updates log.</p>
+<h2 id="published-link-coverage-on-22-november-2026">Published link coverage on 22 November 2026</h2>
+<p>Of the 130 Home Assistant Material release tags, 68 had a matching public build page. Each of
+those pages returned HTTP 200 at its original address and displayed the matching build number.
+The other 62 returned HTTP 404. Build 548 opens directly at its <a href="https://ding-ding-projects.github.io/home-assistant-material-updates/releases/548/">build notes</a>.</p>
+<p>The 130 product release descriptions and 19 Deploy Assistant release descriptions contained no
+links to those notes pages. Across all 149 descriptions, 129 linked to a build run, 16 linked to
+a photo and four contained no web link. Inside the product, all 258 entries in the bundled
+changelog have source links. Sixteen also offer a link to the screen named in the entry. The
+13 focused release-note tests passed. This inventory describes the links as published on that date.</p>
+<h2 id="notes-on-a-system-update">Notes on a system update</h2>
+<p>The expanded <strong>Release notes</strong> row for Core, Supervisor and the operating system opens this
+project's public updates log. When the offered version carries a recognized project build, the
+row opens that build's page: Core and Supervisor versions have four components, while operating
+system versions have three. Only a positive ASCII number in the final component is treated as a
+build. Plain, development or unrecognized versions open the updates index rather than an upstream
+release page. The <strong>Notes</strong> and <strong>Read release announcement</strong> buttons follow the same rule, using
+the offered version for pending updates and the recorded target for completed updates. Integration
+and add-on updates keep the release URL supplied by their source.</p>
+<h2 id="whats-new-in-build-n">"What's new in build N"</h2>
+<p>The top block of the Updates page has a small button, for example "What's new in build 509", for
+the build that is running. It is worked out from the running version, so it follows every update.
+If the version has no build number the button is not shown. Commit <code>3cdb9adac</code>.</p>
+<p>A finished update's card also carries a "What's new" link. Supervisor and operating system rows
+did not have one when <code>4cb1fe589</code> was written.</p>
+<h2 id="the-release-link-in-an-update-sheet">The release link in an update sheet</h2>
+<p>The link to the release notes in an update sheet pointed at the build that was already installed.
+It now points at the build on offer (<code>c9e3a5e67</code>); build 523 still has the old behaviour. The
+updates log page itself marks the words a release notes search finds and steps through them (also
+<code>c9e3a5e67</code>; see <a href="../interface/top-bar-search.html"><code>../interface/top-bar-search.md</code></a>).</p>
+<p>The release link fix is in build 2026.11.1.524 but was not proven there: proving it needs a newer
+build on offer. A verification of build 525 is running to settle it; no result is recorded yet.
+Release notes search marking and stepping through the words it finds was seen working in a real
+run of 524.</p>
+<h2 id="one-whats-new-button">One "What's new" button</h2>
+<p>The Updates page showed two "What's new" buttons; it keeps one (<code>6db767de3</code>). A browser look at
+<code>71824ce14</code> then found the button missing entirely, the opposite of what was asked; that commit
+makes the page always show exactly one. Neither commit is in a released build yet; a release for
+<code>a3cb56d37</code>, which carries both, was dispatched on 18 November and is not yet verified.</p>
+<h2 id="verification">Verification</h2>
+<p>The version-to-page rule is tested. In the integration look of 18 November, on a local build of
+the tree (not a released build), at 390 px in dark theme and both-language mode, the Updates page
+showed exactly one "What's new" button both with the build list reachable and with every request
+off the host blocked; when blocked it shows the quiet line "You already have build 525" beside the
+button. The finished update card's link and the offered-build link were still unverified at that point.</p>
+<p>On 22 November, an isolated installation running stock Core 547 offered Core 548. The visible
+<strong>Read release announcement</strong> link in the update sheet pointed to the <a href="https://ding-ding-projects.github.io/home-assistant-material-updates/releases/548/">548 notes</a>.
+The <strong>What's new in build 547</strong> button on Updates linked to the <a href="https://ding-ding-projects.github.io/home-assistant-material-updates/releases/547/">547 notes</a>.
+After the separate backed-up update completed, the finished summary linked to 548. Both
+version pages returned HTTP 200 and displayed their matching build heading.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/updates/whats-new-and-notes.md">View source</a></p></article>
+  </main>
+</body>
+</html>

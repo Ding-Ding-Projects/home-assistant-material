@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update progress, the queue and honest times | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="update-progress-the-queue-and-honest-times">Update progress, the queue and honest times</h1>
+<p>An installing update used to show a small spinner and three words. Each row now shows what is
+actually happening, and the card that runs several updates in a row shows the whole run.</p>
+<p>Code: the Updates page under <code>frontend/src/panels/config/</code> and the update progress components;
+server part in <code>core/homeassistant/components/auto_update/</code>.</p>
+<h2 id="what-a-row-shows">What a row shows</h2>
+<ul>
+<li><strong>A progress bar</strong> with the percentage the update itself reports. When nothing is reported the
+bar is indeterminate and says so. It never moves on its own and never goes backwards.</li>
+<li><strong>Stages</strong> for that kind of update (backup, download, unpack, install, restart, check). Each is
+waiting, running, done, failed or skipped, with a start time and elapsed time. An estimate is
+shown only after real movement has been seen, and it says it comes from earlier builds.</li>
+<li><strong>Live output</strong>: the newest lines from the right log for that update, three shown by default,
+with secrets masked before anything reaches the screen or the clipboard. The "follow" control is
+a toggle button, not a native checkbox, which the repository forbids.</li>
+<li><strong>Waiting rows</strong> say their place and the reason, for example "2 of 3, after Supervisor; restarts
+the system, so it goes alone".</li>
+<li><strong>A finished update</strong> shows the from and to versions, how long it took, a tick, and a "What's
+new" link. A failed one shows the stage, the reason, the last lines and what can be done.
+Nothing retries by itself.</li>
+<li><strong>One line per row.</strong> System names are shortened and the word "Update" dropped; the full name
+stays for screen readers.</li>
+</ul>
+<h2 id="where-the-start-time-comes-from">Where the start time comes from</h2>
+<p>An installing row takes its start from the first real source it finds: the page's own start, the
+Supervisor job's time, the queue, or the moment this page saw the update begin. With none of
+those, it says "Started before this page opened" and shows no running time. A duration is never
+guessed.</p>
+<p>A page opened in the middle of an update used to read the job list in a shape it did not
+understand, so it never found the start time and showed the start as unknown for good. It also
+told the reader the backup was "skipped by your choice" when nobody on that page had chosen
+anything. Both are fixed on main in <code>c9e3a5e67</code> (a page opened mid-update now corrects itself
+once the job's real start arrives, <code>23225de03</code>, and reads the job list correctly). Build 523 still
+has the missing start time; the commit body says the false "skipped" line came from the same
+cause.</p>
+<p>An earlier version timed itself from the reload that follows an update, so a two-minute update
+read "Took 0:05". The start is now kept from when the update began. This was fixed in
+<code>28e6e9e7d</code>.</p>
+<h2 id="live-output-during-a-system-update">Live output during a system update</h2>
+<p>During a Core, Supervisor or operating system update, the output reads the Supervisor's log,
+filtered to that update, until the restart begins. Then it says the log cannot be read, and shows
+the newest lines again once things are back (<code>a5bbfa5da</code>).</p>
+<h2 id="core-waits-for-the-supervisor">Core waits for the Supervisor</h2>
+<p>A real run of build 523 showed that Core's update is refused until the Supervisor is updated. The
+Core row used to try and be refused. On main (<code>c9e3a5e67</code>) it says "Update the Supervisor first"
+instead. This was tested but not yet watched in a real update run. The fix is in build
+2026.11.1.524, but proving it needs a newer build on offer; a verification of build 525 is
+running to settle it, and no result is recorded yet.</p>
+<h2 id="the-automatic-updates-card-and-long-names">The automatic updates card and long names</h2>
+<p>The automatic updates card rests as one summary row instead of taking most of a phone screen
+(<code>23225de03</code>). A long update name ends before its button, not under it (<code>090bf8e62</code>).</p>
+<h2 id="the-update-everything-queue">The "Update everything" queue</h2>
+<ul>
+<li>The card shows a clock that ticks once a second, counted from the first update that really
+started. The step in progress shows its own time beside "Updating". When the run ends, the card
+shows how long the whole run took. With no recorded start there is no time at all. The clock only
+runs while a queue is active (<code>3f969e067</code>).</li>
+<li>A finished run shows each step's time and the whole run's time. A Core step counts as done the
+moment the running version is the target. Up-to-date system rows are compact.</li>
+<li>Starting "Update everything" asks for the two-key confirmation. Updates are never started
+together; the queue runs them in a safe order.</li>
+</ul>
+<h2 id="on-a-phone">On a phone</h2>
+<p>At 390 px an update row went from 145 px to 66 px: badge, one-line name, versions and the Update
+button. A chevron opens the summary, Notes and the Automatic switch. The largest type on the page
+fell from 72 px to 28 px, and the same cap applies to the Settings front, device health, the
+greeting, developer tools and the away digest (<code>11e60d596</code>).</p>
+<h2 id="what-the-server-does-not-provide">What the server does not provide</h2>
+<p>These are not shown, because showing them would mean inventing them:</p>
+<ul>
+<li>Download bytes and speed.</li>
+<li>Logs for individual integrations.</li>
+<li>Stage events for "came back" and the version check (these two are inferred).</li>
+<li>Apps show no size unless a past backup recorded one ("about N MB in the last backup").</li>
+</ul>
+<h2 id="failure-modes-and-known-faults">Failure modes and known faults</h2>
+<ul>
+<li><strong>Row start time on a page opened mid-update.</strong> Still missing in build 523, where a second page
+opened mid-update shows no start time. The cause (a job list shape the page did not
+understand) is fixed in <code>c9e3a5e67</code>, with tests, and is in build 2026.11.1.524. It was not
+proven in the real run of 524 (that needs a page that did not start the update, while a newer
+build is on offer); a verification of build 525 is running to settle it.</li>
+<li><strong>No live output during a Core update</strong> was a gap in <code>4cb1fe589</code>. <code>a5bbfa5da</code> reads the
+Supervisor log; this was not seen on a real Core update.</li>
+<li><strong>A queue started by an older build</strong> was not checked with the new rows.</li>
+<li>After the reload that follows an update, the Updates page used to sit on a blank spinner. A fix
+exists (<code>465bb72ba</code>) and was proven by simulation only.</li>
+</ul>
+<h2 id="security">Security</h2>
+<p>Output lines are masked for secrets before display, copy or download. The queue never starts
+Core, Supervisor or operating system updates without the owner's two-key confirmation.</p>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<ul>
+<li>Real run of build 2026.11.1.524 (a throwaway full hosting copy before it went live): Core
+updated from its row twice, taking 2:08 and 1:52.</li>
+<li>Real run of build 523 (a throwaway full hosting copy before it went live): Supervisor and Core
+updates from their rows. The run found the faults listed above; what exactly was read from the output
+lines was not recorded.</li>
+<li>Seen in a local build at 390, 360 and 1440 px: a running update with its progress and output,
+and nine pages with no sideways overflow and no console errors (<code>900ceccca</code>).</li>
+<li>Update rows used template entities and the "Update coming soon" card used a mocked response
+(<code>11e60d596</code>). The queue clock and the system-step output were not seen in a browser.</li>
+<li>Not seen: a real update on a real device, Cantonese rendering of the new strings.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/updates/progress-and-queue.md">View source</a></p></article>
+  </main>
+</body>
+</html>

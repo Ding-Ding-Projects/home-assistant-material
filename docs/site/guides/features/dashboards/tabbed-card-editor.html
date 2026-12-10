@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabbed card visual editor | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="tabbed-card-visual-editor">Tabbed card visual editor</h1>
+<p>The community <a href="https://github.com/kinghat/tabbed-card">tabbed card</a> (<code>custom:tabbed-card</code>, a
+separate download through HACS or a dashboard resource) shows several cards behind a row of tabs.
+The card ships an editor of its own, but in this interface that editor opened as an empty pane, so
+the card could only be changed in YAML. Home Assistant Material now opens its own visual editor for
+this card type, in place of the card's editor.</p>
+<h2 id="what-you-can-change">What you can change</h2>
+<p><strong>Whole card</strong></p>
+<ul>
+<li><strong>Tab shown first</strong>: picked by tab name. Stored as <code>options.defaultTabIndex</code> (counted from 0).</li>
+<li><strong>All tabs</strong>: an icon used on every tab, and four switches: icon above label (<code>stacked</code>),
+compact tabs (<code>minWidth</code>), indicator only under the label (<code>isMinWidthIndicator</code>) and fade the
+indicator instead of sliding (<code>isFadingIndicator</code>). Stored under <code>attributes</code>.</li>
+<li><strong>Colors and size for all tabs</strong>: selected tab color (<code>--mdc-theme-primary</code>), other tab label
+color (<code>--mdc-tab-text-label-color-default</code>), label size (<code>--mdc-typography-button-font-size</code>),
+tab height (<code>--mdc-tab-height</code>), icon size (<code>--mdc-icon-size</code>), and <strong>Other styles</strong> for any
+other CSS custom property of the tab bar. Stored under <code>styles</code>.</li>
+</ul>
+<p><strong>Each tab</strong> (pick it in the row of tab chips, which show each tab's icon and label)</p>
+<ul>
+<li>Tab label and tab icon.</li>
+<li><strong>This tab's look</strong>: each of the four switches can follow all tabs, or be on or off for this
+tab only.</li>
+<li><strong>Colors and size for this tab</strong>: the same fields as for all tabs, for this tab only.</li>
+<li>Move left or right, duplicate, copy, cut and delete the tab.</li>
+<li>The card inside the tab, with its own visual or code editor.</li>
+<li><strong>+</strong> adds a tab: pick its card, and the tab is named "Tab N" until you rename it.</li>
+</ul>
+<p>Empty fields are left out of the saved configuration, and keys the editor does not know about, on
+the card or on a tab, are kept as they are.</p>
+<h2 id="behaviour-and-limits">Behaviour and limits</h2>
+<ul>
+<li>The editor is used for <code>custom:tabbed-card</code> whether or not the card file has loaded yet. Without
+the card file the dashboard still shows "Custom element doesn't exist: tabbed-card", but the
+configuration can be edited.</li>
+<li>Colors and sizes are plain CSS values (for example <code>#ff9800</code>, <code>rgba(255, 255, 255, 0.6)</code>,
+<code>48px</code>). The editor does not check them; an invalid value is ignored by the browser.</li>
+<li>The counts on the sections show only options that are set: a value that repeats the field's
+default (such as "Same as all tabs") is not counted.</li>
+</ul>
+<h2 id="design">Design</h2>
+<p>The editor's boards are on design canvas 52:
+<a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/design/canvases/52-tabbed-card-editor/README.md"><code>design/canvases/52-tabbed-card-editor/</code></a>.</p>
+<h2 id="verification">Verification</h2>
+<p>Seen on a throwaway instance with tabbed card v0.3.3 loaded, using this source served against
+build 2026.11.3.579: every field above was changed and saved, the stored configuration was read
+back, and the real card then showed the new labels, icons above labels, the selected color, the
+taller tabs, the new and duplicated tabs, and opened on the chosen first tab. The phone-width
+(390 px) layout was checked. The same run passed against published build 2026.11.3.587 on a
+throwaway instance with the real card. The section-count change came after that build and is
+covered by a unit test.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/tabbed-card-editor.md">View source</a></p></article>
+  </main>
+</body>
+</html>

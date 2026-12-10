@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP API collections | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="http-api-collections">HTTP API collections</h1>
+<p>This category contains importable Postman collections and source-derived guidance for HTTP APIs in this project.</p>
+<table>
+<thead>
+<tr>
+<th>Collection or guide</th>
+<th>Coverage</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/backup-api.postman_collection.json">Home Assistant Core backup HTTP API collection</a></td>
+<td>Core backup download and upload, plus the three onboarding-only backup routes</td>
+<td>Authored from the registered HTTP views; not executed against a live instance</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/postman/home-assistant-material.postman_collection.json">Master Postman collection</a></td>
+<td>The same verified backup request group, embedded as the first recorded API category</td>
+<td>Initial category entry only; the complete project API inventory remains unfinished</td>
+</tr>
+</tbody></table>
+<h2 id="import-and-use">Import and use</h2>
+<p>Import either JSON file into Postman. Set <code>base_url</code> to the intended Home Assistant address. The collection contains an empty <code>access_token</code> variable for authenticated administrator routes, plus <code>agent_id</code> and <code>backup_id</code> values. Keep the token in a private local environment. Do not sync it, include it in exported collections, or share Postman history that contains it.</p>
+<p>The authenticated routes use the normal Home Assistant bearer token. The onboarding routes explicitly disable Postman authentication because the source registers them as unauthenticated views before onboarding completes. Those routes stop working after onboarding is complete. Use them only on a trusted network.</p>
+<p>The default base address uses loopback for local development. Use a certificate-validated HTTPS address for any non-loopback connection. Never send bearer tokens, protected backup passwords, or archive contents over unencrypted HTTP.</p>
+<h2 id="endpoint-provenance-and-behavior">Endpoint provenance and behavior</h2>
+<p>The collection is limited to HTTP views registered by <code>core/homeassistant/components/backup/__init__.py</code> and <code>core/homeassistant/components/backup/onboarding.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Access</th>
+<th>Source behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/backup/download/{backup_id}</code></td>
+<td>Authenticated administrator; requires the <code>agent_id</code> query parameter</td>
+<td>Streams a tar archive. A protected backup may use an optional <code>password</code> query parameter in the server API. The shared collection omits that field to avoid storing credentials in a URL.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/backup/upload?agent_id={agent_id}</code></td>
+<td>Authenticated administrator; one or more <code>agent_id</code> query values</td>
+<td>Reads the first multipart part as the backup archive and returns HTTP 201 JSON containing <code>backup_id</code>.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/onboarding/backup/info</code></td>
+<td>Unauthenticated, only while onboarding is incomplete</td>
+<td>Returns <code>backups</code>, backup manager <code>state</code>, and <code>last_action_event</code>.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/onboarding/backup/upload?agent_id={agent_id}</code></td>
+<td>Unauthenticated, only while onboarding is incomplete</td>
+<td>Reuses the Core upload handler and returns HTTP 201 JSON containing <code>backup_id</code>.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/onboarding/backup/restore</code></td>
+<td>Unauthenticated, only while onboarding is incomplete</td>
+<td>Accepts JSON with required <code>backup_id</code> and <code>agent_id</code>, plus optional restore settings. A successful restore returns HTTP 200 with an empty body. This operation changes instance state.</td>
+</tr>
+</tbody></table>
+<p>Source references: <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/core/homeassistant/components/backup/http.py"><code>backup/http.py</code></a> and <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/core/homeassistant/components/backup/onboarding.py"><code>backup/onboarding.py</code></a>. The pointer settings and pointer actions are WebSocket commands registered by <code>pointer_websocket.py</code>, not HTTP routes, so they are deliberately excluded from this HTTP collection.</p>
+<h2 id="safe-operation">Safe operation</h2>
+<ul>
+<li>Use an actual administrator token only in a private, local Postman environment. Do not place it in this collection, a shared environment, a URL, an exported file, or a shared request history.</li>
+<li>Use a trusted instance and certificate-validated HTTPS for non-loopback requests. The onboarding routes have no bearer authentication while onboarding remains incomplete, so they must never be exposed to an untrusted network.</li>
+<li>Downloading a protected backup can require the <code>password</code> query parameter. The server API accepts that value in the URL; URLs may appear in history and logs. The collection does not include a stored password. If a protected download is necessary, use a disposable local setup and clear the request history afterward.</li>
+<li>Restoring changes Home Assistant data. Do not send the onboarding restore request to a production instance as a way to explore the API. Use a disposable or independently recoverable instance and deliberately selected backup.</li>
+<li>Uploading a file returns a backup identifier, but does not by itself prove a cloud copy is restorable or that a local archive was removed. Pointer conversion is a separate opt-in workflow and is not represented by HTTP routes here.</li>
+</ul>
+<h2 id="postman-file-selection-and-local-privacy">Postman file selection and local privacy</h2>
+<p>The file fields in these collections are empty. Importing either collection does not select or upload a backup file. To send an upload request, choose a file stored on the local computer for that request. Postman stores a selected local file path relative to its working directory. Avoid backup names and folder names that disclose sensitive information.</p>
+<p>When signed in, Postman request History syncs across devices. If a selected local path is sensitive, do not share or sync the related request or history data. Postman's documentation does not establish whether the selected local path appears in synced request history or whether local file bytes appear there, so this guide makes no claim either way. Do not assume that backup bytes are automatically synced.</p>
+<p>Postman documents that collection, environment, and global variable values are local and not synced by default; sharing a variable value is a separate action that syncs it to Postman Cloud. Avoid placing a sensitive local path in a value that will be shared.</p>
+<p>Postman also offers a separate, explicit action to upload a file to a Postman team for shared requests and cloud runs. Do not use that action with a real backup without a separate privacy decision. It is distinct from selecting a local file for one request.</p>
+<h2 id="postman-web-app-file-retention">Postman web app file retention</h2>
+<p>When a local file is selected in the Postman web app, Postman creates an extra local copy under <code>~/Postman/files/&lt;random-name&gt;</code>. If the Postman Desktop Agent is used, Postman can also sync the selected file into the configured desktop working directory. Do not treat this Desktop Agent behavior as proof that ordinary local file selection uploads backup bytes to Postman Cloud.</p>
+<p>The Postman documentation does not say whether clearing request History removes these extra local copies. Manage and remove the copy from the local file system separately after use. Avoid real backup files in the Postman web app unless the extra copy can be managed and removed afterward.</p>
+<p>Official Postman documentation:</p>
+<ul>
+<li><a href="https://learning.postman.com/docs/use/send-requests/create-requests/parameters/">Send request parameters and body data</a></li>
+<li><a href="https://learning.postman.com/docs/getting-started/basics/navigating-postman">Navigate Postman and request History</a></li>
+<li><a href="https://learning.postman.com/docs/use/send-requests/create-requests/test-data/">Upload files for shared requests and cloud runs</a></li>
+<li><a href="https://learning.postman.com/docs/use/send-requests/variables/variables/">Store and reuse values using variables</a></li>
+<li><a href="https://learning.postman.com/latest-v-12/docs/getting-started/installation/settings/working-directory/">Set the Postman working directory</a></li>
+</ul>
+<h2 id="evidence-and-limits">Evidence and limits</h2>
+<p>The collection contents were transcribed from the registered view source and their declared request/response behavior. No request was executed against a live instance, no Postman import was performed, and no restore, upload, or download runtime behavior is claimed as verified.</p>
+<p>This is one bounded category entry, not the complete API inventory. Supervisor APIs, other component APIs, and WebSocket commands remain outside these files. Add each applicable category with its own collection and update the master collection when those inventories are authored.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/http-api/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

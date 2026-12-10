@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storage | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="storage">Storage</h1>
+<p>Places where recordings and backups can be kept besides this system. The server side lives in
+<code>core/homeassistant/components/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Feature</th>
+<th>State (current state: <code>../../../ROADMAP.md</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="container-registry.html"><code>container-registry.md</code></a></td>
+<td>A free public container image registry as a locked place for recordings and backups: the lock, the format, the guided setup, repositories per camera, what public means</td>
+<td>The storage integration (lock, client, store, guided setup) is written and tested against an in-memory registry and a real local registry; the pages that use it (camera recording, playing an older recording, backups) are not built yet; never run against Docker Hub or GitHub</td>
+</tr>
+</tbody></table>
+<p>Related, documented elsewhere:</p>
+<ul>
+<li>The design: <code>design/canvases/38-progress-drafts-entities/Registry.dc.html</code> and its README.</li>
+<li>Cloud drives as a recording place: <code>design/canvases/38-progress-drafts-entities/Cloud.dc.html</code>.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/storage/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

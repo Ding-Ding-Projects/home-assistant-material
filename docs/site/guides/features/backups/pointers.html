@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups kept as pointers | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="backups-kept-as-pointers">Backups kept as pointers</h1>
+<p>Once a backup is safely in a container registry place, the copy on this disk
+can be replaced by a small record, a <strong>pointer</strong>, to save space. The backup
+stays listed, because the registry place still lists it. Restoring it brings
+the copy back first.</p>
+<p>Design reference: <code>design/canvases/38-progress-drafts-entities/Pointer.dc.html</code>.</p>
+<p>Page: <strong>Settings &gt; System &gt; Backups &gt; Saving space</strong> (<code>/config/backup/pointers</code>),
+also found by the quick bar as "Backups as pointers". Administrators only.</p>
+<h2 id="the-rules">The rules</h2>
+<ol>
+<li>Off by default. The switch "Keep only a pointer here" can be turned on only
+while a container registry place is set up and unlocked (its config entry is
+loaded, which needs the saved key). Every websocket command is admin only.</li>
+<li>The copy on this disk is removed only after the registry copy was read back
+in full: the manifest, the sealed header and every part are fetched again
+(nothing cached is used), every part is opened with the vault key, and the
+size and SHA-256 of the plain bytes must equal the size and SHA-256 of the
+copy on this disk. Any other outcome keeps the whole copy and records why:
+<code>failed</code> (damaged or tampered), <code>no_answer</code> (rate limited or unavailable),
+<code>timed_out</code>, <code>missing</code>, <code>unknown</code>, <code>registry_copy_differs</code> (the registry copy
+reads back but is not the same file, for example because it was encrypted
+differently on upload), <code>local_copy_unreadable</code>, <code>local_copy_not_removed</code>.</li>
+<li>The newest backups chosen by the owner stay whole: None, Newest 1 (default)
+or Newest 3.</li>
+<li>A pointer holds no key, no password and no token. Its fields are: backup id,
+name and date, the agent id and name of the registry place, the repository,
+the local agent and file name the copy came from, the size, the check value
+(<code>sha256:</code> and the SHA-256 of the backup file), the number and size of the
+parts, when it was made, when the registry copy was last read back in full,
+and the result of the last daily check. A test fails if a field name could
+hold a secret, and if the token, the password or the vault key appear in the
+file.</li>
+<li>The backup stays listed. Counts are separate: "whole here" counts backups
+with a copy on this system, "pointer" counts pointers. A pointer is not a copy
+on this system, so the self-check, the "on this system" counts and the
+per-location retention for this system do not see it as one.</li>
+<li>Restore brings the copy back, checks it against the check value (both the
+bytes as they arrive and the file as written), then opens the normal restore
+of that backup. "Bring back here" does only the first half. Both show bytes
+and parts done, and a plain reason when they fail. A copy that fails its
+check is removed again and the pointer stays.</li>
+<li>A pointer whose registry copy is missing turns its row red and is never
+offered as restorable; bringing it back is refused with
+<code>registry_copy_missing</code> after one more check.</li>
+<li>A delete proof backup can become a pointer and keeps its mark: neither the
+pointer nor the registry copy can be deleted, because every delete goes
+through the delete proof check first. The backup made before going back to an
+earlier build (<code>extra.reason</code> is <code>before_going_back</code>, made by the Supervisor
+job <code>home_assistant_core_downgrade_backup</code>) stays whole until the going back
+has finished. A backup without a verified registry copy is never made a
+pointer by anything: making a pointer is the only path that removes the
+copy, and it always reads back first. Retention never makes pointers.</li>
+<li>The page says plainly that with only pointers, losing the registry account or
+the password means losing those backups.</li>
+</ol>
+<h2 id="where-things-are-kept">Where things are kept</h2>
+<ul>
+<li>Pointers, the setting and the last reason each backup was kept whole:
+<code>backups/pointers.json</code> in the configuration folder, next to
+<code>delete_proof.json</code>. The configuration folder's <code>backups</code> directory is not
+part of a restored backup, so a restore does not bring back old pointers.</li>
+<li>Where the copy on this disk lives: on Core and Container installations,
+<code>backups/*.tar</code> in the configuration folder (agent <code>backup.local</code>); on
+supervised installations, the Supervisor's local backup storage (agent
+<code>hassio.local</code>). Removing it goes through that agent, so on a supervised
+installation the Supervisor removes the <code>.local</code> location only and the backup
+stays listed through the registry place.</li>
+</ul>
+<h2 id="when-the-passes-run">When the passes run</h2>
+<ul>
+<li>After every backup created by Home Assistant (one minute later, after its
+self-check, and never while a backup, upload or restore runs).</li>
+<li>When the setting is turned on or the number kept whole changes.</li>
+<li>Once a day, after the daily check.</li>
+<li>On request: "Save space now" and "Check pointers now" on the page.</li>
+</ul>
+<h2 id="the-daily-check">The daily check</h2>
+<p>Each pointer is checked once a day: the registry index is read again (and
+repaired from the tag list), the backup must still be in it, and the manifest
+must still be there with the same digest.</p>
+<p>What it does not notice: it does not fetch the parts, so a part the registry
+garbage-collected or changed behind a manifest that is still there is noticed
+only when the backup is brought back or restored. If the registry place is not
+loaded (for example the password is missing), the state is "could not be
+reached", not "missing".</p>
+<h2 id="offline">Offline</h2>
+<p>With no network the daily check records "could not be reached" and nothing
+changes. Restore and bring back need the registry to answer; that is why the
+newest backup is kept whole by default.</p>
+<h2 id="when-the-registry-cannot-be-reached">When the registry cannot be reached</h2>
+<p>The page reads the backups through <code>backup/pointer/info</code>, which asks every
+place to list its backups. The command answers within about 2 seconds. If the
+full listing has not finished by then, only the backups on this system are
+listed and every registry place is reported in <code>checking</code>: still being asked,
+neither reached nor unreachable. The full listing keeps going for up to 10
+seconds, and the page asks again shortly after such an answer; that request
+joins the listing already under way instead of starting a new one, and reads
+its result once it is in. A listing that finished but was not read is kept for
+30 seconds for that follow-up.</p>
+<p>Only a place whose listing did not finish within the full 10 seconds, whose
+listing failed, or that is not loaded at all (for example while its entry is
+waiting to retry setup) is reported in <code>unreachable</code>.</p>
+<p>The same answer also carries <code>local_backups</code>: every backup the agents on this
+system hold, newest first, with its name, date, size and the local agents that
+hold it. The agents on this system have their own limit of about 2 seconds, so
+these rows arrive within it whatever the places elsewhere do. The saving space
+page shows them as rows "whole here" as soon as this answer arrives, instead
+of waiting for the full backup list of the backups page, which waits for every
+place. When the full list arrives it replaces these rows; only then can a row
+also say that the backup is in the registry. A Core without <code>local_backups</code>
+leaves the page as before: a loading state until the full list arrives.</p>
+<p>A pointer whose backup no place lists is shown as follows:</p>
+<ul>
+<li>Its registry place answered and does not list it: <strong>missing</strong> ("the
+registry copy is missing"). Restore and Bring back are not offered.</li>
+<li>Its registry place is still being asked: <strong>checking</strong> ("still checking
+with the registry"). Restore and Bring back stay available; the row settles
+when the page's follow-up request reads the full listing.</li>
+<li>Its registry place did not answer, did not answer in time, or is not
+loaded: <strong>unknown</strong> ("the registry could not be reached, so whether its copy
+is there is not known"). Restore and Bring back stay available; they ask the
+registry again, and if it still does not answer the failure line says to try
+again later. The page never calls such a pointer missing.</li>
+<li>A pointer the daily check found missing stays missing either way.</li>
+</ul>
+<p>After a successful bring back, the page keeps the line "Brought back and
+checked. It is whole on this disk again." under the detail panel until the
+next bring back starts, because the row leaves the pointer list at once.</p>
+<h2 id="why-a-bring-back-failed">Why a bring back failed</h2>
+<p>A failed bring back answers with one of these reason codes, and the page shows
+the matching sentence. The log line names the backup, the registry place, the
+step that failed, how many bytes had arrived, the reason code and the
+technical error (for a disk error, its errno name such as <code>EACCES</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>registry_copy_missing</code></td>
+<td>The registry no longer has the backup</td>
+</tr>
+<tr>
+<td><code>place_not_loaded</code></td>
+<td>The registry place is not loaded</td>
+</tr>
+<tr>
+<td><code>registry_refused</code></td>
+<td>The registry refused the sign-in</td>
+</tr>
+<tr>
+<td><code>no_answer</code></td>
+<td>The registry did not answer (or was busy)</td>
+</tr>
+<tr>
+<td><code>timed_out</code></td>
+<td>The registry took too long to answer</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>The registry copy is damaged</td>
+</tr>
+<tr>
+<td><code>check_failed</code></td>
+<td>The copy that came back did not match its size or check value, was not a readable backup, or was another backup; it is removed again</td>
+</tr>
+<tr>
+<td><code>disk_full</code></td>
+<td>This disk is full (<code>ENOSPC</code>, <code>EDQUOT</code>)</td>
+</tr>
+<tr>
+<td><code>disk_refused</code></td>
+<td>Writing or moving the copy was not allowed, or another program held the file (<code>EACCES</code>, <code>EPERM</code>, <code>EROFS</code>, <code>EBUSY</code>, <code>ETXTBSY</code>); the final move is tried four times, half a second apart</td>
+</tr>
+<tr>
+<td><code>disk_error</code></td>
+<td>Any other disk error</td>
+</tr>
+<tr>
+<td><code>not_a_pointer</code></td>
+<td>The backup is already whole here</td>
+</tr>
+<tr>
+<td><code>not_local</code></td>
+<td>There is no local backup location to bring it back to</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>Anything else; the log names the error</td>
+</tr>
+</tbody></table>
+<p>The steps named in the log are: asking the registry for the copy, receiving
+the copy into the temporary folder, writing the copy into the backup folder,
+reading the copy that came back, moving the copy into place, and listing the
+copy in the local backup location (or, on a supervised installation,
+registering the copy with the local backup location). A partly written copy is
+always removed.</p>
+<h2 id="websocket-commands">Websocket commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>backup/pointer/info</code></td>
+<td>Setting, availability, honest counts, every pointer with <code>restorable</code>, the last kept-whole reasons, the current transfer, <code>unreachable</code>: the places that failed to list their backups or did not answer within 10 seconds, <code>checking</code>: the places still being asked when the command answered after about 2 seconds, and <code>local_backups</code>: the backups on this system with name, date, size and agent ids</td>
+</tr>
+<tr>
+<td><code>backup/pointer/settings</code></td>
+<td><code>enabled</code>, <code>keep_whole</code> (0, 1 or 3); turning on without a registry place answers <code>no_registry_place</code></td>
+</tr>
+<tr>
+<td><code>backup/pointer/run</code></td>
+<td>Runs a pass now and returns each outcome</td>
+</tr>
+<tr>
+<td><code>backup/pointer/check</code></td>
+<td>Runs the daily check now</td>
+</tr>
+<tr>
+<td><code>backup/pointer/bring_back</code></td>
+<td>Brings one backup back and checks it</td>
+</tr>
+<tr>
+<td><code>backup/pointer/restore</code></td>
+<td>Brings back, checks, then restores through <code>BackupManager.async_restore_backup</code></td>
+</tr>
+<tr>
+<td><code>backup/pointer/subscribe</code></td>
+<td>Sends bring back progress (bytes and parts) as it changes</td>
+</tr>
+</tbody></table>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The registry copy must be the same file as the copy here. If the backup was
+encrypted or decrypted differently when uploaded to the registry place, it is
+kept whole with <code>registry_copy_differs</code>.</li>
+<li>On a supervised installation the Supervisor refuses to remove a copy of a
+delete proof backup, so such a backup stays whole there with
+<code>local_copy_not_removed</code>. On Core it can become a pointer.</li>
+<li>Whether a going back has finished is read from the Supervisor's
+<code>/core/downgrade_status</code>: finished when there is no record, when it failed, or
+when Home Assistant already runs the version it went to. If it cannot be read,
+the backup stays whole.</li>
+<li>The page opens the normal restore after bringing a backup back; it does not
+choose what to restore by itself.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Core tests: <code>core/tests/components/registry_storage/test_backup_pointer.py</code>
+(against the in-memory registry: verified swap, each failure keeps
+the whole copy, newest kept whole, no secret in the pointer, bring back and
+restore byte for byte, missing copy detected, delete proof, going back,
+retention, counts and self-check, admin only, a registry that fails to list
+reported as unreachable, a registry that never answers holding the page
+only for the short limit, a slow registry reported as still checking with
+the follow-up joining the same listing, and a registry still silent after
+the full limit reported unreachable on the follow-up).</li>
+<li>Interface unit tests: <code>frontend/test/data/backup_pointer.test.ts</code>.</li>
+<li>Not seen in a browser and not run on a real instance or a real registry.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/pointers.md">View source</a></p></article>
+  </main>
+</body>
+</html>

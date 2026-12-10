@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light sliders, energy colours and the colour picker | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="light-sliders-energy-colours-and-the-colour-picker">Light sliders, energy colours and the colour picker</h1>
+<p>Built in batch 52.</p>
+<ul>
+<li>The light card has sliders.</li>
+<li>Energy sources and devices can each have a colour. The colours are stored as <code>colors</code> in the
+energy preferences on the server.</li>
+<li>A rainbow control opens the full colour picker.</li>
+</ul>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>The server refuses a value that is not a colour.</li>
+<li>A source without a chosen colour keeps its default.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>On a throwaway instance, energy colours were saved, read back and cleared, and a value that was
+not a colour was refused. The cards and the picker were not seen in a browser. State: server part
+run for real; interface built, unit tested, not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/light-sliders-energy-colours-and-colour-picker.md">View source</a></p></article>
+  </main>
+</body>
+</html>

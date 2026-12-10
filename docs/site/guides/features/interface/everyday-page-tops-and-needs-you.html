@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&quot;Needs you&quot; card, page tops and number tiles | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="needs-you-card-page-tops-and-number-tiles">"Needs you" card, page tops and number tiles</h1>
+<p>Built in batches 46 and 48 from the everyday and protocol boards.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Home greeting and "Needs you".</strong> A greeting line, and a card for what waits for a person: unlocked
+locks, pending updates, repairs and open doors, from real data. Big-number and lit tiles.</li>
+<li><strong>Page tops.</strong> The lights, security, energy and climate pages start with a header of their own.
+Security has a Locks list.</li>
+<li><strong>Number tiles on protocol pages.</strong> Tiles with real numbers from the instance. MQTT rates
+are measured by the page itself after Listen is pressed.</li>
+<li><strong>Assistants.</strong> One assistant's pipeline strip with a real last-run time.</li>
+<li><strong>Entity dialogs.</strong> The state is shown once; the timer has labelled buttons and +5 minutes;
+counter and person were drawn too.</li>
+</ul>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Where the instance cannot report a figure, the tile is left out rather than invented.</li>
+<li>Analytics switches are not built; analytics is deliberately a no-op in this product.</li>
+<li>The "Needs you" card lists only what the instance knows about.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Seen in published build 371: the greeting and the "Needs you" card on the home page. The page
+tops, number tiles, the MQTT rates and the dialogs are built and unit tested, not yet seen.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/everyday-page-tops-and-needs-you.md">View source</a></p></article>
+  </main>
+</body>
+</html>

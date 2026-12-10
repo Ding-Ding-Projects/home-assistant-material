@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repository strip | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="repository-strip">Repository strip</h1>
+<p>The automation editor shows a short strip about the Git repository of the automation that is open.
+The repository page lists its commits and sends them to the remote.</p>
+<h2 id="what-the-strip-shows">What the strip shows</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Current commit (short id) and its time</td>
+<td><code>automation_repos/status</code> gives the head; <code>automation_repos/history</code> with a limit of 1 gives the time. No time is shown if the call fails or the newest commit is not the head.</td>
+</tr>
+<tr>
+<td>Matches or differs from the live configuration</td>
+<td>The <code>dirty</code> field of the status. Not shown when the automation has no commit yet.</td>
+</tr>
+<tr>
+<td>Number of saved versions</td>
+<td>The <code>commits</code> field of the status.</td>
+</tr>
+<tr>
+<td>Remote</td>
+<td>The host only. A user name, password, port or path is never shown. A folder remote has no host, so nothing is shown for it. A remote the server marked unsafe is hidden.</td>
+</tr>
+<tr>
+<td>Commits not pushed</td>
+<td>Shown only if the status reports a whole <code>unpushed</code> number. The current server does not report one, so today it is never shown and never guessed.</td>
+</tr>
+</tbody></table>
+<p>Two buttons open the repository page of this automation and the history list filtered to it. Both
+go through the editor, which asks before leaving unsaved changes. If the history manager is not
+installed, there is no strip.</p>
+<p>The strip is <code>ha-automation-repo-strip</code>, mounted by <code>ha-automation-status-bar</code>. The formatting is in
+<code>repo-strip-logic.ts</code>.</p>
+<h2 id="repository-page">Repository page</h2>
+<p><code>ha-config-automation-repo</code> shows one automation: its commit list with search, one commit at a time
+with its changes, and the remote as a host only. Push asks first, commits anything waiting for this
+automation, sends it, and shows the reply of the server: how many automations were committed and
+repositories pushed, plus any reason a save was skipped and any push error, in the server's words.</p>
+<h2 id="not-available">Not available</h2>
+<ul>
+<li>Pull. The instance has no pull command, only push, so the page does not offer one.</li>
+<li>Unpushed commit count (see above).</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Unit tests for the formatting: <code>frontend/test/panels/config/automation/repo-strip-logic.test.ts</code>
+(matching and diverged states, no remote, host extraction without credentials, unpushed count).
+The interface was not opened in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/repository-strip.md">View source</a></p></article>
+  </main>
+</body>
+</html>

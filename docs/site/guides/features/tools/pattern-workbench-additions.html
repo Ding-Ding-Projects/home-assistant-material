@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pattern workbench additions | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="pattern-workbench-additions">Pattern workbench additions</h1>
+<p>The pattern workbench (a button on every search field) gained these in batches 46 and 48.</p>
+<ul>
+<li><strong>A step trace of its own.</strong> The workbench shows how a pattern is matched step by step.</li>
+<li><strong>Python and PCRE import.</strong> Patterns written for those dialects can be imported into the workbench.</li>
+<li><strong>Search in files picked from the device.</strong> A file is read in the browser and searched; it is
+never uploaded.</li>
+<li><strong>Encodings.</strong> Text can be read in a chosen encoding.</li>
+<li><strong>Layout.</strong> Three columns on wide windows; a bottom sheet on a phone.</li>
+</ul>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Searching the instance's own configuration files is not built. It needs a server call that
+reads files, which is a security decision left to the owner.</li>
+<li>Matching is bounded in time and size like the rest of the workbench; a pattern refused as
+unsafe is not run.</li>
+</ul>
+<h2 id="privacy">Privacy</h2>
+<p>Files picked on the device are read locally; nothing leaves the browser.</p>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested (the regex tests pass). Not seen in a browser. State: built, unit tested, not yet
+seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/tools/pattern-workbench-additions.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline update pack | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="offline-update-pack">Offline update pack</h1>
+<p>Status: implemented in the Supervisor, the release workflow and the Deploy Assistant. Tested with temporary folders standing in for a stick. It has not been tried with a real USB stick or on real hardware.</p>
+<h2 id="what-it-is-for">What it is for</h2>
+<p>A device with no internet connection can already be updated from a single operating system update file on a USB stick (see <a href="usb-recovery.html">USB recovery</a> for the related recovery stick). An offline update pack is the same idea for a whole build: one folder that carries a manifest and the update parts that belong together, so one stick can hold everything a build consists of, and every part is checked before anything on the device is touched.</p>
+<h2 id="pack-format-version-1">Pack format (version 1)</h2>
+<p>A pack is a folder named <code>ham-offline-pack-&lt;build&gt;</code> that holds <code>manifest.json</code> and the files it lists. The release attaches one ZIP per board, <code>ham-offline-pack-&lt;build&gt;-&lt;board&gt;.zip</code>, which contains that folder. The Deploy Assistant reads the ZIP directly; by hand, unpack it onto the stick.</p>
+<pre><code class="language-json">{
+  "format": 1,
+  "build": "123",
+  "board": "rpi4-64",
+  "parts": [
+    { "kind": "supervisor", "available": false, "version": "2026.1.123" },
+    { "kind": "core", "available": false, "version": "2026.11.1.123" },
+    {
+      "kind": "os",
+      "available": true,
+      "file": "haos_rpi4-64-17.0.123.raucb",
+      "size": 412345678,
+      "sha256": "&lt;64 hex digits&gt;",
+      "version": "17.0.123",
+      "board": "rpi4-64",
+      "signature": "rauc-embedded"
+    }
+  ]
+}
+</code></pre>
+<p>Rules, enforced by the Supervisor (<code>supervisor/supervisor/os/offline_pack.py</code>), the Deploy Assistant (<code>deploy-assistant/src/backend/usb-stick.js</code>) and the builder (<code>scripts/ci/make-offline-pack.py</code>) in the same way:</p>
+<ul>
+<li><code>kind</code> is <code>supervisor</code>, <code>core</code> or <code>os</code>, each at most once. <code>available: false</code> means the part is not in the pack; such a part has no file.</li>
+<li>An available part has a plain <code>file</code> name (letters, digits, dot, dash, underscore; never a path, never <code>manifest.json</code>), a positive <code>size</code> and a lowercase hex <code>sha256</code>. A file may be listed only once.</li>
+<li>The <code>os</code> part is a Rauc bundle named <code>haos_&lt;board&gt;-&lt;version&gt;.raucb</code> for the pack's own board. Its <code>signature</code> is <code>rauc-embedded</code>: the bundle carries its own signature, which Rauc on the device checks when it installs. The pack adds no signature of its own and no signing key is involved in making one.</li>
+<li>The manifest is at most 256 KiB.</li>
+</ul>
+<p>The pack folder sits on the stick in the root or in <code>updates</code>, <code>haos</code> or <code>home-assistant</code>, like a single update file.</p>
+<h2 id="how-the-device-installs-a-pack">How the device installs a pack</h2>
+<p>The Supervisor lists a pack next to single update files (<code>GET /os/offline_update/candidates</code>, entries now carry <code>kind</code>: <code>bundle</code> or <code>pack</code>; a pack carries a <code>pack</code> summary of its manifest). Installing is never automatic. <code>POST /os/offline_update/pack</code> with the <code>drive_id</code> and the manifest <code>path</code> from the list starts a background job and returns its job id, like the single file route, with the same administrator-only access.</p>
+<p>The job:</p>
+<ol>
+<li>Re-lists the drives and accepts only the pack it listed, so a path that was not listed is refused. The pack must be for this board, newer than the installed or pending operating system version, and fit in free space.</li>
+<li>Verifies the size and SHA-256 of <strong>every</strong> available part against the manifest while the stick is mounted read-only. Any mismatch, missing file or link refuses the whole pack, with the failing file named, before anything is copied or installed.</li>
+<li>Copies the operating system part to local storage, computing its SHA-256 again during the copy and comparing it with the manifest, then releases the stick.</li>
+<li>Goes through the parts in the fixed order Supervisor, Core, operating system, each step finishing before the next. The operating system part is handed to Rauc through the normal update service, which verifies its signature; a refusal is reported as the update file not being signed for this system or damaged. The device then needs a restart, as with any operating system update.</li>
+</ol>
+<h3 id="what-installs-offline-today">What installs offline today</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Offline</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Operating system</td>
+<td>Yes</td>
+<td>The Supervisor already has a path that installs a Rauc bundle from a local file.</td>
+</tr>
+<tr>
+<td>Supervisor</td>
+<td>No: reported as <code>needs_network</code></td>
+<td>The Supervisor updates itself by pulling a container image through Docker. No code path installs it from a file, and none was invented.</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>No: reported as <code>needs_network</code></td>
+<td>Same: Core updates pull an image.</td>
+</tr>
+</tbody></table>
+<p>A part that is in the pack but cannot be installed offline is still verified, so a damaged pack is refused as a whole, and the job result lists it as <code>needs_network</code> with the reason. A part marked unavailable is reported as <code>skipped</code>.</p>
+<h2 id="how-the-release-builds-packs">How the release builds packs</h2>
+<p>The release workflow has a final job, <code>pack</code>, that runs only after the publish job created the release, only for a manual run, and attaches one pack ZIP per board to that same release. It uses the operating system bundles the run already built and writes the manifest with <code>scripts/ci/make-offline-pack.py</code>. The Supervisor and Core images are pushed to the container registry by their own jobs and are not exported to files by this workflow, so in every pack those two parts are listed with <code>available: false</code>. No existing job was changed, and the workflow still runs no tests.</p>
+<p>Making a pack by hand:</p>
+<pre><code>python scripts/ci/make-offline-pack.py --out packs --build 123 --board rpi4-64 \
+    --os-bundle haos_rpi4-64-17.0.123.raucb --zip ham-offline-pack-123-rpi4-64.zip
+</code></pre>
+<p>Optional <code>--supervisor-image</code> and <code>--core-image</code> (with their <code>--*-version</code>) add those parts as files.</p>
+<h2 id="making-a-stick-with-the-deploy-assistant">Making a stick with the Deploy Assistant</h2>
+<p>The USB stick page has three steps. It never formats, repartitions, relabels or deletes anything.</p>
+<ol>
+<li><strong>Purpose.</strong> Offline updates, or recovery (reset apps, reinstall the operating system, factory reset).</li>
+<li><strong>Choose the stick.</strong> Only removable drives with a mounted volume are listed, with size, free space and label, through the platform's own read-only listing (PowerShell <code>Get-Disk</code>/<code>Get-Volume</code> on Windows, <code>lsblk</code> on Linux, <code>diskutil</code> on macOS). Then choose the pack (its ZIP or folder). The pack is checked part by part against its manifest at this point.</li>
+<li><strong>Write and check.</strong> The plan shows exactly which files will be added. Two separate controls are needed, nothing is typed: an "armed" switch that says the drive and its name were checked, and then the write button, which stays disabled until the switch is on. The files are then added next to what the stick holds (written under a temporary name, flushed, renamed), and afterwards <strong>every file is read back from the stick and its SHA-256 compared</strong> with the source.</li>
+</ol>
+<p>What stops the write, with the exact reason shown: a stick format the device cannot read, too little free space, a file too large for FAT32, an <code>updates/&lt;pack&gt;</code> folder that already exists (existing files are never replaced), and for recovery a label other than exactly <code>HA-RECOVERY</code>. The app does not change a label: it says which manual step to take (the same steps as <a href="usb-recovery.html">USB recovery</a>). A recovery stick that already carries a <code>recovery-request*</code> file is refused, because a recovery stick acts on one request only.</p>
+<p>The recovery request is written with its confirm text generated from the chosen action, so nothing has to be typed on a stick.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A part is missing, has the wrong size or checksum</td>
+<td>The whole pack is refused and the file is named. Nothing is copied.</td>
+</tr>
+<tr>
+<td>The stick is removed while the job copies</td>
+<td>The copy fails, the local copy is deleted, nothing is installed.</td>
+</tr>
+<tr>
+<td>The operating system part changes between the check and the copy</td>
+<td>The copy's own checksum no longer matches and the pack is refused.</td>
+</tr>
+<tr>
+<td>Rauc rejects the bundle</td>
+<td>The job fails with "not signed for this system or damaged"; any previously pending update is dropped, as for a single file.</td>
+</tr>
+<tr>
+<td>Another operating system update is running</td>
+<td>The pack is refused until it finishes.</td>
+</tr>
+</tbody></table>
+<h2 id="what-was-verified-and-what-was-not">What was verified, and what was not</h2>
+<p>Verified:</p>
+<ul>
+<li>Manifest parsing and every refusal path, part verification, the pack scan and verdicts, the whole install job against a pretend Rauc and a temporary folder standing in for a stick, and the route's input checks: automated Supervisor tests in <code>supervisor/tests/os/test_offline_pack.py</code>, <code>test_offline_pack_install.py</code> and <code>supervisor/tests/api/test_os_offline_update_pack.py</code>.</li>
+<li>The pack builder, checked against the Supervisor's own manifest reader: <code>scripts/ci/test_make_offline_pack.py</code>.</li>
+<li>The stick maker's drive-list parsers, filtering, planning, refusals, copy and read-back, including a mismatch being reported, and ZIP unpacking: <code>deploy-assistant/test/usb-stick.test.js</code>, writing only into temporary folders.</li>
+</ul>
+<p>Not verified:</p>
+<ul>
+<li>No real USB stick was used, and nothing was written to any real drive. The real drive listing commands were not run against a stick, and the macOS listing has not been run on a Mac at all.</li>
+<li>No real hardware installed a pack, and no real Rauc verified a real signed bundle from a pack.</li>
+<li>The release <code>pack</code> job has not run. It was only read back as valid YAML.</li>
+<li>The stick page was built into the window but not seen in a running window.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/offline-update-pack.md">View source</a></p></article>
+  </main>
+</body>
+</html>

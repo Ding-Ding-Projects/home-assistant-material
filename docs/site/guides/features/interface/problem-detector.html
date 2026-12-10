@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem detector | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="problem-detector">Problem detector</h1>
+<p>State: Built and seen in a running build (the dashboard card, Repairs and Teleport, wide and phone). The automation step detector is built but was not seen: the test copy could not load automations.</p>
+<p>When something on screen has a problem, the problem detector outlines that
+exact element where it is and puts a <strong>Problem found</strong> badge on it. Selecting
+the badge opens the details:</p>
+<ul>
+<li>what is wrong and where it is,</li>
+<li>why it matters,</li>
+<li><strong>Fix</strong>, when the app can fix it itself (the button says what it does, such
+as "Turn this step off"),</li>
+<li><strong>How to fix it by hand</strong>, numbered steps for when it cannot,</li>
+<li><strong>Ignore</strong>, and a link to every problem on the Repairs page.</li>
+</ul>
+<h2 id="what-it-detects-so-far">What it detects so far</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dashboard cards</td>
+<td>The card names an entity Home Assistant does not know</td>
+<td>Steps by hand: check the device, pick another entity, or remove the card</td>
+</tr>
+<tr>
+<td>Automation steps</td>
+<td>The step targets an entity Home Assistant does not know</td>
+<td>Turn this step off, or the steps by hand</td>
+</tr>
+</tbody></table>
+<p>A disabled step is not reported. A step inside a Choose or a sequence reports
+for itself, never through the step that holds it, so only the exact step is
+outlined.</p>
+<h2 id="repairs-and-teleport">Repairs and Teleport</h2>
+<p>Problems found on other pages are kept in this browser, so Repairs lists
+them after a reload too; one restored from there offers Teleport, and Fix
+again once its page has run.</p>
+<p><strong>Settings › System › Repairs</strong> lists every problem found in this session
+above Home Assistant's own repairs, with <strong>Fix</strong> where it can fix itself,
+<strong>Fix all that can be fixed</strong>, <strong>Ignore</strong>, and <strong>Teleport</strong>. Teleport opens the
+page that shows the element, jumps it into view, dims everything else
+around a spotlight, and opens the details beside it. If the element is not on
+the page any more, the details say so.</p>
+<h2 id="the-teleport-transition">The teleport transition</h2>
+<p>Every jump to an exact element plays the same transition: a ring bursts where
+the person pressed and a beam streaks to the destination, then the element
+materialises out of a bright blur while a scan line sweeps over it and a glow
+fades. It plays for Teleport, for search results that land on a setting
+(Personal settings, backup settings, the AI page) and for the dashboard
+editor's card jumps. Reduce motion skips it. Code:
+<code>frontend/src/common/dom/teleport-effect.ts</code>.</p>
+<h2 id="settings">Settings</h2>
+<p><strong>Profile › Browser</strong> has the switches: the detector itself, the pulsing
+outline (Reduce motion, from the system or the accessibility tools, always
+stops it), and <strong>Show them again</strong> for ignored problems. Ignored problems and
+the switches are kept in this browser only.</p>
+<h2 id="wording">Wording</h2>
+<p>The badge text is ordinary interface text, so a personal wording file can
+rename it: an entry <code>"Problem found": "your words"</code> changes the badge, the
+details title and the Repairs heading wherever that text appears.</p>
+<h2 id="code">Code</h2>
+<ul>
+<li><code>frontend/src/common/problems/</code>: the store, the entity check, settings and Teleport.</li>
+<li><code>frontend/src/components/problems/ha-problem-overlay.ts</code>: outlines, badges, details and spotlight, in one fixed layer above the page so it reaches into every shadow root.</li>
+<li><code>frontend/src/components/problems/ha-problem-list.ts</code>: the list on the Repairs page.</li>
+<li>Detectors: <code>hui-card.ts</code> and <code>ha-automation-action-row.ts</code>.</li>
+<li>Tests: <code>frontend/test/common/problems/problems.test.ts</code>.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/problem-detector.md">View source</a></p></article>
+  </main>
+</body>
+</html>

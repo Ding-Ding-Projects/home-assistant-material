@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entity dialogs | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="entity-dialogs">Entity dialogs</h1>
+<p>Code: <code>frontend/src/dialogs/more-info/</code> (<code>controls/</code>, <code>components/</code>, <code>more-info-control-style.ts</code>,
+<code>more-info-board-style.ts</code>).</p>
+<h2 id="what-it-does">What it does</h2>
+<p>35 of the 36 entity dialogs are redrawn to their boards: climate, cover, counter, lock, alarm,
+camera, media player, vacuum, fan, light, weather, sensor, update, person, timer, humidifier,
+water heater, valve, date, time, date and time, sun, image, calendar, setup step, default,
+siren, lawn mower, remote, group, automation, script and conversation. Each has a tab row and a
+tools block (lock, appearance, read aloud, export), shows the state once, and no longer repeats
+the page lock and appearance tools. The shared state controls for alarm, climate, lock, fan,
+vacuum and water heater follow the boards behind an opt-in.</p>
+<p>Group dialogs ask before switching covers, locks or valves. The image dialog has no share
+button, because the shared address carried an access code. Date, time and calendar dialogs
+follow the time zone chosen in the profile; the time dialog has spin controls and the date grid
+can be walked with the arrow keys.</p>
+<h2 id="open-findings">Open findings</h2>
+<p>Water heater switch name, state shown by colour alone on humidifier, weather unit at 320 px,
+sensor attributes, and a numeric sensor that still shows two charts.</p>
+<h2 id="verification">Verification</h2>
+<p>The row of tools in an entity dialog was seen in a running build (build 38). The redrawn dialogs
+are checked by lint, the type check and unit tests only.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/entity-dialogs.md">View source</a></p></article>
+  </main>
+</body>
+</html>

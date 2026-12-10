@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visibility conditions, presentation roles and default dashboards | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="visibility-conditions-presentation-roles-and-default-dashboards">Visibility conditions, presentation roles and default dashboards</h1>
+<p>Built in batches 46 and 47.</p>
+<h2 id="visibility-conditions">Visibility conditions</h2>
+<ul>
+<li><strong>Views.</strong> The Visibility tab of a view has "Show only when", the same condition builder
+cards use: state, number, time, screen, user and location, with And, Or and Not groups, evaluated
+by the server-backed evaluator. A view whose conditions fail leaves the navigation, except
+while editing. It still opens by its address.</li>
+<li><strong>Dashboards.</strong> The same builder is in the dashboard's settings dialog (administrators only).
+Conditions are kept in the shared frontend settings under <code>dashboard_visibility</code>, not in the
+core dashboard record. A dashboard whose conditions fail leaves the sidebar, the navigation
+pane, the tab strip, the phone Pages sheet and the New tab catalog. The default dashboard and
+the one in use are never removed, and the settings list always shows a hidden dashboard with
+a "Hidden right now" note.</li>
+</ul>
+<h2 id="presentation-roles">Presentation roles</h2>
+<p>A Roles page beside People defines roles. A <code>role</code> condition is evaluated in the browser and
+never sent to the server. Each dashboard can Show or Hide per role, and a card in edit mode has
+"Who can see this", including a view-only level.</p>
+<p><strong>Roles are not access control.</strong> They change what is drawn for a person. Anyone who can reach the
+instance and knows an address can still reach the page; the interface says so where roles are
+set. Use users and permissions to protect anything.</p>
+<h2 id="default-dashboards-per-device">Default dashboards per device</h2>
+<p>One default dashboard for everyone, with optional overrides for phone, tablet, desktop and wall
+panel, kept as <code>default_panel_overrides</code> in the shared frontend settings. A person's own choice
+still wins.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Conditions that only the server can judge are not supported in the dashboard-level builder
+yet; they are evaluated in the browser only.</li>
+<li>Roles on tabs from a menu are not built.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested, including the evaluator and the ordering rules; not seen in a browser. State:
+built, unit tested, not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/visibility-roles-and-default-dashboards.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Container registry storage | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="container-registry-storage">Container registry storage</h1>
+<p>Integration <code>registry_storage</code> ("Container registry storage") keeps files in a container image
+registry such as Docker Hub or GitHub's, locked at home first. It exists so camera recordings and
+backups can use a free public registry as a place. Public is expected, which is why the lock is not
+optional: there is no password-free mode and no switch to turn the lock off.</p>
+<p>Source: <code>core/homeassistant/components/registry_storage/</code>. Tests:
+<code>core/tests/components/registry_storage/</code>.</p>
+<h2 id="what-the-owner-sees">What the owner sees</h2>
+<p>A guided setup in four steps, matching the design board:</p>
+<ol>
+<li><strong>Which registry.</strong> Docker Hub, GitHub, or Other with its address. Plain http is accepted only
+for a registry on the local network, since the token would travel unprotected.</li>
+<li><strong>Sign in.</strong> Numbered plain steps for making an access token, then the account name and the
+token (password-type field). The token is checked against the registry, and a token that can only
+read is refused with a plain message. The account password is never asked for.</li>
+<li><strong>Password.</strong> Typed twice. At least 14 characters, not an obvious choice, not repetitive, and a
+conservative strength estimate. A required box says that a forgotten password cannot be
+recovered. The password is never stored or sent.</li>
+<li><strong>Repository.</strong> One repository holds everything by default; a missing repository is created. The
+page reads whether the repository is public (an anonymous pull works) and shows the real state.
+Public is accepted. A repository that already holds a lock made by another instance with the same
+password is opened and its key adopted; with another password it is refused.</li>
+</ol>
+<p>Options let the owner give a camera, or the backups, a repository of their own, and change the
+password (the old one is required). Reconfigure changes the token. A refused saved token starts the
+re-sign-in flow.</p>
+<h2 id="what-public-means">What public means</h2>
+<p>Anyone can copy the locked files and keep them for ever, and can try passwords against them offline
+for as long as they like. A forgotten password cannot be recovered by anyone. A long password is the
+only lock, which is why the minimum is 14 characters and why weak passwords are refused in code and
+not only in the form.</p>
+<p>Changing the password wraps the same key again and replaces the public lock header. Nothing stored
+is re-sent. It changes who can open things from now on; a copy of the old header, and the old
+password, still open everything that was already copied.</p>
+<h2 id="the-format-in-plain-words">The format, in plain words</h2>
+<ul>
+<li><strong>Key.</strong> One random 256-bit vault key encrypts everything. It is wrapped by a key made from the
+password with Argon2id (256 MiB, 8 passes, 4 lanes, random 16-byte salt; about 0.6 s on a current
+desktop CPU, more on a small board; it runs only at setup, at password change and when another
+instance opens the lock). The wrapped key and the cost settings are the public lock header. The
+wrapped key's authentication tag is the check value for a typed password. Costs read from a header
+are bounded (32 to 512 MiB, 2 to 16 passes, 1 to 8 lanes), since a header from a registry is not
+trusted.</li>
+<li><strong>What stays on this system.</strong> Only the vault key, in <code>.storage</code> (<code>registry_storage.&lt;id&gt;</code>, private
+file), and the public header copy. The password is held only inside the setup flow until it ends.
+The access token sits in the config entry like any other integration credential and is redacted
+from diagnostics.</li>
+<li><strong>Objects.</strong> One backup or recording bundle is one object. Each object has its own random key,
+sealed inside a fixed-size (2048 byte) object header together with the true length and a small
+record of name, kind, camera and date. Content is padded, cut into 1 MiB parts and each part is
+sealed with AES-256-GCM. The part number and a last-part flag are bound into every part, so parts
+cannot be reordered, dropped, cut short or moved into another object unnoticed, and any single part
+can be fetched and opened alone. This is what lets an older recording start playing from the first
+part, or from the middle, before the whole file has arrived.</li>
+<li><strong>Padding.</strong> The padded length follows the Padme scheme (at least 4096 bytes, at most 12.5 percent
+larger), so objects of nearby sizes look alike. It is cheap and hides the exact size, not the rough
+size.</li>
+<li><strong>In the registry.</strong> An object is a standard OCI image manifest: layer 0 is the sealed header, the
+other layers are the sealed parts, the config is a minimal valid image config. A registry accepts
+it; a container runtime cannot run it. Tags are random 32-character names, not readable.</li>
+<li><strong>Index.</strong> What belongs to what is listed in an encrypted index object, one per repository, under a
+tag that looks like any other. Every object's own header repeats its name, kind and date, so an
+index that lost an entry (two writers at the same moment) is repaired from the tag list. Writers
+read the index again before writing, check by reading it back, and retry; a deletion that loses
+such a race can come back, which is the safe direction.</li>
+<li><strong>Lock tag.</strong> The one readable tag, <code>lock</code>, carries the public header as a manifest annotation.</li>
+</ul>
+<h3 id="what-a-stranger-who-copies-the-public-repository-learns">What a stranger who copies the public repository learns</h3>
+<p>Everything the registry shows anyone: the account and repository names; how many objects there are
+(tags), each object's number of 1 MiB parts and so its size to within the padding bucket; the total
+stored size; and, from the registry's own records, when each part and manifest was uploaded. They can
+see the integration's annotation on the lock tag and so know what the files are for. They learn
+nothing about names, kinds, cameras, dates, contents, or which object is a backup and which is a
+recording, and the index is not distinguishable by its tag. Upload times can still show that a camera
+uploads after events. A client-side lock cannot hide that.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>Every failure is a reason code (<code>auth_failed</code>, <code>denied</code>, <code>not_found</code>, <code>rate_limited</code>, <code>unavailable</code>,
+<code>timeout</code>, <code>invalid_response</code>, <code>rejected</code>, <code>insecure_address</code>, <code>invalid_address</code>,
+<code>invalid_repository</code>, <code>wrong_password</code>, <code>not_locked</code>, <code>unsupported_format</code>, <code>tampered</code>, <code>truncated</code>,
+<code>object_not_found</code>, <code>self_test_failed</code>, <code>invalid_request</code>, <code>password_too_weak</code>,
+<code>password_mismatch</code>). Registry error text, tokens and addresses with credentials never reach logs or
+exception messages.</p>
+<ul>
+<li>The registry may remove content that is not a container image, or slow down heavy use. The client
+retries rate limits and transient errors a few times with the registry's own delay, then reports
+<code>rate_limited</code> or <code>unavailable</code>. This must never be the only copy unless the owner chooses that.</li>
+<li>Delete asks the registry to delete the manifest. Docker Hub and others may refuse; the object then
+leaves the index and stays in the registry unreachable by name. Blobs are cleaned by the registry's
+own collection, if ever.</li>
+<li>A local file is never removed by the store. A caller removes its local copy only after
+<code>async_put_file</code> returns, which means the registry accepted the manifest (which it only does when
+every blob is present) and answered a read-back of the tag with the same digest. A self test uploads
+a small two-part object, opens it again and compares it, before a place is trusted.</li>
+</ul>
+<h2 id="security-notes">Security notes</h2>
+<ul>
+<li>Content is authenticated: a flipped bit, a swapped part, a missing or cut part is refused.</li>
+<li>Blob downloads follow a redirect to a download host without the Authorization header. Upload
+locations on another host are refused.</li>
+<li>The access token should be limited to the one account's packages and to read and write.</li>
+<li>Per-object keys are random; part nonces are the part number, which is safe because every object has
+its own key.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Tests run against a small in-memory registry (bearer, basic and open modes, uploads, ranges, tags with
+pagination, delete, rate limits) and against a real <code>registry:2</code> container on a private container
+network. Nothing was run against Docker Hub or GitHub. The setup flow, reconfigure, re-sign-in and
+options were exercised in tests only, not seen in a browser. See <code>ROADMAP.md</code> for the current state.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/storage/container-registry.md">View source</a></p></article>
+  </main>
+</body>
+</html>

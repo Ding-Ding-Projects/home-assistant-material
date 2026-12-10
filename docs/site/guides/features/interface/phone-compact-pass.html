@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone compact pass and menus as sheets | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="phone-compact-pass-and-menus-as-sheets">Phone compact pass and menus as sheets</h1>
+<p>The product is used on a 390 px phone, and the owner has said more than once that things must not
+be big. Rows are 52 to 60 px, titles 22 to 26 px, tiles two across and short; large type and tall
+heroes are for wide windows only. Earlier phone work is in <a href="phone-shell.html"><code>phone-shell.md</code></a>.</p>
+<p>Commits: <code>465bb72ba</code>, <code>a7f6196c6</code>, <code>117f536c0</code>, <code>11e60d596</code>, <code>900ceccca</code>, <code>28e6e9e7d</code>.</p>
+<h2 id="layout">Layout</h2>
+<ul>
+<li><strong>One bottom bar.</strong> Entities, Devices and every page using the same layout had three bars
+stacked at the bottom. Sub-tabs are now a scrolling row of pills under the title, and "Select"
+lives in the page's menu. The tab row fades at its scrolling edge.</li>
+<li><strong>Nothing wider than the screen.</strong> The Settings front slid sideways because a long list of
+update names made one row wider than its card. Rows can shrink, the second line wraps to two
+lines, and the summary names two updates and then "and N more". A check on eight pages found
+nothing wider than the window.</li>
+<li><strong>Second lines wrap</strong> instead of being cut after a few letters. Comfortable density is roomier
+but no longer bigger or bolder than Compact. Density (compact, comfortable, cosy) is a setting.</li>
+<li><strong>Type is capped.</strong> The largest type on the Updates page fell from 72 px to 28 px; the same cap
+applies to the Settings front, device health, the greeting, developer tools and the away digest.</li>
+<li><strong>Update rows</strong> are 66 px instead of 145 px; see
+<a href="../updates/progress-and-queue.html"><code>../updates/progress-and-queue.md</code></a>.</li>
+<li><strong>Editors.</strong> Simple, Advanced and YAML is one pill control under the title. Step rows are tonal,
+rounded and six pixels apart. Search is an icon that opens the field. The six starter tiles of an
+empty automation fit on one screen. Scripts and scenes have list pages with export and import.</li>
+<li><strong>Motion only where something happened:</strong> a deleted step collapses, Save shows a drawn tick for
+a moment, the update queue ring fills and flashes once when it finishes. All follow the motion
+preference and stay still under reduced motion.</li>
+</ul>
+<h2 id="menus-become-sheets">Menus become sheets</h2>
+<p>A step's menu opened upward on the last step and lost its top, so Delete stayed out of reach.
+Below 600 px every menu is now a sheet from the bottom with 48 px rows, scrolling inside itself and
+sitting above the floating bars. On wide windows menus stay anchored but cannot grow past the
+window. Sheet titles wrap to two lines.</p>
+<h2 id="scrolling">Scrolling</h2>
+<p>Measured at 390 px with the processor slowed four times (<code>6b6ac0e92</code>, <code>a7f6196c6</code>): elements
+restyled per scroll on a 1,500-row list fell from 4,015 to 1,344, and every checkbox now applies
+its validity states only when they differ. Main-thread cost of a fixed scroll fell 26% on Entities
+and 16% on Automations; the share of slow frames only moved from about 18% to about 16%. The
+remaining cost is the per-row cost of icons and custom elements. Not measured: Devices,
+dashboards, the Logbook, touch gestures, and a real phone.</p>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Seen in a local build at 390 and 360 px, light and dark (<code>117f536c0</code>): the Settings front, the
+single bottom bar, row wrapping, and climate and cover sliders dragged with a real pointer that
+kept their values through save and reload.</li>
+<li>Menus clicked at 390 and 360 px on the first, middle and last step, the editor's own menu and
+list rows (<code>28e6e9e7d</code>, a real run of build 519 on a phone).</li>
+<li>Not seen: the scenes menu at 360 px, the row editor sheet header, the saved tick, and the queue
+ring in a browser.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/phone-compact-pass.md">View source</a></p></article>
+  </main>
+</body>
+</html>

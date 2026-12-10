@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appearance editor: type | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="appearance-editor-type">Appearance editor: type</h1>
+<p>The appearance editor (pick any element, then edit its look) has a Text section for type. Every control applies to the picked element as you change it, and is saved with that element's appearance, either for that one element or for every element of its kind.</p>
+<h2 id="controls">Controls</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Control type</th>
+<th>Range or choices</th>
+<th>Reset</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text colour</td>
+<td>colour picker</td>
+<td>any colour</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Typeface</td>
+<td>select</td>
+<td>the typefaces the fonts dialog offers, plus the theme's</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>select</td>
+<td>Light to Extra bold</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Italic</td>
+<td>switch</td>
+<td>on or off</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Line height</td>
+<td>slider</td>
+<td>0.8 to 2.4 times the size</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Letter spacing</td>
+<td>slider</td>
+<td>-0.05 to 0.3 em</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Capitals</td>
+<td>select</td>
+<td>as typed, all capitals, all lowercase, each word capitalised</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Alignment</td>
+<td>select</td>
+<td>start, centre, end, justified</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Maximum lines</td>
+<td>slider</td>
+<td>1 to 10</td>
+<td>yes</td>
+</tr>
+</tbody></table>
+<p>A reset button appears beside a field once it has a value. Resetting returns that field to the theme. "Reset this" clears every choice for the element, and Undo steps back.</p>
+<p>The typeface list is read from the list the fonts dialog uses, so a typeface added there appears here. Only bundled or device typefaces are offered; nothing is fetched from the internet.</p>
+<h2 id="small-text-warning">Small text warning</h2>
+<p>If the element's text size multiplied by the Size choice is below 12 px, the Text section shows a warning. It is a notice only; the choice is still applied.</p>
+<h2 id="maximum-lines">Maximum lines</h2>
+<p>The limit is applied to the picked element itself, so pick the text block (a title or a description) rather than a card that contains several blocks. Text beyond the limit is cut off.</p>
+<h2 id="storage">Storage</h2>
+<p>Fields live in <code>ElementAppearance</code> (<code>frontend/src/common/appearance/element-appearance.ts</code>), stored in this browser and synced to your account like the other appearance choices. The field definitions, ranges, sanitising and styles are in <code>frontend/src/components/appearance/appearance-type-fields.ts</code>.</p>
+<p>The stored shape only gained optional fields: <code>italic</code>, <code>lineHeight</code>, <code>letterSpacing</code>, <code>textTransform</code>, <code>textAlign</code> and <code>maxLines</code>, and <code>fontFamily</code> also accepts the key of a typeface from the fonts dialog. Data saved earlier loads unchanged. On load, numbers outside their range are clamped, and unknown weights, typefaces, capitals and alignments are dropped.</p>
+<h2 id="verification">Verification</h2>
+<p><code>frontend/test/components/appearance/appearance-type-fields.test.ts</code> covers clamping, dropped unknown values, loading older stored data, the styles written and the small-text check. The editor itself was not looked at in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/appearance-editor-type.md">View source</a></p></article>
+  </main>
+</body>
+</html>

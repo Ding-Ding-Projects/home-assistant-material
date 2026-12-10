@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick actions | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="quick-actions">Quick actions</h1>
+<p>A quick action is a short list of steps, written in the guided view or as
+YAML, that runs once and is then thrown away. It is opened with "Run a quick
+action" next to an entity. It is never saved: nothing is written to the
+configuration, to <code>.storage</code> or anywhere else unless you press "Keep as a
+script", which opens the script editor so you can see and name the script
+before saving it.</p>
+<h2 id="where-it-runs">Where it runs</h2>
+<ul>
+<li><strong>Administrators</strong> run it on the server through the built-in <code>quick_action</code>
+component. The steps keep running if you close the page or the browser, so a
+step that waits ten minutes still happens.</li>
+<li><strong>Everyone else</strong> runs it from the page: each step is sent as an ordinary
+action call that the server checks against your permissions, and waits
+happen in the page. If you leave or reload the page during a wait, the steps
+after it do not run.</li>
+<li>With an older server that does not have the <code>quick_action</code> component, an
+administrator's quick action runs once on the server as before and cannot be
+listed or stopped; the dialog says so.</li>
+</ul>
+<h2 id="stopping-a-quick-action">Stopping a quick action</h2>
+<ul>
+<li>While a quick action runs, the dialog shows <strong>Stop</strong> next to <strong>Run</strong>.
+Stopping never asks for confirmation, because stopping is the safe direction.</li>
+<li>When any quick action is running on the server, a line at the top of the
+dialog says how many are running and lists each one with when it started,
+what it is doing now (when the server reports it) and its own <strong>Stop</strong>
+button. The same list appears at the top of the Actions tool
+(Settings, Tools, Actions), so a quick action started from another browser
+or a closed page can be stopped there.</li>
+<li>Stopping takes effect at once during a wait. An action call that is already
+in progress finishes; the steps after it do not run.</li>
+<li>Only administrators can start, list or stop server quick actions.</li>
+</ul>
+<h2 id="what-the-server-keeps">What the server keeps</h2>
+<p>The server keeps quick actions in memory only:</p>
+<ul>
+<li>running ones, and ended ones (finished, failed or stopped) for ten minutes;</li>
+<li>for each: a label, the entity it was started from, the id of the user who
+started it, when it started and ended, its state, the number of top-level
+steps, a short description of the action it is on, and the error text when
+it failed;</li>
+<li>at most 20 at a time. When 20 are still running, a new one is refused until
+one is stopped; ended ones make room by themselves.</li>
+</ul>
+<h2 id="restarts">Restarts</h2>
+<p>A quick action does not survive a restart. Every quick action still running
+when Home Assistant stops is stopped, and the list is empty after Home
+Assistant starts again.</p>
+<h2 id="websocket-commands">Websocket commands</h2>
+<p>All are administrator only.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>quick_action/run</code></td>
+<td>Validates <code>sequence</code> like <code>execute_script</code>, starts it and returns <code>{"id": ...}</code> without waiting. Optional <code>entity_id</code> and <code>label</code> (up to 100 characters).</td>
+</tr>
+<tr>
+<td><code>quick_action/list</code></td>
+<td>Returns <code>{"runs": [...]}</code>, newest first.</td>
+</tr>
+<tr>
+<td><code>quick_action/stop</code></td>
+<td>Stops the run with <code>run_id</code>. Stopping one that already ended succeeds; an unknown id returns <code>not_found</code>.</td>
+</tr>
+<tr>
+<td><code>quick_action/subscribe</code></td>
+<td>Sends the list now and whenever it changes.</td>
+</tr>
+</tbody></table>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Server tests: <code>core/tests/components/quick_action/test_init.py</code> (run
+returns at once, list, stop during a wait, failure text, administrator
+only, the limit of 20, stopping at shutdown, forgetting ended runs).</li>
+<li>Interface tests: <code>frontend/test/data/quick-action.test.ts</code> (server run
+states, the running list, label length, a wait that can be stopped).</li>
+<li>Not yet seen in a running build.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/quick-actions.md">View source</a></p></article>
+  </main>
+</body>
+</html>

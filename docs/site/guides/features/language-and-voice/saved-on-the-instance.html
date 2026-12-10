@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appearance and personal wording saved on the instance | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="appearance-and-personal-wording-saved-on-the-instance">Appearance and personal wording saved on the instance</h1>
+<p>Status: built, not yet seen in a running build.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>The appearance choices (per-element appearance, reading options) and the personal wording file are
+saved on the instance for the signed-in account, under the frontend user-data keys, so another
+computer or browser picks them up. They are included in backups of the instance. The browser copy
+stays as a fast cache.</p>
+<p><code>frontend/src/common/instance-sync/user-data-sync.ts</code> keeps one browser-side setting in step with
+the instance copy:</p>
+<ul>
+<li>A value that exists only in this browser is uploaded, never dropped.</li>
+<li>When both exist and differ, the one with the newer <code>updated</code> time wins and the page says which.</li>
+<li>Every value is checked with the owning feature's validator before use, because the instance copy
+is still input.</li>
+<li>Nothing leaves the instance's own websocket. A failed save is reported by status code only; no
+error text and no value is kept.</li>
+<li>A synced value is at most 768 KiB (<code>SYNC_MAX_BYTES</code>); saves are debounced.</li>
+</ul>
+<p>Appearance uses <code>common/appearance/appearance-sync.ts</code> and wording uses
+<code>common/vocabulary/wording-sync.ts</code>; a small status component
+(<code>components/instance-sync/ha-instance-sync-status.ts</code>) says whether the copy is saved. The server
+side is the existing <code>frontend/set_user_data</code> family in
+<code>core/homeassistant/components/frontend/storage.py</code>.</p>
+<h2 id="two-accounts-on-one-browser">Two accounts on one browser</h2>
+<p>The browser cache records which account owns it (<code>instanceSync.owner</code>). When a different account
+signs in, the cached wording, appearance, reading options, accessibility tools and their ages are
+cleared before the first merge, so one person's private settings are never shown to, or uploaded for,
+another account on the same browser. A cache that has ages but no owner is treated the same way.</p>
+<p>A cache with no owner and no ages was made before this feature and was never synced. It is a one-time
+migration: the first account to sign in after the update claims it and it uploads as before, so nobody
+loses settings on upgrade. Trade-off: on a browser that two accounts shared before the update, the first
+to sign in after it keeps the old browser-wide settings. Until the signed-in account is known, a cache
+with a recorded owner is not applied.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>An invalid or oversized instance copy is not applied and the browser copy stays. What clearing the
+wording file does to the instance copy has not been exercised.</p>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p>Server storage tests (36) and <code>frontend/test/common/instance-sync/user-data-sync.test.ts</code> pass. No
+second computer has picked the choices up, and no backup has been restored to prove they come back.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/saved-on-the-instance.md">View source</a></p></article>
+  </main>
+</body>
+</html>

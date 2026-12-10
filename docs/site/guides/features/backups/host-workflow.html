@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host a backup on another instance | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="host-a-backup-on-another-instance">Host a backup on another instance</h1>
+<p>The backup list and backup details provide <strong>Host as a container web app</strong> and
+<strong>Host as an appliance</strong> actions for administrators. These create a separate
+instance on the computer paired through Deploy Assistant. They do not restore
+over the source instance or change its automations.</p>
+<h2 id="pair-the-computer-once">Pair the computer once</h2>
+<ol>
+<li>Open Deploy Assistant on the computer that will host the restored instance.</li>
+<li>Choose <strong>Pair this computer with a Home Assistant backup page</strong>, select its
+private LAN address, and enable backup hosting.</li>
+<li>On the source backup page, enter the displayed HTTPS address and certificate
+fingerprint. Request pairing, verify the exact client in the native
+confirmation, then check approval.</li>
+<li>Select this paired computer and an available target. A protocol capability
+alone is not sufficient: the runtime must report that it is available.</li>
+</ol>
+<p>The browser remembers only the paired computer identifier and selected target.
+Subsequent row actions start the selected backup directly when it is unprotected
+and the saved target remains available. Protected backups ask for their key.
+Keys remain transient and are cleared after submission and when the dialog closes.</p>
+<h2 id="upload-an-archive-in-deploy-assistant">Upload an archive in Deploy Assistant</h2>
+<p>Choose <strong>Host a backup</strong> and use the native picker for a ZIP or native backup
+archive. The renderer receives an expiring opaque handle, file name, and size;
+it does not receive archive bytes or an arbitrary local path.</p>
+<p>Use the existing target settings for Docker, an SSH host, VirtualBox, VMware, or
+Raspberry Pi. The hosting action submits those settings to the backup coordinator,
+which provisions and restores the selected archive. Raspberry Pi media is chosen
+from the native removable-drive inventory and requires a separate native
+destructive-write confirmation. Waiting for physical hardware remains a waiting
+state, never a fabricated ready result.</p>
+<h2 id="automation-state-and-progress">Automation state and progress</h2>
+<p>The restored instance preserves the original active automation state. Active
+automations may therefore run in both instances. The interface states this
+explicitly; it does not silently pause or rewrite automations.</p>
+<p>Progress comes from the coordinator. Restore acceptance, restart waiting,
+authentication, hardware waiting, and verified readiness remain distinct. The
+Open link appears only when the backend reports <code>ready</code> with a verified LAN URL.
+When the job needs authentication, a separate <strong>Open sign-in to verify</strong> action
+appears only after the backend reports an independently verified LAN address and
+a timezone-qualified verification timestamp. This is an incomplete verification
+step, not the ready link or a successful restore verdict.</p>
+<p>An interrupted connection reconnects to the existing job instead of creating a
+second instance. An explicit incorrect-key result can retry the same request and
+instance with a new transient key. Cancellation is a separate action.</p>
+<h2 id="verification-status">Verification status</h2>
+<p>Focused frontend tests cover stale-link suppression, unsafe URL rejection,
+fail-closed runtime availability, and the exact incorrect-key retry condition.
+They are authored but have not been run in this implementation lane. Builds,
+native execution, 360 px and 1440 px interaction, language/theme checks, pairing,
+all five provisioning targets, and real restored LAN reachability remain pending
+integration verification. Source implementation is not runtime proof.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/host-workflow.md">View source</a></p></article>
+  </main>
+</body>
+</html>

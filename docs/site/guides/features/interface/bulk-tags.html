@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk delete on the Tags table | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="bulk-delete-on-the-tags-table">Bulk delete on the Tags table</h1>
+<p>The Tags page (Settings, Connectivity, Tags) uses the shared selection bar that
+Helpers, Labels, Notifications, Automations and Scripts already use.</p>
+<h2 id="what-you-can-do">What you can do</h2>
+<p>Tick one or more tags and a bar appears at the bottom of the page.</p>
+<ul>
+<li>Select all rows on this page, or all matches of the current search.</li>
+<li>Invert the selection of the rows shown.</li>
+<li>Clear the selection.</li>
+<li>Delete the selected tags.</li>
+</ul>
+<p>The count in the bar covers the selection as a whole. Selected tags that the
+search hides stay selected and are counted in a notice, so nothing is deleted
+without being named.</p>
+<h2 id="deleting">Deleting</h2>
+<p>Press Delete in the bar to open a preview. It lists:</p>
+<ul>
+<li>which tags will be removed (the first few names),</li>
+<li>how many selected tags are hidden by the search,</li>
+<li>any selected tag that an automation still triggers on, with the automation
+names. This is a warning only. The tag can still be deleted.</li>
+</ul>
+<p>The destructive button asks a second time ("Yes, Delete") before anything is
+removed. Deleting a tag is permanent and there is no Undo.</p>
+<p>The automations that use a tag are read from the automation configurations the
+first time a tag is selected. If some could not be read, the preview says so
+rather than claiming no automation uses the tag.</p>
+<h2 id="failures">Failures</h2>
+<p>Each tag is deleted on its own. A tag that fails stays selected, and an alert
+names the tags that could not be deleted. Tags that were deleted leave the
+table.</p>
+<h2 id="code">Code</h2>
+<ul>
+<li><code>frontend/src/panels/config/tags/ha-config-tags.ts</code> wires the table and bar.</li>
+<li><code>frontend/src/panels/config/tags/tag-bulk-actions.ts</code> holds the pure logic:
+reading tag triggers, building the preview, splitting the selection and
+summarising partial failure.</li>
+<li><code>frontend/test/panels/config/tags/tag-bulk-actions.test.ts</code> covers the preview,
+hidden selection, partial failure and an empty selection.</li>
+</ul>
+<h2 id="not-covered">Not covered</h2>
+<p>The bar offers only delete here. A table with other bulk actions, such as
+moving tags, would need new bar actions.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/bulk-tags.md">View source</a></p></article>
+  </main>
+</body>
+</html>

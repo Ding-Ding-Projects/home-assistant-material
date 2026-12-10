@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AC Defender and Heat Defender | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="ac-defender-and-heat-defender">AC Defender and Heat Defender</h1>
+<p>Two integrations that look after a climate unit so a home does not get hot or cold by accident.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Feature</th>
+<th>State (current state: <code>../../../ROADMAP.md</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ac-defender.html"><code>ac-defender.md</code></a></td>
+<td>AC Defender: keeps cooling running the way it was set</td>
+<td>Seen in a real instance (not against a real unit)</td>
+</tr>
+<tr>
+<td><a href="heat-defender.html"><code>heat-defender.md</code></a></td>
+<td>Heat Defender: keeps heating off, or no warmer than a chosen number, with a safety floor</td>
+<td>Seen in a real instance (not against a real unit)</td>
+</tr>
+<tr>
+<td><a href="guard-descriptions-and-reasons.html"><code>guard-descriptions-and-reasons.md</code></a></td>
+<td>A one-line description for each of the 51 guards, reasons worded in two languages from codes, the courtesy wait setting, and two faults found by a whole-day test</td>
+<td>Python and frontend tests; the courtesy wait, the below-floor switch to heat and pause across a restart seen in a real run of build 523 (a test unit)</td>
+</tr>
+<tr>
+<td><a href="shared-band-and-handovers.html"><code>shared-band-and-handovers.md</code></a></td>
+<td>When both look after the same unit: one comfort band, handovers, one log</td>
+<td>Seen in a real instance once; the quarrel it showed was fixed</td>
+</tr>
+</tbody></table>
+<p>Code: <code>core/homeassistant/components/ac_defender/</code> (including the <code>guards/</code> folder, the pipeline,
+the arbiter and the sibling logic) and <code>core/homeassistant/components/heat_defender/</code>. Frontend:
+<code>frontend/src/panels/config/ac-defender/</code>, <code>frontend/src/panels/config/heat-defender/</code>,
+<code>frontend/src/data/defenders.ts</code>, and action editors under
+<code>frontend/src/components/action-editors/domains/integrations/</code>. Design: canvas 39
+(<code>design/canvases/39-ac-defender</code>).</p>
+<h2 id="history">History</h2>
+<ol>
+<li><code>a5bbfa5da</code>: the decision engine, ported from a separate program, with no manifest so nothing
+was loadable.</li>
+<li><code>d78560d34</code>: the two integrations around the engine (setup, entities, services, pages).</li>
+<li><code>32949f117</code>: state kept across a restart, and a test for each number taken from the reference
+program.</li>
+<li><code>b62a3e0ef</code>: first run in a real instance, which found the two arguing over the thermostat.</li>
+<li><code>7cd4d5189</code>, <code>ecc3e18ef</code>, <code>090bf8e62</code>: guard descriptions, reasons in two languages, the courtesy wait setting, two faults found by the whole-day test and one more found in a real instance.</li>
+</ol>
+<h2 id="what-has-not-been-proven">What has not been proven</h2>
+<p>On build 523 a real run used a test unit: the below-floor switch to heat, the courtesy wait at zero and a pause across a restart were seen. Nothing has been run against a real air conditioner or heater, so the commands each defender
+sends, the reaction of a real unit and the cost figures are unproven. The engine's numbers come
+from the reference program's catalogue and defaults; its long decision code was not read line by
+line. The quality scale files are filled in honestly, which means the Bronze level is not reached
+yet.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/defenders/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

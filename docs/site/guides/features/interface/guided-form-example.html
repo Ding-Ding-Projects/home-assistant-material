@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guided forms: worked example and practice control | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="guided-forms-worked-example-and-practice-control">Guided forms: worked example and practice control</h1>
+<p>State: built, not yet seen in a running build. No page uses it yet.</p>
+<p>The information button <code>ha-setting-info</code> (see
+<a href="information-buttons-and-starting-points.html"><code>information-buttons-and-starting-points.md</code></a>)
+explains what a setting reaches, what holds it and its default. Guided forms
+also want a worked example and a place to try the rule. Two optional
+properties add them. Every existing property keeps working unchanged.</p>
+<h2 id="what-the-panel-shows">What the panel shows</h2>
+<ul>
+<li><strong>Worked example.</strong> A short list of pairs, each an input and the result the
+setting gives for it.</li>
+<li><strong>Try it here.</strong> A sandbox control that behaves like the real one and
+checks the value live with the real rule. The panel says in words, above the
+control, that nothing you do there is saved and nothing is sent. A reset
+button returns the control to its starting value. The control also resets
+each time the panel opens.</li>
+</ul>
+<h2 id="how-a-page-supplies-them">How a page supplies them</h2>
+<pre><code class="language-ts">html`&lt;ha-setting-info
+  .hass=${this.hass}
+  label="Session timeout"
+  description="How long a sign-in lasts without activity."
+  .example=${[
+    { input: "30", result: "Signed out after 30 minutes of no activity." },
+    { input: "500", result: "Pulled down to the highest value, 240." },
+  ]}
+  .practise=${{ type: "number", min: 5, max: 240, step: 5, initial: 30, unit: "min" }}
+&gt;&lt;/ha-setting-info&gt;`;
+</code></pre>
+<p>All text a page passes (<code>label</code>, <code>example</code> rows, <code>unit</code>, <code>placeholder</code>) is
+already localized by the page. The messages the sandbox shows are localized by
+the component under <code>ui.components.setting_info.practise_msg_*</code>.</p>
+<h3 id="example"><code>example</code></h3>
+<p>An array of <code>{ input, result }</code>. A row missing either part is not shown.</p>
+<h3 id="practise"><code>practise</code></h3>
+<p>One of three specs, all in <code>practise-logic.ts</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>Fields</th>
+<th>Real rule it follows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>switch</code></td>
+<td><code>initial</code></td>
+<td>On or off.</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td><code>min</code>, <code>max</code>, <code>step</code>, <code>initial</code>, <code>unit</code></td>
+<td>Text that is not a number is refused. A value outside the range is pulled to the nearest end and the message names which end. A value between steps moves to the nearest step.</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>rule</code>, <code>initial</code>, <code>placeholder</code></td>
+<td><code>{ kind: "pattern", pattern, flags }</code> must match the whole value; <code>{ kind: "length", min, max }</code> counts characters. Empty text is refused first. A rule that is not a valid expression is reported, never silently accepted.</td>
+</tr>
+</tbody></table>
+<p>The number control is a <code>ha-slider</code> with a <code>ha-input</code> beside it, so a person
+can drag or type. The switch is a <code>ha-switch</code> and the text control is a
+<code>ha-input</code>. No native control is used.</p>
+<h2 id="keyboard">Keyboard</h2>
+<p>The button opens the panel with Enter or Space. While it is open, Tab and
+Shift+Tab stay inside the panel. Escape and the close button close it and put
+the focus back on the information button. A click or focus outside also
+closes it, without moving the focus.</p>
+<h2 id="nothing-is-saved-or-sent">Nothing is saved or sent</h2>
+<p><code>practise-logic.ts</code> is made of pure functions. It reads and writes no storage
+and makes no network or Home Assistant call, and the component does not either.
+The test <code>test/components/setting-info/practise-logic.test.ts</code> spies on
+storage, <code>fetch</code> and <code>sendBeacon</code> and asserts none is called.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>frontend/src/components/setting-info/ha-setting-info.ts</code></li>
+<li><code>frontend/src/components/setting-info/practise-logic.ts</code></li>
+<li><code>frontend/test/components/setting-info/practise-logic.test.ts</code></li>
+<li>Strings: <code>ui.components.setting_info.*</code> in <code>en.json</code> and <code>yue-own.json</code>.</li>
+</ul>
+<h2 id="not-covered">Not covered</h2>
+<p>The element itself has no component test and has not been seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/guided-form-example.md">View source</a></p></article>
+  </main>
+</body>
+</html>

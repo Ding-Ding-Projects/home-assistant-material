@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit action dictionaries visually | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="edit-action-dictionaries-visually">Edit action dictionaries visually</h1>
+<p>Open an automation or script, add a <strong>Perform action</strong> step and choose an action. The form keeps
+the fields the integration describes. When a field such as <strong>Options</strong> takes a dictionary, turn
+it on. Choose a named option to add its control directly. For keys the integration does not
+describe, choose <strong>Add custom entry</strong>, name it, and select a value type. Use the row buttons
+to move or remove an entry. Expand nested rows to edit their contents.</p>
+<p>Choose <strong>YAML</strong> when you need to edit the same dictionary as text. Fix duplicate keys, incomplete
+numbers or invalid YAML before switching modes or saving. Leaving a dictionary switched off
+omits it from the action. Switching it off again removes its saved data.</p>
+<h2 id="speech-options-and-custom-keys">Speech options and custom keys</h2>
+<p>For <strong>Text-to-speech: Speak</strong>, select a speech engine, a playback entity and the message. The
+engine can supply supported option names and voice choices for the action's language. With
+several selected engines, the form suggests shared options and voices. Audio format hints and
+manual entries remain available when the engine cannot supply metadata. The available values
+depend on the integration that runs the action.</p>
+<p>For <strong>Sensibo: Enable Climate React</strong>, turn on the high- or low-temperature state. Choose
+<strong>Power</strong>, <strong>Target temperature</strong>, or <strong>Operating mode</strong> to add its control. The operating mode
+uses the modes reported by the selected Sensibo entities. Use the provider's supported values
+for fan level and swing.</p>
+<p>Use <strong>Additional data</strong> for keys an action does not give their own controls. The form keeps
+these keys alongside the declared fields. Actions without field selectors use a visual editor
+for the whole action data map. An action with no input fields, such as <strong>Next track</strong>, shows
+its target picker without an empty action data editor.</p>
+<p><strong>Fire manual event</strong> also uses the visual dictionary for its payload. The event type stays
+editable because integrations and automations can define their own names. <strong>Play media</strong> lets
+you browse for a media item and fills its ID and type together.
+<strong>To-do list: Update item</strong> and <strong>Remove item</strong> offer item names from one selected list you can
+read. <strong>ONVIF: PTZ</strong> offers presets reported by the selected cameras. Manual values remain
+available when the editor has no list for the target.</p>
+<p>In a text field, <strong>Build text</strong> opens with the existing text. Place the caret and choose a
+dynamic piece, or drag the piece into the text. The editor keeps the characters on both sides.</p>
+<p>With <strong>Continue on error for all actions</strong> enabled, additional eligible actions inherit that
+setting, including actions you insert into a nested sequence.</p>
+<h2 id="try-with-sample-entities">Try with sample entities</h2>
+<ul>
+<li><a href="https://ding-ding-projects.github.io/home-assistant-material/demo/#/config/automation/edit/demo_action_options">Speech options</a>:
+open the speech action, add a known option and save. Reload the example to check your edit.</li>
+<li><a href="https://ding-ding-projects.github.io/home-assistant-material/demo/#/config/automation/edit/demo_scene_dictionary">Scene action</a>:
+edit the sample light's state and run the automation. Check the sample light's resulting state
+on the demo dashboard.</li>
+<li><a href="https://ding-ding-projects.github.io/home-assistant-material/demo/#/config/automation/edit/demo_play_media">Play media</a>:
+browse the synthetic sample, save, and reopen it. The Next track action has a target and
+needs no input values.</li>
+<li><a href="https://ding-ding-projects.github.io/home-assistant-material/demo/#/config/automation/edit/demo_todo_item">Complete a to-do item</a>:
+open <strong>Update item</strong>, choose an item from the sample <strong>Shopping List</strong>, and save. Use
+<strong>Run now</strong> to mark the selected sample item complete, then open the sample list to see it.</li>
+</ul>
+<p>The demo stores automation edits in the browser. Speech is simulated, and the scene changes
+sample entities. The sample list starts fresh on reload. The demo uses its own data and
+requires no Home Assistant account.</p>
+<p>The <a href="../../screenshots/automation-speech-dictionary-demo.png">speech editor screenshot</a> was
+captured from the published browser demo for source <code>bb55f1bb6aac29b380bf6ddc1dcfad5cbcb63d8f</code>
+(built 13 November 2026 at 18:51 UTC). It shows the speech example after saving and reopening
+it at 1440 × 1000 in the light theme. It contains only the demo's synthetic data.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/visual-action-dictionaries.md">View source</a></p></article>
+  </main>
+</body>
+</html>

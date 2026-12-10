@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Ollama suite | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="local-ollama-suite">Local Ollama suite</h1>
+<p>A settings page, at <code>/config/ollama</code>, that manages the person's own Ollama servers and models and, in later slices, offers local chat and helpers. It is administrator only.</p>
+<h2 id="principles">Principles</h2>
+<ul>
+<li>The page talks only to the Ollama server addresses the person already entered. Nothing else is contacted and there is no cloud service.</li>
+<li>Nothing is sent anywhere unless the person asks for it.</li>
+<li>Prompts and answers are not logged, stored or sent to diagnostics.</li>
+<li>The browser never talks to an Ollama server. Every request goes through the Home Assistant instance over its WebSocket connection.</li>
+</ul>
+<h2 id="what-it-reuses">What it reuses</h2>
+<p>The <code>ollama</code> integration (<code>homeassistant/components/ollama</code>) is unchanged. The suite reuses:</p>
+<ul>
+<li><strong>Server addresses.</strong> Each <code>ollama</code> config entry holds its address (<code>url</code>, from the entry data or options). The suite stores no address of its own, so adding, editing and removing servers keeps going through the normal add-integration flow and its connection checks.</li>
+<li><strong>The client.</strong> A loaded entry keeps an <code>ollama.AsyncClient</code> in <code>runtime_data</code>, already configured with the address, optional bearer key and the instance's TLS context. The suite calls <code>list</code>, <code>ps</code> and <code>show</code> on that client.</li>
+<li><strong>Setup state.</strong> A server whose entry is not loaded is shown as not set up and is not contacted.</li>
+</ul>
+<h2 id="server-side-commands">Server-side commands</h2>
+<p>All commands are WebSocket commands that require an administrator.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Slice</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ollama_suite/servers</code></td>
+<td>1</td>
+<td>Entries: id, title, address with credentials removed, entry state, disabled, reachable, server version, plain error code</td>
+</tr>
+<tr>
+<td><code>ollama_suite/models</code></td>
+<td>1</td>
+<td>Models of one server: name, size, family, parameter size, quantisation, modified time, digest</td>
+</tr>
+<tr>
+<td><code>ollama_suite/running</code></td>
+<td>1</td>
+<td>Models loaded in memory: size, graphics memory, context length, unload time, totals</td>
+</tr>
+<tr>
+<td><code>ollama_suite/show</code></td>
+<td>1</td>
+<td>Details of one model: capabilities, default settings, template, licence, small technical values</td>
+</tr>
+<tr>
+<td><code>ollama_suite/pull</code></td>
+<td>2</td>
+<td>Download a model. A subscription: events carry <code>state</code> (<code>progress</code>, <code>done</code>, <code>error</code>), the server's status text, digest, and completed and total bytes. Unsubscribing cancels it. One download per server at a time (<code>busy</code> otherwise)</td>
+</tr>
+<tr>
+<td><code>ollama_suite/delete</code></td>
+<td>2</td>
+<td>Remove a model that the server lists; answers the size it freed</td>
+</tr>
+<tr>
+<td><code>ollama_suite/unload</code></td>
+<td>2</td>
+<td>Unload a loaded model by asking the server to keep it for zero seconds. The page offers it on each loaded model, after a confirmation that says what it does</td>
+</tr>
+<tr>
+<td><code>ollama_suite/used_by</code></td>
+<td>3</td>
+<td>The conversation agents and AI tasks (subentries of the stock <code>ollama</code> entry) whose stored model is the given one; a name without a tag matches <code>latest</code>. Read only</td>
+</tr>
+<tr>
+<td><code>ollama_suite/chat</code></td>
+<td>3</td>
+<td>A subscription for one test message to one model. Events carry <code>state</code> (<code>text</code>, <code>done</code>, <code>error</code>); <code>done</code> carries <code>truncated</code> and, only when the server reported real counts, <code>tokens_per_second</code>. One chat per connection (<code>busy</code> otherwise); unsubscribing cancels it. The model gets no tools and nothing is stored</td>
+</tr>
+</tbody></table>
+<p>Errors are plain codes: <code>not_found</code>, <code>not_loaded</code>, <code>unauthorized</code>, <code>timeout</code>, <code>cannot_connect</code>, <code>server_error</code>, <code>bad_request</code>, <code>busy</code>, <code>unknown</code>.</p>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Address validation.</strong> Addresses are validated by the existing config flow. The suite additionally shows only <code>http</code> and <code>https</code> addresses, with any user info, query and fragment removed; anything else is shown as no address. Credentials never travel in the address. An API key stays in the config entry and is sent only as a bearer header by the existing client.</li>
+<li><strong>Own address only.</strong> The suite never builds a request to a host that is not a configured entry. A command names an entry id, never a URL.</li>
+<li><strong>Proxying.</strong> Requests are made by the instance. The browser cannot be pointed at another origin through this feature.</li>
+<li><strong>Administrators only.</strong> Every command requires an administrator. Management commands (pull, delete) additionally require an explicit confirmation in the interface.</li>
+<li><strong>Limits.</strong> Each request has a 10 second timeout. Answers are bounded: at most 500 models, 100 running models, 20,000 characters per text field, and only small scalar technical values (large arrays such as tokenizer vocabularies are dropped). The client library parses a whole answer before it is shaped, so the bounds limit what is sent to the browser, not what the server may send to Home Assistant.</li>
+<li><strong>Model names.</strong> A name to download must fully match <code>name</code>, <code>name:tag</code> or <code>namespace/name[:tag]</code> (lowercase name, no host part, so no other registry). Delete and unload accept only a model the server itself lists.</li>
+<li><strong>Downloads.</strong> A download stops when the browser unsubscribes or the WebSocket closes, and after 120 seconds with no message from the server. Progress events are sent at most four times a second unless the status text changes.</li>
+<li><strong>Streaming chat.</strong> A prompt is at most 4,000 characters and a reply at most 20,000 (a longer reply is cut and marked). A reply waits up to 120 seconds for its first text, 30 seconds between pieces and 300 seconds overall. It stops when the browser unsubscribes or the WebSocket closes. The reply is shown as plain text, never as markup.</li>
+<li><strong>No content logging.</strong> Error handling logs no request or response bodies.</li>
+</ul>
+<h2 id="privacy-statements-shown-to-the-person">Privacy statements shown to the person</h2>
+<p>The page opens with this statement: only the Ollama server addresses you entered are contacted; nothing is sent to the cloud or anywhere else unless you ask; prompts and answers are not logged. The empty state explains that Home Assistant only contacts the address entered when adding a server.</p>
+<h2 id="slices">Slices</h2>
+<ol>
+<li><strong>Read only (built).</strong> Servers, models, running models and model details; empty state that leads to the normal add-integration flow; labelled placeholders for what comes next.</li>
+<li><strong>Manage models (built).</strong> Download with progress and cancel, remove with confirmation naming the space it frees. Speed and time left are derived from the bytes the server reports for the part being fetched, shown only when they can be computed.</li>
+<li><strong>Model detail and test chat (built, unrun).</strong> The detail panel shows size, family, parameters, quantisation, context length, modified time, a shortened digest with copy, and which Home Assistant agents and tasks use the model. A "Try this model" panel sends one message at a time to the chosen model and streams the reply, with Stop and Clear. Nothing is kept and the model cannot reach the home.</li>
+<li><strong>Helpers.</strong> Small local helpers, such as summarising text the person pastes, each clearly labelled and sending nothing elsewhere.</li>
+</ol>
+<h2 id="verification-status">Verification status</h2>
+<h3 id="run-against-a-real-ollama-server-on-11-november-2026">Run against a real Ollama server on 11 November 2026</h3>
+<p>Build 2026.11.1.106 was run against a real Ollama server (version 0.40.16, CPU only) in a
+throwaway container, with a throwaway copy of the product beside it. Seen working: the server
+listed with its version and its address reduced to scheme, host and port; models with their real
+sizes and details; running models; which assistants use a model; a download with real byte
+progress to the end, a download cancelled part way (a new one was accepted at once), a second
+download on the same server refused; delete and unload; the test chat streaming a reply with the
+speed the server reported, Stop, and the refusals (a model the server does not list, a prompt of
+4,001 characters, two chats on one connection, names that address another registry). The page,
+a model's details, a chat reply, a download in progress and the download in the activity list
+were seen at 390 and 1280 px wide. One layout defect was found there and fixed afterwards: table
+cells broke inside words when the column was narrow.</p>
+<p>Later the same day: in build 109 the table scrolled sideways with no word broken and a download
+failed cleanly when the server was stopped part way; in build 111, with the server stopped, the
+Models section said no server is answering and listed models again once it was back.</p>
+<p>Not covered: a server that needs sign-in.</p>
+<h3 id="earlier-checks">Earlier checks</h3>
+<p>The integration was seen loading at start in a running copy on 10 November 2026 without errors; no command was driven against it.</p>
+<p>Slice 3 adds Python tests for <code>chat</code> (result before the first event, streamed text and real speed, no speed without counts, cancel frees the slot, oversize and blank prompts refused, bounded reply, plain error codes, administrator only) and <code>used_by</code>. They compile but have not been run, and no Ollama server has been contacted. The model name stored in a subentry is assumed to be the <code>model</code> key of its data, read from the stock integration's source. The page has not been seen in a browser.</p>
+<p>Slice 2 adds Python tests with a mocked client for name validation, progress shaping, cancellation and the one-download-at-a-time rule. The pure parts and the download loop were exercised for real in a throwaway container; the WebSocket tests have not been run with pytest and no Ollama server has been contacted. Slice 1 has Python tests with a mocked client for the shaping helpers and the WebSocket commands, and a frontend page that passes lint and type checks. No Ollama server has been contacted and the page has not been seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/ollama/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

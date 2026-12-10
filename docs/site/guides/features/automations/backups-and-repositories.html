@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups and automation repositories | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="backups-and-automation-repositories">Backups and automation repositories</h1>
+<p>A backup must carry every automation repository with its full history, and a restore must bring them back. The automation repositories live in the <code>automation_repos/</code> folder of the configuration directory: a root repository (<code>.git</code>, <code>manifest.json</code>, <code>snapshots/</code>) and one repository per automation under <code>automations/&lt;name&gt;/.git</code>.</p>
+<h2 id="what-is-tested">What is tested</h2>
+<p><code>core/tests/components/backup/test_automation_repos_backup.py</code> builds a throwaway configuration folder with that layout, makes real commits by running Git, and then:</p>
+<ul>
+<li>checks that no pattern in <code>EXCLUDE_FROM_BACKUP</code> (with or without the database patterns) matches any path under <code>automation_repos/</code>, using the same matching rule as the backup writer, and that the matcher does exclude something it should (a log file), so the check is not inert;</li>
+<li>runs the backup writer's real archive code path (<code>CoreBackupReaderWriter._mkdir_and_generate_backup_contents</code>) and compares the extracted tree with the source: every file and every <code>.git</code> folder is present and file contents are identical;</li>
+<li>extracts the archive and asks Git for the commit ids: <code>HEAD</code> and the list of all commits match the originals in every repository, <code>git fsck --full --strict</code> passes and the working tree is clean;</li>
+<li>adds a 96 MiB object file inside a <code>.git/objects/pack</code> folder and confirms it is archived at full size, so no size rule skips it.</li>
+</ul>
+<p>No exclude pattern needed changing; <code>const.py</code> is unchanged.</p>
+<h2 id="what-is-not-proven">What is not proven</h2>
+<ul>
+<li>The tests were written but not run on the machine where they were authored: the Python environment there has neither <code>securetar</code> nor the Home Assistant test plugin installed. They need the project's normal test environment.</li>
+<li>No real remote repository is involved; nothing is fetched or pushed.</li>
+<li>Encrypted backups were not exercised; the archive is created without a password.</li>
+<li>A full restore through the running system (the restore on restart) is not covered; only archive contents and extracted Git state are.</li>
+<li>Nothing here was seen in a browser; the interface is unchanged.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/backups-and-repositories.md">View source</a></p></article>
+  </main>
+</body>
+</html>

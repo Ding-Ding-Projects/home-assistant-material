@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedules and shared defaults for personal settings | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="schedules-and-shared-defaults-for-personal-settings">Schedules and shared defaults for personal settings</h1>
+<p>Status: built, not yet seen in a running build. Board <code>Schedule</code> is partly built: time rules are
+in, and so are conditions on an entity's state; triggers from a web service are not.</p>
+<h2 id="schedules">Schedules</h2>
+<p>A rule says "between these times on these days, this preference has this value". Rules are checked
+top to bottom and the first one that applies to a preference wins. Evaluating the rules never
+writes the stored choice: it produces an overlay laid over the stored choices, below School mode,
+so the stored choice is back as soon as no rule applies.</p>
+<ul>
+<li>Schedulable preferences are the ones with a real consumer today: language mode, low stimulation,
+sound effects, dialog emoji, one thing at a time, focus spotlight, time awareness, momentum and
+the narrator.</li>
+<li>Times are 24-hour <code>HH:MM</code>; an end before the start runs into the next day. Up to 30 rules.</li>
+<li>Code: <code>frontend/src/common/preferences/preference-schedule.ts</code> (pure logic),
+<code>preference-schedule-store.ts</code> (storage and clock), and the editor at
+<code>frontend/src/panels/config/personal/ha-personal-schedules.ts</code>.</li>
+</ul>
+<h3 id="rules-that-depend-on-an-entity">Rules that depend on an entity</h3>
+<p>A rule can also depend on the state of a Home Assistant entity, on top of or instead of its time
+window. In the editor, "Only at certain times" (on by default) and "Depends on an entity" (off by
+default) are two switches; at least one must be on.</p>
+<ul>
+<li>Comparisons: the entity <strong>is</strong> one of up to 10 listed states, <strong>is not</strong> any of them, <strong>is
+above</strong> a number, or <strong>is below</strong> a number. State text is compared without regard to case or
+surrounding spaces. A number comparison reads the state as a plain decimal number (optionally
+with an exponent); anything else, such as <code>abc</code>, <code>0x10</code> or <code>Infinity</code>, does not hold.</li>
+<li>A rule with both a time window and an entity applies only while both hold. An entity-only rule
+has no time window and applies whenever the entity condition holds.</li>
+<li>An entity that is missing, <code>unavailable</code> or <code>unknown</code> makes the condition false for every
+comparison, including "is not". The rule list then says "Not applying: &lt;entity&gt; cannot be read"
+beside the rule, and the editor says the same under the entity.</li>
+<li>The priority order is unchanged: the first rule that applies to a setting wins, School mode wins
+over every rule, and a rule never changes the person's own choice.</li>
+<li>The rule list reads the condition in words with the entity's friendly name, for example "Low
+stimulation is On, every day, all day, while Living room TV is on". The "Applying now" and "In
+effect now" lines account for the condition.</li>
+<li>"Next change" only looks at the clock and assumes every entity keeps its current state. For an
+entity-only rule there is never a next change to show.</li>
+</ul>
+<p>How it re-evaluates: no new websocket subscription and no polling. The sidebar, which is always
+mounted, hands <code>hass.states</code> to the schedule store on each change. The store looks only at the
+entities that enabled rules name (the stored text is parsed again only when it changed) and wakes
+the preference subscribers only when one of those states changed; they then apply the result only
+when the overlay actually changed. The clock tick is unchanged. Nothing leaves the instance.</p>
+<p>Storage: <code>preferenceSchedules</code> is unchanged and gains two optional fields on a rule: <code>condition</code>
+(<code>entityId</code>, <code>comparison</code>, <code>states</code> or <code>threshold</code>) and <code>timed</code> (written only as <code>false</code> for an
+entity-only rule). A rule stored by an older build reads exactly as before. Everything read from
+storage is validated: entity ids must look like <code>domain.object_id</code> (at most 255 characters),
+states are trimmed, limited to 64 characters each and 10 per rule, thresholds must be finite
+numbers, and an entity-only rule without a valid condition is dropped. An invalid condition is
+dropped and the time rule is kept. Limits: an older build ignores the condition, so it would apply
+an entity-only rule all day; the stored <code>from</code>, <code>to</code> and <code>days</code> of such a rule are all day, every
+day.</p>
+<p>Code: conditions and evaluation in <code>preference-schedule.ts</code>, the state feed in
+<code>preference-schedule-store.ts</code> (<code>setScheduleEntityStates</code>), the call in <code>ha-sidebar.ts</code>.</p>
+<p>Not done: "for at least N minutes", conditions on an attribute, and combining several entities in
+one rule (use several rules; the first that applies wins).</p>
+<h2 id="shared-defaults">Shared defaults</h2>
+<p>An administrator can set defaults for everyone on the instance. They are only defaults: a choice a
+person made in this browser always wins, and one reset goes back to the shared default. Every value
+that arrives is validated field by field before use, and the last good answer is cached in this
+browser so it applies before the connection is up. Stored as instance system data under
+<code>preferenceDefaults</code>.</p>
+<ul>
+<li>Code: <code>frontend/src/common/preferences/shared-preference-defaults.ts</code> and
+<code>frontend/src/panels/config/personal/ha-personal-shared-defaults.ts</code>.</li>
+</ul>
+<h2 id="schedule-rules-are-saved-with-the-account">Schedule rules are saved with the account</h2>
+<p>The list of rules (<code>preferenceSchedules</code>) is saved on the instance with the account and follows
+the person to every device (see <code>docs/features/instance-sync/README.md</code>). A build from before the
+entity condition existed ignores <code>condition</code> and <code>timed</code>: it reads such a rule as a plain clock
+rule, and any save it makes writes the list back without the condition for every device. All
+devices that use one account should run the same build; reload old tabs after an update. A rule
+"is unavailable" can never fire, because a missing, <code>unavailable</code> or <code>unknown</code> state never holds.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>An invalid rule or default is ignored, not applied partly. A missing connection leaves the cached
+defaults in force.</p>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p>Unit tests (<code>preference-schedule.test.ts</code>, <code>preference-schedule-entity.test.ts</code>,
+<code>shared-preference-defaults.test.ts</code>) pass. The entity tests cover each comparison, missing and
+unavailable entities, non-numeric states, time plus entity, hostile stored rules, an old stored
+rule, and the exact set of watched entities. The editors were not opened in a browser, the entity
+picker, select and time inputs were not seen rendering, and no schedule has been watched switching
+a setting at its time or when an entity changed.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/schedules-and-shared-defaults.md">View source</a></p></article>
+  </main>
+</body>
+</html>

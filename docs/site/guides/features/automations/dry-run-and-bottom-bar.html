@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dry run and the bottom bar in the automation editor | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="dry-run-and-the-bottom-bar-in-the-automation-editor">Dry run and the bottom bar in the automation editor</h1>
+<p>The automation editor has a bar at the bottom, in every mode (visual, blueprint
+and YAML), holding Save, Check, Dry run and Run now. The code is
+<code>ha-automation-bottom-bar.ts</code>; the dry run itself is <code>automation-dry-run.ts</code>,
+in <code>frontend/src/panels/config/automation/</code>.</p>
+<h2 id="the-bar">The bar</h2>
+<ul>
+<li><strong>Save</strong> fires the editor's existing save, so what saving does is unchanged.
+It is disabled for a read-only automation, while a save runs and when nothing
+changed (<code>isSaveDisabled</code> in <code>run-helpers.ts</code>).</li>
+<li><strong>Check</strong> is the existing check: server validation plus a test of the
+top-level conditions against the current state.</li>
+<li><strong>Dry run</strong> plays the whole automation, see below.</li>
+<li><strong>Run now</strong> is the editor's existing Run action: it runs the saved version,
+asks for confirmation and is off while there are unsaved changes.</li>
+<li>The bar sticks to the bottom edge. On a phone it sits above the bottom
+navigation using the published visible height of that bar, rests on the
+keyboard when it is open, and every button is at least 44 px tall. A result
+is cleared as soon as the automation on screen changes.</li>
+</ul>
+<h2 id="the-dry-run">The dry run</h2>
+<p>It uses the configuration on screen, saved or not, and the live states. The
+trigger is taken as given. No service is called, no event is fired and nothing
+is saved. The only request to the instance is <code>test_condition</code>, which reads
+state and runs no action.</p>
+<ul>
+<li>State and numeric state conditions are decided in the browser from the live
+states. Other conditions (sun, time, zone, device, template) are tested by
+the server. <code>and</code>, <code>or</code> and <code>not</code> combine their children.</li>
+<li>Actions are listed step by step: the service and the names of its targets,
+the length of a delay, events, waits, and inside choose, if and repeat the
+branch that is taken. A branch that is not taken is listed as skipped without
+going inside it. A <code>stop</code> skips everything after it.</li>
+<li>Each step is marked <strong>would run</strong>, <strong>would skip</strong> or <strong>cannot tell</strong>, with a
+reason. Cannot tell is used when a template reads the trigger, an entity does
+not exist, a value is not a number, a template decides a count, or the
+instance could not test a condition. Everything after a step that cannot be
+told is marked cannot tell as well rather than guessed.</li>
+<li>The verdict is read in the text, not only the icon or colour.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Triggers are not evaluated. Template values that depend on the trigger or on
+variables are reported as cannot tell.</li>
+<li>A wait is listed as would run; how long it really waits is not known.</li>
+<li>Not seen in a running build; covered by unit tests of the evaluation and the
+Save rule (<code>frontend/test/panels/config/automation/automation-dry-run.test.ts</code>).</li>
+<li>The shared manual editor and the blueprint editor still draw their own save
+bar, and the manual editor its own Check and Run now strip. Until their
+owners remove those, a visual or blueprint automation shows both.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/dry-run-and-bottom-bar.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings saved on the instance | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="settings-saved-on-the-instance">Settings saved on the instance</h1>
+<p>Every personal setting and every piece of saved content that this interface
+used to keep only in the browser is saved on the instance for the signed-in
+account, and loaded again on every device. The browser copy stays as a fast
+cache that every feature reads as before.</p>
+<p>Three values are saved this way, each as frontend user data of the account:</p>
+<table>
+<thead>
+<tr>
+<th>User-data key</th>
+<th>What it holds</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>appearance</code></td>
+<td>Element appearance, reading options, accessibility tools</td>
+<td><code>frontend/src/common/appearance/appearance-sync.ts</code></td>
+</tr>
+<tr>
+<td><code>personal_wording</code></td>
+<td>The private vocabulary file</td>
+<td><code>frontend/src/common/vocabulary/wording-sync.ts</code></td>
+</tr>
+<tr>
+<td><code>settings_bundle</code></td>
+<td>Every other setting and saved content in the table below</td>
+<td><code>frontend/src/common/instance-sync/settings-bundle.ts</code></td>
+</tr>
+</tbody></table>
+<p>All three use the same machinery (<code>user-data-sync.ts</code>): the newer copy wins
+(a tie goes to the instance), a value that exists only in the browser is
+uploaded and never dropped, an invalid instance copy is replaced, a value above
+768 KiB is refused, and the owner check (<code>sync-owner.ts</code>) clears the cache when
+a different account signs in on the same browser.</p>
+<h2 id="how-the-settings-bundle-works">How the settings bundle works</h2>
+<ul>
+<li><strong>One generic layer, keyed by storage key.</strong> <code>settings-registry.ts</code> lists the
+keys and key patterns (exact, prefix or suffix) that are synced. A key that no
+rule names stays in the browser, so a new key is private until it is added.</li>
+<li><strong>Per key.</strong> The bundle holds one entry per key: the stored text exactly as the
+browser holds it, and the time it last changed here. Merging is per key, so a
+key that only one side holds is kept. A key the person removed leaves a
+removal notice for 30 days so the removal reaches other devices and an old
+copy cannot bring the value back.</li>
+<li><strong>Local changes</strong> are found by comparing the registered keys with what this tab
+last saw, on the <code>storage</code> event, when the page is hidden or left, and every
+two seconds. That catches writes that raise no event (such as assigning a
+property on <code>localStorage</code>). A value written by another tab, or put in place
+from the instance, is never taken for a change made here. Changes are sent
+after a short delay (800 ms), once.</li>
+<li><strong>Incoming values</strong> are checked first: the key must match a rule, the entry must
+have the expected shape and a sane time, the text must be at most 400,000
+characters and, for JSON keys, valid JSON. Names such as <code>__proto__</code> never
+match. Then each key is written to browser storage and a <code>storage</code> event is
+dispatched, which the storage decorator and the features that already listen
+for another tab's change (appearance, identity, the page tabs, the lock
+store and others) use to show the new value without a reload. Features that
+read a key only when they open (the tool drafts, table layouts) show it the
+next time they open.</li>
+<li><strong>Size.</strong> If the whole bundle would be larger than the limit, the largest
+optional (bulky) keys stay only in this browser, then the largest of the rest,
+and the personal settings page says which. Removal notices are never dropped.
+Nothing is removed from the browser.</li>
+<li><strong>Failure.</strong> A failed save shows "Could not save: only in this browser" with a
+retry. No value or error text is kept, logged or put in a status.</li>
+<li><strong>Another account.</strong> If a different account signs in, every mirrored key and
+the bundle's ages are cleared before anything reads or uploads them. Sign-in
+tokens are untouched.</li>
+</ul>
+<h2 id="locks">Locks</h2>
+<p>Locks (<code>elementLocks</code>), the lock keypad option and the support desk tickets are
+synced. The lock records hold salted PIN check data, wrong-try counters and, for
+authenticator locks, the authenticator (one-time code) secret. They are the
+account's own data and, as the product has always said, a lock is a speed bump
+and not security. They are never logged, never listed in history and never
+included in exports.</p>
+<p>Two things follow from saving them with the account:</p>
+<ul>
+<li>The one-time code secret is saved on the instance with the account and
+reaches every device that signs in as that account. The lock wizard says so
+at the step that shows the secret. It cannot be kept out of the saved copy
+without breaking the lock on other devices.</li>
+<li>The PIN check data (a salted hash) is saved with the account, so a short PIN
+can be guessed by anyone who can read the instance's files.</li>
+</ul>
+<p>Values read back are clamped: a stored wait time is never believed beyond the
+longest wait the code sets (5 minutes), and a stored lock that asks for more
+than 1,000,000 hashing rounds (or fewer than 1,000) is refused.</p>
+<h3 id="the-way-back-from-a-lock">The way back from a lock</h3>
+<p>Clearing a browser's stored data no longer removes a lock, because the lock is
+saved on the instance and returns the next time the account signs in. The way
+out needs file access to the instance (the File editor add-on or SSH) and is
+done by its owner:</p>
+<ol>
+<li><p>Stop Home Assistant. It keeps the file in memory and rewrites it, so an edit
+made while it runs is lost.</p>
+</li>
+<li><p>Open <code>.storage/frontend.user_data_&lt;user id&gt;</code> in the configuration folder.
+The underscore after <code>user_data</code> is part of the name; the user id is the
+account's id.</p>
+</li>
+<li><p>In <code>data</code> &gt; <code>settings_bundle</code> &gt; <code>data</code>, replace the <code>elementLocks</code> entry with
+a removal notice, typing exactly this form, where the number is the current
+time in milliseconds plus 60000 (for example <code>1700000060000</code>):</p>
+<pre><code class="language-json">"elementLocks": {"v": null, "t": 1700000060000}
+</code></pre>
+</li>
+<li><p>Save the file and start Home Assistant again.</p>
+</li>
+</ol>
+<p>Every device that syncs then adopts the removal and drops the lock, so no
+browser has to be cleared. If a browser still shows the lock, clear this
+site's stored data in it. Deleting the entry instead of replacing it is not
+enough while any browser still holds the lock: that browser uploads it again.
+<code>settings-bundle.test.ts</code> checks that a bundle carrying this notice removes the
+lock on a device that still holds it and that the device does not upload it
+back.</p>
+<h2 id="inventory">Inventory</h2>
+<p>Synced (56 rules; some cover many keys, for example every table):</p>
+<table>
+<thead>
+<tr>
+<th>Key or pattern</th>
+<th>What it holds</th>
+<th>Synced</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>personalPreferences</code></td>
+<td>Language mode, funny levels, sound, narrator, attention modes, School mode</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>preferenceSchedules</code></td>
+<td>Rules that change a preference by the clock</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>momentumLastPage</code></td>
+<td>Page remembered by the momentum mode</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>lockKeypadShuffle</code></td>
+<td>Lock keypad shuffles digits</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>elementLocks</code></td>
+<td>Every lock, PIN check data, counters</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>supportTickets</code></td>
+<td>Support desk tickets</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>pageTabsClosed</code>, <code>pageTabsOrder</code>, <code>pageTabsPinned</code></td>
+<td>Closed, ordered and pinned tabs</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>localHistory</code></td>
+<td>Journal of appearance, accessibility and tab changes</td>
+<td>Yes, bulky</td>
+</tr>
+<tr>
+<td><code>regexLibrary</code></td>
+<td>Saved regular expression patterns</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>ha-material-identity</code></td>
+<td>App name and logo this person chose</td>
+<td>Yes, bulky</td>
+</tr>
+<tr>
+<td><code>ha-dismissed-notifications</code></td>
+<td>Dismissed notifications</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>ha-material-release-notes-seen</code></td>
+<td>Release notes already seen</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>ha-split-panels:*</code></td>
+<td>Split pane sizes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>list-layout:*</code></td>
+<td>Filter pane size and summary of each list page</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>guided-setup-draft:*</code>, <code>google_setup_draft</code></td>
+<td>Setup drafts (never passwords or keys)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>energy-default-period-*</code></td>
+<td>Default period of an energy dashboard</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>*-table-collapsed</code>, <code>*-table-column-order</code>, <code>*-table-hidden-columns</code>, <code>*-table-columns-ordering</code>, <code>*-table-sort</code>, <code>*-table-sorting</code>, <code>*-table-grouping</code></td>
+<td>Table layout of each list</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>panel-dev-template-template</code>, <code>panel-dev-template-split-position</code>, <code>panel-dev-template-split-orientation</code></td>
+<td>Template tool draft and layout</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>automation-trace-left-view</code>, <code>automation-trace-split-position</code>, <code>script-trace-split-position</code></td>
+<td>Trace page layout</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>devToolsShow*</code>, <code>assist_debug_language</code></td>
+<td>Developer tool last choices</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>TtsMessage</code>, <code>ttsTryMessages</code>, <code>cloudTtsTryMessage</code>, <code>cloudTtsTryTarget</code>, <code>AssistPipelineId</code></td>
+<td>Voice tool drafts and picks</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>automation-recent-targets</code>, <code>automation-recent-elements</code>, <code>automation-sidebar-width</code>, <code>automation-editor-level</code>, <code>automation-fast-mode</code></td>
+<td>Automation editor memory</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>deSelectedCalendars</code>, <code>historyPickedValue</code>, <code>historySourceFilters</code>, <code>logbookPickedValue</code>, <code>logbookSourceFilters</code>, <code>energy-devices-*</code>, <code>dashboardSectionPreviewMode</code>, <code>mediaBrowserPreferredLayout</code>, <code>mediaBrowseEntityId</code>, <code>selectedTodoEntity</code></td>
+<td>Page choices</td>
+<td>Yes</td>
+</tr>
+</tbody></table>
+<p>Not synced in the bundle (27 rules), with the reason:</p>
+<table>
+<thead>
+<tr>
+<th>Key or pattern</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hassTokens</code>, anything containing <code>token</code></td>
+<td>Sign-in credentials. They never leave this browser.</td>
+</tr>
+<tr>
+<td><code>instanceSync.*</code></td>
+<td>The sync's own bookkeeping (owner, ages).</td>
+</tr>
+<tr>
+<td><code>elementAppearance</code>, <code>readingOptions</code>, <code>accessibilityTools</code></td>
+<td>Already saved by the <code>appearance</code> sync.</td>
+</tr>
+<tr>
+<td><code>personalVocabulary</code></td>
+<td>Already saved by the <code>personal_wording</code> sync.</td>
+</tr>
+<tr>
+<td><code>selectedTheme</code></td>
+<td>Already saved on the instance as the account's theme.</td>
+</tr>
+<tr>
+<td><code>selectedLanguage</code></td>
+<td>Language choice of this browser; the account's language is already on the instance.</td>
+</tr>
+<tr>
+<td><code>dockedSidebar</code>, <code>vibrate</code>, <code>enableShortcuts</code>, <code>suspendWhenHidden</code>, <code>debugConnection</code></td>
+<td>Depend on this device or browser.</td>
+</tr>
+<tr>
+<td><code>disableViewTransition</code>, <code>debugSafeAreaTool</code>, <code>debugSafeArea</code></td>
+<td>Debug choices about this browser's rendering and screen.</td>
+</tr>
+<tr>
+<td><code>defaultPanel</code>, <code>sidebarPanelOrder</code>, <code>sidebarHiddenPanels</code></td>
+<td>Old keys; these choices are already saved on the instance.</td>
+</tr>
+<tr>
+<td><code>preferenceDefaults</code></td>
+<td>Shared defaults belong to the instance, not to one account.</td>
+</tr>
+<tr>
+<td><code>sharedPreferenceDefaultsCache</code>, <code>ha-version</code>, <code>ha-material-identity-launch</code></td>
+<td>Caches that are rebuilt.</td>
+</tr>
+<tr>
+<td><code>devTrace</code></td>
+<td>One-time hand-off between two pages, can be very large.</td>
+</tr>
+<tr>
+<td><code>onboarding-restore-*</code></td>
+<td>State of a restore before anyone has signed in.</td>
+</tr>
+<tr>
+<td><code>*-table-search</code></td>
+<td>A search typed in a table, kept for the tab session.</td>
+</tr>
+<tr>
+<td><code>tools-debug-console-*</code>, <code>panel-dev-action-state-*</code>, <code>panel-dev-mqtt-*</code></td>
+<td>Can hold keys or credentials typed by the person.</td>
+</tr>
+<tr>
+<td>Any key named like a secret, password, API key or credential (<code>credential</code> followed by <code>s-table</code> is allowed, for table layouts)</td>
+<td>Never synced, whatever it holds.</td>
+</tr>
+<tr>
+<td>Every <code>sessionStorage</code> key</td>
+<td>Per tab by design.</td>
+</tr>
+</tbody></table>
+<p><code>frontend/test/common/instance-sync/settings-registry.test.ts</code> checks that every
+key stored with the storage decorator is classified and that the two hand-written
+lists above (must sync, must stay) hold.</p>
+<h2 id="several-devices-and-builds">Several devices and builds</h2>
+<ul>
+<li>Every device that uses an account should run the same build. A build from
+before the entity condition of schedule rules existed ignores the condition,
+so an older tab or phone reads such a rule as a plain clock rule, and when it
+saves <code>preferenceSchedules</code> (a synced key) it writes the list back without
+the condition, for every device. Reload old tabs after an update.</li>
+<li>Each save replaces the whole bundle. A key changed on two devices at once ends
+with the newer one; <code>elementLocks</code> is one key, so two locks added offline on
+two devices end up as one set.</li>
+<li>A save that needs a lock or tabs to be loaded from the instance is checked
+against the account first: if another account signs in on the same browser,
+the tab that is still open for the first account stops and sends nothing.</li>
+</ul>
+<h2 id="not-covered">Not covered</h2>
+<ul>
+<li>Translations in <code>yue-own.json</code> for the sentences that used to say a setting was
+kept only in this browser are separate and need the same correction.</li>
+<li>A key written by a newer version of the interface that this version does not
+know is ignored, and is not sent back.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/instance-sync/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>
