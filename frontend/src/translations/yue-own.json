@@ -12052,7 +12052,7 @@
       "key_e_tip": "喺任何一頁撳 {keyboard_shortcut}「e」就會打開實體搜尋對話框",
       "key_m_tip": "喺任何一頁撳 {keyboard_shortcut}「m」就會攞到 My Home Assistant 連結",
       "key_a_tip": "喺任何一頁撳 {keyboard_shortcut}「a」就會打開 Assist 對話框",
-      "key_shortcut_quick_search": "喺任何一頁撳 {keyboard_shortcut}「{modifier}+k」就會打開快速搜尋"
+      "key_shortcut_quick_search": "喺任何一頁撳 {keyboard_shortcut}「{modifier}+Shift+F」就會打開搜尋同指令"
     },
     "init": {
       "loading": "載入緊…",
