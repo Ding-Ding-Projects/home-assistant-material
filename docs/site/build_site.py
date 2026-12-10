@@ -21,6 +21,10 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# Preserve the historic commit card while omitting its body from the public feed.
+# The commit itself is immutable here; only its repeated site presentation is omitted.
+WITHHELD_PUBLIC_CHANGE_BODIES = {'3920174d1f8d23686528d9631cd53a86c36ae5e5'}
+
 # state: built (seen working in a running build), partly, written (in code, not yet seen
 # running), designed (a board exists, no code yet), na (does not apply to this product).
 # try: where on this page the feature can be used now, as tab:anchor.
@@ -280,6 +284,8 @@ def main():
             continue
         h, d, s, b = (rec.split('\x1f') + ['', '', '', ''])[:4]
         body = '\n'.join(line for line in b.strip().splitlines() if not line.startswith(('Co-Authored-By', 'Claude-Session', 'Signed-off-by')))
+        if h in WITHHELD_PUBLIC_CHANGE_BODIES:
+            body = ''
         changes.append({'sha': h[:8], 'date': d, 'title': s, 'body': body.strip()})
     feats = [{'id': i, 'group': c, 'name': n, 'what': w, 'here': h, 'state': st, 'product': p, 'try': t} for i, c, n, w, h, st, p, t in F]
     ids = [f['id'] for f in feats]

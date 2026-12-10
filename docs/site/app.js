@@ -749,7 +749,7 @@
     var order = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     dialog('Unlock ' + lk.label, '<div class="dots" id="pdots" role="img" aria-label="Digits entered"></div><div class="keypad" id="kp">' + order.map(function (d) { return '<button data-d="' + d + '" aria-label="' + d + '">' + d + '</button>'; }).join('') + '<button class="f" data-d="C">Clear</button><button data-d="0" aria-label="0">0</button><button class="f" data-d="B" aria-label="Backspace">' + icon('Backspace') + '</button></div>' +
       '<label class="col" style="gap:4px"><span class="bs mu">Or type it</span><input class="input mono" id="pintype" inputmode="numeric" type="password" aria-label="PIN" maxlength="12"></label><div class="bm" id="pinmsg" role="status"></div>' +
-      '<div class="row" style="gap:8px"><button class="btn text sm" id="shuf">' + icon('Shuffle', 's') + 'Shuffle the keys</button><span class="grow"></span><button class="btn out" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="pinsub">Submit</button></div>', { focus: '#pintype', emoji: '🔑' });
+      '<div class="row" style="gap:8px"><button class="btn text sm" id="shuf">' + icon('Shuffle', 's') + 'Shuffle the keys</button><span class="grow"></span><button class="btn out" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="pinsub">Submit</button></div>', { focus: '#pintype', emoji: '🔐' });
     function dots() { $('#pdots').innerHTML = Array.from({ length: Math.max(4, entered.length) }).map(function (_, i) { return '<span class="' + (i < entered.length ? 'on' : '') + '"></span>'; }).join(''); }
     function wait() {
       var left = Math.ceil((lk.until - Date.now()) / 1000); var sub = $('#pinsub'); if (!sub) return;
