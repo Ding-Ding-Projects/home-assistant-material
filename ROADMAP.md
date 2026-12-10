@@ -7,30 +7,28 @@ This file lists all of it and is the authoritative state. `HANDOFF.md` says what
 is being verified; `docs/feature-status.md` is the older row-by-row record up to 13 November 2026.
 
 - `[x]` finished and seen working in a running build
-- `[~]` partly built; the line says what is missing
-- `[ ]` not finished: either not started, or built and not yet seen in a running build (the line
+- `[ ]` not finished: not started, partly built, or built and not yet seen in a running build; the line states what remains.
+
   says which)
 
 Nothing is deleted from this list. An item that is dropped is struck through with the reason.
 
-## Remaining required feature catalogue, 9 December 2026
+## Remaining required feature catalogue, 10 December 2026
 
 - [ ] Complete the 130 applicable catalogue entries across the installed product, public
-      documentation and repository duties. The working crosswalk in `docs/feature-status.md`
-      has all 130 rows marked pending; implementation, documentation mapping and required proof
-      are not complete.
+      documentation and repository duties. The working crosswalk in docs/feature-status.md
+      has one partly mapped HTTP documentation row and 129 rows still pending; implementation,
+      full mapping and required proof are not complete.
 - [ ] Build the visual web app editor. It is absent from source; its design, implementation and
       built interaction proof remain pending.
-- [ ] Finish and verify Google Drive and OneDrive backup pointer support. Streamed readback and
-      received-upload scheduling are written locally. Two source reviews confirmed that bring-back
-      could replace an existing local archive before checking downloaded bytes. A source repair now
-      validates before placement, refuses occupied local paths on incoming uploads, keeps the
-      current file and pointer after a final mismatch. These source changes have no test, build or
-      live-provider evidence and are not integrated into `main`.
-- [ ] Verify the privacy correction on the deployed public documentation. Source is on `main` at
-      `466e468ff3a802c67b8abbc784b197eb6cf621fc`. Project page run `48472054493` succeeded, and
-      the affected JavaScript files returned HTTP 200 with a clean isolated vocabulary scan on both
-      hosts. A complete browser review is still open. Release run `48472054457` remains in progress.
+- [ ] Finish verification of Google Drive and OneDrive backup pointer support. Source is integrated
+      on main at 122fe72241f48850f9c1a3ad2569c77d0dd708e6; six focused cases pass. The full Core
+      suite, product build, live provider upload and restore, and browser evidence remain pending.
+      Supervisor-only storage is excluded until its API supports conditional deletion.
+- [ ] Verify the privacy correction on the deployed public documentation. Source is on main at
+      122fe72241f48850f9c1a3ad2569c77d0dd708e6. Project page run 48508691879 and Deploy Assistant
+      run 48508691727 remain in progress; live page, browser, accessibility, network, and visual
+      readback are pending. Release run 48508691801 is also in progress.
 - [ ] Resolve a supported transfer route for the pre-existing local snapshot before claiming all
       local changes reached `main`. The `source.pack` file is 177,795,980 bytes; the files remain
       preserved in the primary checkout and are not partially staged.
@@ -44,7 +42,7 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 
 ## System update destinations and site mirrors, 4 December 2026
 
-- [~] Route Core, Supervisor and operating-system update detail rows, offered-update buttons and
+- [ ] Route Core, Supervisor and operating-system update detail rows, offered-update buttons and
       completed-update links to this project's public updates log. Source changes use stable system
       IDs and saved target versions, recover legacy roles from stable entity IDs, and use the updates
       index when the target or version is missing or malformed. Completed records no
@@ -54,7 +52,7 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       [47424084265](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47424084265)
       was still building operating-system images at the last readback. The update-note links have not
       yet been exercised in an installed product.
-- [~] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
+- [ ] Deploy the same generated `docs/site` output to Cloudflare Pages from the project-page
       workflow. The attempt-specific artifact name and bounded metadata wait are on `main`. Pages run
       [47426218643](https://github.com/Ding-Ding-Projects/home-assistant-material/actions/runs/47426218643)
       completed successfully from `1587f2c48ee1da410bd3d446229121becfaf19db` and deployed to both
@@ -77,12 +75,12 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 
 ## Household experience, 26 November 2026
 
-- [~] Morning briefing names missing, unknown and unavailable selections, reports when none
+- [ ] Morning briefing names missing, unknown and unavailable selections, reports when none
       could be checked, and adds entity shortcuts on companion app notifications.
-- [~] Printer Door can listen for ten seconds during first-time setup. Manual setup can
+- [ ] Printer Door can listen for ten seconds during first-time setup. Manual setup can
       test the address and access code, then wait for confirmation before creating an entry.
       The flow and error handling were tested with a simulated printer.
-- [~] Expand Recent changes on Home for the last five recorded state changes in the previous
+- [ ] Expand Recent changes on Home for the last five recorded state changes in the previous
       hour across lights, locks, switches, covers, climate and binary sensors. Each row opens
       a focused History interval and identifies a visible automation when the record supplies it.
       Selection and filtering were unit-tested. Physical printer and live dashboard checks remain open.
@@ -242,7 +240,7 @@ For each visible change, record the build, the action taken and the observed res
 - [x] Expand an Areas card to read its details. All six browser cases checked the disclosure,
   the edit button and normal navigation separately. Dragging an area within its floor and across
   floors also persisted after reload on the synthetic installation.
-- [~] Refresh the public website's light and dark lead images. Both shots come from the accepted
+- [ ] Refresh the public website's light and dark lead images. Both shots come from the accepted
   547 package with synthetic household data. The isolated website preview served both themes at
   360 and 1440 px and kept the keyboard-selected theme after reload. The published 547 English
   and Cantonese release notes and their interactive watcher demo also passed. Deployment of
@@ -365,11 +363,11 @@ commit); none of this is seen in a released build yet. Details in `HANDOFF.md`.
       **Dashboards · 儀表板** in the corresponding modes. The browser checked 33 labels and matched
       168 scripts to wheel `49ed6a6b8729`. Blueprints also has Cantonese text. Energy, Roles
       and Zones displayed English. The empty Application credentials view displayed a summary.
-- [~] Cantonese across the settings screens. The original change added the language controller
+- [ ] Cantonese across the settings screens. The original change added the language controller
       to 58 source files in 26 settings directories, including nine dialogs. The reader checklist
       identifies 625 distinct literal wording keys and 90 dynamic call sites. Individual screen
       interactions, dynamic wording and review in context by a native reader are still outstanding.
-- [~] Defender quality checks. Both AC and Heat rejected invalid setup, reconfiguration and
+- [ ] Defender quality checks. Both AC and Heat rejected invalid setup, reconfiguration and
       options values and accepted corrected values in the six normal dialogs. Their Next check
       and Who holds the room sensors started disabled. Removing each synthetic climate or room
       sensor raised its own Repairs entry and restoring it cleared the warning. The two alerts
@@ -404,7 +402,7 @@ commit); none of this is seen in a released build yet. Details in `HANDOFF.md`.
 
 ### Release and process
 
-- [~] Build 526 was published on 19 November for `a3cb56d37`. Its normal release was read back
+- [ ] Build 526 was published on 19 November for `a3cb56d37`. Its normal release was read back
       with 29 attachments. A three-mode browser check, real update run and move to the hosted
       instance for that exact build are unverified. Later builds have separate results.
 
@@ -431,7 +429,7 @@ and the verification sections of the files linked below.
 
 ### Not proven on 524 (need a newer build on offer; a verification of build 525 is running)
 
-- [~] A page that did not start an update shows the update's real start time. On 548 a late
+- [ ] A page that did not start an update shows the update's real start time. On 548 a late
       observer showed the shared run's start as 21:44 for a recorded start of 21:44:12.285 UTC.
       The individual Supervisor job start and backup-choice attribution still need a separate check.
 - [ ] The Core row says "Update the Supervisor first". Being verified.
@@ -447,7 +445,7 @@ and the verification sections of the files linked below.
       seen in a browser.
 - [ ] The camera timeline, the Backups overview and its dialogs, and a few Updates page lines in
       Cantonese (`6e399887e`). Not seen in a browser.
-- [~] Both-language mode on a phone (`44d5a60e5`): the entity sheet tabs stack English over
+- [ ] Both-language mode on a phone (`44d5a60e5`): the entity sheet tabs stack English over
       smaller Cantonese in one 61 px bar with 44 px targets; segmented buttons keep whole words; the
       camera timeline range chips sit on one row; related list rows reach 44 px. Seen in a browser
       at 390 and 320 px; not yet seen in a released build. The fan speed buttons and sensor range
@@ -458,7 +456,7 @@ and the verification sections of the files linked below.
 
 ### State words and ten small fixes (`6db767de3`, on main, not built, unit-tested only)
 
-- [~] Entity state words, attribute names and weather weekday names follow the language mode,
+- [ ] Entity state words, attribute names and weather weekday names follow the language mode,
       through one wrapper on the lookup and a table of 463 entries checked against the server's
       word lists ([`entity-words-and-stacked-labels.md`](docs/features/language-and-voice/entity-words-and-stacked-labels.md)).
       English mode unchanged; 5,000 states took 2.3 ms in English and 3.2 ms in Cantonese. State
@@ -482,7 +480,7 @@ and the verification sections of the files linked below.
 
 ### Release and process
 
-- [~] Build 525 was published on 19 November for `44d5a60e5`. Its normal release was read back
+- [ ] Build 525 was published on 19 November for `44d5a60e5`. Its normal release was read back
       with 29 attachments. The isolated check and move to the hosted instance for this exact
       build are unverified.
 - [x] A build containing `6db767de3` completed a browser pass in all three language modes.
@@ -521,11 +519,11 @@ Designs: canvas 38 (the Events board) and canvas 40 (search from the top bar).
 
 ### Cameras
 
-- [~] Each camera event has its own record and Play appears only when a clip is on disk; a missing
+- [ ] Each camera event has its own record and Play appears only when a clip is on disk; a missing
       clip says why in one line; a failure is logged once with a reason code
       ([`event-clips-and-live-recording.md`](docs/features/camera-recording/event-clips-and-live-recording.md)).
       Tested with a pretend camera; not seen in a browser; never run on a real camera.
-- [~] Live video recorded around each event for a camera that streams only through its service:
+- [ ] Live video recorded around each event for a camera that streams only through its service:
       about 40 seconds, a one-time loopback handshake address, one live session per camera, 12 clips
       an hour. Proven end to end in a container against a pretend camera service (10.3 seconds from
       event to a saved 10.00 second clip, the temporary stream removed, no handshake text in the
@@ -540,7 +538,7 @@ Designs: canvas 38 (the Events board) and canvas 40 (search from the top bar).
 
 ### Search from the top bar
 
-- [~] The search of a page lives in the top bar on about thirty pages
+- [ ] The search of a page lives in the top bar on about thirty pages
       ([`top-bar-search.md`](docs/features/interface/top-bar-search.md)). Most pages were looked at in
       a browser at phone width; the pages moved in `92fb942bc` and `28cd39810` are in build 524
       (inferred from its source commit), but the 524 run does not record them page by page.
@@ -593,7 +591,7 @@ Designs: canvas 38 (the Events board) and canvas 40 (search from the top bar).
 
 ### Automation editor
 
-- [~] Event type is a searchable picker; timer triggers write their duration properly; threshold
+- [ ] Event type is a searchable picker; timer triggers write their duration properly; threshold
       triggers pick a real unit and a power threshold no longer defaults to milliwatts; the first
       field of the bottom sheet can be tapped; new-style triggers are no longer "Unknown trigger" in
       the list ([`event-type-picker-and-zone-map.md`](docs/features/automations/event-type-picker-and-zone-map.md)).
@@ -619,7 +617,7 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ### Editors
 
-- [~] Tailored editors for every integration action, trigger, condition and device automation
+- [ ] Tailored editors for every integration action, trigger, condition and device automation
       ([`integration-editors.md`](docs/features/automations/integration-editors.md)). Registered,
       with one test over all 1,576 integration folders and a sample of ten actions seen in a local
       build in English and Cantonese. Not seen: device automation fields, the hex colour on a real
@@ -643,7 +641,7 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ### Updates
 
-- [~] Real stages, numbers and live output on every update row
+- [ ] Real stages, numbers and live output on every update row
       ([`progress-and-queue.md`](docs/features/updates/progress-and-queue.md)). A running update
       with progress and output was seen in a local build, and Supervisor and Core updates ran from
       their rows in a real run of 523, and Core updated from its row twice (2:08 and 1:52) in a real
@@ -655,16 +653,16 @@ was dispatched and is not yet verified or live. Feature documentation:
       132.743 seconds. Both browsers displayed the finished summary.
 - [x] Update rows 66 px tall instead of 145 px at 390 px (measured in a local build with template
       entities).
-- [~] "Update coming soon" card ([`update-coming-soon.md`](docs/features/updates/update-coming-soon.md)).
+- [ ] "Update coming soon" card ([`update-coming-soon.md`](docs/features/updates/update-coming-soon.md)).
       Seen in a local build with a mocked response; not against a real build in progress. The build
       card kept showing progress after its build was installed (a fault of 523); it goes quiet in
       `c9e3a5e67`, and the quiet card was seen in a real run of 524.
-- [~] Choose which updates get a backup first, down to single apps
+- [ ] Choose which updates get a backup first, down to single apps
       ([`backup-before-updating.md`](docs/features/updates/backup-before-updating.md)). Server part
       128 tests, frontend 398 tests. The per-app row was seen in a real run of 523, and Custom
       staying selected (a fault of 523) was seen in a real run of 524. Not seen: a real update that
       makes a backup of a chosen app.
-- [~] Notes on a system update and "What's new in build N" open the updates log page.
+- [ ] Notes on a system update and "What's new in build N" open the updates log page.
       The 22 November test observed Core's offer link to 548, the installed-build button to 547
       and the completed-update link to 548. Supervisor and operating-system offers still need
       their own browser checks. See [version links](docs/features/updates/whats-new-and-notes.md).
@@ -677,10 +675,10 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 - [ ] Saving space after verified Google Drive, OneDrive, or container registry uploads: Core stages archives to unique files, uses digest-bound conditional deletion under a shared local lock, and schedules the existing pointer pass after successful uploads. Six focused test cases pass. The full suite, product build, browser capture and live-provider verification remain pending. Supervisor-only local storage is not eligible because its API cannot accept the expected digest for deletion. The existing Saving space setting remains opt-in and its retention choices remain active (`docs/features/backups/pointers.md`).
 
-- [~] Backup progress ([`backup-progress.md`](docs/features/backups/backup-progress.md)): a real
+- [ ] Backup progress ([`backup-progress.md`](docs/features/backups/backup-progress.md)): a real
       local backup with its stage list was seen; per-place upload rows were not seen with a real
       cloud place.
-- [~] Backup self-check with Light, Full and Off modes
+- [ ] Backup self-check with Light, Full and Off modes
       ([`backup-self-check.md`](docs/features/backups/backup-self-check.md)). Written and tested;
       a backup over 1 GiB passed the check 4 of 4 in a real run of 523. The Backups page results and
       setting were built with a mocked backup; the Off and Full modes were not recorded as run
@@ -699,7 +697,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       ([`live-sharing-and-light-recording.md`](docs/features/camera-recording/live-sharing-and-light-recording.md)).
       46 server tests and 27 browser tests; not seen in a browser and not proven against a real
       provider camera.
-- [~] Light recording and event clips for provider-only cameras. Tests, and live recording around
+- [ ] Light recording and event clips for provider-only cameras. Tests, and live recording around
       an event proven end to end in a container against a pretend camera service (see the
       section above); not proven against a real camera.
 - [ ] Round-the-clock recording for provider-only cameras. Not built, on purpose: the only route
@@ -709,7 +707,7 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 - [x] Every entity kind put on screen and used with a real pointer at phone size, eight faults
       fixed ([`entity-sheets.md`](docs/features/interface/entity-sheets.md), `80af39d52`).
-- [~] Entity sheets, third pass: checked in a real browser at 390 px, 118 of 119 tiles open the
+- [ ] Entity sheets, third pass: checked in a real browser at 390 px, 118 of 119 tiles open the
       right sheet, 33 actions hold after reopen. Not run: the light theme and wide windows, tile
       tap actions, the remaining actions' save and reopen.
 - [ ] Slide to unlock for locks, wide bars for lights and covers, level tiles, a map for trackers
@@ -720,21 +718,21 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [ ] Touch targets of at least 44 px everywhere. Sheet buttons were addressed; the both-language
       tab bar and related list rows reach 44 px (`44d5a60e5`, seen in a browser at 390 and 320 px);
       small buttons get a 44 px hit area in `6db767de3` (not built). Others not measured.
-- [~] Scrolling on long lists at 390 px: style cost halved and main-thread cost down 26% on
+- [ ] Scrolling on long lists at 390 px: style cost halved and main-thread cost down 26% on
       Entities and 16% on Automations, but about 16% of frames are still slow. Not measured:
       Devices, dashboards, the Logbook, touch gestures, a real phone.
 
 ### AC Defender and Heat Defender
 
-- [~] AC Defender integration ([`ac-defender.md`](docs/features/defenders/ac-defender.md)): first
+- [ ] AC Defender integration ([`ac-defender.md`](docs/features/defenders/ac-defender.md)): first
       run in a real instance showed setup pickers, sliders, pause across a restart and the page; a
       pause surviving a restart was seen again in a real run of 523. Never run on a real air
       conditioner.
-- [~] Heat Defender integration with its floor
+- [ ] Heat Defender integration with its floor
       ([`heat-defender.md`](docs/features/defenders/heat-defender.md)): engine tests cover the
       floor; first run in a real instance; in a real run of 523 it switched a cooling unit to heat
       below her floor and its courtesy wait worked at zero. Never run on a real heater.
-- [~] Shared band, handovers and one log
+- [ ] Shared band, handovers and one log
       ([`shared-band-and-handovers.md`](docs/features/defenders/shared-band-and-handovers.md)):
       the quarrel was found and fixed in a real instance. Not seen with real devices.
 - [x] State kept across a restart, and a test for each number taken from the reference program
@@ -749,7 +747,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       passed on both release architectures for build 548. The published x86-64 image contained
       all 63,984 required English strings in 1,161 integrations, with zero missing or changed
       strings. The check used the exact source revision recorded on that image.
-- [~] Every commit carries a skip marker and one build is dispatched per batch (the working rule).
+- [ ] Every commit carries a skip marker and one build is dispatched per batch (the working rule).
       Most commits from `0e32f6ee9` onward carry the marker; `900ceccca`, `28e6e9e7d` and the
       earlier commits in the range (for example `a7f6196c6`) do not, because they asked for builds.
 - [x] Build 524 was published for `c9e3a5e67`. The 18 November handoff records its page-load
@@ -769,12 +767,12 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ## Cameras, 15 November 2026
 
-- [~] Camera recording around the clock with guided setup (`design/canvases/32-modern-cameras`,
+- [ ] Camera recording around the clock with guided setup (`design/canvases/32-modern-cameras`,
       boards RecWhere, RecTest, RecTestFail, RecKeep, RecStatus). Folder recording, the guided
       setup, the failed-test message and the status page were seen in a local build recording a
       test stream. Not yet seen: a real Windows share, an SSH server with SFTP or SCP, a USB disk,
       a real camera, and the published image.
-- [~] Event timeline under the camera player (boards CamLive, CamPlayback, CamLiveDark,
+- [ ] Event timeline under the camera player (boards CamLive, CamPlayback, CamLiveDark,
       CamNoRecording, CamPhone). Seen in a local build at 1440 and 390 px and in the dark theme:
       events, zooms, filters, keyboard jumps, playback, speed and back to live. Not yet seen with a
       real camera's detection entities or in the published image.
@@ -795,7 +793,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       displayed the finished summary without sending an install call. In a separate run, closing
       the initiating browser left one step. The observer offered it by name after 322.99 seconds
       and the normal recovery action completed it.
-- [~] Final workflow pass. Guided setup Save and close/reload/Resume and account language/theme
+- [ ] Final workflow pass. Guided setup Save and close/reload/Resume and account language/theme
       persistence passed on isolated 441. Backup extraction verified 344/344 files and three
       histories. Populated History comparison passed on the isolated 548 installation. A booted
       restored instance and broader keyboard and native display-scale acceptance remain pending.
@@ -835,7 +833,7 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [x] Update feed on the `channel` branch, supervisor and operating system pointed at it
 - [x] The published container image starts and serves the interface (build 26, run from the
       registry and driven through first-run setup)
-- [~] Operating system images: the VirtualBox image and the Raspberry Pi images are attached to
+- [ ] Operating system images: the VirtualBox image and the Raspberry Pi images are attached to
       releases. `haos_ova-18.5.33.ova` started on VMware Workstation and showed first-run setup.
       Not yet booted in VirtualBox or on a Raspberry Pi
 - [ ] Boot the VirtualBox image and complete first-run setup
@@ -864,7 +862,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       Core preloaded. Source and mocked platform selection are in the recovery branch.
       Verify the actual packaged size, unattended service startup, and normal owner setup.
 - [x] `compose.yaml` that runs the published image, with the port and storage mapped
-- [~] `host.sh` and `host.bat`: pull, start, wait for health, print the address; a detached mode
+- [ ] `host.sh` and `host.bat`: pull, start, wait for health, print the address; a detached mode
       and a live log view. `host.sh` was run for real on Linux; `host.bat --detached` was run on
       Windows 11 with build 46. The interactive log view on Windows has not been run
 - [x] The [public dashboard demo](https://ding-ding-projects.github.io/home-assistant-material/demo/#/lovelace/home)
@@ -878,14 +876,14 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ## Shell and cross-cutting features
 
-- [~] Tokens: colour, type and shape are in, and the new pages were checked in the dark scheme;
+- [ ] Tokens: colour, type and shape are in, and the new pages were checked in the dark scheme;
       motion tokens are not
 - [x] Rail, floating pane and pill tabs; the rail is compact unless opened
-- [~] Top bar: search, edit appearance, language, accessibility and the user's picture. Built;
+- [ ] Top bar: search, edit appearance, language, accessibility and the user's picture. Built;
       the language and picture buttons are not yet seen in a running build
 - [x] Bar of open pages: every page open by default, New tab catalog, close and reopen
 - [x] Bulk close: close the tabs that match a search, or the ones that do not, with Undo
-- [~] Tab dragging and pinning, the order and pins in page history, and the phone sheet that
+- [ ] Tab dragging and pinning, the order and pins in page history, and the phone sheet that
       follows them. Built; not yet seen in a running build. A separate search for each group of
       the New tab catalog (Pinned, Pages, Settings, Tools) is built, with a Close matching button
       on Pinned and Pages; not yet seen
@@ -899,19 +897,19 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [x] Pattern workbench on every search field, regular expressions in every list
 - [x] Private vocabulary file: choose or drop, checked in full, replace, clear
 - [ ] Wording file celebration and sounds. Built; not yet seen in a running build
-- [~] Command search on Ctrl+Shift+F: opens from the top bar; the search of everything lists
+- [ ] Command search on Ctrl+Shift+F: opens from the top bar; the search of everything lists
       settings and entities with a live switch (built, not yet seen; pointer only so far).
       Keyboard wrap, Space to toggle, Escape and three new entries are built and not yet seen
 - [x] Per-element appearance editor: fill layers, text, shape, accent, size; this element or
       every one of its kind; menu, shortcut and pick tool
-- [~] Context menus on every element: the menu, its filter and shortcuts are in, with export,
+- [ ] Context menus on every element: the menu, its filter and shortcuts are in, with export,
       history and lock for the page the element is on, and a lock for the element itself;
       entries specific to what was clicked (entity, device, area, link) are built and not yet seen
-- [~] Page tools in every page header: search this page, edit appearance, read aloud, history,
+- [ ] Page tools in every page header: search this page, edit appearance, read aloud, history,
       export, lock and help, with a footer line on every page. Dashboards have the footer, the
       lock and the tools in the right-click menu, but no header cluster. Dialogs have their own
       row: search this dialog, edit appearance and lock
-- [~] Locks and the unlock ladder: a whole page, a dialog or a single element can be locked,
+- [ ] Locks and the unlock ladder: a whole page, a dialog or a single element can be locked,
       unlocked by a hold or a PIN, with growing waits after wrong PINs. Unlocking elements with
       the PIN is written but only the hold was exercised; the other rungs of the board's ladder
       are not built
@@ -920,28 +918,28 @@ was dispatched and is not yet verified or live. Feature documentation:
       layout defects found there are fixed in source and not yet seen
 - [x] Two-key confirmation for destructive actions: every question marked destructive asks for
       two keys and a slide
-- [~] Local version history: appearance, accessibility and open tabs, with undo, from every page
+- [ ] Local version history: appearance, accessibility and open tabs, with undo, from every page
       that has the page tools. Not in dialogs; nothing kept on the server
-- [~] Export from every page that has the page tools: CSV, JSON, Markdown, plain text, HTML and
+- [ ] Export from every page that has the page tools: CSV, JSON, Markdown, plain text, HTML and
       print; a tab-separated format and selected-rows-only are built and not yet seen. No
       spreadsheet or PDF file formats
-- [~] Selection bar and bulk actions on every table. The bar is built on Notifications, Labels,
+- [ ] Selection bar and bulk actions on every table. The bar is built on Notifications, Labels,
       Automations, Scripts, Tags, Dashboards, Resources, Scenes, Blueprints and Backups and not
       yet seen; the Resources preview cannot tell which dashboards use a resource. The other
       tables do not have it
-- [~] Guided forms and per-control information buttons: the information buttons are built and not
+- [ ] Guided forms and per-control information buttons: the information buttons are built and not
       yet seen. The worked example and the practise control are built into the setting panel and
       not yet seen; no page supplies an example yet
-- [~] Settings that explain themselves. Personal settings does and the information buttons exist
+- [ ] Settings that explain themselves. Personal settings does and the information buttons exist
       (built, not yet seen); the General page now has an information button and a confirmed
       Reset on its eight settings (built, not yet seen); other pages do not
-- [~] Resizable panels, collapsible filters and statistics: split panes and a resizable filter
+- [ ] Resizable panels, collapsible filters and statistics: split panes and a resizable filter
       pane and the collapsible statistics strip are built and not yet seen. No page sets the
       strip's data yet
-- [~] Notification centre and toasts: notifications are a page with a search and selection;
+- [ ] Notification centre and toasts: notifications are a page with a search and selection;
       30-day history with Undo, colours and filter by severity, and stacked toasts with action
       buttons are built and not yet seen
-- [~] Progress where it started, recovery where it broke: the activity tray and the recovery card
+- [ ] Progress where it started, recovery where it broke: the activity tray and the recovery card
       are built and not yet seen; update installs show real stages and a recovery card with
       actions and update rows in the tray (built, not seen); draft recovery is built for the
       template editor only (not seen)
@@ -956,7 +954,7 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [x] Rows in the expanded menu are 48 px (collapsed rail 56 px) so the whole menu fits a phone
       screen. Built; not yet seen in a running build
       Seen in build 106 at 390 px wide (rows measured 48 px)
-- [~] Activity has a permanent record: everything the Activity page shows is also written to a Git
+- [ ] Activity has a permanent record: everything the Activity page shows is also written to a Git
       repository in the configuration folder, one folder of chunk files for each day, committed in
       batches and never purged, rewritten or squashed; a Permanent record page lists days, shows
       a day, searches and holds the Git remote settings. 124 server tests pass; run on a throwaway
@@ -966,7 +964,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       lose entries (a power cut in the seconds before a flush, a real queue overflow, shutdown
       while the disk is failing) and it does not import entries from before it started
       (`docs/features/activity-record/README.md`)
-- [~] Starting points for blank editors: built for an empty template editor, an empty dashboard
+- [ ] Starting points for blank editors: built for an empty template editor, an empty dashboard
       sections view, an empty automation and an empty script (six each), not yet seen. Not built: other empty editors
 - [x] Version and updated-at on the first screen
 - [x] Free, with nothing to buy: the About page says so, and says the project is independent
@@ -988,20 +986,20 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [ ] Show measured backup upload progress and actual restore phases in onboarding and
       Settings. The transport and restore event audit is complete. Implementation and
       synthetic upload, interruption, and restart verification are pending.
-- [~] First-run setup: three steps, password strength, a preview of dates and units, a review
+- [ ] First-run setup: three steps, password strength, a preview of dates and units, a review
       step, no cloud restore or outside links, no outside map lookup without a button. Built; not
       yet seen in a running build (the Welcome screen was seen with the old items; the fix is
       unseen). The integrations step now has cards and a failure-safe state machine; built, not
       yet seen
-- [~] Every setup wizard is a fully interactive setup (real controls for every value, live
+- [ ] Every setup wizard is a fully interactive setup (real controls for every value, live
       validation, a real test where the server can do one, a live summary, Back and Next, jump
       to a step, save and resume, skip for optional steps). Guided setup, lock wizard, Google
       setup and backup setup are built and not yet seen; guided setup now has a 14-day draft,
       jump rules and Save and close, built and not yet seen; the others are not confirmed
-- [~] Guided setup for integrations without a setup screen: 223 of 240 get drawn fields and 17
+- [ ] Guided setup for integrations without a setup screen: 223 of 240 get drawn fields and 17
       one checked YAML box; two were saved through the interface's connection. The wizard in the
       interface is not yet seen
-- [~] Google one-time setup under Settings. Server status and a refused bad key were driven in a
+- [ ] Google one-time setup under Settings. Server status and a refused bad key were driven in a
       running copy. Enabling services with a real key, the client file, the sign-in and the
       status of connected Google integrations are not exercised; the Nest registration guidance
       is built (six-step checklist) and not yet seen
@@ -1022,13 +1020,13 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [ ] Spoken narrator (on-device voices only) and action sounds. Built; not yet seen or heard
 - [ ] School mode, one thing at a time and attention modes (a clock, an offer to go back).
       Built; not yet seen in a running build
-- [~] Scheduled and external settings sources: time rules and shared defaults for personal
+- [ ] Scheduled and external settings sources: time rules and shared defaults for personal
       settings are built and not yet seen. Not built: triggers from an entity or a web service
 - [ ] Appearance choices and the personal wording file saved on the instance for the signed-in
       account, kept in backups. Built; not yet seen in a running build, and not tried from a
       second computer or after a restore. Batch 18 ties the saved settings to the account so
       another account's cache is cleared first (unit tests; not seen with two accounts)
-- [~] The paid cloud service is hidden in the interface without changing anyone's configuration
+- [ ] The paid cloud service is hidden in the interface without changing anyone's configuration
       (the server integration is unchanged): a voice pipeline already set to a cloud engine keeps
       showing it, a configured cloud backup location is hidden and kept, and the network form no
       longer saves a cloud address as a custom external URL. The voice assistants page was seen
@@ -1042,13 +1040,13 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ## Appearance
 
-- [~] Colour picker and translator: a Colour tab was seen; the appearance editor now has its own
+- [ ] Colour picker and translator: a Colour tab was seen; the appearance editor now has its own
       picker (built, not yet seen); a 48-colour named palette, nearest-name line, gamut chips
       and a rainbow hue strip are built in both pickers and not yet seen
-- [~] Fonts and type scale. A fonts dialog is built and not yet seen; the type scale (ratio,
+- [ ] Fonts and type scale. A fonts dialog is built and not yet seen; the type scale (ratio,
       base, per-step overrides, live preview) is built and unit-tested and not yet seen. Not
       built: sync through appearance-sync and Cantonese strings for the scale
-- [~] Appearance editor for type: typeface, weight, italic, line height, letter spacing,
+- [ ] Appearance editor for type: typeface, weight, italic, line height, letter spacing,
       capitals, alignment and maximum lines are built in the editor and not yet seen
 - [ ] Appearance editor for fill and layers: picture layers, masks, blend, per-state layers
 
@@ -1084,17 +1082,17 @@ was dispatched and is not yet verified or live. Feature documentation:
       seen in a running build. Review findings are listed in `HANDOFF.md`
 - [x] Script editor redrawn with a mode selector, Run now and See past runs. Seen in published build 131 on 12 November.
       Open: Save in a bottom bar
-- [~] Named test cases, and a simulated run that pretends the actions. Built in the history manager
+- [ ] Named test cases, and a simulated run that pretends the actions. Built in the history manager
       (create, rename, duplicate, delete, simulate one or all, condition trace, would-run list; nothing is
       called); not yet seen in a running build
-- [~] A dry run of a whole automation from the editor, and a bottom bar next to Save. Built; the visual
+- [ ] A dry run of a whole automation from the editor, and a bottom bar next to Save. Built; the visual
       and blueprint editors still draw their own save bar and Check strip, so two bars show there. Not yet seen
-- [~] The repository page for one automation and the repository strip in the editor. Strip and Push action
+- [ ] The repository page for one automation and the repository strip in the editor. Strip and Push action
       built (host shown only); pull and an unpushed count are not possible because the server has no such
       data. Not yet seen
 - [ ] Remote settings and pull in the interface; a push to a real remote host checked
 - [ ] Repositories for scripts and scenes
-- [~] Backups carry every automation repository with its history, and a restore brings them
+- [ ] Backups carry every automation repository with its history, and a restore brings them
       back. Tests written (real Git commits, archive, extract, compare) but not yet run: this machine
       has no securetar. No exclude pattern touches the folder. Not proven with a real backup and restore
 - [ ] Automation list, editor and trace pages redrawn to their boards
@@ -1105,7 +1103,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       and size, add, move, duplicate, copy, cut and delete tabs). Seen in published build
       2026.11.3.587 with tabbed card v0.3.3 on a throwaway instance: every option saved, read back
       and shown by the real card. Design: canvas 52
-- [~] Folded form sections no longer count a value equal to the field's default (the tabbed card's
+- [ ] Folded form sections no longer count a value equal to the field's default (the tabbed card's
       "This tab's look" read 4/4 with nothing set). Unit test, fails without the change; not yet
       seen in a published build
 - [ ] Built-in pages such as Overview have "Edit cards and layout", which makes an editable copy.
@@ -1114,7 +1112,7 @@ was dispatched and is not yet verified or live. Feature documentation:
       are fixed in source and not yet seen
 - [ ] Export a dashboard, import a dropped dashboard file with a summary of outside addresses,
       custom cards and service-calling buttons, and Undo. Built; not yet seen
-- [~] History per dashboard and per tab, with a remote and push. Server commands were driven in a
+- [ ] History per dashboard and per tab, with a remote and push. Server commands were driven in a
       running copy (two saves, history, restore, delete archived); the page, set remote and push
       are not seen, and no push to a real remote has been made. The archive list (list, bring back
       or remove the histories of deleted dashboards) is built and not yet seen
@@ -1124,13 +1122,13 @@ was dispatched and is not yet verified or live. Feature documentation:
 - [ ] Dashboard tools in edit mode: outline with bulk actions, find and replace of an entity ID,
       a check, card templates, statistics and preview width. Built; unit tests of the editing
       functions only, the dialog is not yet seen
-- [~] Dashboard history and automation history: a search field and a searchable version picker
+- [ ] Dashboard history and automation history: a search field and a searchable version picker
       for Compare, and "Git remote" in full on the history and recorded problems pages. The
       dashboard history overview with its search field and plural forms was seen in build 103 at
       390 px; a tab's version count wrapped onto two lines there (fixed, not seen). The version
       picker was seen in build 106 at 390 px wide (opened, listed versions, a choice produced a
       compare)
-- [~] One save bar in every automation, script and scene editor mode (a read-only automation no
+- [ ] One save bar in every automation, script and scene editor mode (a read-only automation no
       longer shows an enabled Save). Built, with hide-when-clean, Discard and live announcements; not yet seen. The blank strip when the phone's bottom
       bar hides on scroll is fixed in source (batch 21) and not seen
 
@@ -1139,11 +1137,11 @@ was dispatched and is not yet verified or live. Feature documentation:
 Design canvases 23 to 31. Details and the state of each feature are in
 `docs/feature-status.md` and `docs/features/`.
 
-- [~] Design foundation (kit colours, tertiary tone, container pairs, shadows, motion tokens,
+- [ ] Design foundation (kit colours, tertiary tone, container pairs, shadows, motion tokens,
       28 px cards). Viewed in published build 347 in light and dark at three widths with no page
       errors; dark contrast of the new tones, custom themes, high contrast and right to left
       still need a browser
-- [~] Navigation pane as the default shell. Seen in published build 371 (role line, tools menu);
+- [ ] Navigation pane as the default shell. Seen in published build 371 (role line, tools menu);
       docks other than left, collapsed pane, toggle off, right to left and both-languages mode are
       not seen
 - [x] Floating tool pill with the page menu last, and one title block with a summary line on list
@@ -1157,7 +1155,7 @@ Design canvases 23 to 31. Details and the state of each feature are in
 - [x] Home greeting and the "Needs you" card. Seen in published build 371
 - [ ] Lights, security, energy and climate page tops and number tiles on protocol pages. Built in
       batches 46 and 48; not yet seen
-- [~] Phone shell: floating bar and card rows with round select marks seen in build 371; the More
+- [ ] Phone shell: floating bar and card rows with round select marks seen in build 371; the More
       sheet, quick tools, touch picking and bottom sheets built in batches 48 and 49, not seen
 - [ ] Phone pages: the grid and edit icons at the top and the greeting as the title. Not built
 - [ ] The three discovery browsers as one page. Partly built: one tab strip, still three addresses
@@ -1177,17 +1175,17 @@ Design canvases 23 to 31. Details and the state of each feature are in
       Replace entity. Built in batches 47 and 48; not yet seen
 - [x] Storage page with its ring, facts and biggest entities, and the 24-hour build stamp. Seen
       in build 401 (batch 50 fixes)
-- [~] Per-entity storage view and recording rules. The server calls were run for real on a
+- [ ] Per-entity storage view and recording rules. The server calls were run for real on a
       throwaway instance (batches 48, 49); the per-entity view and rules are not seen in the
       page. pytest for the new server code has not run on this machine
-- [~] Motion editor. The page was seen in build 371; the effect on the seven components is built
+- [ ] Motion editor. The page was seen in build 371; the effect on the seven components is built
       and not watched
 - [ ] Help page, guidance notes, progress with recovery for app jobs, Extensions page with
       consent. Built in batch 48; not yet seen
 - [ ] Resuming an app job part way. Not built (the Supervisor cannot)
 - [ ] Enabling or disabling a dashboard resource from the Extensions page. Not built (no such field)
 - [ ] Select by rule in every settings list. Built in batch 50; not yet seen
-- [~] Add from a file (ZIP) in the Marketplace. The server endpoint was run for real on a
+- [ ] Add from a file (ZIP) in the Marketplace. The server endpoint was run for real on a
       throwaway instance (batch 51); the dialog is not seen and the refusal before the
       Marketplace warning is accepted is not confirmed
 - [ ] Scan a tag. Built in batch 46; not yet seen and not tried with a real tag
@@ -1248,56 +1246,56 @@ instead of loading more.
 Each line is a canvas folder in `design/canvases/`. A page counts when the running product
 matches its board, checked side by side.
 
-- [~] `01-everyday`: Home has its greeting, a sentence about the home, scene buttons and the
+- [ ] `01-everyday`: Home has its greeting, a sentence about the home, scene buttons and the
       large cards for a room's lights, the thermostat, the locks and what is playing (seen).
       Lights, Security, Climate, Map, Activity, History, To-do, Calendar and Energy are started
       and not seen. Not started: the dashboard title row and the card picker (15 boards)
-- [~] `02-everyday`: About was seen. Started, not seen: maintenance, profile, sign-in, first run,
+- [ ] `02-everyday`: About was seen. Started, not seen: maintenance, profile, sign-in, first run,
       Assist, states, links, the status screens, release notes. Not drawn: shortcuts (14 boards)
-- [~] `03-settings`: started and not seen: integrations, integration page, add integration,
+- [ ] `03-settings`: started and not seen: integrations, integration page, add integration,
       devices, device, entities, entity settings, helpers (15 boards)
-- [~] `04-settings`: settings home is drawn to its board and was seen. Scenes, scripts,
+- [ ] `04-settings`: settings home is drawn to its board and was seen. Scenes, scripts,
       blueprints, areas, labels, zones, apps, app store and dashboards are started and not seen;
       the dashboards page and its Add dashboard dialog were seen at phone width (15 boards)
-- [~] `05-system`: System is drawn to its board and was seen. Voice assistants, expose, tags,
+- [ ] `05-system`: System is drawn to its board and was seen. Voice assistants, expose, tags,
       people, users, energy setup, cloud, updates, repairs, logs and backups are started and not
       seen. The Analytics board is obsolete and will not be built (15 boards)
-- [~] `06-tools`: Storage, General, Labs, Restart, Events, Hardware, Network and the developer
+- [ ] `06-tools`: Storage, General, Labs, Restart, Events, Hardware, Network and the developer
       tools states, actions, template, YAML, statistics and Assist are written to their boards
       and not seen. Not started: AI and entity IDs; the debug page is not drawn (15 boards)
-- [~] `07-protocols`: Zigbee, Z-Wave, Matter, Thread, Bluetooth and MQTT are started and not
+- [ ] `07-protocols`: Zigbee, Z-Wave, Matter, Thread, Bluetooth and MQTT are started and not
       seen. Infrared, LoRaWAN, serial, discovery and application credentials are partly drawn;
       several need data the server does not supply (11 boards)
-- [~] `08-dialogs`: every dialog has the row of tools at its foot (seen). 35 of 36 entity dialogs
+- [ ] `08-dialogs`: every dialog has the row of tools at its foot (seen). 35 of 36 entity dialogs
       are redrawn with a tab row and tools block, and the shared controls follow the boards behind
       an opt-in; not seen. Open review findings are listed in `HANDOFF.md` (12 boards)
 - [ ] `09-features`, `10-features`, `11-features`: see the Tools section (41 boards)
-- [~] `12-polish`, `13-polish`, `14-decisions`: written to the boards, not seen in a running
+- [ ] `12-polish`, `13-polish`, `14-decisions`: written to the boards, not seen in a running
       build (30 boards)
-- [~] `15-site`: the project page is built and was checked in Chrome at 1440 and 360 px (14 boards)
-- [~] `16-deploy-assistant`, `17-deploy-assistant-more`, `18-deploy-assistant-care`: see the
+- [ ] `15-site`: the project page is built and was checked in Chrome at 1440 and 360 px (14 boards)
+- [ ] `16-deploy-assistant`, `17-deploy-assistant-more`, `18-deploy-assistant-care`: see the
       Deploy Assistant section (40 boards)
 
 ## Tools
 
 - [ ] Extension support (built only in the Deploy Assistant)
-- [~] Support tickets: the Support page has a Tickets section (create, list, status, search,
+- [ ] Support tickets: the Support page has a Tickets section (create, list, status, search,
       notes, close and reopen); built, not yet seen in a running build
-- [~] Authenticator and QR pairing: the authenticator card on the profile page is built and not
+- [ ] Authenticator and QR pairing: the authenticator card on the profile page is built and not
       yet seen; the code generator in Tools is not built (the browser has no credential vault);
       QR pairing is the lock wizard's QR step, already built and not yet seen
 - [x] Changelog viewer: What changed, under Settings, About
 - [x] Release notes page. Seen in published build 131 on 12 November
-- [~] Offline help articles: the Help tool with 12 articles was seen; 40 articles and 1,392
+- [ ] Offline help articles: the Help tool with 12 articles was seen; 40 articles and 1,392
       integration pages are bundled and not yet seen; no article per page yet
 - [ ] Rendered provider text
-- [~] File converter: data formats, images, text transforms, archives (ZIP, TAR, GZIP), pictures,
+- [ ] File converter: data formats, images, text transforms, archives (ZIP, TAR, GZIP), pictures,
       text and Markdown to PDF, Word documents to and from text, audio to WAV and a still picture
       from a video are built, hardened against hostile files in batch 21 (unit tests), and the
       page was seen in build 103 (categories show Ready). The conversions themselves have not been
       run in a browser. Not offered: reading PDFs, MP3 output and video-to-video conversion
 - [x] Base64 toolkit: encode, decode and data URLs for text and files, under Tools
-- [~] Minecraft server manager: definitions, SSH hosts, version lookup, the Docker over SSH
+- [ ] Minecraft server manager: definitions, SSH hosts, version lookup, the Docker over SSH
       target (start, stop, log) and a server page with overview, logs, settings and removal tabs
       are built and covered by 217 server tests; on 11 November 2026 build 106 was run against a real
       SSH and Docker host in a throwaway container and the pages were seen; the Paper version
@@ -1305,12 +1303,12 @@ matches its board, checked side by side.
       start on the Java 21 image; the image now follows the game version, and in build 111 26.3,
       1.21.8, 1.20.1 and 1.16.5 all started through the manager on their own Java. Not built: the other four targets, backups, the world
       generator
-- [~] Local Ollama suite: servers, models, pull with progress and Cancel, delete, unload, model
+- [ ] Local Ollama suite: servers, models, pull with progress and Cancel, delete, unload, model
       details with the assistants that use a model, and a test chat that cannot control the home
       are built (88 server tests, fake streams); the page has never been run against a real
       Ollama server. The empty state was seen in build 103; the pages with a real server and the
       test chat are not seen. Not built: helpers
-- [~] Support page with a local support bundle that is never sent anywhere. The page was seen in
+- [ ] Support page with a local support bundle that is never sent anywhere. The page was seen in
       build 103 at 390 px; the bundle was not driven in a browser
 - [ ] Media folders: create, rename, move and delete in the Manage dialog, and the "Add media"
       fix reported broken on an iPhone (fixed in source only), the image upload button and the
@@ -1324,14 +1322,14 @@ matches its board, checked side by side.
       not seen
 - [ ] Embedded page panel: reload and a notice when a page refuses framing. Built; not yet seen
 - [ ] External editor hand-off and publishing to a forge
-- [~] Drawing and annotation: a drawing board under Tools, built and not yet seen
+- [ ] Drawing and annotation: a drawing board under Tools, built and not yet seen
 
 ## Deploy Assistant
 
 - [ ] Verify the packaged Raspberry Pi writer and readiness flow. Source and simulated
       checks preserve the verified write and allow read-only network retries. A physical
       card, the installed desktop package, and a rendered walkthrough are still pending.
-- [~] One-click deploys, instances, backups, automatic downloads, Raspberry Pi cards. Docker on
+- [ ] One-click deploys, instances, backups, automatic downloads, Raspberry Pi cards. Docker on
       this computer was run end to end (two instances, backup, restore, removal) and the card
       writer wrote and read back a test image. Not seen on Windows or macOS hardware; SSH hosts,
       VirtualBox, VMware and a real card are not seen working
@@ -1363,7 +1361,7 @@ matches its board, checked side by side.
       canvas, layers, full inspector, project manager, import/export, deployment targets, browser
       counterpart, history or rollback exist. Design board and built proof remain pending; see
       [`visual-web-app-builder.md`](docs/features/interface/visual-web-app-builder.md).
-- [~] Project website with one article per feature: the site is published; one article per
+- [ ] Project website with one article per feature: the site is published; one article per
       feature is not
 - [ ] Dark theme boards for every screen
 - [ ] Native review of the Cantonese copy

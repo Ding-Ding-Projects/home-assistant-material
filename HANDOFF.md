@@ -2,31 +2,17 @@
 
 ## Current status, 10 December 2026
 
-The active task branch `ai/feature/20261209-backup-cloud-retention` is still based on
-`466e468ff3a802c67b8abbc784b197eb6cf621fc`. Its current source and documentation changes are
-local and have not yet received a new commit. Two independent source reviews refuted the
-same-ID pointer deletion race for supported Core writes. Core now stages generated archives and
-uses the same locked, no-replace placement path for creation, uploads, and bring-back; deletion
-rechecks the expected size and SHA-256 under that lock. A local adapter without conditional
-deletion is excluded from pointer availability. The Supervisor-only local location is therefore
-not eligible until the Supervisor interface can accept the expected digest.
+This section supersedes the dated progress snapshots below. The backup implementation and Postman documentation are integrated on main at 122fe72241f48850f9c1a3ad2569c77d0dd708e6, read back from GitHub. The integration commit has parents dff17d5fd8ea98a50c5b89ded99362353407a719 and afea54057003239093c8290021de3f9ae8d9c59d.
 
-Six focused cases pass in the Linux test environment: changed-byte deletion refusal, no-replace
-storage, conditional-local-capability availability, and the three upload-trigger scheduling
-cases. The full Core suite and interface suite remain unrun. Real Google Drive, OneDrive, and
-registry uploads, restore, browser interaction, and a live instance remain unverified.
+The backup change adds streamed Google Drive and OneDrive readback, upload-triggered pointer conversion, locked no-replace local storage, and conditional deletion by expected size and SHA-256. Six focused cases passed in the Linux test environment. The full Core and interface suites, product build, live Google Drive, OneDrive and registry upload or restore, and browser verification remain unverified. Supervisor-only local storage stays ineligible until its API accepts the expected digest.
 
-The documentation page data contains 71 entries, and its hand-written site inventory found all
-70 required page features, including the backup-pointer entry. The documentation build generated
-173 pages in an isolated local output; the complete browser, accessibility, network, and visual
-audit is still pending. A source-language checker also stopped at a missing Python Playwright
-package, so it has no browser verdict.
+The Postman lane adds a source-derived guide, two collections, and generated documentation. The documentation builder produced 174 pages; three copied images match their source files. Both collections parse as JSON, the source-route and privacy reviews were read-only and dry, and the 180-file lane scan passed. Live Postman import, live API requests, and browser verification remain unverified.
 
-The project feature crosswalk remains incomplete: 130 applicable catalogue entries still need an
-implementation and evidence mapping, and the visual web app builder remains unbuilt. The
-pre-existing `build-companion/` snapshot in the primary checkout remains preserved and has no
-verified transfer route for its 177,795,980-byte source archive.
+GitHub Actions runs for the main candidate are still in progress: Project page run 48508691879, Deploy Assistant run 48508691727, and Release run 48508691801. The Pages result, live deployment, release and runtime checks have not been read back as successful.
 
+The applicable feature crosswalk remains incomplete. The Postman collections row now records its partial source and documentation mapping; the remaining catalogue work, required product evidence, and visual web app builder are unfinished. A targeted source scan reported only the two reviewed weather-sensor identifiers in the English translation file. The broader scan still has legacy lexical matches and is not a clean whole-project result.
+
+The primary checkout also retains a pre-existing local companion snapshot: 7,358 untracked files, including a 177,795,980-byte source pack. No supported large-file transfer path is available, so it remains untouched and outside main.
 ## Cloud backup pointer support, 9 December 2026
 
 The privacy-only source correction is on `main` at
