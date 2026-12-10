@@ -1,17 +1,17 @@
 {
  "format": 1,
- "generated": "2026-12-10T11:07:24Z",
+ "generated": "2026-12-10T13:03:04Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 602,
+ "newest_build": 603,
  "releases": [
   {
-   "build": 602,
-   "core": "2026.12.0.602",
-   "supervisor": "2026.12.0.602",
-   "os": "18.5.602",
+   "build": 603,
+   "core": "2026.12.0.603",
+   "supervisor": "2026.12.0.603",
+   "os": "18.5.603",
    "tag": null,
-   "source": "151612b31",
-   "date": "2026-12-10T05:15:31-05:00",
+   "source": "689f3b148",
+   "date": "2026-12-10T05:33:36-05:00",
    "previous_build": null,
    "changes": []
   }
