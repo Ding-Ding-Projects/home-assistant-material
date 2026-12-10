@@ -29,13 +29,7 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
       on main at 122fe72241f48850f9c1a3ad2569c77d0dd708e6; six focused cases pass. The full Core
       suite, product build, live provider upload and restore, and browser evidence remain pending.
       Supervisor-only storage is excluded until its API supports conditional deletion.
-- [ ] Verify the privacy correction on the deployed public documentation. Source is on main at
-      122fe72241f48850f9c1a3ad2569c77d0dd708e6. Project page and Deploy Assistant runs on that
-      source succeeded. Release run 48508691801 remained in progress with four image jobs at the
-      09:58 UTC readback; the one-hour observation limit elapsed by 10:05 UTC, with no restart.
-      Project page run 48510591130 succeeded for f2a3c1d5439468ae38a579d8a8367c9eb2b7b02b; its
-      Release run 48510590932 remains pending with no jobs. Live page and browser evidence remain
-      pending.
+- [ ] Verify the current public documentation deployment. For source 151612b31b750e4de4af4ec35a7463d9d01afe0a, Project page run 48523170281 failed once at Set up Pages with an API connection error, then attempt 2 succeeded. The Pages API reports workflow publishing is configured. Live browser, accessibility, network, and visual readback remain pending; Release run 48523169993 is pending. The older Release run 48508691801 exceeded the one-hour observation limit and remains in progress at its last readback.
 - [ ] Resolve a supported transfer route for the pre-existing local snapshot before claiming all
       local changes reached `main`. The `source.pack` file is 177,795,980 bytes; the files remain
       preserved in the primary checkout and are not partially staged.
