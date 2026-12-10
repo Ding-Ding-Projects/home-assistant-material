@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+/* board */
+.side{width:300px;flex:none;margin:0 12px;background:var(--sl0);border-radius:32px;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 8px 0 16px;border-radius:24px;width:100%;color:var(--onv);font-weight:600;transition:background-color .2s}
+.nv:hover{background:var(--sl2)}
+.nv.sel{background:var(--pc);color:var(--on-pc)}
+.nv .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--err);color:var(--sl0);font-size:12px;line-height:22px;text-align:center}
+.sec{padding:16px 16px 6px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.8px;color:var(--onv)}
+.x40{width:40px;height:40px;border-radius:20px;display:grid;place-items:center}
+.x40:hover{background:var(--sl0)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:16px;min-height:96px;padding:16px 16px 16px 20px;border-radius:24px;background:var(--sl1);color:var(--on);box-shadow:inset 0 0 0 1px var(--sl3);animation:rise .42s cubic-bezier(.2,0,0,1) both;transition:background-color .2s,transform .2s,box-shadow .2s}
+.tile:hover{background:var(--sl2);color:var(--on);box-shadow:inset 0 0 0 1px var(--outv)}
+.tile:active{transform:scale(.985)}
+.tico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none}
+.tn-b{background:var(--pc);color:var(--on-pc)}.tn-g{background:var(--greenc);color:var(--green)}.tn-a{background:var(--amberc);color:var(--amber)}.tn-n{background:var(--sl3);color:var(--onv)}.tn-t{background:var(--tc);color:var(--on-tc)}
+.repair{display:flex;align-items:center;gap:20px;padding:20px 20px 20px 24px;border-radius:28px;background:var(--amberc);color:var(--amber);animation:rise .4s cubic-bezier(.2,0,0,1) both}
+.repair.ok{background:var(--greenc);color:var(--green)}
+.repair .sq{background:var(--sl0);color:var(--amber);width:52px;height:52px;border-radius:18px}
+.fixb{background:var(--amber);color:var(--amberc)}
+.wrap{position:relative}
+.pmenu{position:absolute;right:56px;top:56px;z-index:5;animation:pop .22s cubic-bezier(.2,0,0,1) both;transform-origin:top right}
+.content{padding:4px 32px 24px;display:flex;flex-direction:column;gap:20px;flex:1}
+.tip{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--onv)}
+.foot2{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 32px 20px;color:var(--onv);font-size:12px;line-height:16px;border-top:1px solid var(--sl3)}
+.search2{width:420px;max-width:100%}
+.search2 input{flex:1;min-width:0;border:0;background:none;outline:none;height:100%;color:var(--on)}
+.search2:focus-within{box-shadow:inset 0 0 0 2px var(--p)}
+.acct{margin-top:auto;padding:12px 8px 4px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--sl3)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.compact .tile{min-height:72px;padding:10px 12px 10px 16px;border-radius:20px}
+.compact .tiles{gap:8px}
+.compact .tico{width:40px;height:40px;border-radius:14px}
+.compact .nv{min-height:40px}
+.compact .content{gap:12px}
+.compact .repair{padding:12px 16px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1180px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.app{flex-direction:column;padding:8px}.side{width:auto;margin:0 0 8px;flex-direction:row;overflow-x:auto;padding:8px;border-radius:24px}.side>.row:first-child,.side .sec,.side .acct{display:none}.side>.find{width:auto!important;flex:none}.nv{width:auto;flex:none;white-space:nowrap}.pmenu{right:0;top:120px}.tiles{grid-template-columns:1fr}.content{padding:4px 16px 16px}.search2{width:100%}}
+</style>
+</helmet>
+<div class="m3 {{shellClass}}" style="--p: {{accent}}; --pc: {{pc}}; --on-pc: {{onpc}}; min-height: 900px; display: flex; flex-direction: column">
+<div class="app" style="flex: 1">
+<nav class="side" aria-label="Pages and system">
+<div class="row" style="gap: 12px; padding: 4px 4px 8px">
+<span class="sq" style="width: 48px; height: 48px; border-radius: 16px; background: var(--pc); color: var(--on-pc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"></path></svg></span>
+<span class="tl grow">Home</span>
+<button class="x40" aria-label="Open in a new window"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4H8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 12H8V8h11zM4 8H2v12a2 2 0 0 0 2 2h14v-2H4z"></path></svg></button>
+<button class="x40" aria-label="Collapse the sidebar"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.41 7.41 17 6l-6 6 6 6 1.41-1.41L13.83 12zm-6 0L11 6l-6 6 6 6 1.41-1.41L7.83 12z"></path></svg></button>
+</div>
+<button class="find" style="width: 100%" aria-label="Search everything, Ctrl Shift F"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><span class="grow">Search</span><span class="kbd">Ctrl Shift F</span></button>
+<div class="sec">PAGES</div>
+<sc-for list="{{pages}}" as="pg" hint-placeholder-count="7">
+<a href="#" class="{{pg.cls}}" aria-current="{{pg.cur}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{pg.icon}}"></path></svg><span class="grow">{{pg.name}}</span></a>
+</sc-for>
+<div class="nv sel" style="padding-right: 4px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2"></path></svg><span class="grow">Settings</span><span class="cnt" aria-label="1 repair">1</span><button class="x40" aria-label="Close Settings"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+<button class="nv" aria-expanded="{{moreAria}}" onClick="{{toggleMore}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{moreIcon}}"></path></svg><span class="grow">{{moreLabel}}</span></button>
+<sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}">
+<a href="#" class="nv" style="padding-left: 50px; animation: rise .3s both">Lights</a>
+<a href="#" class="nv" style="padding-left: 50px; animation: rise .3s .04s both">Climate</a>
+<a href="#" class="nv" style="padding-left: 50px; animation: rise .3s .08s both">Security</a>
+</sc-if>
+<a href="#" class="nv" style="color: var(--p)"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"></path></svg>New tab</a>
+<div class="sec">SYSTEM</div>
+<a href="#" class="nv"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4"></path></svg><span class="grow">Developer tools</span></a>
+<a href="#" class="nv"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2m6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"></path></svg><span class="grow">Notifications</span><span class="cnt" aria-label="2 unread">2</span></a>
+<div class="acct">
+<div class="row" style="gap: 12px">
+<span class="av">DU</span>
+<span class="col grow"><span class="ll">Demo User</span><span class="bs mu">Owner</span></span>
+<button class="x40" aria-label="Account menu"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4"></path></svg></button>
+<button class="x40" aria-label="Talk to Assist"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72z"></path></svg></button>
+</div>
+<div class="row bs mu" style="gap: 8px; padding: 0 4px"><span class="tag g">Connected</span><span class="grow"></span><span>Wed 10 Dec, 16:44</span></div>
+</div>
+</nav>
+<main class="pane">
+<div class="bar wrap" style="padding: 24px 24px 12px 32px; gap: 12px; align-items: flex-start">
+<div class="col grow" style="gap: 4px; min-width: 240px">
+<h1 class="hl">Settings</h1>
+<p class="bl mu">Everything about this home, in one place.</p>
+</div>
+<label class="find search2"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><span style="position: absolute; left: -9999px">Search settings</span><input type="search" placeholder="Search settings" value="{{q}}" onInput="{{setQ}}"><span class="bs" style="padding-right: 8px">{{shown}}</span></label>
+<button class="btn tonal" aria-haspopup="menu" aria-expanded="{{toolsAria}}" onClick="{{toggleTools}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"></path></svg>Page tools<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"></path></svg></button>
+<button class="ib t" aria-label="Help for this page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4"></path></svg></button>
+<sc-if value="{{toolsOpen}}" hint-placeholder-val="{{false}}">
+<div class="menu pmenu" role="menu" aria-label="Page tools">
+<sc-for list="{{tools}}" as="tl" hint-placeholder-count="7">
+<button class="mi" role="menuitem" onClick="{{toggleTools}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{tl.icon}}"></path></svg><span class="grow">{{tl.name}}</span><span class="bs mu">{{tl.hint}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div class="content">
+<sc-if value="{{needsFix}}" hint-placeholder-val="{{true}}">
+<div class="repair" role="status">
+<span class="sq" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4"></path></svg></span>
+<div class="col grow"><span class="tm">1 thing to repair</span><span class="bm">The country has not been configured. Units, holidays and voice language depend on it.</span></div>
+<button class="btn text" style="color: var(--amber)">Ignore</button>
+<button class="btn fixb" onClick="{{fix}}">Fix</button>
+</div>
+</sc-if>
+<sc-if value="{{fixed}}" hint-placeholder-val="{{false}}">
+<div class="repair ok" role="status">
+<span class="sq" aria-hidden="true" style="color: var(--green)"><svg class="ic" viewBox="0 0 24 24"><path d="M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z"></path></svg></span>
+<div class="col grow"><span class="tm">Nothing to repair</span><span class="bm">Country set to United Kingdom. Units stay metric, holidays now follow England.</span></div>
+<button class="btn text" style="color: var(--green)" onClick="{{fix}}">Undo</button>
+</div>
+</sc-if>
+<div class="tiles">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="18">
+<a href="#" class="tile" style="animation-delay: {{t.delay}}"><span class="{{t.tone}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span><span class="col grow"><span class="tm">{{t.name}}</span><span class="bm mu">{{t.desc}}</span></span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--onv)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+</sc-for>
+</div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+<div class="note" style="justify-content: center; padding: 32px; flex-direction: column; align-items: center; text-align: center"><span class="tm" style="color: var(--on)">No settings match “{{q}}”</span><span class="bm">Try a shorter word, or press Ctrl Shift F to search every page, device and entity.</span><button class="btn tonal sm" onClick="{{clearQ}}" style="margin-top: 8px">Clear search</button></div>
+</sc-if>
+<p class="tip bm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7"></path></svg><b>Tip:</b> Press <span class="kbd">Ctrl Shift F</span> on any page to search everything. <a href="#">All keyboard shortcuts</a></p>
+</div>
+<footer class="foot2">
+<span>Home Assistant Material 2026.12.1, updated 10 December 2026 at 16:44</span>
+<span class="grow"></span>
+<button class="row" style="gap: 6px; min-height: 40px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>Language: English (UK)</button>
+<span>Right-click anything to edit its appearance or lock its page</span>
+</footer>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', tools: false, more: false, fixed: false }; }
+  renderVals() {
+    const dark = this.props.dark ?? false; const motion = this.props.motion ?? true;
+    const density = this.props.density ?? 'comfortable';
+    const raw = this.props.accent ?? '#00639B';
+    const accent = dark && raw === '#00639B' ? '#98CBFF' : raw;
+    const pc = dark ? `color-mix(in srgb, ${accent} 32%, #14181D)` : `color-mix(in srgb, ${accent} 20%, #FFFFFF)`;
+    const onpc = dark ? '#E0E2E8' : `color-mix(in srgb, ${accent} 70%, #000000)`;
+    const I = {
+      dash: 'M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z',
+      bolt: 'M7,2V13H10V22L17,10H13L17,2H7Z',
+      map: 'M15 19 9 16.9V5l6 2.1M20.5 3h-.16L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5a.5.5 0 0 0-.5-.5',
+      list: 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z',
+      chart: 'M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17Z',
+      media: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M10 16V8l5 4Z',
+      todo: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2M7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z',
+      dev: 'M3 6h18V4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3zm10 6H9v1.78c-.61.55-1 1.33-1 2.22s.39 1.67 1 2.22V20h4v-1.78c.61-.55 1-1.34 1-2.22s-.39-1.67-1-2.22zm-2 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M22 8h-6c-.5 0-1 .5-1 1v10c0 .5.5 1 1 1h6c.5 0 1-.5 1-1V9c0-.5-.5-1-1-1m-1 10h-4v-8h4z',
+      robot: 'M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5m9 0a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+      sofa: 'M21 9V7c0-1.65-1.35-3-3-3h-4c-.77 0-1.47.3-2 .78-.53-.48-1.23-.78-2-.78H6C4.35 4 3 5.35 3 7v2c-1.65 0-3 1.35-3 3v5c0 1.65 1.35 3 3 3v1h2v-1h14v1h2v-1c1.65 0 3-1.35 3-3v-5c0-1.65-1.35-3-3-3m-7-3h4c.55 0 1 .45 1 1v2.78c-.61.55-1 1.34-1 2.22v2h-5V7c0-.55.45-1 1-1M5 7c0-.55.45-1 1-1h4c.55 0 1 .45 1 1v7H6v-2c0-.88-.39-1.67-1-2.22z',
+      puzzle: 'M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5c1.5 0 2.7 1.2 2.7 2.7S5 16.2 3.5 16.2H2V20a2 2 0 0 0 2 2h3.8v-1.5c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5',
+      store: 'M20 4H4v2h16zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6zm-9 4H6v-4h6z',
+      radio: 'M12 11a2 2 0 0 0-1 3.73V21h2v-6.27A2 2 0 0 0 12 11M7.05 8.95l1.42 1.42a5 5 0 0 0 0 7.07l-1.42 1.42a7 7 0 0 1 0-9.9m9.9 0a7 7 0 0 1 0 9.9l-1.42-1.42a5 5 0 0 0 0-7.07zM4.22 6.12l1.41 1.42a9 9 0 0 0 0 12.73l-1.41 1.42a11 11 0 0 1 0-15.57m15.56 0a11 11 0 0 1 0 15.57l-1.41-1.42a9 9 0 0 0 0-12.73z',
+      mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72z',
+      me: 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 10c1.15 0 2.25.12 3.24.34A6 6 0 0 0 12 18c0 .7.12 1.37.34 2H2v-2c0-2.21 3.58-4 8-4m8 0a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 1.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
+      home: 'M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z',
+      neu: 'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2M8.5 15H7.3l-2.55-3.5V15H3.5V9h1.25l2.5 3.5V9H8.5zm5-4.74H11v1.12h2.5v1.26H11v1.11h2.5V15h-4V9h4zm7 3.74a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9h1.25v4.51h1.13V9.99h1.25v3.51h1.12V9h1.25z',
+      book: 'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1m0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5z',
+      buoy: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m7.46 7.12-2.78 1.15a4.98 4.98 0 0 0-2.95-2.94l1.15-2.78c2.1.8 3.77 2.47 4.58 4.57M12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6M9.13 4.54l1.17 2.78a5 5 0 0 0-2.98 2.97L4.54 9.13a7.98 7.98 0 0 1 4.59-4.59M4.54 14.87l2.78-1.15a4.97 4.97 0 0 0 2.97 2.96l-1.17 2.78a8 8 0 0 1-4.58-4.59m10.34 4.59-1.15-2.78a4.98 4.98 0 0 0 2.95-2.97l2.78 1.17a8 8 0 0 1-4.58 4.58',
+      person: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4',
+      gear: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-2 12c-.25 0-.46-.18-.5-.42l-.37-2.65c-.63-.25-1.17-.59-1.69-.99l-2.49 1.01c-.22.08-.49 0-.61-.22l-2-3.46a.49.49 0 0 1 .12-.64l2.11-1.66L4.5 12l.07-1-2.11-1.63a.49.49 0 0 1-.12-.64l2-3.46c.12-.22.39-.31.61-.22l2.49 1c.52-.39 1.06-.73 1.69-.98l.37-2.65c.04-.24.25-.42.5-.42h4c.25 0 .46.18.5.42l.37 2.65c.63.25 1.17.59 1.69.98l2.49-1c.22-.09.49 0 .61.22l2 3.46c.13.22.07.49-.12.64L19.43 11l.07 1-.07 1 2.11 1.63c.19.15.25.42.12.64l-2 3.46c-.12.22-.39.31-.61.22l-2.49-1c-.52.39-1.06.73-1.69.98l-.37 2.65c-.04.24-.25.42-.5.42z',
+      wrench: 'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4',
+      info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8',
+      brush: 'M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3m13.71-9.37-1.34-1.34a1 1 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96a1 1 0 0 0 0-1.41',
+      vol: 'M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77',
+      hist: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.95 8.95 0 0 0 13 21a9 9 0 0 0 0-18m-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z',
+      share: 'M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4zm4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2',
+      lock: 'M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4m6-9h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2M8.9 6a3.1 3.1 0 0 1 6.2 0v2H8.9zM18 20H6V10h12z',
+      tour: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z',
+      more: 'M12 16a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
+      less: 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z'
+    };
+    const pages = [['Overview','dash'],['Energy','bolt'],['Map','map'],['Activity','list'],['History','chart'],['Media','media'],['To-do lists','todo']]
+      .map(([name, ic]) => ({ name, icon: I[ic], cls: 'nv', cur: 'false' }));
+    const T = [
+      ['Devices & services','28 devices, 10 integrations','tn-b','dev'],
+      ['Automations & scenes','12 automations, 6 scenes, 4 scripts','tn-g','robot'],
+      ['Areas, labels & zones','6 areas, 9 labels, 2 zones','tn-a','sofa'],
+      ['Apps','4 apps running next to Home Assistant','tn-n','puzzle'],
+      ['Marketplace','Community integrations, cards and themes. 2 updates','tn-b','store'],
+      ['Dashboards','8 dashboards, 3 shown in the sidebar','tn-g','dash'],
+      ['Connectivity','Zigbee, Thread and Bluetooth radios, all online','tn-a','radio'],
+      ['Voice assistants','2 assistants, wake word on Nest Audio','tn-n','mic'],
+      ['Personal settings','Language, playfulness, sounds and attention modes','tn-b','me'],
+      ['Name and logo','Home, teal logo, shown on every device','tn-g','home'],
+      ['Release notes','2026.12.1 brings 14 changes','tn-a','neu'],
+      ['Extensions','5 extensions, 1 asks for a new permission','tn-n','puzzle'],
+      ['Help','62 articles that open without a connection','tn-b','book'],
+      ['Support','Locked pages and a system summary to share','tn-g','buoy'],
+      ['People','2 people: Demo User, Paulus','tn-a','person'],
+      ['System','Backups, logs, storage. Last backup today 03:10','tn-n','gear'],
+      ['Tools','Templates, states, events and actions','tn-b','wrench'],
+      ['About','Home Assistant Material 2026.12.1','tn-g','info']
+    ];
+    const q = this.state.q; const ql = q.trim().toLowerCase();
+    const tiles = T.filter(([n, d]) => !ql || (n + ' ' + d).toLowerCase().includes(ql))
+      .map(([name, desc, tone, ic], i) => ({ name, desc, tone: 'tico ' + tone, icon: I[ic], delay: (i * 25) + 'ms' }));
+    const tools = [['Edit appearance','brush','Right-click'],['Sounds','vol',''],['History of changes','hist',''],['Export this page','share',''],['Lock this page','lock',''],['Find on this page','info','Ctrl F'],['Take a tour','tour','']]
+      .map(([name, ic, hint]) => ({ name, icon: I[ic], hint }));
+    const toggleTools = () => this.setState({ tools: !this.state.tools });
+    return {
+      accent, pc, onpc,
+      shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      pages, tiles, tools, q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      clearQ: () => this.setState({ q: '' }),
+      shown: tiles.length + ' of 18', empty: tiles.length === 0,
+      toolsOpen: this.state.tools, toolsAria: this.state.tools ? 'true' : 'false', toggleTools,
+      moreOpen: this.state.more, moreAria: this.state.more ? 'true' : 'false',
+      moreLabel: this.state.more ? 'Fewer pages' : 'More pages (3)', moreIcon: this.state.more ? I.less : I.more,
+      toggleMore: () => this.setState({ more: !this.state.more }),
+      needsFix: !this.state.fixed, fixed: this.state.fixed,
+      fix: () => this.setState({ fixed: !this.state.fixed })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editing a dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+.ic.st{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic.xs{width:16px;height:16px}
+.m3{min-height:900px}
+.app{min-height:900px;align-items:stretch}
+.rail{gap:4px;padding:8px 0 12px}
+.rail .ri{font-size:12px;line-height:16px;font-weight:600;text-align:center}
+.rail .ri.sel{color:var(--on)}
+.rail .sp{flex:1}
+.rail .ri .cnt{display:block;font-size:11px;color:var(--onv)}
+.acct{color:var(--on);display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;padding-top:10px;border-top:1px solid var(--outv);width:64px;text-align:center}
+.acct b{font-size:12px;line-height:16px;font-weight:600}
+.acct time{font-size:11px;line-height:14px;color:var(--onv)}
+.pane{position:relative}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 4px 20px;min-height:68px}
+.tabs{display:flex;gap:2px;align-items:center;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.pt{height:44px}
+.pt .x{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;margin-right:-10px}
+.pt .x:hover{background:rgba(127,127,127,.3)}
+.pt:not(.sel) .x{display:none}
+.pt:not(.sel):hover .x,.pt:not(.sel):focus-within .x{display:grid}
+.find{width:280px;flex:none;cursor:text}
+.find span{flex:1}
+.ph{display:flex;align-items:flex-end;gap:12px;padding:12px 28px 8px 32px;flex-wrap:wrap}
+.ph h1{margin-bottom:2px}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foot{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;margin-top:auto}
+.foot .kbd{padding:1px 6px}
+.ib.sm{width:40px;height:40px;border-radius:20px}
+.chip:hover{background:var(--sl2)}
+.chip.sel:hover{background:var(--sc)}
+.ib:active,.chip:active,.pt:active{transform:scale(.95)}
+.m3 :focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.sc{overflow-x:auto}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@keyframes slidein{from{opacity:0;transform:translateX(40px)}}
+@keyframes fade{from{opacity:0}}
+.stg>*{animation:rise .45s cubic-bezier(.2,0,0,1) both}
+.stg>*:nth-child(2){animation-delay:45ms}.stg>*:nth-child(3){animation-delay:90ms}.stg>*:nth-child(4){animation-delay:135ms}.stg>*:nth-child(5){animation-delay:180ms}.stg>*:nth-child(6){animation-delay:225ms}.stg>*:nth-child(n+7){animation-delay:270ms}
+.m3 .ib,.m3 .chip,.m3 .pt{transition:background-color .2s,transform .15s cubic-bezier(.2,0,0,1)}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.m3 *,.m3 *::before,.m3 *::after{animation:none!important;transition:none!important}}
+.compact .top{min-height:56px;padding-top:6px}
+.compact .pt{height:36px}
+.compact .find{height:40px}
+.compact .ph{padding-top:4px}
+.compact .rail .ri .pill{height:28px}
+@media (max-width:760px){
+.app{flex-direction:column-reverse;padding:0}
+.rail{width:100%;flex-direction:row;overflow-x:auto;padding:4px 8px;gap:0;justify-content:flex-start}
+.rail .sp,.rail .hs,.acct{display:none}
+.pane{border-radius:24px 24px 0 0}
+.top{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}
+.find{flex:1;width:auto}.find .kbd{display:none}
+.ph,.body{padding-left:16px!important;padding-right:16px!important}
+}
+.eb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 20px 0 24px;padding:8px 8px 8px 20px;border-radius:28px;background:var(--pc);color:var(--on-pc)}
+.eb .ib{color:var(--on-pc)}
+.eb .ib:hover{background:rgba(255,255,255,.35)}
+.vw{display:flex;gap:6px;align-items:center;padding:14px 28px 4px 32px;flex-wrap:wrap}
+.vw .chip .ic{opacity:.8}
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px 22px;padding:16px 32px 24px 36px;align-items:start}
+.sec{border-radius:28px;padding:10px 12px 14px;box-shadow:inset 0 0 0 2px var(--outv);background:var(--sl0);display:flex;flex-direction:column;gap:8px}
+.sh{display:flex;align-items:center;gap:4px}
+.sh h2{font-size:16px;line-height:24px;font-weight:600;flex:1;min-width:0}
+.sh .grab{cursor:grab;color:var(--onv)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.tile{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 40px 8px 10px;min-width:0;border-radius:20px;background:var(--sl2);position:relative;outline:1px dashed var(--outv);outline-offset:-1px}
+.tile .lead{border-radius:20px;width:40px;height:40px}
+.tile .on{background:var(--amberc);color:var(--amber)}
+.tile .cl{background:var(--pc);color:var(--on-pc)}
+.tile .ht{background:var(--heatc);color:var(--heat)}
+.tile b{display:inline;font-size:14px;font-weight:600;line-height:18px;margin-right:8px}
+.tile small{display:inline;font-size:12px;color:var(--onv);line-height:16px}
+.tile.w{grid-column:1/-1}
+.tile .eb2{position:absolute;top:50%;right:4px;margin-top:-20px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--onv)}
+.tile .eb2:hover,.tile .eb2:focus-visible{background:var(--pc);color:var(--on-pc)}
+.sbar{display:block;height:8px;border-radius:4px;background:var(--sl4);margin-top:6px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:4px;background:#E9A800}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:20px;box-shadow:inset 0 0 0 2px var(--outv);color:var(--p);font-weight:600;border:0;background-image:none;outline:2px dashed var(--outv);outline-offset:-2px;box-shadow:none}
+.add:hover{background:var(--sl2)}
+.addsec{min-height:96px;border-radius:28px}
+.scrim{position:absolute;inset:186px 0 0;background:rgba(24,28,32,.22);animation:fade .25s both;z-index:4}
+.dark .scrim{background:rgba(0,0,0,.45)}
+.pick{position:absolute;left:336px;top:198px;bottom:16px;right:624px;min-width:420px;z-index:5;display:flex;flex-direction:column;padding:24px 24px 16px;gap:14px;animation:pop .32s cubic-bezier(.2,0,0,1) both;transform-origin:30% 20%}
+.sheet{position:absolute;top:198px;bottom:16px;right:12px;width:600px;z-index:5;background:var(--sl1);border-radius:32px;box-shadow:var(--e3);display:flex;flex-direction:column;animation:slidein .38s cubic-bezier(.2,0,0,1) both;overflow:hidden}
+.pk-s{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:26px;background:var(--sl2);color:var(--onv)}
+.pk-s input{border:0;background:none;outline:none;flex:1;min-width:0;color:var(--on)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;overflow:auto;padding:2px;align-content:start;flex:1}
+.pc{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:24px;background:var(--sl2);text-align:left;position:relative;transition:box-shadow .2s,background-color .2s,transform .2s cubic-bezier(.2,0,0,1)}
+.pc:hover{transform:translateY(-2px);background:var(--sl3)}
+.pc.sel{box-shadow:inset 0 0 0 3px var(--p);background:var(--pc)}
+.pc .ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:12px;background:var(--p);color:var(--on-p);display:grid;place-items:center}
+.mini{background:var(--sl0);border-radius:16px;padding:10px;height:92px;display:flex;flex-direction:column;gap:4px}
+.mini .mh{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600}
+.mini svg.mv{width:100%;height:40px}
+.mini .mv path{fill:none;stroke:var(--p);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.mini p{font-size:11px;color:var(--onv);line-height:14px}
+.shd{display:flex;align-items:center;gap:10px;padding:16px 16px 8px 24px}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:18px;padding:8px 24px;flex:1;overflow:auto;align-content:start}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label,.fld .lb{font-size:12px;font-weight:600;color:var(--onv);padding-left:4px}
+.fld input,.fld select{height:52px;border-radius:16px;border:0;background:var(--sl3);padding:0 14px;box-shadow:inset 0 -2px 0 var(--out);font:inherit;color:var(--on);min-width:0}
+.ent{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:16px;background:var(--sl3);box-shadow:inset 0 -3px 0 var(--p)}
+.ent .chip{height:32px;background:var(--sl0);box-shadow:none;color:var(--on);padding:0 6px 0 10px}
+.ent .chip small{color:var(--onv);font-weight:500}
+.ent .x2{width:28px;height:28px;border-radius:14px;display:grid;place-items:center}
+.sug{border-radius:16px;background:var(--sl0);box-shadow:var(--e1);padding:6px;margin-top:4px}
+.sug .mi{height:44px;font-size:13px}
+.pvw{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}
+.pvbox{border-radius:24px;background:var(--surf);padding:14px;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.pv{background:var(--sl0);border-radius:24px;padding:14px;box-shadow:var(--e1);animation:pop .3s cubic-bezier(.2,0,0,1) both}
+.pv .r{display:flex;align-items:center;gap:10px;min-height:40px}
+.pv .lead{width:36px;height:36px;border-radius:18px}
+.yaml{font-family:'Roboto Mono',ui-monospace,monospace;font-size:13px;line-height:22px;background:var(--sl3);border-radius:16px;padding:12px 16px;white-space:pre;overflow:auto;margin:0}
+.sf{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 20px 16px 24px;border-top:1px solid var(--outv)}
+.compact .tile{min-height:44px;padding:2px 40px 2px 6px}.compact .tile .lead{width:32px;height:32px}
+.compact .dash{gap:12px}
+.compact .fld{margin-bottom:6px}
+.compact .fld input,.compact .fld select{height:44px}
+.compact .mini{height:80px}
+@media (max-width:1180px){.pick{left:24px;right:24px;bottom:auto;max-height:50%}.sheet{top:auto;height:44%;width:auto;left:12px}}
+@media (max-width:760px){.sb{grid-template-columns:1fr}.pick{min-width:0;left:8px;right:8px}}
+</style>
+</helmet>
+<div class="m3 {{shellClass}}" style="{{rootStyle}}">
+<div class="app">
+<nav class="rail" aria-label="Pages">
+<button class="ib hs" aria-label="Collapse navigation" title="Collapse navigation"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.menu}}"></path></svg></button>
+<a class="ri sel" href="#" aria-current="page"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.dash}}"></path></svg></span>Overview</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.map}}"></path></svg></span>Map</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.zap}}"></path></svg></span>Energy</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.list}}"></path></svg></span>Activity</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.chart}}"></path></svg></span>History</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.media}}"></path></svg></span>Media</a>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.todo}}"></path></svg></span>To-do lists</a>
+<a class="ri" href="#" aria-label="More pages (3)" title="Climate, Security, Lights"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.more}}"></path></svg></span>More pages<span class="cnt">(3)</span></a>
+<span class="sp"></span>
+<a class="ri" href="#"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.gear}}"></path></svg></span>Settings</a>
+<a class="ri" href="#" aria-label="Notifications, 1 new"><span class="pill"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.bell}}"></path></svg><span class="badge">1</span></span>Notifications</a>
+<a class="acct" href="#" aria-label="Demo User, profile"><span class="av">DU</span><b>Demo User</b><time>22:22</time></a>
+</nav>
+<main class="pane">
+<div class="top">
+<div class="tabs" role="tablist" aria-label="Open pages">
+<span class="pt sel" role="tab">Overview<button class="x" aria-label="Close Overview tab"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.x}}"></path></svg></button></span>
+<button class="pt" role="tab" aria-selected="false">Lights</button>
+<button class="pt" role="tab" aria-selected="false">Climate</button>
+<button class="pt" role="tab" aria-selected="false">Security</button>
+<button class="pt" role="tab" aria-selected="false">Map</button>
+<button class="pt" role="tab" aria-selected="false">Energy</button>
+<button class="pt" role="tab" aria-selected="false">Activity</button>
+<button class="pt" role="tab" aria-selected="false">History</button>
+<button class="pt" role="tab" aria-selected="false">Media</button>
+<button class="pt" role="tab" aria-selected="false">To-do lists</button>
+<button class="pt" role="tab" aria-selected="false">Settings</button>
+<button class="ib sm" aria-label="New tab" title="New tab"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.plus}}"></path></svg></button>
+</div>
+<div class="find" role="search"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.search}}"></path></svg><span>Search</span><span class="kbd" style="flex:none">Ctrl Shift F</span></div>
+<button class="ib" aria-label="Accessibility" title="Accessibility"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.a11y}}"></path></svg></button>
+</div>
+<div class="eb" role="region" aria-label="Edit mode"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.pencil}}"></path></svg><p class="grow bm"><b>Editing Overview.</b> Drag sections and cards to rearrange them. Changes are saved when you press Done.</p>
+<button class="ib sm" aria-label="Undo" title="Undo"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.undo}}"></path></svg></button><button class="ib sm" aria-label="Redo" title="Redo"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.redo}}"></path></svg></button>
+<button class="btn text sm" style="color:var(--on-pc)"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.code}}"></path></svg>Edit in YAML</button><button class="btn fill sm"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.check}}"></path></svg>Done</button></div>
+<div class="vw" role="tablist" aria-label="Views of Overview">
+<button class="chip sel" role="tab" aria-selected="true"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.home}}"></path></svg>Overview<svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.pencil}}"></path></svg></button>
+<button class="chip" role="tab" aria-selected="false"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.bulb}}"></path></svg>Lights</button><button class="chip" role="tab" aria-selected="false"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.thermo}}"></path></svg>Climate</button><button class="chip" role="tab" aria-selected="false"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.lock}}"></path></svg>Security</button>
+<button class="btn text sm"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.plus}}"></path></svg>Add view</button><span class="grow"></span><span class="bs mu">Sections view, 4 columns</span>
+</div>
+<div class="dash stg">
+<sc-for list="{{secs}}" as="s" hint-placeholder-count="4"><section class="sec" aria-label="{{s.n}} section"><div class="sh"><button class="ib sm grab" aria-label="Move the {{s.n}} section" title="Drag to move"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.grip}}"></path></svg></button><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.ic}}"></path></svg><h2 style="margin-left:6px">{{s.n}}</h2><button class="ib sm" aria-label="Edit the {{s.n}} section"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.pencil}}"></path></svg></button><button class="ib sm" aria-label="Delete the {{s.n}} section"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.trash}}"></path></svg></button></div>
+<div class="tg"><sc-for list="{{s.tiles}}" as="tt" hint-placeholder-count="6"><div class="{{tt.cls}}"><span class="{{tt.lc}}"><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><path d="{{tt.ic}}"></path></svg></span><span class="grow"><b>{{tt.n}}</b><small>{{tt.st}}</small><sc-if value="{{tt.hasBar}}" hint-placeholder-val="{{ false }}"><span class="sbar"><i style="{{tt.bar}}"></i></span></sc-if></span><button class="eb2" aria-label="Edit {{tt.n}} card" onClick="{{editTile}}"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.pencil}}"></path></svg></button></div></sc-for></div>
+<button class="add" onClick="{{s.add}}"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.plus}}"></path></svg>Add card</button></section></sc-for>
+<button class="add addsec" onClick="{{addNew}}"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.plus}}"></path></svg>Add section</button>
+</div>
+<div class="foot"><span>Home Assistant Material 2026.12.1, updated December 10, 2026 at 21:52</span><span>Search everything with <span class="kbd">Ctrl Shift F</span></span><span>Language: English</span></div>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div class="scrim" onClick="{{close}}"></div>
+<div class="pick dlg" role="dialog" aria-modal="true" aria-label="Add a card">
+<div class="row" style="gap:10px"><h2 class="hs grow">Add a card<span class="bm mu" style="display:block">to {{secName}}</span></h2><button class="ib" aria-label="Close" onClick="{{close}}"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.x}}"></path></svg></button></div>
+<div class="seg" role="group" aria-label="Pick by" style="align-self:flex-start"><button class="sel" aria-pressed="true">By card</button><button aria-pressed="false">By entity</button></div>
+<label class="pk-s"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.search}}"></path></svg><input type="search" placeholder="Search cards" aria-label="Search cards" value="{{q}}" onInput="{{setQ}}"/></label>
+<div class="row" style="gap:8px;flex-wrap:wrap" role="group" aria-label="Card categories"><sc-for list="{{kinds}}" as="c" hint-placeholder-count="7"><button class="{{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.n}}</button></sc-for></div>
+<div class="pg stg">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="12">
+<button class="{{k.cls}}" aria-pressed="{{k.on}}" onClick="{{k.pick}}"><span class="mini" aria-hidden="true"><span class="mh"><svg class="ic st xs" viewBox="0 0 24 24"><path d="{{k.ic}}"></path></svg>{{k.mt}}</span><svg class="mv" viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet"><path d="{{k.viz}}"></path></svg><p>{{k.mv}}</p></span><span class="ll">{{k.n}}</span><span class="bs mu">{{k.d}}</span><sc-if value="{{k.on}}" hint-placeholder-val="{{ false }}"><span class="ck"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.check}}"></path></svg></span></sc-if></button>
+</sc-for>
+<sc-if value="{{noCards}}" hint-placeholder-val="{{ false }}"><div class="note"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.search}}"></path></svg><p class="bm">No card matches. Try “graph”, “light” or “weather”, or <a href="#">browse community cards in the Marketplace</a>.</p></div></sc-if>
+</div>
+<p class="bs mu">{{cardCount}} cards. Community cards from the Marketplace show here once installed.</p>
+</div>
+
+<aside class="sheet" role="dialog" aria-label="{{selName}} card editor">
+<div class="shd"><span class="lead" style="background:var(--pc);color:var(--on-pc)"><svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><path d="{{selIc}}"></path></svg></span><div class="grow"><h2 class="tl">{{selName}} card</h2><p class="bs mu">{{selDesc}}</p></div><a class="btn text sm" href="#"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.help}}"></path></svg>Docs</a></div>
+<div class="row" style="gap:12px;padding:4px 24px 8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Editor"><button class="{{visCls}}" aria-pressed="{{isVis}}" onClick="{{showVis}}"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.pencil}}"></path></svg>Visual editor</button><button class="{{codeCls}}" aria-pressed="{{isCode}}" onClick="{{showCode}}"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.code}}"></path></svg>Code editor</button></div><span class="grow"></span><span class="tag p">Card</span><span class="tag">Visibility</span><span class="tag">Layout</span></div>
+<div class="sb">
+<div>
+<sc-if value="{{isVis}}" hint-placeholder-val="{{ true }}">
+<div class="fld"><span class="lb" id="entl">{{entLabel}}</span><div class="ent" role="group" aria-labelledby="entl"><sc-for list="{{ents}}" as="e" hint-placeholder-count="2"><span class="chip">{{e.n}} <small>{{e.id}}</small><button class="x2" aria-label="Remove {{e.n}}"><svg class="ic st xs" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.x}}"></path></svg></button></span></sc-for><input type="text" placeholder="Search entities" aria-label="Add another" style="height:32px;flex:1;min-width:110px;background:none;box-shadow:none;padding:0 6px"/></div>
+<div class="sug" role="listbox" aria-label="Suggested entities"><sc-for list="{{sug}}" as="g" hint-placeholder-count="2"><div class="{{g.cls}}" role="option" aria-selected="false"><span class="grow">{{g.n}}</span><span class="bs mu">{{g.id}}</span></div></sc-for></div></div>
+<div class="fld"><label for="cfn">{{nameLabel}}</label><input id="cfn" type="text" value="{{pvName}}"/></div>
+<div class="fld"><label for="cfi">Icon</label><input id="cfi" type="text" value="{{iconVal}}"/></div>
+<sc-for list="{{extras}}" as="x" hint-placeholder-count="2"><div class="fld"><span class="lb">{{x.l}}</span><input type="text" value="{{x.v}}" aria-label="{{x.l}}"/></div></sc-for>
+<div class="fld"><label for="cft">Tap action</label><select id="cft" value="{{tap}}" onChange="{{setTap}}" onInput="{{setTap}}"><sc-for list="{{taps}}" as="tp" hint-placeholder-count="5"><option value="{{tp.v}}">{{tp.v}}</option></sc-for></select></div>
+<div class="fld"><label for="cfh">Hold action</label><select id="cfh"><option>More info</option><option>Nothing</option></select></div>
+</sc-if>
+<sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}"><pre class="yaml" aria-label="Card configuration in YAML">{{yaml}}</pre><p class="bs mu" style="margin-top:8px">Edits here update the visual editor and the preview.</p></sc-if>
+</div>
+<div class="pvw"><p class="lm mu">LIVE PREVIEW</p><div class="pvbox"><sc-if value="{{pv.tile}}" hint-placeholder-val="{{ true }}"><div class="pv"><div class="r"><span class="lead" style="background:var(--amberc);color:var(--amber)"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.lamp}}"></path></svg></span><span class="grow"><b class="ll">{{pvName}}</b><span class="bs mu" style="display:block">On, 70 %</span></span></div><div class="slide" style="height:44px;margin-top:10px;background:var(--amberc)"><b style="width:70%;background:#E9A800"></b></div></div></sc-if><sc-if value="{{pv.entities}}" hint-placeholder-val="{{ false }}"><div class="pv"><p class="tm" style="margin-bottom:6px">{{pvName}}</p><div class="r"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.lamp}}"></path></svg><span class="grow bm">Floor lamp</span><span class="sw on"><i></i></span></div><div class="r"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.spot}}"></path></svg><span class="grow bm">Spotlights</span><span class="sw on"><i></i></span></div><div class="r"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.bulb}}"></path></svg><span class="grow bm">Bar lamp</span><span class="sw on"><i></i></span></div><div class="r"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.blinds}}"></path></svg><span class="grow bm">Blinds</span><span class="bm mu">Open</span></div></div></sc-if><sc-if value="{{pv.thermostat}}" hint-placeholder-val="{{ false }}"><div class="pv"><p class="ll" style="text-align:center">{{pvName}}</p><svg viewBox="0 0 200 120" style="width:100%" aria-hidden="true"><path d="M30 110a70 70 0 1 1 140 0" fill="none" stroke="var(--sl3)" stroke-width="14" stroke-linecap="round"></path><path d="M30 110a70 70 0 0 1 112-56" fill="none" stroke="var(--heat)" stroke-width="14" stroke-linecap="round"></path><text x="100" y="92" text-anchor="middle" font-size="34" font-weight="500" fill="currentColor">21.0</text><text x="100" y="112" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">Now 20.8 °C, heating</text></svg><div class="row" style="justify-content:center;gap:8px;margin-top:6px"><span class="chip sel" style="height:32px">Heat</span><span class="chip" style="height:32px">Off</span><span class="chip" style="height:32px">Auto</span></div></div></sc-if><sc-if value="{{pv.weather}}" hint-placeholder-val="{{ false }}"><div class="pv"><div class="r"><svg class="ic st l" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.cloud}}"></path></svg><span class="grow"><b class="tl" style="display:block">10.2 °C</b><span class="bs mu">Cloudy, {{pvName}}</span></span><span class="bs mu" style="text-align:right">Rain 7.2 mm<br/>Wind 14 km/h</span></div><div class="row" style="justify-content:space-between;margin-top:10px;font-size:12px;text-align:center"><span>Thu<br/><b>11°</b> 5°</span><span>Fri<br/><b>9°</b> 4°</span><span>Sat<br/><b>8°</b> 2°</span><span>Sun<br/><b>10°</b> 3°</span><span>Mon<br/><b>12°</b> 6°</span></div></div></sc-if><sc-if value="{{pv.gauge}}" hint-placeholder-val="{{ false }}"><div class="pv"><svg viewBox="0 0 200 120" style="width:100%" aria-hidden="true"><path d="M25 105a75 75 0 0 1 150 0" fill="none" stroke="var(--sl3)" stroke-width="18"></path><path d="M25 105a75 75 0 0 1 9-36" fill="none" stroke="var(--green)" stroke-width="18"></path><text x="100" y="90" text-anchor="middle" font-size="26" font-weight="500" fill="currentColor">797.86 W</text><text x="25" y="118" font-size="10" fill="currentColor" opacity=".7">0</text><text x="175" y="118" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">8000</text></svg><p class="ll" style="text-align:center">{{pvName}}</p></div></sc-if><sc-if value="{{pv.history}}" hint-placeholder-val="{{ false }}"><div class="pv"><p class="ll">{{pvName}}</p><svg viewBox="0 0 200 90" style="width:100%;margin-top:6px" aria-hidden="true"><path d="M0 70 20 72 40 74 60 66 80 50 100 40 120 38 140 48 160 54 180 58 200 60" fill="none" stroke="var(--p)" stroke-width="2.5"></path><path d="M0 24 40 26 60 18 100 16 140 15 200 16" fill="none" stroke="var(--heat)" stroke-width="2.5"></path></svg><p class="bs mu">Outdoor 10.2 °C, Downstairs 20.8 °C</p></div></sc-if><sc-if value="{{pv.map}}" hint-placeholder-val="{{ false }}"><div class="pv"><svg viewBox="0 0 200 130" style="width:100%;border-radius:16px;display:block" aria-hidden="true"><rect width="200" height="130" fill="#E8EFE3"></rect><path d="M0 40h200M70 0v130M0 96l200-30" stroke="#fff" stroke-width="7"></path><path d="M120 0c-10 40 30 60 80 70v60h-40c0-30-30-40-40-130z" fill="#BFDDF0"></path><circle cx="70" cy="40" r="22" fill="var(--p)" opacity=".18"></circle><circle cx="70" cy="40" r="12" fill="var(--tc)"></circle><text x="70" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-tc)">DU</text><circle cx="150" cy="86" r="12" fill="var(--pc)"></circle><text x="150" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-pc)">P</text></svg><p class="bs mu" style="margin-top:6px">Demo User and Paulus are Home</p></div></sc-if><sc-if value="{{pv.media}}" hint-placeholder-val="{{ false }}"><div class="pv"><div class="r"><span style="width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#1B3A5B,#F2A65A);flex:none"></span><span class="grow"><b class="ll" style="display:block">Blue Hour</b><span class="bs mu">The Lantern Quartet, {{pvName}}</span></span></div><div class="track" style="margin-top:12px"><b style="width:40%"></b></div><div class="row" style="justify-content:center;gap:4px;margin-top:6px"><span class="ib sm"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.prev}}"></path></svg></span><span class="ib sm f"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.media}}"></path></svg></span><span class="ib sm"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.next}}"></path></svg></span></div></div></sc-if><sc-if value="{{pv.markdown}}" hint-placeholder-val="{{ false }}"><div class="pv"><p class="tm">{{pvName}}</p><p class="bm" style="margin-top:6px">Good evening. 3 lights are on, the front door is locked and the next bin day is Friday.</p></div></sc-if><sc-if value="{{pv.button}}" hint-placeholder-val="{{ false }}"><div class="pv"><div class="col" style="align-items:center;gap:8px;padding:12px 0"><span class="lead" style="width:64px;height:64px;border-radius:32px;background:var(--amberc);color:var(--amber)"><svg class="ic st l" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.bulb}}"></path></svg></span><b class="ll">{{pvName}}</b><span class="bs mu">On</span></div></div></sc-if><sc-if value="{{pv.glance}}" hint-placeholder-val="{{ false }}"><div class="pv"><p class="ll" style="margin-bottom:8px">{{pvName}}</p><div class="row" style="justify-content:space-between;text-align:center;font-size:12px"><span class="col" style="align-items:center;gap:4px"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.lock}}"></path></svg>Front door<b>Locked</b></span><span class="col" style="align-items:center;gap:4px"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.walk}}"></path></svg>Motion<b>Clear</b></span><span class="col" style="align-items:center;gap:4px"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.flood}}"></path></svg>Door light<b>On</b></span></div></div></sc-if><sc-if value="{{pv.area}}" hint-placeholder-val="{{ false }}"><div class="pv"><div style="border-radius:18px;padding:14px;background:linear-gradient(135deg,var(--pc),var(--tc));color:var(--on-pc);min-height:130px;display:flex;flex-direction:column;justify-content:space-between"><b class="tl">{{pvName}}</b><span class="bm">22.8 °C, 57 %</span><span class="row" style="gap:8px"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.lamp}}"></path></svg><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.spot}}"></path></svg><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.speaker}}"></path></svg></span></div></div></sc-if></div><p class="bs mu">Shown as it will look in {{secName}}, using today’s states.</p></div>
+</div>
+<div class="sf"><button class="btn text sm" onClick="{{close}}">Cancel</button><button class="btn fill sm" onClick="{{close}}"><svg class="ic st s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ix.plus}}"></path></svg>Add to {{secName}}</button></div>
+</aside>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+const TONES = {'#00639B':['#CEE5FF','#004A76','#98CBFF','#004A76','#CEE5FF'],'#6750A4':['#EADDFF','#4F378B','#D0BCFF','#4F378B','#EADDFF'],'#006A60':['#9EF2E4','#005048','#6FD8C8','#005048','#9EF2E4'],'#8C4A00':['#FFDCC2','#6A3700','#FFB874','#6A3700','#FFDCC2']};
+function shellVals(p) {
+  const dark = p.dark ?? false; const motion = p.motion ?? true; const density = p.density ?? 'comfortable';
+  const accent = p.accent ?? '#00639B'; const t = TONES[String(accent).toUpperCase()];
+  let st;
+  if (t) st = dark ? '--p:' + t[2] + ';--on-p:#0B1D2E;--pc:' + t[3] + ';--on-pc:' + t[4] : '--p:' + accent + ';--pc:' + t[0] + ';--on-pc:' + t[1];
+  else st = dark ? '--p:color-mix(in srgb,' + accent + ' 45%,white);--on-p:#0B1D2E;--pc:color-mix(in srgb,' + accent + ' 55%,black);--on-pc:#FFFFFF' : '--p:' + accent + ';--pc:color-mix(in srgb,' + accent + ' 18%,white);--on-pc:color-mix(in srgb,' + accent + ' 70%,black)';
+  return { accent, rootStyle: st + ';min-height:900px', shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' ').trim() };
+}
+const IX = {"a11y": "M10.5 4.5a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0M5 8l7 1.5L19 8M12 9.5V14l-3 7M12 14l3 7", "bell": "M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10.3 21a1.9 1.9 0 0 0 3.4 0", "blinds": "M3 3h18M5 3v14h14V3M5 7h14M5 11h14M12 17v3", "bulb": "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z", "button": "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1 -5 5h-8a5 5 0 0 1 -5 -5v-8a5 5 0 0 1 5 -5zM8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "car": "M5 17H3v-5l2-5h14l2 5v5h-2M5 12h14M9 17h6M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "chart": "M3 3v18h18M7 15l4-4 3 3 5-6", "check": "M5 12l5 5L20 7", "cloud": "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z", "code": "M8 8l-5 4 5 4M16 8l5 4-5 4", "dash": "M4.5 3h4.0a1.5 1.5 0 0 1 1.5 1.5v6.0a1.5 1.5 0 0 1 -1.5 1.5h-4.0a1.5 1.5 0 0 1 -1.5 -1.5v-6.0a1.5 1.5 0 0 1 1.5 -1.5zM15.5 3h4.0a1.5 1.5 0 0 1 1.5 1.5v2.0a1.5 1.5 0 0 1 -1.5 1.5h-4.0a1.5 1.5 0 0 1 -1.5 -1.5v-2.0a1.5 1.5 0 0 1 1.5 -1.5zM15.5 12h4.0a1.5 1.5 0 0 1 1.5 1.5v6.0a1.5 1.5 0 0 1 -1.5 1.5h-4.0a1.5 1.5 0 0 1 -1.5 -1.5v-6.0a1.5 1.5 0 0 1 1.5 -1.5zM4.5 16h4.0a1.5 1.5 0 0 1 1.5 1.5v2.0a1.5 1.5 0 0 1 -1.5 1.5h-4.0a1.5 1.5 0 0 1 -1.5 -1.5v-2.0a1.5 1.5 0 0 1 1.5 -1.5z", "flood": "M12 4v3M5 7l2 2M19 7l-2 2M7 14a5 5 0 0 1 10 0zM5 18h14", "fridge": "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2zM5 10h14M8 5v2M8 13v3", "gauge": "M4 18a8 8 0 1 1 16 0M12 18l4-6", "gear": "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7", "glance": "M3.5 12a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M9.5 12a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M15.5 12a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0", "grip": "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", "help": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01", "home": "M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z", "lamp": "M8 3h8l3 7H5zM12 10v10M8 21h8", "list": "M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01", "lock": "M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zM8 11V7a4 4 0 0 1 8 0v4", "map": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", "media": "M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3zM10 9l5 3-5 3z", "menu": "M4 6h16M4 12h16M4 18h16", "more": "M5 12h.01M12 12h.01M19 12h.01", "next": "M5 5l10 7-10 7zM19 5v14", "pencil": "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", "person": "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21a8 8 0 0 1 16 0", "plug": "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4", "plus": "M12 5v14M5 12h14", "prev": "M19 5 9 12l10 7zM5 5v14", "redo": "M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3", "rows": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2zM7 9h10M7 13h10M7 17h6", "search": "M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M20 20l-3.5-3.5", "shutter": "M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1zM4 8h16M4 13h16M4 18h16", "sofa": "M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2", "speaker": "M8 2h8a3 3 0 0 1 3 3v14a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-14a3 3 0 0 1 3 -3zM8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 6h.01", "spot": "M8 3h8l-2 7h-4zM7 21l3-7M17 21l-3-7M12 14v7", "text": "M4 6h16M4 10h16M4 14h10M4 18h7", "thermo": "M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z", "tile": "M8 7h8a5 5 0 0 1 5 5v0a5 5 0 0 1 -5 5h-8a5 5 0 0 1 -5 -5v0a5 5 0 0 1 5 -5zM6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "todo": "M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM8.5 11l2.5 2.5 4.5-4.5M8.5 17h7", "trash": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", "tv": "M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2zM8 21h8", "undo": "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3", "walk": "M11 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 21l3-6 3 3v3M7 12l3-4h4l2 4 3 1M10 8l-1 5", "x": "M18 6 6 18M6 6l12 12", "zap": "M13 2 4 14h7l-1 8 9-12h-7z"};
+const IC = IX;
+const CARDS = [["tile", "Tile", "One entity, with quick controls", ["suggested", "controls"], "tile", "Floor lamp", "On, 70 %", "M12 30h66", [["Floor lamp", "light.floor_lamp"]], "Entity", "Name", "Floor lamp", "mdi:floor-lamp", [["Color", "From the state"], ["Features", "Brightness slider"]], "Toggle"], ["entities", "Entities", "A list of entities with toggles", ["suggested", "controls"], "rows", "Living room", "4 entities", "M8 8h56M8 22h70M8 36h44M100 8h12M100 22h12M100 36h12", [["Floor lamp", "light.floor_lamp"], ["Spotlights", "light.spotlights"], ["Bar lamp", "light.bar_lamp"], ["Blinds", "cover.blinds"]], "Entities", "Title", "Living room", "mdi:sofa", [["State color", "On"]], "More info"], ["thermostat", "Thermostat", "Target temperature and modes", ["suggested", "controls", "climate"], "thermo", "Downstairs", "20.8 °C, target 21", "M26 42a34 34 0 0 1 68 0", [["Downstairs", "climate.downstairs"]], "Entity", "Name", "Downstairs", "mdi:thermostat", [["Features", "Mode buttons, target temperature"]], "More info"], ["weather", "Weather forecast", "Current weather and the days ahead", ["climate", "info"], "cloud", "Home", "10.2 °C, cloudy", "M6 34l20-8 20 4 20-14 20 6 28-10", [["Home", "weather.home (Met.no)"]], "Entity", "Name", "Home", "mdi:weather-cloudy", [["Show", "Current weather and forecast"], ["Forecast", "Daily, 5 days"]], "More info"], ["gauge", "Gauge", "A value against its range", ["climate", "charts"], "gauge", "Home power", "797.86 W", "M22 42a38 38 0 0 1 50-36", [["Home power", "sensor.home_power"]], "Entity", "Name", "Home power", "mdi:flash", [["Range", "0 to 8000 W"], ["Severity", "Green below 2000, yellow below 5000"]], "More info"], ["history", "History graph", "How values changed over time", ["charts"], "chart", "Temperature", "Last 24 hours", "M4 34l14-10 12 6 14-18 14 10 14-4 14 8 14-14 16 6", [["Outdoor temperature", "sensor.outdoor_temperature"], ["Downstairs", "climate.downstairs"]], "Entities", "Title", "Temperature", "mdi:chart-line", [["Hours to show", "24"]], "Nothing"], ["map", "Map", "People and zones on a map", ["info"], "map", "Map", "2 people at home", "M6 12l30 10 22-8 30 16 26-6M28 42l22-26 40 8", [["Demo User", "person.demo_user"], ["Paulus", "person.paulus"]], "Entities", "Title", "Where everyone is", "mdi:map", [["Default zoom", "14"], ["Theme", "Follow the app"]], "Open the Map page"], ["media", "Media control", "Artwork and controls for a player", ["suggested", "media"], "media", "Nest mini", "Blue Hour", "M10 38h60M90 8v18l14-9z", [["Nest mini", "media_player.nest_mini"]], "Entity", "Name", "Nest mini", "mdi:speaker", [["Colors", "From the artwork"]], "More info"], ["markdown", "Markdown", "Text, headings and live values", ["info"], "text", "Welcome", "Text and headings", "M8 8h80M8 18h104M8 28h96M8 38h60", [["Living room", "area, for live values"]], "Uses values from", "Title", "Welcome", "mdi:text", [["Content", "Good evening. 3 lights are on, the front door is locked and the next bin day is Friday."]], "Nothing"], ["button", "Button", "A big button for one action", ["controls"], "button", "Bar lamp", "Tap to toggle", "M44 22a16 16 0 1 0 32 0a16 16 0 1 0 -32 0", [["Bar lamp", "light.bar_lamp"]], "Entity", "Name", "Bar lamp", "mdi:lightbulb", [["Show state", "On"]], "Toggle"], ["glance", "Glance", "Several states at a glance", ["controls", "info"], "glance", "Outdoor", "3 entities", "M15 22a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M51 22a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M87 22a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", [["Front door", "lock.front_door"], ["Motion", "binary_sensor.motion"], ["Door light", "light.door_light"]], "Entities", "Title", "Outdoor", "mdi:pine-tree", [["Columns", "3"]], "More info"], ["area", "Area", "A room with its climate and lights", ["info"], "sofa", "Living room", "22.8 °C, 57 %", "M30 42V20l30-16 30 16v22zM52 42V30h16v12", [["Living room", "area.living_room"]], "Area", "Name", "Living room", "mdi:sofa", [["Sensors", "Temperature, humidity"], ["Camera", "Off"]], "Open the area page"]];
+const KINDS = [["all", "All cards"], ["suggested", "Suggested"], ["controls", "Controls"], ["climate", "Climate"], ["media", "Media"], ["charts", "Charts"], ["info", "Information"]];
+const TAPS = ["Toggle", "More info", "Open the Map page", "Open the area page", "Navigate", "Perform action", "Nothing"];
+const TYPEKEY = {"tile": "tile", "entities": "entities", "thermostat": "thermostat", "weather": "weather-forecast", "gauge": "gauge", "history": "history-graph", "map": "map", "media": "media-control", "markdown": "markdown", "button": "button", "glance": "glance", "area": "area"};
+const SECDATA = [["Living room", "sofa", "addLiving", [["lamp", "Floor lamp", "On, 70 %", "on", 70, 0], ["spot", "Spotlights", "On, 49 %", "on", 49, 0], ["bulb", "Bar lamp", "On", "on", 0, 0], ["blinds", "Blinds", "Open, 100 %", "cl", 0, 0], ["speaker", "Nest mini", "Playing", "cl", 0, 0], ["thermo", "Living room", "22.8 °C, 57 %", "ht", 0, 0]]], ["Kitchen", "fridge", "addKitchen", [["shutter", "Shutter", "Open, 100 %", "cl", 0, 0], ["spot", "Spotlights", "Off", "", 0, 0], ["bulb", "Worktop", "Off", "", 0, 0], ["fridge", "Fridge", "Off", "", 0, 0], ["speaker", "Nest Audio", "On", "cl", 0, 1]]], ["Study", "chart", "addStudy", [["shutter", "Shutter", "Open, 100 %", "cl", 0, 0], ["spot", "Spotlights", "Off", "", 0, 0], ["tv", "Nest Hub", "Off", "", 0, 0], ["rows", "Desk", "72 cm", "", 0, 0], ["person", "Meeting mode", "On", "on", 0, 1]]], ["Energy", "zap", "addEnergy", [["zap", "Home power", "797.86 W", "cl", 0, 0], ["plug", "Voltage", "232.19 V", "", 0, 0], ["car", "EV", "Not charging", "", 0, 0], ["zap", "Fossil fuel", "9.84 %", "", 0, 0], ["flood", "Door light", "On, 100 %", "on", 100, 0], ["flood", "Flood light", "Off", "", 0, 0], ["thermo", "Temperature", "10.2 °C", "ht", 0, 0], ["walk", "Motion", "Clear", "", 0, 0]]]];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true, sec: 'Living room', sel: 'tile', kind: 'all', q: '', code: false, tap: {} }; }
+  renderVals() {
+    const s = this.state; const c = CARDS.find(k => k[0] === s.sel) || CARDS[0];
+    const q = s.q.trim().toLowerCase();
+    const list = CARDS.filter(k => (s.kind === 'all' || k[3].includes(s.kind)) && (!q || (k[1] + ' ' + k[2]).toLowerCase().includes(q)));
+    const tap = s.tap[c[0]] || c[14];
+    const pv = {}; CARDS.forEach(k => { pv[k[0]] = k[0] === c[0]; });
+    const ents = c[8].map(e => ({ n: e[0], id: e[1] }));
+    const multi = ents.length > 1;
+    const yaml = ['type: ' + TYPEKEY[c[0]]].concat(multi ? ['entities:'].concat(c[8].map(e => '  - ' + e[1].split(' ')[0])) : ['entity: ' + c[8][0][1].split(' ')[0]])
+      .concat([(c[10] === 'Title' ? 'title: ' : 'name: ') + c[11], 'icon: ' + c[12]]).concat(c[13].map(x => x[0].toLowerCase().replace(/ /g, '_') + ': ' + x[1]))
+      .concat(['tap_action:', '  action: ' + tap.toLowerCase().replace(/ /g, '_')]).join('\n');
+    const vals = { ...shellVals(this.props), ix: IX, open: s.open, secName: s.sec,
+      close: () => this.setState({ open: false }),
+      editTile: () => this.setState({ open: true, sel: 'tile', sec: 'Living room', q: '', kind: 'all' }),
+      q: s.q, setQ: e => this.setState({ q: e.target.value }),
+      kinds: KINDS.map(k => ({ n: k[1], on: k[0] === s.kind, cls: k[0] === s.kind ? 'chip sel' : 'chip', pick: () => this.setState({ kind: k[0] }) })),
+      cards: list.map(k => ({ n: k[1], d: k[2], ic: IC[k[4]], mt: k[5], mv: k[6], viz: k[7], on: k[0] === c[0], cls: k[0] === c[0] ? 'pc sel' : 'pc', pick: () => this.setState({ sel: k[0] }) })),
+      noCards: list.length === 0, cardCount: list.length === CARDS.length ? 'All ' + CARDS.length : list.length + ' of ' + CARDS.length,
+      selName: c[1], selDesc: c[2], selIc: IC[c[4]], pv, pvName: c[11],
+      isVis: !s.code, isCode: s.code, visCls: s.code ? '' : 'sel', codeCls: s.code ? 'sel' : '',
+      showVis: () => this.setState({ code: false }), showCode: () => this.setState({ code: true }),
+      entLabel: c[9], ents, nameLabel: c[10], iconVal: c[12], extras: c[13].map(x => ({ l: x[0], v: x[1] })),
+      tap, taps: [tap].concat(TAPS.filter(t => t !== tap)).map(t => ({ v: t })), setTap: e => this.setState({ tap: Object.assign({}, s.tap, { [c[0]]: e.target.value }) }),
+      yaml };
+    vals.secs = SECDATA.map(x => ({ n: x[0], ic: IC[x[1]], add: () => this.setState({ open: true, sec: x[0] }), tiles: x[3].map(t => ({ ic: IC[t[0]], n: t[1], st: t[2], lc: 'lead ' + t[3], hasBar: t[4] > 0, bar: 'width:' + t[4] + '%', cls: t[5] ? 'tile w' : 'tile' })) }));
+    const SG = {tile:[['Spotlights','light.living_room_spotlights'],['Bar lamp','light.bar_lamp']],thermostat:[['Upstairs','climate.upstairs'],['Ecobee','climate.ecobee']],weather:[['Forecast home','weather.forecast_home']],gauge:[['Voltage','sensor.voltage'],['Fossil fuel','sensor.fossil_fuel_percentage']],media:[['Nest Audio','media_player.nest_audio'],['Living room TV','media_player.living_room_tv']],map:[['Home','zone.home']],area:[['Kitchen','area.kitchen'],['Study','area.study']]};
+    vals.sug = (SG[c[0]] || [['Upstairs','climate.upstairs'],['Motion','binary_sensor.motion']]).map((g, i) => ({ n: g[0], id: g[1], cls: i ? 'mi' : 'mi act' }));
+    vals.addNew = () => this.setState({ open: true, sec: 'a new section' });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

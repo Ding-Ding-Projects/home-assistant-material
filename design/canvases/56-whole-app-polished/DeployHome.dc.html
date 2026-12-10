@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deploy Assistant: Deploy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+.win{min-height:900px;display:flex;flex-direction:column}
+.tbar{display:flex;align-items:center;gap:10px;height:40px;padding-left:16px;background:var(--surf);color:var(--onv);font-size:12px;font-weight:600}
+.wb{width:46px;height:40px;display:grid;place-items:center;color:var(--onv)}
+.wb:hover{background:var(--sl3)}.wb.cl:hover{background:#C42B1C;color:#fff}
+.hdr{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 16px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:thin;align-items:center}
+.tb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;color:var(--onv);font-weight:600;white-space:nowrap;flex:none}
+.tb:hover{background:var(--sl3)}
+.tb.sel{background:var(--inv);color:var(--on-inv);padding-right:4px}
+.tb .x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--sl4);color:var(--onv);font-size:11px;font-weight:700;display:grid;place-items:center}
+.m3 .pane{margin:0 12px 12px;border-radius:32px;flex:1}
+.pg{padding:28px 40px 8px;display:flex;flex-direction:column;gap:20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sl1);border-radius:20px;overflow:hidden}
+.st{display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:600}
+.st.now{background:var(--pc);color:var(--on-pc)}
+.dot{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--out);font-size:12px;flex:none}
+.dot.ok{background:var(--p);color:var(--on-p);box-shadow:none}
+.dot.spn{box-shadow:none;border:3px solid var(--sl4);border-top-color:var(--p);animation:spin 1s linear infinite}
+.lay{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.lay>*{min-width:0}
+.tg{background:var(--sl1);border-radius:28px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.tc{display:flex;align-items:center;gap:14px;padding:12px;border-radius:22px;width:100%;transition:background .2s,transform .12s}
+.tc:hover{background:var(--sl3)}.tc:active{transform:scale(.98)}
+.tc.sel{background:var(--pc);color:var(--on-pc)}
+.tc.sel .lead{background:var(--p);color:var(--on-p)}
+.sd{width:8px;height:8px;border-radius:4px;display:inline-block;margin-right:6px}
+.det{background:var(--sl1);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:16px;animation:rise .35s cubic-bezier(.2,0,0,1) both}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.fl .field{height:52px;background:var(--sl0)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.oi{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--sl0)}
+.pc{display:inline-flex;height:28px;align-items:center;padding:0 10px;border-radius:14px;background:var(--sl3);font-size:12px;font-weight:600;color:var(--onv)}
+.go{background:var(--p);color:var(--on-p);height:56px;padding:0 28px;border-radius:28px;font-size:16px;transition:border-radius .3s cubic-bezier(.34,1.56,.64,1),transform .12s}
+.go:hover{border-radius:18px}.go:active{transform:scale(.96)}
+.go.tonal{background:var(--sc);color:var(--on-sc)}
+.run{background:var(--sl1);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.rs{display:flex;align-items:center;gap:14px;min-height:40px}
+.bar2{height:6px;border-radius:3px;background:var(--sl4);overflow:hidden;margin-left:42px}
+.bar2 b{display:block;height:100%;width:64%;background:var(--p);border-radius:3px;animation:fill 6s cubic-bezier(.2,0,0,1) both}
+.term{background:#0E1116;color:#D7DEE6;border-radius:20px;overflow:hidden;font-family:'Roboto Mono',ui-monospace,Menlo,monospace;font-size:13px;line-height:20px}
+.term .th{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#161B22;color:#9AA4AF;font-size:12px}
+.term .lg{overflow-wrap:anywhere;padding:12px 16px;max-height:220px;overflow:auto}
+.term .lg div{animation:rise .3s both}
+.term .p{color:#7CC7FF}
+.term button{color:#C9D1D9;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.term button:hover{background:#262C36}
+.rc{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:24px;background:var(--sl1)}
+.rc .lead{background:var(--sl0)}
+.rise>*{animation:rise .45s cubic-bezier(.2,0,0,1) both}
+.rise>*:nth-child(2){animation-delay:.05s}.rise>*:nth-child(3){animation-delay:.1s}.rise>*:nth-child(4){animation-delay:.15s}.rise>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fill{from{width:8%}}
+.compact .pg{gap:12px;padding:16px 24px 8px}.compact .tc{padding:6px 10px}.compact .det,.compact .run{padding:14px;gap:10px}.compact .oi{padding:6px 12px}.compact .rc{padding:8px 12px}.compact .st{padding:8px 12px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.lay{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.pg{padding:20px 16px 8px}.hdr .find{order:3;width:100%}}
+</style>
+</helmet>
+<div class="m3 win {{shellClass}}" style="--p:{{accent}};--on-p:{{onp}};--pc:{{pc}};--on-pc:{{onpc}};min-height:900px">
+<div class="tbar"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--p)"><path d="M9.19 6.35c-2.04 2.29-3.44 5.58-3.57 5.89L2 10.69l4.05-4.05c.47-.47 1.15-.68 1.81-.55zM11.17 17s3.74-1.55 5.89-3.7c5.4-5.4 4.5-9.62 4.21-10.57-.95-.3-5.17-1.19-10.57 4.21C8.55 9.09 7 12.83 7 12.83zm6.48-2.19c-2.29 2.04-5.58 3.44-5.89 3.57L13.31 22l4.05-4.05c.47-.47.68-1.15.55-1.81zM9 18a3 3 0 0 1-.88 2.12C6.94 21.3 2 22 2 22s.7-4.94 1.88-6.12A3 3 0 0 1 9 18m4-9a2 2 0 1 1 4 0 2 2 0 0 1-4 0"/></svg><span class="grow">Deploy Assistant · Deploy</span>
+<button class="wb" aria-label="Minimise"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11.5h12v1H6z"/></svg></button><button class="wb" aria-label="Maximise"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zm1 1v10h10V7z"/></svg></button><button class="wb cl" aria-label="Close window"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 6 5.3 5.3L17.3 6l.7.7-5.3 5.3 5.3 5.3-.7.7-5.3-5.3L6.7 18l-.7-.7 5.3-5.3L6 6.7z"/></svg></button></div>
+<header class="hdr">
+<span class="sq" style="width:40px;height:40px;border-radius:14px;background:var(--pc);color:var(--on-pc)"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.19 6.35c-2.04 2.29-3.44 5.58-3.57 5.89L2 10.69l4.05-4.05c.47-.47 1.15-.68 1.81-.55zM11.17 17s3.74-1.55 5.89-3.7c5.4-5.4 4.5-9.62 4.21-10.57-.95-.3-5.17-1.19-10.57 4.21C8.55 9.09 7 12.83 7 12.83zm6.48-2.19c-2.29 2.04-5.58 3.44-5.89 3.57L13.31 22l4.05-4.05c.47-.47.68-1.15.55-1.81zM9 18a3 3 0 0 1-.88 2.12C6.94 21.3 2 22 2 22s.7-4.94 1.88-6.12A3 3 0 0 1 9 18"/></svg></span>
+<b class="tm grow">Deploy Assistant</b>
+<div class="find" style="width:320px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"/></svg><span class="grow">Search</span><span class="kbd">Ctrl Shift F</span></div>
+<button class="ib" aria-label="Switch light and dark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1"/></svg></button>
+<button class="ib" aria-label="Accessibility tools"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4m9 7h-6v13h-2v-6h-2v6H9V9H3V7h18z"/></svg></button>
+<button class="ib" aria-label="Notifications, 1 new" style="position:relative"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2m6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></svg><span class="badge" style="top:8px;right:8px">1</span></button>
+</header>
+<nav class="tabs" role="tablist" aria-label="Open tabs, 24">
+<div class="tb sel" role="tab" aria-selected="true">Deploy<button class="x" aria-label="Close Deploy tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="23"><button class="tb" role="tab" aria-selected="false">{{tab.n}}<sc-if value="{{tab.c}}" hint-placeholder-val="{{ false }}"><span class="cnt">{{tab.c}}</span></sc-if></button></sc-for>
+<button class="ib" aria-label="New tab" style="width:40px;height:40px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></button>
+</nav>
+<main class="pane">
+<div class="pg rise">
+<div class="row" style="gap:20px;align-items:flex-start;flex-wrap:wrap">
+<span class="sq" style="background:var(--pc);color:var(--on-pc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.19 6.35c-2.04 2.29-3.44 5.58-3.57 5.89L2 10.69l4.05-4.05c.47-.47 1.15-.68 1.81-.55zM11.17 17s3.74-1.55 5.89-3.7c5.4-5.4 4.5-9.62 4.21-10.57-.95-.3-5.17-1.19-10.57 4.21C8.55 9.09 7 12.83 7 12.83zm6.48-2.19c-2.29 2.04-5.58 3.44-5.89 3.57L13.31 22l4.05-4.05c.47-.47.68-1.15.55-1.81zM9 18a3 3 0 0 1-.88 2.12C6.94 21.3 2 22 2 22s.7-4.94 1.88-6.12A3 3 0 0 1 9 18"/></svg></span>
+<div class="col grow" style="gap:4px;min-width:280px"><h1 class="hs">New instance</h1><p class="bm mu">Choose where it runs on the left; the right side already holds a free name and port. Deploy is one click.</p></div>
+<span class="tag mono" title="Deploy Assistant 1.5.0, built 9 Dec 2026 at 11:20">v1.5.0 · built 9 Dec 2026, 11:20</span>
+</div>
+<ol class="steps" style="margin:0;padding:0;list-style:none" aria-label="Progress">
+<li class="st"><span class="dot ok"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>Choose where</li>
+<li class="st"><span class="dot {{checkDot}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="{{checkIcon}}"/></svg></span>Check</li>
+<li class="st now" aria-current="step"><span class="dot" style="box-shadow:inset 0 0 0 2px var(--on-pc)">3</span>Deploy</li>
+<li class="st"><span class="dot">4</span>Open</li>
+</ol>
+<div class="lay">
+<div class="tg" role="radiogroup" aria-label="Where it runs">
+<sc-for list="{{targets}}" as="t" hint-placeholder-count="5">
+<button class="tc {{t.cls}}" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}"><span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}"/></svg></span><span class="col grow"><b>{{t.name}}</b><span class="bs row"><i class="sd" style="background:{{t.dot}}"></i>{{t.st}}</span></span></button>
+</sc-for>
+<div class="div" style="margin:6px 8px"></div>
+<a class="tc" href="#"><span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></span><span class="col grow"><b>Add an SSH host</b><span class="bs mu">Any Linux computer with Docker</span></span></a>
+</div>
+<section class="det" aria-labelledby="det-h">
+<div class="row" style="gap:16px;align-items:flex-start"><span class="sq" style="background:var(--pc);color:var(--on-pc)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{sel.icon}}"/></svg></span><div class="col grow" style="gap:6px"><h2 id="det-h" class="tl">{{sel.name}}</h2><span class="row" style="gap:8px;flex-wrap:wrap"><span class="tag {{sel.ccls}}">{{sel.check}}</span><span class="bs mu">checked 11 s ago</span></span></div><button class="ib" aria-label="Check again"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button></div>
+<p class="bm">{{sel.desc}}</p>
+<div class="fl">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="3"><label class="col" style="gap:6px"><span class="ll">{{f.l}}</span><span class="field"><input value="{{f.v}}" aria-label="{{f.l}}" style="border:0;background:none;outline:0;width:100%"></span><span class="bs mu">{{f.h}}</span></label></sc-for>
+</div>
+<details open="open"><summary class="ll" style="cursor:pointer;min-height:40px;line-height:40px">More options</summary>
+<div class="opts" style="padding-top:8px">
+<div class="oi"><span class="grow">Start with this computer</span><span class="sw on" role="switch" aria-checked="true" aria-label="Start with this computer"><i></i></span></div>
+<div class="oi"><span class="grow">Daily backups at 04:45</span><span class="sw on" role="switch" aria-checked="true" aria-label="Daily backups at 04:45"><i></i></span></div>
+<div class="oi"><span class="grow">Open in the browser when ready</span><span class="sw on" role="switch" aria-checked="true" aria-label="Open in the browser when ready"><i></i></span></div>
+<div class="oi"><span class="grow">Time zone</span><b class="bs">Europe/London</b></div>
+<div class="oi"><span class="grow">Bluetooth and USB devices</span><span class="sw" role="switch" aria-checked="false" aria-label="Bluetooth and USB devices"><i></i></span></div>
+<div class="oi"><span class="grow">Update channel</span><b class="bs">Stable</b></div>
+</div></details>
+<div class="row" style="gap:6px;flex-wrap:wrap"><sc-for list="{{plan}}" as="p" hint-placeholder-count="4"><span class="pc">{{p.t}}</span></sc-for></div>
+<div class="div"></div>
+<div class="row" style="gap:12px;flex-wrap:wrap"><button class="go row {{goCls}}" style="gap:10px;font-weight:600" onClick="{{deploy}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{goIcon}}"/></svg>{{goLabel}}</button><span class="kbd">Ctrl Enter</span><span class="grow bs mu" style="min-width:160px">{{goHint}}</span><button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg>Fresh defaults</button></div>
+</section>
+</div>
+<section class="col" style="gap:10px" aria-labelledby="run-h">
+<h2 id="run-h" class="tm">Deploying</h2>
+<div class="run" aria-live="polite">
+<div class="row" style="gap:14px;flex-wrap:wrap"><span class="lead" style="background:var(--sl0)"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{run.icon}}"/></svg></span><b class="grow" style="min-width:180px">{{run.title}}</b><span class="tag p">Deploying · step 2 of 4</span><button class="btn text sm">Cancel</button></div>
+<sc-for list="{{runSteps}}" as="r" hint-placeholder-count="4"><div class="rs"><span class="dot {{r.cls}}">{{r.n}}</span><div class="col"><b class="bm" style="font-weight:600">{{r.t}}</b><span class="bs mu">{{r.sub}}</span></div></div></sc-for>
+<div class="bar2" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Download progress"><b></b></div>
+<div class="term"><div class="th"><span class="grow">ham@this-computer · {{run.name}}</span><button aria-label="Copy log"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m0 16H8V7h11z"/></svg></button><button aria-label="Save log"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></svg></button></div>
+<div class="lg"><sc-for list="{{log}}" as="l" hint-placeholder-count="8"><div class="{{l.c}}">{{l.t}}</div></sc-for></div></div>
+</div>
+</section>
+<section class="col" style="gap:10px" aria-labelledby="rec-h">
+<div class="row"><h2 id="rec-h" class="tm grow">Recent</h2><a class="btn text sm" href="#">Every instance (4)</a></div>
+<sc-for list="{{recent}}" as="rc" hint-placeholder-count="4"><div class="rc"><span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{rc.icon}}"/></svg></span><div class="col grow"><b>{{rc.n}}</b><span class="bs mono mu" style="overflow-wrap:anywhere">{{rc.u}}</span></div><span class="tag {{rc.tc}}">{{rc.s}}</span><a class="btn text sm" href="#" aria-label="{{rc.al}}">Open</a></div></sc-for>
+</section>
+</div>
+<footer class="foot row" style="gap:16px;flex-wrap:wrap;margin-top:auto;padding:16px 40px 20px"><span class="grow">Deploy Assistant 1.5.0 · Home Assistant Material 2026.12.1 image</span><span>Ctrl Shift F searches everything · right-click anything for its tools</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={sel:'docker',run:'docker'};}
+  renderVals() {
+const TONES={'#00639B':['#CEE5FF','#004A76','#98CBFF','#003354','#004A76','#CEE5FF'],'#6750A4':['#EADDFF','#21005D','#D0BCFF','#381E72','#4F378B','#EADDFF'],'#006A60':['#9EF2E4','#00201C','#53DBC9','#003731','#005048','#74F8E5'],'#8C4A00':['#FFDCC2','#2E1500','#FFB77C','#4A2800','#6A3800','#FFDCC2']};
+const tone=(a,dark)=>{const t=TONES[String(a).toUpperCase()];if(!t)return{accent:a,onp:'#FFFFFF',pc:dark?'#2B3440':'#E3E8F2',onpc:dark?'#E0E2E8':'#181C20'};return dark?{accent:t[2],onp:t[3],pc:t[4],onpc:t[5]}:{accent:a,onp:'#FFFFFF',pc:t[0],onpc:t[1]};}
+const I={docker:'M3 12h2.5v2.5H3zm3 0h2.5v2.5H6zm3 0h2.5v2.5H9zm3 0h2.5v2.5H12zM6 9h2.5v2.5H6zm3 0h2.5v2.5H9zm3 0h2.5v2.5H12zm0-3h2.5v2.5H12zM2 15.5h16.2c1.3 0 2.6-.7 3.1-2 .6-.1 1-.6 1.2-.9-.6-.5-1.6-.5-2.2-.3-.1-.8-.5-1.5-1.1-2l-.4.5c-.4.6-.4 1.6 0 2.2H2.3C2.3 19 5 21 9 21c4.4 0 7.5-2 9.1-5.5z',ssh:'M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1M7 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4M20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1M7 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4',vbox:'M21 2H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7v2H8v2h8v-2h-2v-2h7a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2m0 14H3V4h18z',vmware:'M20 18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H0v2h24v-2zM4 6h16v10H4z',pi:'M15 9H9v6h6zm-2 4h-2v-2h2zm8-2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2zm-4 6H7V7h10z'};
+const ROCKET='M9.19 6.35c-2.04 2.29-3.44 5.58-3.57 5.89L2 10.69l4.05-4.05c.47-.47 1.15-.68 1.81-.55zM11.17 17s3.74-1.55 5.89-3.7c5.4-5.4 4.5-9.62 4.21-10.57-.95-.3-5.17-1.19-10.57 4.21C8.55 9.09 7 12.83 7 12.83zm6.48-2.19c-2.29 2.04-5.58 3.44-5.89 3.57L13.31 22l4.05-4.05c.47-.47.68-1.15.55-1.81zM9 18a3 3 0 0 1-.88 2.12C6.94 21.3 2 22 2 22s.7-4.94 1.88-6.12A3 3 0 0 1 9 18';
+const CHECK='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z', WARN='M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z';
+const GREEN='#1F8A4C', AMBER='#B07D00';
+const T={
+docker:{name:'Docker on this computer',st:'Ready · 1',dot:GREEN,check:'Docker 28.1.1, Compose 2.36.0',ccls:'g',desc:'Runs in Docker on this computer. Needs Docker Desktop or Docker Engine. Opens at http://localhost on its own port.',f:[['Name','Home 4','Next free name'],['Port','8124','Free right now'],['Image','latest','latest, or a release']],plan:['Write the configuration','Download the image','Start it','Wait until it answers'],go:'Deploy to Docker',hint:'About 2 minutes · 655 MB download',url:'http://localhost:8124'},
+ssh:{name:'SSH host',st:'Ready · 1',dot:GREEN,check:'cottage · 203.0.113.40 · Docker 27.5.1',ccls:'g',desc:'Runs in Docker on another Linux computer you reach over SSH, such as a Raspberry Pi or a server. Backups come back to this computer.',f:[['Host','cottage (203.0.113.40)','Signed in with your SSH key'],['Name','Home 4','Next free name'],['Port','8124','Free on cottage'],['Image','latest','latest, or a release']],plan:['Connect over SSH','Write the configuration','Download the image','Start it','Wait until it answers'],go:'Deploy to cottage',hint:'About 4 minutes over your network',url:'http://203.0.113.40:8124'},
+vbox:{name:'VirtualBox',st:'Ready · 1',dot:GREEN,check:'VirtualBox 7.1.4',ccls:'g',desc:'Runs Home Assistant OS as a VirtualBox virtual machine on this computer. It gets its own address on your network.',f:[['Name','Home 4','Next free name'],['Processors','2','Of 12 on this computer'],['Memory','4 GB','Of 32 GB'],['Disk','32 GB','Grows as needed']],plan:['Download Home Assistant OS','Create the virtual machine','Start it','Wait until it answers'],go:'Create the virtual machine',hint:'About 6 minutes · 412 MB download',url:'http://homeassistant-4.local:8123'},
+vmware:{name:'VMware',st:'Needs setup',dot:AMBER,check:'VMware Workstation not found',ccls:'a',desc:'Runs Home Assistant OS as a VMware Workstation virtual machine. Install VMware Workstation Pro 17 first; Deploy Assistant finds it on its own.',f:[['Name','Home 4','Next free name'],['Processors','2','Of 12 on this computer'],['Memory','4 GB','Of 32 GB']],plan:['Install VMware Workstation','Check again','Create the virtual machine','Start it'],go:'Set up VMware first',hint:'Opens the setup guide',url:''},
+pi:{name:'Raspberry Pi',st:'SD card or USB drive',dot:GREEN,check:'64 GB card in reader E:',ccls:'g',desc:'Write and verify the Raspberry Pi image, connect the Pi, then check its network address. Owner setup happens separately in the browser.',f:[['Model','Raspberry Pi 5','Detected from your choice'],['Drive','SD card reader (E:) · 63.9 GB','Type ERASE to confirm before writing'],['Name','Home 4','Shown on your network']],plan:['Download and check image','Write the card','Verify written image','Connect and power on'],go:'Write the card',hint:'Asks for administrator consent before writing',url:'http://homeassistant-4.local:8123'}};
+const KEYS=['docker','ssh','vbox','vmware','pi'];
+const TABS=[['Instances',4],['Backups'],['Downloads'],['SSH hosts',1],['Activity'],['Extensions'],['Tools'],['Convert'],['Base64'],['Draw'],['Minecraft'],['AI models'],['Virtual disks'],['USB stick'],['Support'],['Changes'],['Run it'],['Features'],['Articles'],['Status'],['Design'],['Settings'],['Help']];
+    const dark = this.props.dark ?? false; const motion = this.props.motion ?? true;
+    const density = this.props.density ?? 'comfortable';
+    const s=this.state, d=T[s.sel], r=T[s.run], vm=s.sel==='vmware';
+    const runSteps=r.plan.slice(0,4).map((t,i)=>({n:i===0?'✓':i===1?'':String(i+1),t,cls:i===0?'ok':i===1?'spn':'',sub:i===0?'Done in 1 s':i===1?(s.run==='pi'?'Writing 4.1 GB of 6.4 GB':'412 MB of 655 MB · 18 MB/s'):'Waiting'}));
+    const log=[['p','ham › '+r.plan[0]],['','Checked '+r.check],['','Wrote compose.yaml for Home 4 on port 8124'],['','Saved settings to ~/.config/Deploy Assistant/instances/home-4'],['p','ham › '+r.plan[1]],['','homeassistant: pulling layer 5 of 11'],['','homeassistant: pulling layer 6 of 11'],['','homeassistant: pulling layer 7 of 11 · 412 MB of 655 MB']].map(x=>({c:x[0],t:x[1]}));
+    return { ...tone(this.props.accent ?? '#00639B', dark),
+      shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      tabs:TABS.map(t=>({n:t[0],c:t[1]||''})),
+      targets:KEYS.map(k=>({name:T[k].name,st:T[k].st,dot:T[k].dot,icon:I[k],cls:s.sel===k?'sel':'',on:s.sel===k?'true':'false',pick:()=>this.setState({sel:k})})),
+      sel:{...d,icon:I[s.sel]}, fields:d.f.map(f=>({l:f[0],v:f[1],h:f[2]})), plan:d.plan.map((t,i)=>({t:(i+1)+' · '+t})),
+      checkDot:vm?'':'ok', checkIcon:vm?WARN:CHECK,
+      goLabel:d.go, goHint:d.hint, goCls:vm?'tonal':'', goIcon:vm?WARN:ROCKET,
+      deploy:()=>{ if(!vm) this.setState({run:s.sel}); },
+      run:{icon:I[s.run],name:'Home 4',title:'Home 4 · '+r.name}, runSteps, log,
+      recent:[['Home 4',r.url||'http://localhost:8124','Deploying','p',I[s.run]],['Test system','http://localhost:8180','Stopped','',I.vbox],['Cottage','http://203.0.113.40:8123','Running','g',I.ssh],['Home','http://localhost:8123','Running','g',I.docker]].map(x=>({n:x[0],u:x[1],s:x[2],tc:x[3],icon:x[4],al:'Open '+x[0]})) };
+  }
+}
+</script>
+</body>
+</html>

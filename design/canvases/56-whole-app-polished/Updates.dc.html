@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Updates</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+.root{min-height:900px;display:flex;gap:12px;padding:12px}
+.side{width:256px;flex:none;display:flex;flex-direction:column;gap:2px;background:var(--sl0);border-radius:32px;padding:14px 12px}
+.sh{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
+.sec{padding:14px 16px 6px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--onv)}
+.nv{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border-radius:24px;color:var(--onv);font-weight:600;width:100%}
+.nv:hover{background:var(--sl2)}
+.nv.sel{background:var(--pc);color:var(--on-pc)}
+.nv .ct{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--err);color:var(--sl0);font-size:12px;line-height:22px;text-align:center}
+.nv .ct.n{background:var(--sl3);color:var(--onv)}
+.acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;border-radius:24px;background:var(--sl2)}
+.clock{padding:8px 16px 0;font-size:12px;line-height:16px;color:var(--onv)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 0 16px}
+.strip .pt{padding:0 12px}
+.strip{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.tabsel{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 4px 0 16px;border-radius:20px;background:var(--inv);color:var(--on-inv);font-weight:600;white-space:nowrap;flex:none}
+.tabsel .x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--on-inv)}
+.tabsel .x:hover{background:rgba(255,255,255,.16)}
+.top .find{width:300px;flex:none;height:44px}
+.top .find input{border:0;background:none;outline:none;flex:1;min-width:0;height:100%;color:var(--on)}
+.crumb{font-size:13px;line-height:18px;color:var(--onv)}
+.tools{position:relative}
+.tmenu{position:absolute;right:0;top:52px;z-index:5;transform-origin:top right;animation:pop .18s cubic-bezier(.2,0,0,1) both}
+.body{flex:1;padding:4px 28px 24px;min-width:0}
+.foot{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .g{flex:1}
+.rise{animation:rise .42s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.btn:active,.ib:active,.chip:active{transform:scale(.97)}
+.btn,.ib,.chip,.nv{transition:background-color .2s,transform .12s,box-shadow .2s}
+.sw i{transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.compact .nv{min-height:40px}
+.compact .bar{min-height:60px;padding-top:6px;padding-bottom:6px}
+.compact .body{padding-top:0}
+@media (max-width:1180px){.side{width:84px;align-items:center}.side .lbl,.side .sec,.side .who,.side .clock,.nv .ct.n{display:none}.nv{justify-content:center;padding:0;width:56px;position:relative}.nv .ct{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:18px;line-height:18px;padding:0 4px;font-size:11px}.acct{padding:8px;background:none}.top .find{width:200px}}
+@media (max-width:760px){.root{flex-direction:column;padding:8px}.side{width:auto;flex-direction:row;overflow-x:auto;border-radius:24px;padding:6px}.side .sh,.side .acct{display:none}.nv{flex:none}.top .find{display:none}.bar{padding:12px 16px}.body{padding:4px 16px 20px}}
+.hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 32px;border-radius:36px;background:var(--pc);color:var(--on-pc);margin-bottom:18px}
+.u-grid{display:flex;gap:20px;align-items:flex-start}
+.side2{width:340px;flex:none}
+.up{background:var(--sl1);border-radius:28px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--outv) 60%,transparent);overflow:hidden}
+.up.busy{box-shadow:inset 0 0 0 2px var(--p)}
+.up.snooze,.up.skip{opacity:.8}
+.uh{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px}
+.ui{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--sl3);color:var(--on);flex:none}
+.up.busy .ui{background:var(--pc);color:var(--on-pc)}
+.acts{gap:4px;flex-wrap:wrap}
+.ub{display:flex;flex-direction:column;gap:10px;padding:0 20px 18px 88px}
+.rn{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;margin-left:-12px;border-radius:20px;max-width:240px;color:var(--p)}
+.rn:hover{background:var(--sl3)}
+.chev{transition:transform .28s cubic-bezier(.2,0,0,1)}
+.notes{padding:12px 16px;border-radius:18px;background:var(--sl0);animation:rise .3s both}
+.notes ul{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.bkr{display:flex;align-items:center;gap:12px;min-height:40px;border-radius:20px;padding-right:12px}
+.cb{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--out);flex:none}
+.cb svg{width:18px;height:18px;fill:transparent}
+.cb.on{background:var(--p);box-shadow:none}.cb.on svg{fill:var(--on-p)}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--p);margin-right:6px;animation:pulse 1.4s ease-out infinite}
+.tag .ic{width:16px;height:16px;margin-right:4px}
+.prog{display:flex;flex-direction:column;gap:14px;padding:0 20px 20px 88px}
+.track b{transition:width .6s cubic-bezier(.2,0,0,1)}
+.track.big{height:12px;border-radius:6px}
+.track.big b{border-radius:6px;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 65%,white),var(--p));background-size:200% 100%;animation:shim 1.6s linear infinite}
+@keyframes shim{from{background-position:200% 0}to{background-position:0 0}}
+.stgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.stg{display:grid;grid-template-columns:22px 1fr auto;gap:6px 8px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--sl0)}
+.stg .track{grid-column:1/-1;height:6px}
+.sd{width:20px;height:20px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--outv)}
+.sd svg{width:14px;height:14px;fill:transparent}
+.stg.done .sd{background:var(--green);box-shadow:none}.stg.done .sd svg{fill:var(--greenc)}
+.stg.done .track b{background:var(--green)}
+.stg.now{box-shadow:inset 0 0 0 2px var(--p)}
+.stg.now .sd{box-shadow:inset 0 0 0 3px var(--p);border-top-color:transparent;animation:spin 1s linear infinite;border-radius:10px;background:conic-gradient(var(--p) 0 25%,transparent 0)}
+.stg.skip{opacity:.7}.stg.skip .track b{background:var(--outv)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.con{height:210px;border-radius:20px;background:#0F1317;color:#D7DCE2;overflow:hidden;box-shadow:inset 0 0 0 1px #2A2F35}
+.cb2{height:100%;overflow-y:auto;display:flex;flex-direction:column-reverse;padding:12px 16px;gap:2px}
+.ln{font-size:12.5px;line-height:20px;white-space:pre-wrap}
+.ln:first-of-type{color:#FFFFFF}
+.lt{color:#7FB7E8;margin-right:12px}
+.cur{font-size:12.5px;color:#9BD6A4;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.card2{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:28px;background:var(--sl1)}
+.sr{display:flex;align-items:center;gap:12px;padding:8px 0}
+.hr{display:flex;align-items:center;gap:8px;margin-top:8px}
+.compact .uh{padding:12px 16px}
+.compact .ub,.compact .prog{padding-bottom:12px;gap:8px}
+.compact .stg{padding:6px 10px}
+.compact .con{height:160px}
+.compact .hero{padding:18px 24px}
+@media (max-width:1180px){.u-grid{flex-direction:column;align-items:stretch}.side2{width:auto}}
+@media (max-width:760px){.ub,.prog{padding-left:20px}.hero{padding:20px}}
+.cb2{-webkit-mask-image:linear-gradient(transparent,#000 32px);mask-image:linear-gradient(transparent,#000 32px)}
+</style>
+</helmet>
+<div class="m3 root {{shellClass}}" style="{{shellVars}} min-height: 900px">
+<nav class="side" aria-label="Main">
+<div class="sh"><span class="logo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></span><span class="tl lbl grow">Home</span><button class="ib lbl" aria-label="Collapse sidebar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6zM11 18l1.41-1.41L6.83 12l4.58-4.59L11 6l-6 6z"></path></svg></button></div>
+<div class="sec">Pages</div>
+<a class="nv" href="#" title="Overview"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path></svg><span class="lbl">Overview</span></a>
+<a class="nv" href="#" title="Energy"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51L11 21z"></path></svg><span class="lbl">Energy</span></a>
+<a class="nv" href="#" title="Map"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"></path></svg><span class="lbl">Map</span></a>
+<a class="nv" href="#" title="Activity"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path></svg><span class="lbl">Activity</span></a>
+<a class="nv" href="#" title="History"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"></path></svg><span class="lbl">History</span></a>
+<a class="nv" href="#" title="Media"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"></path></svg><span class="lbl">Media</span></a>
+<button class="nv" title="More pages: To-do lists, Logbook, Calendar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg><span class="lbl">More pages (3)</span><span class="ct n">3</span></button>
+<div class="sec">System</div>
+<a class="nv" href="#" title="Developer tools"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg><span class="lbl">Developer tools</span></a>
+<a class="nv sel" href="#" aria-current="page" title="Settings"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"></path></svg><span class="lbl">Settings</span><span class="ct" aria-label="1 repair">1</span></a>
+<a class="nv" href="#" title="Notifications"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg><span class="lbl">Notifications</span><span class="ct" aria-label="2 unread">2</span></a>
+<div class="acct"><span class="av">DU</span><span class="who grow col"><span class="ll">Demo User</span><span class="bs mu">Owner</span></span><button class="ib lbl" style="width:40px;height:40px" aria-label="Talk to Assist"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"></path></svg></button></div>
+<div class="clock">Thursday 10 December · 16:44</div>
+</nav>
+<main class="pane">
+<div class="top"><div class="strip" role="tablist" aria-label="Open pages">
+<a class="pt" href="#" role="tab" aria-selected="false">Overview</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Energy</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Map</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Activity</a>
+<a class="pt" href="#" role="tab" aria-selected="false">History</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Media</a>
+<a class="pt" href="#" role="tab" aria-selected="false">To-do lists</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Settings</a>
+<div class="tabsel" role="tab" aria-selected="true"><span>Updates</span><button class="x" aria-label="Close Updates tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></div>
+<button class="ib" style="width:40px;height:40px" aria-label="New tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg></button></div>
+<label class="find"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.1-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><input type="search" placeholder="Search" aria-label="Search everything"><span class="kbd">Ctrl Shift F</span></label></div>
+<header class="bar">
+<button class="ib" aria-label="Back"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg></button>
+<div class="col grow" style="min-width:200px"><span class="crumb">Settings · System</span><h1 class="hs">Updates</h1></div>
+<button class="btn out sm" onClick="{{checkNow}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg>{{checkLabel}}</button>
+<div class="tools"><button class="btn out sm" aria-haspopup="menu" aria-expanded="{{toolsAria}}" onClick="{{toggleTools}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>Page tools<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button><sc-if value="{{toolsOpen}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Find on this page</button><button class="mi" role="menuitem">Page history</button><button class="mi" role="menuitem">Export page</button><button class="mi" role="menuitem">Lock this page</button><button class="mi" role="menuitem">Edit appearance</button><button class="mi" role="menuitem">Take a tour</button></div></sc-if></div><button class="ib" aria-label="Help for this page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"></path></svg></button>
+</header>
+<div class="body upd">
+<div class="hero {{rise}}">
+<div class="col grow" style="gap:6px;min-width:240px"><span class="ll">Updates</span><h2 class="hl">{{heroTitle}}</h2><span class="bm" role="status">{{heroSub}}</span></div>
+<div class="col" style="gap:8px;align-items:flex-end">
+<sc-if value="{{hasSkipped}}" hint-placeholder-val="{{ false }}"><button class="btn text sm" onClick="{{toggleSkipped}}">{{skippedText}} · {{skipBtn}}</button></sc-if>
+<a class="btn text sm" href="#"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.06 4.94l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"></path></svg>Open backups</a>
+</div>
+</div>
+<div class="u-grid">
+<section class="col grow" style="gap:14px;min-width:0" aria-label="Available updates">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<article class="{{it.cls}}">
+<div class="uh">
+<span class="ui"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.icon}}"></path></svg></span>
+<div class="col grow" style="min-width:200px;gap:2px">
+<span class="tm">{{it.name}}</span>
+<span class="bm"><span class="mu">{{it.kind}} · </span><span class="mono">{{it.from}}</span> <span class="mu">to</span> <span class="mono ll">{{it.to}}</span></span>
+<span class="bs mu">{{it.meta}}</span>
+</div>
+<sc-if value="{{it.ready}}" hint-placeholder-val="{{ true }}">
+<div class="row acts"><button class="btn text sm" onClick="{{it.skipIt}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg>Skip</button><button class="btn text sm" onClick="{{it.later}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM12 4a9 9 0 1 0 .01 18.01A9 9 0 0 0 12 4zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm-3-9h3.63L9 15.2V17h6v-2h-3.63L15 10.8V9H9v2z"></path></svg>Remind me later</button><button class="btn fill" aria-label="{{it.installLabel}}" onClick="{{it.install}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"></path></svg>Install</button></div>
+</sc-if>
+<sc-if value="{{it.busy}}" hint-placeholder-val="{{ false }}"><span class="tag p"><i class="dot"></i>Installing · {{it.pctText}}</span></sc-if>
+<sc-if value="{{it.done}}" hint-placeholder-val="{{ false }}"><span class="tag g"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>Up to date</span></sc-if>
+<sc-if value="{{it.snooze}}" hint-placeholder-val="{{ false }}"><span class="tag">Reminder tomorrow at 09:00</span><button class="btn text sm" onClick="{{it.undo}}">Undo</button></sc-if>
+<sc-if value="{{it.skip}}" hint-placeholder-val="{{ false }}"><span class="tag">Skipped</span><button class="btn text sm" onClick="{{it.undo}}">Unskip</button></sc-if>
+</div>
+
+<sc-if value="{{it.ready}}" hint-placeholder-val="{{ true }}">
+<div class="ub">
+<button class="rn" aria-expanded="{{it.notesAria}}" onClick="{{it.toggleNotes}}"><span class="ll grow">Release notes</span><svg class="ic s chev" style="transform:{{it.chev}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<sc-if value="{{it.notesOpen}}" hint-placeholder-val="{{ false }}"><div class="notes"><ul><sc-for list="{{it.notes}}" as="n" hint-placeholder-count="3"><li class="bm">{{n.n}}</li></sc-for></ul><a class="bm" href="#">Read the full release notes</a></div></sc-if>
+<sc-if value="{{it.canBk}}" hint-placeholder-val="{{ true }}"><button class="bkr" role="checkbox" aria-checked="{{it.bkAria}}" onClick="{{it.toggleBk}}"><span class="{{it.bkCls}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg></span><span class="bm">{{it.bkText}}</span></button></sc-if>
+<sc-if value="{{it.noBk}}" hint-placeholder-val="{{ false }}"><span class="bs mu row" style="gap:8px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path></svg>{{it.noBkText}}</span></sc-if>
+<sc-if value="{{it.hasWarn}}" hint-placeholder-val="{{ false }}"><div class="note warn" style="padding:12px 16px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"></path></svg><span class="bm">{{it.warn}}</span></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{it.busy}}" hint-placeholder-val="{{ false }}">
+<div class="prog">
+<div class="row" style="gap:12px;flex-wrap:wrap"><span class="ll grow">Installing {{it.to}}</span><span class="bs mu mono">{{it.elapsed}}</span><span class="bs mu">{{it.left}}</span></div>
+<div class="track big" role="progressbar" aria-label="Overall progress" aria-valuetext="{{it.pctText}}"><b style="width:{{it.pct}}"></b></div>
+<div class="stgs">
+<sc-for list="{{it.stages}}" as="g" hint-placeholder-count="5">
+<div class="{{g.cls}}"><span class="sd"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg></span><span class="bs ll grow">{{g.label}}</span><span class="bs mu">{{g.val}}</span><div class="track"><b style="width:{{g.w}}"></b></div></div>
+</sc-for>
+</div>
+<div class="con" role="log" aria-label="Install log" aria-live="polite">
+<div class="cb2"><span class="cur mono">&gt; _</span>
+<sc-for list="{{it.log}}" as="l" hint-placeholder-count="6"><div class="ln mono"><span class="lt">{{l.t}}</span>{{l.x}}</div></sc-for>
+</div>
+</div>
+<div class="row" style="gap:8px;flex-wrap:wrap"><span class="bs mu grow">You can leave this page. The install keeps going and you will get a notification.</span><button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg>Copy log</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{it.done}}" hint-placeholder-val="{{ false }}">
+<div class="note ok" style="margin:0 20px 20px;padding:12px 16px;align-items:center"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg><span class="ll grow">{{it.doneText}}</span><a class="bm" href="#">View log</a></div>
+</sc-if>
+</article>
+</sc-for>
+<p class="bs mu" style="padding:0 8px">Skipped updates stay hidden until you choose Show skipped above. Updates of the same kind install one after another.</p>
+</section>
+
+<aside class="side2 col" style="gap:14px">
+<div class="card2 {{rise}}">
+<span class="tm">Automatic updates</span>
+<div class="sr"><div class="col grow"><span class="ll">Update apps automatically</span><span class="bs mu">Core, the Supervisor and the operating system always wait for you.</span></div><button class="{{autoCls}}" role="switch" aria-checked="{{autoAria}}" aria-label="Update apps automatically" onClick="{{toggleAuto}}"><i></i></button></div>
+<div class="sr"><div class="col grow"><span class="ll">Back up first when supported</span><span class="bs mu">Sets the backup box on each new update.</span></div><button class="{{abCls}}" role="switch" aria-checked="{{abAria}}" aria-label="Back up first when supported" onClick="{{toggleAb}}"><i></i></button></div>
+</div>
+<div class="card2 {{rise}}">
+<span class="tm">Recently updated</span>
+<div class="hr"><span class="ll grow">Home Assistant Material</span><span class="mono bs">2026.12.0</span></div><span class="bs mu">2 Dec · 1 min 12 s · backup kept</span>
+<div class="hr"><span class="ll grow">Supervisor</span><span class="mono bs">2026.12.0</span></div><span class="bs mu">3 Dec · automatic</span>
+<div class="hr"><span class="ll grow">Hue Bridge firmware</span><span class="mono bs">1.68.1968</span></div><span class="bs mu">1 Dec · from the Hue integration</span>
+<div class="hr"><span class="ll grow">File editor</span><span class="mono bs">5.8.0</span></div><span class="bs mu">28 Nov · app</span>
+<a class="btn text sm" href="#" style="align-self:flex-start;margin-left:-12px">Show update history</a>
+</div>
+<div class="card2 {{rise}}">
+<span class="tm">Before updating</span>
+<a class="li" href="#" style="padding:8px;color:var(--on)"><span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.06 4.94l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"></path></svg></span><span class="col grow"><span class="ll">Backups</span><span class="bs mu">Last full backup today at 03:00 · 1.4 GB</span></span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></a>
+</div>
+</aside>
+</div>
+</div>
+<footer class="foot"><span class="g">Home Assistant Material 2026.12.1</span><span>Language: English</span><span>Search everything: Ctrl Shift F</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tools: false, st: { core: 'ready', os: 'ready', zig: 'ready', mqtt: 'ready', esp: 'busy' },
+      k: { esp: 23 }, notes: { core: true }, bk: { core: true, mqtt: true, esp: true }, checking: false, checked: '16:41', auto: false, autoBk: true, showSkipped: false };
+    this.timers = {};
+    this.tick('esp');
+  }
+  tick(id) {
+    if (this.timers[id]) return;
+    this.timers[id] = setInterval(() => {
+      const k = Object.assign({}, this.state.k); k[id] = (k[id] || 0) + 1;
+      const total = this.plan(id).reduce((a, b) => a + b[1], 0);
+      if (k[id] >= total) { clearInterval(this.timers[id]); delete this.timers[id]; const st = Object.assign({}, this.state.st); st[id] = 'done'; this.setState({ k, st }); }
+      else this.setState({ k });
+    }, 650);
+  }
+  plan(id) {
+    const P = {
+      core: [['Create backup', 5], ['Download 214 MB', 8], ['Verify image', 2], ['Install and migrate database', 9], ['Start and health check', 6]],
+      os: [['Download 318 MB', 9], ['Verify image', 2], ['Write to standby slot', 10], ['Reboot host', 6], ['Health check', 3]],
+      zig: [['Stop Zigbee (ZHA)', 2], ['Download firmware', 3], ['Flash radio', 12], ['Verify firmware', 3], ['Restart ZHA', 5]],
+      mqtt: [['Create backup', 3], ['Download 18 MB', 3], ['Verify image', 1], ['Install', 4], ['Restart and health check', 4]],
+      esp: [['Create backup', 4], ['Download 412 MB', 10], ['Verify image', 2], ['Install and rebuild toolchain', 22], ['Restart and health check', 6]],
+    };
+    return P[id];
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false, motion = this.props.motion ?? true, density = this.props.density ?? 'comfortable';
+    const acc = String(this.props.accent ?? '#00639B').toUpperCase();
+    const T = {'#00639B':['#CEE5FF','#004A76','#98CBFF','#003354','#004A76','#CEE5FF'],'#6750A4':['#EADDFF','#4F378B','#D0BCFF','#381E72','#4F378B','#EADDFF'],'#006A60':['#9EF2E4','#005048','#82D5C8','#003731','#005048','#9EF2E4'],'#8C4A00':['#FFDCC2','#6B3800','#FFB77C','#4C2700','#6B3800','#FFDCC2']};
+    const t = T[acc];
+    const v = dark ? (t ? [t[2], t[3], t[4], t[5]] : ['color-mix(in srgb,' + acc + ' 45%,white)', '#101418', 'color-mix(in srgb,' + acc + ' 55%,black)', 'color-mix(in srgb,' + acc + ' 18%,white)'])
+                   : (t ? [acc, '#FFFFFF', t[0], t[1]] : [acc, '#FFFFFF', 'color-mix(in srgb,' + acc + ' 18%,white)', 'color-mix(in srgb,' + acc + ' 72%,black)']);
+    const shellVars = '--p:' + v[0] + ';--on-p:' + v[1] + ';--pc:' + v[2] + ';--on-pc:' + v[3] + ';';
+    if (!this._entering) { this._entering = true; setTimeout(() => this.setState({ entered: true }), 1600); }
+    const shell = { accent: acc, shellVars, shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      rise: this.state.entered ? '' : 'rise', toolsOpen: !!this.state.tools, toolsAria: this.state.tools ? 'true' : 'false', toggleTools: () => this.setState({ tools: !this.state.tools }) };
+    const s = this.state;
+    const IC = {
+      home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+      chip: 'M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z',
+      radio: 'M7.76 16.24A5.98 5.98 0 0 1 6 12c0-1.66.67-3.16 1.76-4.24l1.42 1.42A3.98 3.98 0 0 0 8 12c0 1.1.45 2.1 1.17 2.83l-1.41 1.41zm8.48 0A5.98 5.98 0 0 0 18 12c0-1.66-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12c0 1.1-.45 2.1-1.17 2.83l1.41 1.41zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42A9.97 9.97 0 0 0 22 12c0-2.76-1.12-5.26-2.93-7.07l-1.42 1.42A7.97 7.97 0 0 1 20 12zM6.35 6.35L4.93 4.93A9.97 9.97 0 0 0 2 12c0 2.76 1.12 5.26 2.93 7.07l1.42-1.42A7.97 7.97 0 0 1 4 12c0-2.21.9-4.21 2.35-5.65z',
+      ext: 'M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5a2.7 2.7 0 0 1 0 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z',
+    };
+    const D = [
+      { id: 'esp', name: 'ESPHome Device Builder', kind: 'App', from: '2026.11.3', to: '2026.12.0', icon: IC.ext, meta: 'Released 9 Dec · 412 MB · rebuilds the compile toolchain',
+        notes: ['Compiles ESP32-C6 and ESP32-H2 boards.', 'Faster incremental builds for 4 configured devices.', 'Dashboard shows OTA progress per device.'], bk: 'Back up the app first (51 MB)', start: '16:38:14', off: 198,
+        log: ['Backup “Before ESPHome Device Builder 2026.12.0” saved (51.3 MB)', 'Pulling ghcr.io/esphome/esphome-hassio:2026.12.0', 'Layer 3 of 9: 128.4 MB downloaded', 'Downloaded 412.6 MB in 31 s (13.3 MB/s)', 'Image digest sha256:9c1e04…b7 verified', 'Stopping app ESPHome Device Builder', 'Extracting layers 1 to 9', 'Installing PlatformIO core 6.1.18', 'Building toolchain cache: xtensa-esp32 (1 of 3)', 'Building toolchain cache: riscv32-esp (2 of 3)', 'Recompiling living-room-sensor.yaml (esp32-c3)', 'Recompiling garage-door.yaml (esp32)', 'Building toolchain cache: esp32-h2 (3 of 3)', 'Starting app ESPHome Device Builder', 'Dashboard answered on port 6052', 'Health check passed: 4 devices online'] },
+      { id: 'core', name: 'Home Assistant Material', kind: 'Core', from: '2026.12.0', to: '2026.12.1', icon: IC.home, meta: 'Released 9 Dec · 214 MB · restarts Home Assistant (about 1 minute)',
+        notes: ['Energy: totals are correct again after a daylight saving change.', 'Automation editor: the run trace keeps its place while you edit.', 'Zigbee (ZHA): Hue bulbs pair faster and report brightness right away.', 'Security: aiohttp 3.12.4 and cryptography 45.0.2.'], bk: 'Make a backup before updating (about 182 MB)', start: '', off: 0,
+        log: ['Backup “Core 2026.12.0” started', 'Backup saved (182.4 MB)', 'Downloading homeassistant-material 2026.12.1', 'Downloaded 214.0 MB', 'Image digest verified', 'Stopping Home Assistant', 'Installing 2026.12.1', 'Recorder: migrating database schema 48 to 49', 'Starting Home Assistant', 'Loaded 38 integrations in 11.2 s', 'Health check passed: frontend, API, recorder'] },
+      { id: 'os', name: 'Home Assistant Operating System', kind: 'Operating system', from: '16.3', to: '17.0', icon: IC.chip, meta: 'Released 8 Dec · 318 MB · reboots the host (about 3 minutes)',
+        notes: ['Linux 6.12.11 and Docker 28.1.', 'Raspberry Pi 5 starts from NVMe by default.', 'Wi-Fi reconnects on its own after a router restart.'], bk: '', nobk: 'No backup needed: the previous version stays on the standby slot and starts again if the update fails.', start: '', off: 0,
+        log: ['Downloading haos_rpi5-64-17.0.raucb', 'Downloaded 318.2 MB', 'Bundle signature checked', 'Writing to slot B', 'Slot B written (1.2 GB)', 'Rebooting host into slot B', 'Host back online after 74 s', 'Health check passed: Supervisor, network, storage'] },
+      { id: 'zig', name: 'Zigbee coordinator firmware', kind: 'Firmware · Connect ZBT-1 (ZHA)', from: '7.4.4.0', to: '7.4.5.0', icon: IC.radio, meta: 'Released 2 Dec · 0.4 MB · 23 Zigbee devices',
+        notes: ['More stable with more than 50 devices.', 'Fixes a rare failure when the network key rotates.'], bk: '', nobk: 'Your Zigbee network settings are kept on the radio and in Home Assistant.', warn: 'Zigbee lights and sensors stop responding for about 2 minutes while the radio is flashed.', start: '', off: 0,
+        log: ['Stopping Zigbee (ZHA)', 'Network settings saved: channel 15, PAN ID 0x1A62', 'Downloading firmware 7.4.5.0', 'Flashing radio 25 %', 'Flashing radio 75 %', 'Flashing radio done', 'Firmware 7.4.5.0 confirmed', 'Starting Zigbee (ZHA): 23 of 23 devices back'] },
+      { id: 'mqtt', name: 'Mosquitto broker', kind: 'App · used by MQTT', from: '6.5.1', to: '6.5.2', icon: IC.ext, meta: 'Released 5 Dec · 18 MB · 6 MQTT devices reconnect',
+        notes: ['Mosquitto 2.0.21.', 'The TLS listener restarts cleanly after certificate renewal.'], bk: 'Make a backup before updating (2.1 MB)', start: '', off: 0,
+        log: ['Backup “Mosquitto broker 6.5.1” saved (2.1 MB)', 'Downloading mosquitto 6.5.2', 'Downloaded 18.0 MB', 'Image digest verified', 'Restarting Mosquitto broker', 'Health check passed: 6 clients reconnected'] },
+    ];
+    const set = (key, id, v) => { const o = Object.assign({}, this.state[key]); o[id] = v; return o; };
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const mmss = (sec) => Math.floor(sec / 60) + ':' + pad(Math.floor(sec % 60));
+    const at = (base, add) => { const p = base.split(':').map(Number); let t = p[0] * 3600 + p[1] * 60 + p[2] + add; return pad(Math.floor(t / 3600) % 24) + ':' + pad(Math.floor(t / 60) % 60) + ':' + pad(t % 60); };
+    let ready = 0, busyN = 0, skipped = 0;
+    const items = [];
+    D.forEach((d, idx) => {
+      const st = s.st[d.id] || 'ready';
+      if (st === 'skip') { skipped++; if (!s.showSkipped) return; }
+      if (st === 'ready' || st === 'snooze') ready++;
+      if (st === 'busy') busyN++;
+      const plan = this.plan(d.id); const total = plan.reduce((a, b) => a + b[1], 0);
+      const k = Math.min(s.k[d.id] || 0, total); const backup = !!s.bk[d.id];
+      let acc = 0;
+      const stages = plan.map((p, i) => { const a = acc; acc += p[1];
+        const pct = Math.max(0, Math.min(1, (k - a) / p[1])); const isBk = /backup/i.test(p[0]) && !backup;
+        const state = isBk ? 'skip' : pct >= 1 ? 'done' : pct > 0 || (k === a) ? 'now' : 'wait';
+        return { label: isBk ? 'Backup skipped' : p[0], w: (isBk ? 100 : Math.round(pct * 100)) + '%', cls: 'stg ' + state,
+          val: isBk ? 'Skipped' : state === 'done' ? 'Done' : state === 'now' ? Math.round(pct * 100) + ' %' : 'Waiting' }; });
+      const sec = d.off + k * 2.1;
+      const nLines = Math.max(1, Math.round((k / total) * d.log.length));
+      const startT = d.start || '16:44:05';
+      const log = d.log.slice(0, nLines).map((t, i) => ({ t: at(startT, Math.round((i / d.log.length) * total * 2.1)), x: t })).reverse();
+      const pct = Math.round((k / total) * 100);
+      items.push({ name: d.name, kind: d.kind, from: d.from, to: d.to, icon: d.icon, meta: d.meta, delay: (idx * 60) + 'ms',
+        ready: st === 'ready', busy: st === 'busy', done: st === 'done', snooze: st === 'snooze', skip: st === 'skip', notReady: st !== 'ready',
+        cls: 'up ' + st, notes: d.notes.map((n) => ({ n })), notesOpen: !!s.notes[d.id], notesAria: s.notes[d.id] ? 'true' : 'false',
+        chev: s.notes[d.id] ? 'rotate(180deg)' : 'none',
+        canBk: !!d.bk, bkText: d.bk, bkCls: backup ? 'cb on' : 'cb', bkAria: backup ? 'true' : 'false',
+        noBk: !d.bk, noBkText: d.nobk || '', hasWarn: !!d.warn, warn: d.warn || '',
+        stages, log, pct: pct + '%', pctText: pct + ' %', elapsed: 'Elapsed ' + mmss(sec), left: 'About ' + mmss(Math.max(5, (total - k) * 2.1)) + ' left',
+        doneText: 'Updated to ' + d.to + ' in ' + mmss(sec) + (backup && d.bk ? ' · backup kept' : ''),
+        installLabel: 'Install ' + d.name + ' ' + d.to,
+        install: () => { this.setState({ st: set('st', d.id, 'busy'), k: set('k', d.id, 0) }); this.tick(d.id); },
+        toggleNotes: () => this.setState({ notes: set('notes', d.id, !this.state.notes[d.id]) }),
+        toggleBk: () => this.setState({ bk: set('bk', d.id, !this.state.bk[d.id]) }),
+        skipIt: () => this.setState({ st: set('st', d.id, 'skip') }),
+        later: () => this.setState({ st: set('st', d.id, 'snooze') }),
+        undo: () => this.setState({ st: set('st', d.id, 'ready') }),
+      });
+    });
+    return Object.assign({}, shell, {
+      items, heroTitle: ready ? ready + (ready === 1 ? ' update is ready' : ' updates are ready') : (busyN ? 'Finishing updates' : 'Everything is up to date'),
+      heroSub: (busyN ? busyN + ' installing now · ' : '') + 'Last checked ' + s.checked + ' · Home Assistant Material 2026.12.0 running',
+      checkLabel: s.checking ? 'Checking…' : 'Check now',
+      checkNow: () => { this.setState({ checking: true }); setTimeout(() => this.setState({ checking: false, checked: 'just now' }), 1400); },
+      hasSkipped: skipped > 0, skippedText: skipped + ' skipped', skipBtn: s.showSkipped ? 'Hide skipped' : 'Show skipped',
+      toggleSkipped: () => this.setState({ showSkipped: !this.state.showSkipped }),
+      autoCls: s.auto ? 'sw on' : 'sw', autoAria: s.auto ? 'true' : 'false', toggleAuto: () => this.setState({ auto: !this.state.auto }),
+      abCls: s.autoBk ? 'sw on' : 'sw', abAria: s.autoBk ? 'true' : 'false', toggleAb: () => this.setState({ autoBk: !this.state.autoBk }),
+    });
+  }
+}
+</script>
+</body>
+</html>

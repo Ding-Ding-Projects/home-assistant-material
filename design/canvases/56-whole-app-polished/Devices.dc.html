@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Devices and services</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+/* board */
+.ri{font-size:12px;line-height:16px;font-weight:600}
+.strip{display:flex;align-items:center;gap:4px;padding:8px 12px 0 12px;overflow-x:auto}
+.xb{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;margin-right:-8px}
+.xb:hover{background:rgba(255,255,255,.16)}
+.tabs{display:flex;gap:8px;padding:0 28px;border-bottom:1px solid var(--sl3);overflow-x:auto}
+.tb{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 16px;font-weight:600;color:var(--onv);border-bottom:3px solid transparent;border-radius:12px 12px 0 0;white-space:nowrap}
+.tb:hover{background:var(--sl2)}
+.tb.sel{color:var(--p);border-bottom-color:var(--p)}
+.tb .n{font-size:12px;padding:0 8px;border-radius:10px;background:var(--sl3);color:var(--onv);line-height:20px}
+.body{display:flex;gap:16px;padding:20px 28px 24px;flex:1;min-height:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.dgrid{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+.ic-card{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:24px;background:var(--sl1);box-shadow:inset 0 0 0 1px var(--sl3);text-align:left;width:100%;animation:rise .42s cubic-bezier(.2,0,0,1) both;transition:background-color .2s,box-shadow .2s}
+.ic-card:hover{background:var(--sl2)}
+.ic-card.sel{box-shadow:inset 0 0 0 2px var(--p);background:var(--sl2)}
+.ic-card.bad{background:var(--errc);color:var(--on-errc);box-shadow:none}
+.ic-card.bad .mu{color:var(--on-errc)}
+.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+.disc{border-radius:24px;padding:16px 18px;display:flex;align-items:center;gap:14px;background:var(--pc);color:var(--on-pc);animation:rise .4s cubic-bezier(.2,0,0,1) both}
+.side{width:360px;flex:none;background:var(--sl2);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px;animation:slidein .32s cubic-bezier(.2,0,0,1) both;align-self:flex-start}
+.ent{background:var(--sl0);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.fab{position:absolute;right:28px;bottom:64px;height:56px;padding:0 22px;border-radius:18px;box-shadow:var(--e3);background:var(--pc);color:var(--on-pc);animation:pop .4s .2s cubic-bezier(.2,0,0,1) both}
+.fab:hover{background:var(--p);color:var(--on-p)}
+.tbl{display:flex;flex-direction:column;gap:6px;min-width:640px}
+.tr{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 1fr;gap:12px;align-items:center;min-height:56px;padding:0 16px;border-radius:16px;background:var(--sl1);animation:rise .35s cubic-bezier(.2,0,0,1) both}
+.tr.th{background:none;min-height:32px;font-size:12px;font-weight:600;color:var(--onv);animation:none}
+.ic-card.bad.sel{box-shadow:inset 0 0 0 3px var(--err)}
+.dot{width:8px;height:8px;border-radius:4px;display:inline-block;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.compact .ic-card{padding:12px;gap:8px;border-radius:20px}
+.compact .grid{gap:8px}
+.compact .logo{width:40px;height:40px;border-radius:12px}
+.compact .tb{height:44px}
+.compact .tr{min-height:44px}
+.compact .ent{padding:10px 12px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1100px){.body{flex-direction:column}.side{width:auto;align-self:stretch}}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}.app{flex-direction:column;padding:8px}.rail{width:auto;flex-direction:row;overflow-x:auto;padding:4px}.body{padding:12px}.tabs{padding:0 12px}}
+</style>
+</helmet>
+<div class="m3 {{shellClass}}" style="--p: {{accent}}; --pc: {{pc}}; --on-pc: {{onpc}}; min-height: 900px; display: flex; flex-direction: column">
+<div class="app" style="flex: 1">
+<nav class="rail" aria-label="Main">
+<button class="ib" aria-label="Expand the sidebar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg></button>
+<sc-for list="{{rail}}" as="r" hint-placeholder-count="7">
+<a href="#" class="ri"><span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>{{r.name}}</a>
+</sc-for>
+<span style="flex: 1"></span>
+<a href="#" class="ri sel" aria-current="page"><span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-2 12c-.25 0-.46-.18-.5-.42l-.37-2.65c-.63-.25-1.17-.59-1.69-.99l-2.49 1.01c-.22.08-.49 0-.61-.22l-2-3.46a.49.49 0 0 1 .12-.64l2.11-1.66L4.5 12l.07-1-2.11-1.63a.49.49 0 0 1-.12-.64l2-3.46c.12-.22.39-.31.61-.22l2.49 1c.52-.39 1.06-.73 1.69-.98l.37-2.65c.04-.24.25-.42.5-.42h4c.25 0 .46.18.5.42l.37 2.65c.63.25 1.17.59 1.69.98l2.49-1c.22-.09.49 0 .61.22l2 3.46c.13.22.07.49-.12.64L19.43 11l.07 1-.07 1 2.11 1.63c.19.15.25.42.12.64l-2 3.46c-.12.22-.39.31-.61.22l-2.49-1c-.52.39-1.06.73-1.69.98l-.37 2.65c-.04.24-.25.42-.5.42z"></path></svg><span class="badge">1</span></span>Settings</a>
+<a href="#" class="ri"><span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2m6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"></path></svg><span class="badge">2</span></span>Notifications</a>
+<span class="av" style="margin-top: 8px" title="Demo User, Owner">DU</span>
+<span class="bs mu" style="text-align: center">16:44</span>
+</nav>
+<main class="pane" style="position: relative">
+<div class="strip" role="tablist" aria-label="Open pages">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="7">
+<a href="#" class="pt" role="tab" aria-selected="false">{{s}}</a>
+</sc-for>
+<span class="pt sel" role="tab" aria-selected="true">Settings<button class="xb" aria-label="Close Settings"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></span>
+<button class="ib" style="width: 40px; height: 40px" aria-label="New tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"></path></svg></button>
+<span class="grow"></span>
+<button class="find" style="width: 280px" aria-label="Search everything, Ctrl Shift F"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><span class="grow">Search</span><span class="kbd">Ctrl Shift F</span></button>
+</div>
+<div class="bar" style="padding-top: 16px">
+<a href="#" class="ib" aria-label="Back to Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"></path></svg></a>
+<div class="col grow"><span class="bs mu"><a href="#">Settings</a> › Devices &amp; services</span><h1 class="hs">Devices &amp; services</h1></div>
+<button class="btn tonal sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"></path></svg>Page tools</button>
+<button class="ib t" aria-label="Help for this page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4"></path></svg></button>
+</div>
+<div class="tabs" role="tablist" aria-label="Devices and services sections">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+<button class="{{tb.cls}}" role="tab" aria-selected="{{tb.aria}}" onClick="{{tb.pick}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{tb.icon}}"></path></svg>{{tb.name}}<span class="n">{{tb.n}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{isInt}}" hint-placeholder-val="{{true}}">
+<div class="body">
+<div class="col grow" style="gap: 16px">
+<div class="row" style="gap: 8px; flex-wrap: wrap">
+<label class="find grow" style="min-width: 220px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><span style="position: absolute; left: -9999px">Search integrations</span><input type="search" placeholder="Search 10 integrations" value="{{q}}" onInput="{{setQ}}" style="flex: 1; min-width: 0; border: 0; background: none; outline: none; height: 100%"></label>
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button class="{{f.cls}}" aria-pressed="{{f.aria}}" onClick="{{f.pick}}">{{f.name}}<span class="bs">{{f.n}}</span></button>
+</sc-for>
+</div>
+<section class="col" style="gap: 10px" aria-label="Discovered">
+<div class="row" style="gap: 8px"><h2 class="tm">Discovered</h2><span class="tag p">2 new</span><span class="bs mu">Found on your network in the last hour</span></div>
+<div class="grid dgrid">
+<div class="disc"><span class="logo" style="background: #FFFFFF; color: #000000"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m7 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4"></path></svg></span><span class="col grow"><span class="ll">Sonos</span><span class="bs">Era 100 in Kitchen, 203.0.113.57</span></span><button class="btn text sm" style="color: var(--on-pc)">Ignore</button><button class="btn fill sm">Add</button></div>
+<div class="disc" style="animation-delay: 60ms"><span class="logo" style="background: #FFFFFF; color: #3D4A5C"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7V3h-2v4h-4V3H8v4H7a1 1 0 0 0-1 1v5.5L9.5 17v3h5v-3l3.5-3.5V8a1 1 0 0 0-1-1z"></path></svg></span><span class="col grow"><span class="ll">HomeKit Device</span><span class="bs">Eve Energy plug in Study</span></span><button class="btn text sm" style="color: var(--on-pc)">Ignore</button><button class="btn fill sm">Add</button></div>
+</div>
+</section>
+<section class="col" style="gap: 10px" aria-label="Configured">
+<div class="row" style="gap: 8px"><h2 class="tm">Configured</h2><span class="bs mu">{{shown}}</span></div>
+<div class="grid">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="10">
+<button class="{{c.cls}}" style="animation-delay: {{c.delay}}" aria-pressed="{{c.aria}}" onClick="{{c.pick}}">
+<span class="row" style="gap: 12px; width: 100%"><span class="logo" style="background: {{c.bg}}; color: {{c.fg}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.logo}}"></path></svg></span><span class="col grow"><span class="tm">{{c.name}}</span><span class="bs mu">{{c.kind}}</span></span></span>
+<span class="row bm" style="gap: 6px; flex-wrap: wrap"><span class="tag">{{c.dev}}</span><span class="tag">{{c.ent}}</span><span class="{{c.stTag}}">{{c.status}}</span></span>
+<sc-if value="{{c.bad}}" hint-placeholder-val="{{false}}"><span class="bs">Sign-in for the Google account expired on 9 December. Thermostats stopped updating.</span><span class="btn err sm" role="presentation">Reconfigure</span></sc-if>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><div class="note" style="justify-content: center">No integration matches. Clear the search or the filter.</div></sc-if>
+</section>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+<aside class="side" aria-label="Selected integration">
+<div class="row" style="gap: 12px"><span class="logo" style="background: {{sel.bg}}; color: {{sel.fg}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{sel.logo}}"></path></svg></span><span class="col grow"><span class="tl">{{sel.name}}</span><span class="bs mu">{{sel.kind}}</span></span><button class="ib" style="width: 40px; height: 40px" aria-label="Close the panel" onClick="{{clearSel}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+<div class="row" style="gap: 8px; flex-wrap: wrap"><span class="{{sel.stTag}}">{{sel.status}}</span><span class="tag">{{sel.dev}}</span><span class="tag">{{sel.ent}}</span></div>
+<div class="row"><span class="ll grow">Config entries</span><span class="bs mu">{{sel.nEntries}}</span></div>
+<sc-for list="{{sel.entries}}" as="e" hint-placeholder-count="1">
+<div class="ent">
+<div class="row" style="gap: 10px"><span class="dot" style="background: {{e.dot}}"></span><span class="col grow"><span class="ll">{{e.title}}</span><span class="bs mu">{{e.sub}}</span></span></div>
+<div class="row bs" style="gap: 12px"><a href="#">{{e.dev}}</a><a href="#">{{e.ent}}</a><span class="mu grow" style="text-align: right">{{e.state}}</span></div>
+<div class="row" style="gap: 6px"><button class="{{e.mainCls}}">{{e.main}}</button><button class="btn text sm">Reload</button><span class="grow"></span><button class="ib" style="width: 40px; height: 40px" aria-label="More for this entry"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4"></path></svg></button></div>
+</div>
+</sc-for>
+<div class="div"></div>
+<div class="col bs mu" style="gap: 6px"><span>{{sel.how}}</span><a href="#">Documentation</a><a href="#">Known issues</a></div>
+<button class="btn out sm" style="align-self: flex-start">Add another entry</button>
+</aside>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{isOther}}" hint-placeholder-val="{{false}}">
+<div class="body col">
+<div style="overflow-x: auto; width: 100%">
+<div class="tbl" role="table" aria-label="{{tabName}}">
+<div class="tr th" role="row"><sc-for list="{{heads}}" as="h" hint-placeholder-count="4"><span role="columnheader">{{h}}</span></sc-for></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div class="tr" role="row" style="animation-delay: {{r.delay}}"><span role="cell" class="ll">{{r.a}}</span><span role="cell">{{r.b}}</span><span role="cell">{{r.c}}</span><span role="cell" class="mu">{{r.d}}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+<button class="fab row ll" style="gap: 10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"></path></svg>{{fabLabel}}</button>
+<footer class="row foot" style="gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--sl3)"><span>Home Assistant Material 2026.12.1, updated 10 December 2026 at 16:44</span><span class="grow"></span><span>Language: English (UK)</span><span>Right-click anything to edit its appearance or lock its page</span></footer>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'int', q: '', f: 'all', sel: 'zha' }; }
+  renderVals() {
+    const dark = this.props.dark ?? false; const motion = this.props.motion ?? true;
+    const density = this.props.density ?? 'comfortable';
+    const raw = this.props.accent ?? '#00639B';
+    const accent = dark && raw === '#00639B' ? '#98CBFF' : raw;
+    const pc = dark ? `color-mix(in srgb, ${accent} 32%, #14181D)` : `color-mix(in srgb, ${accent} 20%, #FFFFFF)`;
+    const onpc = dark ? '#E0E2E8' : `color-mix(in srgb, ${accent} 70%, #000000)`;
+    const I = {
+      dash: 'M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z',
+      map: 'M15 19 9 16.9V5l6 2.1M20.5 3h-.16L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5a.5.5 0 0 0-.5-.5',
+      bolt: 'M7,2V13H10V22L17,10H13L17,2H7Z',
+      list: 'M7 5h14v2H7zm0 6h14v2H7zm0 6h14v2H7zM3 4.5h3v3H3zm0 6h3v3H3zm0 6h3v3H3z',
+      chart: 'M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17Z',
+      media: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M10 16V8l5 4Z',
+      todo: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z',
+      puzzle: 'M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5c1.5 0 2.7 1.2 2.7 2.7S5 16.2 3.5 16.2H2V20a2 2 0 0 0 2 2h3.8v-1.5c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5',
+      dev: 'M3 6h18V4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3zm19 2h-6c-.5 0-1 .5-1 1v10c0 .5.5 1 1 1h6c.5 0 1-.5 1-1V9c0-.5-.5-1-1-1m-1 10h-4v-8h4zM13 12H9v8h4z',
+      shapes: 'M11 13.5v8H3v-8zM12 2l5.5 9h-11zm5.5 11c2.5 0 4.5 2 4.5 4.5S20 22 17.5 22 13 20 13 17.5s2-4.5 4.5-4.5',
+      tools: 'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4'
+    };
+    const rail = [['Overview','dash'],['Map','map'],['Energy','bolt'],['Activity','list'],['History','chart'],['Media','media'],['To-do lists','todo']].map(([name, ic]) => ({ name, icon: I[ic] }));
+    const strip = ['Overview','Map','Energy','Activity','History','Media','To-do lists'];
+    const tab = this.state.tab;
+    const tabs = [['int','Integrations','puzzle','10'],['dev','Devices','dev','28'],['ent','Entities','shapes','124'],['help','Helpers','tools','7']]
+      .map(([id, name, ic, n]) => ({ name, n, icon: I[ic], cls: tab === id ? 'tb sel' : 'tb', aria: tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) }));
+    const ok = (t) => ({ stTag: 'tag g', status: t });
+    const D = [
+      { id: 'met', name: 'Met.no', kind: 'Weather forecast, cloud polling', cloud: true, d: 1, e: 9, bg: '#E3F0FB', fg: '#1C5A8C', logo: 'M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96', ...ok('Loaded'), entries: [['Home','Forecast for 51.50, -0.12','Updated 4 min ago']], how: 'Polls the forecast every 30 minutes.' },
+      { id: 'cast', name: 'Google Cast', kind: 'Speakers and displays, local push', d: 3, e: 3, bg: '#E8F0FE', fg: '#1A73E8', logo: 'M1 18v3h3c0-1.66-1.34-3-3-3m0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7m0-4v2a9 9 0 0 1 9 9h2c0-6.08-4.93-11-11-11m20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2', ...ok('Loaded'), entries: [['Google Cast','Nest mini, Nest Audio, Nest Hub','Nest mini is playing']], how: 'Finds speakers on the local network by itself.' },
+      { id: 'nest', name: 'Nest', kind: 'Thermostats, cloud push', cloud: true, bad: true, d: 2, e: 6, bg: '#FFFFFF', fg: '#4A4A4A', logo: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12', stTag: 'tag e', status: 'Needs sign-in', entries: [['Demo home','Google account demo@example.com','Failed since 9 Dec, 22:14']], how: 'Downstairs and Upstairs thermostats show their last known values until you sign in again.' },
+      { id: 'mqtt', name: 'MQTT', kind: 'Message broker, local push', d: 2, e: 9, bg: '#EDE7F6', fg: '#5E35B1', logo: 'M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7zm0 6a4 4 0 0 1 4 4H4z', ...ok('Loaded'), entries: [['Mosquitto broker','core-mosquitto:1883','412 messages in the last hour']], how: 'Devices announce themselves with MQTT discovery.' },
+      { id: 'zha', name: 'Zigbee (ZHA)', kind: 'Zigbee radio, local push', d: 14, e: 52, bg: '#FDECEC', fg: '#C62828', logo: 'M5 4h14v3L10 17h9v3H5v-3l9-10H5z', ...ok('Loaded'), entries: [['Sonoff Zigbee 3.0 USB Dongle Plus','/dev/ttyUSB0, channel 15','14 devices online, 0 offline']], how: 'Runs the Zigbee network directly. Pair new devices with Add device.' },
+      { id: 'hue', name: 'Hue', kind: 'Lights, local push', d: 2, e: 6, bg: '#FFF3E0', fg: '#E65100', logo: 'M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2M9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9z', ...ok('Loaded'), entries: [['Hue Bridge','203.0.113.42, bridge v2','Floor lamp and Bar lamp']], how: 'Talks to the Hue Bridge on your network.' },
+      { id: 'sun', name: 'Sun', kind: 'Built in, calculated', d: 1, e: 9, bg: '#FFF8D6', fg: '#8A6100', logo: 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10M11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12zM16.24 6.34l2.12-2.12 1.42 1.42-2.12 2.12z', ...ok('Loaded'), entries: [['Sun','Above the horizon, sets at 15:53','Next dawn 07:21']], how: 'Works out sunrise and sunset from the home location.' },
+      { id: 'shop', name: 'Shopping list', kind: 'Built in, local', d: 0, e: 1, bg: '#E8F5E9', fg: '#2E7D32', logo: 'M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4M1 2v2h2l3.6 7.59-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.42l1.1-2h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4', ...ok('Loaded'), entries: [['Shopping list','6 items, 2 done','Changed 1 h ago']], how: 'A to-do list that voice assistants can add to.' },
+      { id: 'backup', name: 'Backup', kind: 'Built in, local', d: 1, e: 3, bg: '#E0F2F1', fg: '#00695C', logo: 'M3 3h18v4H3zm1 5h16v13H4zm5 3v2h6v-2z', ...ok('Loaded'), entries: [['Backup','Automatic, daily at 03:10, keep 7','Last backup today 03:10, 1.2 GB']], how: 'Makes and keeps backups on this system.' },
+      { id: 'mobile', name: 'Mobile app', kind: 'Phones, cloud push', cloud: true, d: 2, e: 26, bg: '#E1F5FE', fg: '#0277BD', logo: 'M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2m0 18H7V5h10z', ...ok('Loaded'), entries: [['Pixel 9','Demo User, app 2026.12','Home, battery 81 %'],['iPhone 16','Paulus, app 2026.11','Away, battery 46 %']], how: 'Each phone is its own entry and reports its location and sensors.' }
+    ];
+    const f = this.state.f; const ql = this.state.q.trim().toLowerCase();
+    const pass = (x) => (f === 'all' || (f === 'err' && x.bad) || (f === 'cloud' && x.cloud) || (f === 'local' && !x.cloud)) && (!ql || (x.name + ' ' + x.kind).toLowerCase().includes(ql));
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const view = (x, i) => ({ ...x, dev: plural(x.d, 'device'), ent: plural(x.e, 'entity').replace('entitys', 'entities'), delay: (i * 30) + 'ms',
+      cls: 'ic-card' + (x.bad ? ' bad' : '') + (this.state.sel === x.id ? ' sel' : ''), aria: this.state.sel === x.id ? 'true' : 'false', bad: !!x.bad,
+      pick: () => this.setState({ sel: x.id }) });
+    const cards = D.filter(pass).map(view);
+    const filters = [['all','All',10],['err','Has errors',1],['local','Local',7],['cloud','Cloud',3]]
+      .map(([id, name, n]) => ({ name, n: String(n), cls: f === id ? 'chip sel' : 'chip', aria: f === id ? 'true' : 'false', pick: () => this.setState({ f: id }) }));
+    const sx = D.find((x) => x.id === this.state.sel);
+    let sel = { entries: [] };
+    if (sx) {
+      const v = view(sx, 0);
+      sel = { ...v, nEntries: plural(sx.entries.length, 'entry').replace('entrys', 'entries'),
+        entries: sx.entries.map(([title, sub, state]) => ({ title, sub, state, dot: sx.bad ? 'var(--err)' : 'var(--green)',
+          dev: sx.id === 'mobile' ? '1 device' : v.dev, ent: sx.id === 'mobile' ? '13 entities' : v.ent,
+          main: sx.bad ? 'Reconfigure' : 'Configure', mainCls: sx.bad ? 'btn err sm' : 'btn tonal sm' })) };
+    }
+    const other = {
+      dev: [['Device','Area','Integration','Status'], [['Zigbee coordinator','Garage','Zigbee (ZHA)','Online'],['Floor lamp','Living room','Hue','On, 70 %'],['Nest mini','Living room','Google Cast','Playing'],['Downstairs thermostat','Living room','Nest','Not updating'],['Motion sensor','Outdoor','Zigbee (ZHA)','No motion'],['Pixel 9','No area','Mobile app','Home'],['iPhone 16','No area','Mobile app','Away'],['Fridge plug','Kitchen','Zigbee (ZHA)','Off']]],
+      ent: [['Entity','Area','Integration','State'], [['Home power','Garage','MQTT','797.86 W'],['Voltage','Garage','MQTT','232.19 V'],['Fossil fuel','No area','MQTT','9.84 %'],['Temperature','Outdoor','Zigbee (ZHA)','10.2 °C'],['Sun','No area','Sun','Above the horizon'],['Paulus','No area','Mobile app','Away']]],
+      help: [['Helper','Type','Used by','State'], [['Guest mode','Toggle','2 automations','Off'],['Wake-up time','Date and time','Morning lights','07:00'],['Heating boost','Timer','Thermostats','Idle'],['Dishwasher runs','Counter','Kitchen card','214'],['House mode','Dropdown','5 automations','Home'],['Bedtime lamp level','Number','Bedroom scene','30 %'],['Average indoor','Combine sensors','Climate page','20.9 °C']]]
+    };
+    const o = other[tab] || [[], []];
+    return {
+      accent, pc, onpc,
+      shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      rail, strip, tabs, filters, cards, sel, q: this.state.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      shown: cards.length + ' of 10', none: cards.length === 0,
+      hasSel: !!sx, clearSel: () => this.setState({ sel: null }),
+      isInt: tab === 'int', isOther: tab !== 'int',
+      heads: o[0], rows: o[1].map(([a, b, c, d], i) => ({ a, b, c, d, delay: (i * 30) + 'ms' })),
+      tabName: { int: 'Integrations', dev: 'Devices', ent: 'Entities', help: 'Helpers' }[tab],
+      fabLabel: { int: 'Add integration', dev: 'Add device', ent: 'Add entity', help: 'Create helper' }[tab]
+    };
+  }
+}
+</script>
+</body>
+</html>

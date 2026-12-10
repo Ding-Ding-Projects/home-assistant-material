@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Automations and scenes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+.root{min-height:900px;display:flex;gap:12px;padding:12px}
+.side{width:256px;flex:none;display:flex;flex-direction:column;gap:2px;background:var(--sl0);border-radius:32px;padding:14px 12px}
+.sh{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
+.sec{padding:14px 16px 6px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--onv)}
+.nv{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border-radius:24px;color:var(--onv);font-weight:600;width:100%}
+.nv:hover{background:var(--sl2)}
+.nv.sel{background:var(--pc);color:var(--on-pc)}
+.nv .ct{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--err);color:var(--sl0);font-size:12px;line-height:22px;text-align:center}
+.nv .ct.n{background:var(--sl3);color:var(--onv)}
+.acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;border-radius:24px;background:var(--sl2)}
+.clock{padding:8px 16px 0;font-size:12px;line-height:16px;color:var(--onv)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 0 16px}
+.strip .pt{padding:0 12px}
+.strip{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.tabsel{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 4px 0 16px;border-radius:20px;background:var(--inv);color:var(--on-inv);font-weight:600;white-space:nowrap;flex:none}
+.tabsel .x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--on-inv)}
+.tabsel .x:hover{background:rgba(255,255,255,.16)}
+.top .find{width:300px;flex:none;height:44px}
+.top .find input{border:0;background:none;outline:none;flex:1;min-width:0;height:100%;color:var(--on)}
+.crumb{font-size:13px;line-height:18px;color:var(--onv)}
+.tools{position:relative}
+.tmenu{position:absolute;right:0;top:52px;z-index:5;transform-origin:top right;animation:pop .18s cubic-bezier(.2,0,0,1) both}
+.body{flex:1;padding:4px 28px 24px;min-width:0}
+.foot{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .g{flex:1}
+.rise{animation:rise .42s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.btn:active,.ib:active,.chip:active{transform:scale(.97)}
+.btn,.ib,.chip,.nv{transition:background-color .2s,transform .12s,box-shadow .2s}
+.sw i{transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.compact .nv{min-height:40px}
+.compact .bar{min-height:60px;padding-top:6px;padding-bottom:6px}
+.compact .body{padding-top:0}
+@media (max-width:1180px){.side{width:84px;align-items:center}.side .lbl,.side .sec,.side .who,.side .clock,.nv .ct.n{display:none}.nv{justify-content:center;padding:0;width:56px;position:relative}.nv .ct{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:18px;line-height:18px;padding:0 4px;font-size:11px}.acct{padding:8px;background:none}.top .find{width:200px}}
+@media (max-width:760px){.root{flex-direction:column;padding:8px}.side{width:auto;flex-direction:row;overflow-x:auto;border-radius:24px;padding:6px}.side .sh,.side .acct{display:none}.nv{flex:none}.top .find{display:none}.bar{padding:12px 16px}.body{padding:4px 16px 20px}}
+.seg .cnt{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--sl3);font-size:12px;line-height:20px;text-align:center}
+.seg button.sel .cnt{background:var(--pc);color:var(--on-pc)}
+.au-grid{display:flex;gap:20px;align-items:flex-start}
+.filt{width:250px;flex:none;display:flex;flex-direction:column;gap:12px;background:var(--sl1);border-radius:28px;padding:16px}
+.fh{gap:8px}.fh .ic{display:inline-block;vertical-align:-4px}
+.fs{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--outv) 60%,transparent)}
+.fsh{gap:8px;min-height:32px;color:var(--on)}
+.fi{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 10px;border-radius:14px;width:100%}
+.fi:hover{background:var(--sl3)}
+.cb{width:40px;height:40px;display:grid;place-items:center;border-radius:20px;flex:none}
+.fi .cb{width:20px;height:20px;border-radius:6px}
+.cb svg{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--out);fill:transparent;padding:1px}
+.fi .cb svg{width:20px;height:20px}
+.cb.on svg{background:var(--p);fill:var(--on-p);box-shadow:none}
+.cb.part svg{background:var(--p);fill:var(--on-p);box-shadow:none;opacity:.6}
+.cb:hover{background:var(--sl2)}
+.chip.fl{height:32px;padding:0 10px;border-radius:10px;gap:6px}
+.chip.fl .ic{width:16px;height:16px}
+.tbl{border-radius:24px;background:var(--sl0);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--outv) 70%,transparent);overflow-x:auto}
+.tr{display:grid;grid-template-columns:40px 40px minmax(220px,1fr) 104px 124px 100px 48px;gap:10px;align-items:center;min-width:760px;min-height:84px;padding:10px 12px;border-top:1px solid color-mix(in srgb,var(--outv) 55%,transparent)}
+.tr:hover{background:var(--sl1)}
+.tr.th{min-height:48px;border-top:0;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv);background:var(--sl1)}
+.tr.picked{background:color-mix(in srgb,var(--pc) 45%,transparent)}
+.tr.dim .nm,.tr.dim .lead{opacity:.62}
+.nm{color:var(--on)}
+.nm:hover{color:var(--p)}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--p);margin-right:6px;animation:pulse 1.4s ease-out infinite}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:28px;background:var(--pc);color:var(--on-pc)}
+.empty{align-items:center;gap:8px;padding:48px 16px;text-align:center}
+.pane{position:relative}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:8;animation:rise .2s both}
+.ndlg{position:absolute;z-index:9;top:120px;left:50%;width:min(520px,92%);margin-left:max(-260px,-46%);animation:pop .24s cubic-bezier(.2,0,0,1) both}
+.ndlg .li{text-align:left}
+.compact .tr{min-height:60px;padding:4px 12px}
+.compact .tr{gap:8px}.compact .tr .row{margin-top:0!important}
+.compact .fi{min-height:32px}
+.compact .filt{gap:6px;padding:12px}
+@media (max-width:980px){.au-grid{flex-direction:column;align-items:stretch}.filt{width:auto}}
+.ttl .seg{max-width:100%;overflow-x:auto}
+</style>
+</helmet>
+<div class="m3 root {{shellClass}}" style="{{shellVars}} min-height: 900px">
+<nav class="side" aria-label="Main">
+<div class="sh"><span class="logo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></span><span class="tl lbl grow">Home</span><button class="ib lbl" aria-label="Collapse sidebar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6zM11 18l1.41-1.41L6.83 12l4.58-4.59L11 6l-6 6z"></path></svg></button></div>
+<div class="sec">Pages</div>
+<a class="nv" href="#" title="Overview"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path></svg><span class="lbl">Overview</span></a>
+<a class="nv" href="#" title="Energy"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51L11 21z"></path></svg><span class="lbl">Energy</span></a>
+<a class="nv" href="#" title="Map"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"></path></svg><span class="lbl">Map</span></a>
+<a class="nv" href="#" title="Activity"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path></svg><span class="lbl">Activity</span></a>
+<a class="nv" href="#" title="History"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"></path></svg><span class="lbl">History</span></a>
+<a class="nv" href="#" title="Media"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"></path></svg><span class="lbl">Media</span></a>
+<button class="nv" title="More pages: To-do lists, Logbook, Calendar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg><span class="lbl">More pages (3)</span><span class="ct n">3</span></button>
+<div class="sec">System</div>
+<a class="nv" href="#" title="Developer tools"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg><span class="lbl">Developer tools</span></a>
+<a class="nv sel" href="#" aria-current="page" title="Settings"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"></path></svg><span class="lbl">Settings</span><span class="ct" aria-label="1 repair">1</span></a>
+<a class="nv" href="#" title="Notifications"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg><span class="lbl">Notifications</span><span class="ct" aria-label="2 unread">2</span></a>
+<div class="acct"><span class="av">DU</span><span class="who grow col"><span class="ll">Demo User</span><span class="bs mu">Owner</span></span><button class="ib lbl" style="width:40px;height:40px" aria-label="Talk to Assist"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"></path></svg></button></div>
+<div class="clock">Thursday 10 December · 16:44</div>
+</nav>
+<main class="pane">
+<div class="top"><div class="strip" role="tablist" aria-label="Open pages">
+<a class="pt" href="#" role="tab" aria-selected="false">Overview</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Energy</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Map</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Activity</a>
+<a class="pt" href="#" role="tab" aria-selected="false">History</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Media</a>
+<a class="pt" href="#" role="tab" aria-selected="false">To-do lists</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Settings</a>
+<div class="tabsel" role="tab" aria-selected="true"><span>Automations</span><button class="x" aria-label="Close Automations tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></div>
+<button class="ib" style="width:40px;height:40px" aria-label="New tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg></button></div>
+<label class="find"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.1-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><input type="search" placeholder="Search" aria-label="Search everything"><span class="kbd">Ctrl Shift F</span></label></div>
+<header class="bar">
+<button class="ib" aria-label="Back"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg></button>
+<div class="col grow" style="min-width:200px"><span class="crumb">Settings</span><h1 class="hs">Automations and scenes</h1></div>
+<button class="btn fill rise" onClick="{{newAuto}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>{{newLabel}}</button>
+<div class="tools"><button class="btn out sm" aria-haspopup="menu" aria-expanded="{{toolsAria}}" onClick="{{toggleTools}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>Page tools<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button><sc-if value="{{toolsOpen}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Find on this page</button><button class="mi" role="menuitem">Page history</button><button class="mi" role="menuitem">Export page</button><button class="mi" role="menuitem">Lock this page</button><button class="mi" role="menuitem">Edit appearance</button><button class="mi" role="menuitem">Take a tour</button></div></sc-if></div><button class="ib" aria-label="Help for this page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"></path></svg></button>
+</header>
+<div class="body au">
+<div class="row ttl" style="gap:12px;flex-wrap:wrap;margin-bottom:16px">
+<div class="seg" role="tablist" aria-label="Automation type">
+<button role="tab" aria-selected="{{tabAutoA}}" class="{{tabAuto}}" onClick="{{goAuto}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0zM16 17H8v-2h8v2zm-1-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path></svg>Automations<span class="cnt">12</span></button>
+<button role="tab" aria-selected="{{tabSceneA}}" class="{{tabScene}}" onClick="{{goScene}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path></svg>Scenes<span class="cnt">6</span></button>
+<button role="tab" aria-selected="{{tabScriptA}}" class="{{tabScript}}" onClick="{{goScript}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"></path></svg>Scripts<span class="cnt">6</span></button>
+<button role="tab" aria-selected="{{tabBpA}}" class="{{tabBp}}" onClick="{{goBp}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg>Blueprints<span class="cnt">5</span></button>
+</div>
+<span class="bm mu grow" role="status" style="white-space:nowrap">{{summary}}</span>
+<a class="btn text sm" href="#"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"></path></svg>Learn about automations</a>
+</div>
+<div class="au-grid">
+<aside class="filt" aria-label="Filters">
+<div class="row fh"><span class="tm grow"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"></path></svg> Filters</span><span class="bs mu">{{filterCount}}</span></div>
+<sc-if value="{{hasFilters}}" hint-placeholder-val="{{ false }}"><button class="btn text sm" style="align-self:flex-start" onClick="{{clearFilters}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>Clear all filters</button></sc-if>
+<div class="fs"><div class="row fsh"><span class="ll grow">Areas</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></div>
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="6">
+<button class="fi" role="checkbox" aria-checked="{{a.aria}}" onClick="{{a.pick}}"><span class="cb {{a.cls}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg></span><span class="grow">{{a.a}}</span><span class="bs mu">{{a.n}}</span></button>
+</sc-for>
+</div>
+<div class="fs"><div class="row fsh"><span class="ll grow">Labels</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></div>
+<div class="row" style="flex-wrap:wrap;gap:6px">
+<sc-for list="{{labels}}" as="l" hint-placeholder-count="6">
+<button class="{{l.c}}" aria-pressed="{{l.aria}}" onClick="{{l.pick}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"></path></svg>{{l.l}} <span class="bs">{{l.n}}</span></button>
+</sc-for>
+</div></div>
+<sc-if value="{{isAuto}}" hint-placeholder-val="{{ true }}">
+<div class="fs"><div class="row fsh"><span class="ll grow">Categories</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></div>
+<div class="bs mu">Lighting 4 · Routines 3 · Notifications 2 · Energy 2 · Presence 1</div></div>
+<div class="fs"><div class="row fsh"><span class="ll grow">Blueprint</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></div>
+<div class="bs mu">Motion-activated light 2 · Notify on door open 1</div></div>
+<div class="fs"><div class="row fsh"><span class="ll grow">Status</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></div>
+<div class="bs mu">Enabled · Disabled · Running now · Has repairs</div></div>
+</sc-if>
+</aside>
+<section class="grow col" style="gap:12px;min-width:0">
+<div class="row" style="gap:8px;flex-wrap:wrap">
+<label class="find grow" style="min-width:220px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.1-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><input type="search" value="{{q}}" onInput="{{onQ}}" placeholder="{{searchPh}}" aria-label="Search this list" style="border:0;background:none;outline:none;flex:1;min-width:0;height:100%;color:var(--on)"><span class="kbd" title="Pattern search">.*</span></label>
+<button class="chip"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path></svg>Group by: Category</button>
+<button class="chip">Sort: Name A–Z<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<button class="chip">Columns</button>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div class="bulk rise" role="toolbar" aria-label="Bulk actions">
+<button class="ib" style="width:40px;height:40px" aria-label="Clear selection" onClick="{{clearSel}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button>
+<span class="ll grow">{{selCount}}</span>
+<sc-if value="{{isAuto}}" hint-placeholder-val="{{ true }}"><button class="btn sm tonal" onClick="{{bulkOn}}">Enable</button><button class="btn sm tonal" onClick="{{bulkOff}}">Disable</button></sc-if>
+<button class="btn sm out"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z"></path></svg>Add label</button>
+<button class="btn sm out">Move to category</button>
+<button class="btn sm text" style="color:var(--err)">Delete</button>
+</div>
+</sc-if>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}">
+<div class="note ok rise" role="status" style="align-items:center;padding:10px 12px 10px 16px"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg><span class="grow ll">{{note}}</span><button class="btn text sm" onClick="{{dropNote}}">Dismiss</button></div>
+</sc-if>
+<div class="tbl" role="table" aria-label="List">
+<div class="tr th" role="row">
+<button class="cb {{allCls}}" role="checkbox" aria-checked="{{allAria}}" aria-label="Select all" onClick="{{toggleAll}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg></button>
+<span></span><span>Name</span><span>{{colArea}}</span><span>{{colLast}}</span><span>{{colEnd}}</span><span></span>
+</div>
+<sc-for list="{{rows}}" as="it" hint-placeholder-count="8">
+<div class="tr {{it.rise}} {{it.rowCls}}" role="row" style="animation-delay:{{it.delay}}">
+<button class="cb {{it.cbCls}}" role="checkbox" aria-checked="{{it.selAria}}" aria-label="{{it.selLabel}}" onClick="{{it.toggleSel}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg></button>
+<span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{it.icon}}"></path></svg></span>
+<div class="col" style="min-width:0;gap:2px">
+<a href="#" class="ll nm">{{it.name}}</a>
+<span class="bs mu">{{it.desc}}</span>
+<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">
+<sc-if value="{{it.running}}" hint-placeholder-val="{{ false }}"><span class="tag p"><i class="dot"></i>Running · waiting 1:42 for no motion</span></sc-if>
+<sc-for list="{{it.labels}}" as="l" hint-placeholder-count="2"><span class="tag {{l.c}}">{{l.t}}</span></sc-for>
+<sc-if value="{{it.hasBp}}" hint-placeholder-val="{{ false }}"><span class="bs mu">{{it.bp}}</span></sc-if>
+</div>
+</div>
+<span class="bm">{{it.area}}</span>
+<span class="bm mu">{{it.last}}</span>
+<span>
+<sc-if value="{{it.isAuto}}" hint-placeholder-val="{{ true }}"><button class="sw {{it.swCls}}" role="switch" aria-checked="{{it.onAria}}" aria-label="{{it.swLabel}}" onClick="{{it.toggle}}"><i></i></button></sc-if>
+<sc-if value="{{it.hasAct}}" hint-placeholder-val="{{ false }}"><button class="btn sm tonal">{{it.act}}</button></sc-if>
+</span>
+<button class="ib" aria-label="{{it.more}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></button>
+</div>
+</sc-for>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+<div class="empty col"><span class="tm">Nothing matches</span><span class="bm mu">Change the search or clear the filters to see everything again.</span><button class="btn tonal sm" onClick="{{clearFilters}}">Clear filters</button></div>
+</sc-if>
+</div>
+<div class="row bs mu" style="gap:16px;padding:0 8px"><span class="grow">{{shownText}}</span><span>Select rows to enable, disable, label or move several at once.</span></div>
+</section>
+</div>
+<sc-if value="{{dlg}}" hint-placeholder-val="{{ false }}">
+<div class="scrim" onClick="{{closeDlg}}"></div>
+<div class="dlg ndlg" role="dialog" aria-modal="true" aria-label="{{newLabel}}">
+<h2 class="hs">{{newLabel}}</h2>
+<p class="bm mu" style="margin:8px 0 16px">Start from an empty editor, a blueprint or one of the quick starts.</p>
+<button class="li"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg><span class="grow col"><span class="ll">Start from scratch</span><span class="bs mu">Open the editor with an empty trigger, condition and action list.</span></span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button>
+<button class="li"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg><span class="grow col"><span class="ll">Use a blueprint</span><span class="bs mu">5 blueprints installed, 2 in use.</span></span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button>
+<button class="li"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"></path></svg><span class="grow col"><span class="ll">At sunset, send a notification</span><span class="bs mu">Quick start · Sun and Mobile app</span></span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button>
+<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn text" onClick="{{closeDlg}}">Cancel</button></div>
+</div>
+</sc-if>
+</div>
+<footer class="foot"><span class="g">Home Assistant Material 2026.12.1</span><span>Language: English</span><span>Search everything: Ctrl Shift F</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tools: false, tab: 'auto', q: '', areas: [], labels: [], sel: [], dlg: false,
+      off: { movie: true, volt: true }, note: '' };
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false, motion = this.props.motion ?? true, density = this.props.density ?? 'comfortable';
+    const acc = String(this.props.accent ?? '#00639B').toUpperCase();
+    const T = {'#00639B':['#CEE5FF','#004A76','#98CBFF','#003354','#004A76','#CEE5FF'],'#6750A4':['#EADDFF','#4F378B','#D0BCFF','#381E72','#4F378B','#EADDFF'],'#006A60':['#9EF2E4','#005048','#82D5C8','#003731','#005048','#9EF2E4'],'#8C4A00':['#FFDCC2','#6B3800','#FFB77C','#4C2700','#6B3800','#FFDCC2']};
+    const t = T[acc];
+    const v = dark ? (t ? [t[2], t[3], t[4], t[5]] : ['color-mix(in srgb,' + acc + ' 45%,white)', '#101418', 'color-mix(in srgb,' + acc + ' 55%,black)', 'color-mix(in srgb,' + acc + ' 18%,white)'])
+                   : (t ? [acc, '#FFFFFF', t[0], t[1]] : [acc, '#FFFFFF', 'color-mix(in srgb,' + acc + ' 18%,white)', 'color-mix(in srgb,' + acc + ' 72%,black)']);
+    const shellVars = '--p:' + v[0] + ';--on-p:' + v[1] + ';--pc:' + v[2] + ';--on-pc:' + v[3] + ';';
+    if (!this._entering) { this._entering = true; setTimeout(() => this.setState({ entered: true }), 1600); }
+    const shell = { accent: acc, shellVars, shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      rise: this.state.entered ? '' : 'rise', toolsOpen: !!this.state.tools, toolsAria: this.state.tools ? 'true' : 'false', toggleTools: () => this.setState({ tools: !this.state.tools }) };
+    const s = this.state;
+    const L = { Lighting: 'a', Evening: '', Motion: 'p', Routine: 'g', Presence: 'p', Climate: 'e', Notifications: '', Energy: 'g', Media: 'p', Security: 'e', Focus: '' };
+    const lab = (a) => a.map((t) => ({ t, c: L[t] ?? '' }));
+    const I = {
+      sun: 'M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z',
+      bot: 'M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0zM16 17H8v-2h8v2zm-1-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
+      clock: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+      person: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+      bolt: 'M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51L11 21z',
+      bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+      pal: 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
+      code: 'M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
+      doc: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+    };
+    const AUTO = [
+      ['porch', 'Turn on porch light at sunset', 'Door light to 80 % warm white 15 minutes before sunset, if Paulus is home, then notify his phone.', 'Outdoor', ['Lighting', 'Evening'], 'Today, 16:27', 'sun', 'Lighting', ''],
+      ['garage', 'Motion lights in the garage', 'Garage light on when Motion detects movement; off after 2 minutes without motion.', 'Garage', ['Lighting', 'Motion'], '4 minutes ago', 'bot', 'Lighting', 'Motion-activated light'],
+      ['morning', 'Good morning', 'Weekdays at 07:00: open Blinds and Shutter, start the news on Nest Audio at 25 % volume.', 'Bedroom', ['Routine'], 'Today, 07:00', 'clock', 'Routines', ''],
+      ['leave', 'Leaving home', 'When Demo User and Paulus are both away: all lights off, Downstairs and Upstairs thermostats to 17 °C.', 'Living room', ['Presence', 'Climate'], 'Yesterday, 08:42', 'person', 'Presence', ''],
+      ['fridge', 'Fridge door left open', 'Notify the mobile app when the Fridge door has been open for more than 2 minutes.', 'Kitchen', ['Notifications'], '7 Dec, 19:05', 'bell', 'Notifications', 'Notify on door open'],
+      ['ev', 'Charge the EV on clean power', 'Start EV charging when Fossil fuel share drops below 15 % and stop at 80 % battery.', 'Garage', ['Energy'], 'Today, 01:12', 'bolt', 'Energy', ''],
+      ['meet', 'Study meeting mode', 'When Meeting mode turns on: Spotlights to 40 %, Nest Hub paused, Study Shutter half closed.', 'Study', ['Focus'], 'Today, 14:03', 'bot', 'Routines', ''],
+      ['frost', 'Frost warning', 'Notify everyone when the Met.no forecast or outdoor Temperature falls below 2 °C.', 'Outdoor', ['Climate', 'Notifications'], '8 Dec, 05:31', 'bell', 'Notifications', ''],
+      ['flood', 'Flood light on motion at night', 'Flood light on for 3 minutes when Motion is detected between sunset and sunrise.', 'Outdoor', ['Lighting', 'Motion', 'Security'], 'Today, 02:16', 'bot', 'Lighting', 'Motion-activated light'],
+      ['bed', 'Bedtime', 'At 23:30: Floor lamp and Bar lamp off, Blinds closed, Upstairs thermostat to 18 °C.', 'Bedroom', ['Routine', 'Climate'], 'Yesterday, 23:30', 'clock', 'Routines', ''],
+      ['movie', 'Movie night dimming', 'When Nest mini starts playing after 20:00, activate the Movie scene in the Living room.', 'Living room', ['Media', 'Lighting'], 'Tue 8 Dec, 21:14', 'pal', 'Lighting', ''],
+      ['volt', 'Low voltage alert', 'Notify when Voltage stays below 215 V for 5 minutes (now 232.19 V).', 'No area', ['Energy', 'Notifications'], 'Never', 'bolt', 'Energy', ''],
+    ];
+    const SCN = [
+      ['s1', 'Movie', 'Floor lamp 15 %, Spotlights off, Blinds closed, Nest mini volume 30 %.', 'Living room', ['Media', 'Lighting'], 'Tue 8 Dec, 21:14', 'pal'],
+      ['s2', 'Dinner', 'Bar lamp 60 % warm, Spotlights 35 %, Worktop light off.', 'Kitchen', ['Lighting', 'Evening'], 'Yesterday, 18:40', 'pal'],
+      ['s3', 'Bright work', 'Study Spotlights 100 % cool white, Shutter open, Desk to 72 cm.', 'Study', ['Focus'], 'Today, 09:02', 'pal'],
+      ['s4', 'Good night', 'All lights off except Door light 10 %, Blinds and Shutter closed.', 'Bedroom', ['Routine'], 'Yesterday, 23:30', 'pal'],
+      ['s5', 'Away', 'Lights off, thermostats 17 °C, Nest Audio and Nest mini stopped.', 'No area', ['Presence'], 'Yesterday, 08:42', 'pal'],
+      ['s6', 'Reading', 'Floor lamp 70 % warm white, Bar lamp off.', 'Living room', ['Lighting'], '6 Dec, 20:15', 'pal'],
+    ];
+    const SCR = [
+      ['r1', 'Morning news briefing', 'Plays the news and today’s Met.no forecast on Nest Audio.', 'Bedroom', ['Routine', 'Media'], 'Today, 07:00', 'code'],
+      ['r2', 'Close all covers', 'Closes Blinds, Living room Shutter and Study Shutter one by one.', 'No area', ['Routine'], 'Yesterday, 23:30', 'code'],
+      ['r3', 'Start EV charge', 'Unlocks the charger and starts charging at 16 A.', 'Garage', ['Energy'], 'Today, 01:12', 'code'],
+      ['r4', 'Notify everyone', 'Sends a message to every Mobile app device and the Shopping list.', 'No area', ['Notifications'], 'Today, 16:27', 'code'],
+      ['r5', 'Arm night mode', 'Locks doors, turns on Flood light motion and arms the alarm.', 'Outdoor', ['Security'], 'Yesterday, 23:31', 'code'],
+      ['r6', 'Guest Wi-Fi announcement', 'Reads the guest network name on Nest mini.', 'Living room', ['Media'], '29 Nov, 18:02', 'code'],
+    ];
+    const BP = [
+      ['b1', 'Motion-activated light', 'Turn on a light when motion is detected. Home Assistant built-in.', 'Used by 2 automations', ['Lighting', 'Motion'], 'Installed 2024', 'doc'],
+      ['b2', 'Notify on door open', 'Send a notification when a door stays open. Home Assistant built-in.', 'Used by 1 automation', ['Notifications'], 'Installed 2025', 'doc'],
+      ['b3', 'Zone notification', 'Notify when a person enters or leaves a zone.', 'Not used', ['Presence'], 'Installed 2024', 'doc'],
+      ['b4', 'Confirmable notification', 'Ask a question on the mobile app and act on the answer.', 'Not used', ['Notifications'], 'Imported 3 Nov', 'doc'],
+      ['b5', 'Wake-up light alarm with sunrise effect', 'Slowly brightens a light before an alarm time.', 'Not used', ['Lighting', 'Routine'], 'Imported 3 Nov', 'doc'],
+    ];
+    const tab = s.tab;
+    const src = tab === 'auto' ? AUTO : tab === 'scene' ? SCN : tab === 'script' ? SCR : BP;
+    const q = s.q.trim().toLowerCase();
+    const shown = src.filter((r) => (!q || (r[1] + ' ' + r[2]).toLowerCase().includes(q))
+      && (!s.areas.length || s.areas.includes(r[3])) && (!s.labels.length || r[4].some((l) => s.labels.includes(l))));
+    const tog = (arr, v) => arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat([v]);
+    const rows = shown.map((r, i) => {
+      const id = r[0], isAuto = tab === 'auto', on = isAuto && !s.off[id], picked = s.sel.includes(id);
+      const running = isAuto && id === 'garage' && on;
+      return { name: r[1], desc: r[2], area: r[3], labels: lab(r[4]), last: r[5], icon: I[r[6]],
+        delay: (i * 35) + 'ms', rise: this.state.entered ? '' : 'rise', isAuto, hasAct: !isAuto, act: tab === 'scene' ? 'Activate' : tab === 'script' ? 'Run' : 'Use blueprint',
+        running, rowCls: (picked ? 'picked ' : '') + (isAuto && !on ? 'dim' : ''),
+        bp: isAuto && r[8] ? 'From blueprint: ' + r[8] : '', hasBp: !!(isAuto && r[8]),
+        swCls: on ? 'on' : '', onAria: on ? 'true' : 'false', swLabel: (on ? 'Disable ' : 'Enable ') + r[1],
+        cbCls: picked ? 'on' : '', selAria: picked ? 'true' : 'false', selLabel: 'Select ' + r[1], more: 'More actions for ' + r[1],
+        toggle: () => { const off = Object.assign({}, this.state.off); off[id] = !off[id]; this.setState({ off, note: r[1] + (off[id] ? ' disabled' : ' enabled') }); },
+        toggleSel: () => this.setState({ sel: tog(this.state.sel, id) }),
+      };
+    });
+    const allIds = shown.map((r) => r[0]);
+    const allSel = allIds.length > 0 && allIds.every((x) => s.sel.includes(x));
+    const areaNames = ['Living room', 'Kitchen', 'Study', 'Bedroom', 'Outdoor', 'Garage', 'No area'];
+    const areas = areaNames.map((a) => { const n = src.filter((r) => r[3] === a).length; const on = s.areas.includes(a);
+      return { a, n, cls: on ? 'on' : '', aria: on ? 'true' : 'false', pick: () => this.setState({ areas: tog(this.state.areas, a) }) }; }).filter((x) => x.n);
+    const labelNames = ['Lighting', 'Motion', 'Routine', 'Presence', 'Climate', 'Notifications', 'Energy', 'Media', 'Security', 'Focus', 'Evening'];
+    const labels = labelNames.map((l) => { const on = s.labels.includes(l); const n = src.filter((r) => r[4].includes(l)).length;
+      return { l, n, c: 'chip fl ' + (on ? 'sel' : ''), aria: on ? 'true' : 'false', pick: () => this.setState({ labels: tog(this.state.labels, l) }) }; }).filter((x) => x.n);
+    const enabled = AUTO.filter((r) => !s.off[r[0]]).length;
+    const nf = s.areas.length + s.labels.length;
+    const setTab = (t) => () => this.setState({ tab: t, sel: [], q: '', areas: [], labels: [] });
+    const tabCls = (t) => tab === t ? 'sel' : '';
+    const bulk = (v) => () => { const off = Object.assign({}, this.state.off); this.state.sel.forEach((id) => { off[id] = !v; });
+      this.setState({ off, note: this.state.sel.length + (v ? ' automations enabled' : ' automations disabled'), sel: [] }); };
+    const noun = { auto: 'automations', scene: 'scenes', script: 'scripts', blueprint: 'blueprints' }[tab];
+    return Object.assign({}, shell, {
+      rows, areas, labels, hasRows: rows.length > 0, noRows: rows.length === 0,
+      tabAuto: tabCls('auto'), tabScene: tabCls('scene'), tabScript: tabCls('script'), tabBp: tabCls('blueprint'),
+      tabAutoA: tab === 'auto' ? 'true' : 'false', tabSceneA: tab === 'scene' ? 'true' : 'false', tabScriptA: tab === 'script' ? 'true' : 'false', tabBpA: tab === 'blueprint' ? 'true' : 'false',
+      goAuto: setTab('auto'), goScene: setTab('scene'), goScript: setTab('script'), goBp: setTab('blueprint'),
+      isAuto: tab === 'auto',
+      colLast: tab === 'auto' ? 'Last triggered' : tab === 'scene' ? 'Last activated' : tab === 'script' ? 'Last run' : 'Added',
+      colArea: tab === 'blueprint' ? 'Used by' : 'Area', colEnd: tab === 'auto' ? 'Enabled' : 'Action',
+      newLabel: { auto: 'New automation', scene: 'New scene', script: 'New script', blueprint: 'Import blueprint' }[tab],
+      searchPh: 'Search ' + rows.length + ' ' + noun,
+      summary: tab === 'auto' ? (AUTO.length + ' automations · ' + enabled + ' enabled · ' + (s.off.garage ? 0 : 1) + ' running') : (src.length + ' ' + noun),
+      shownText: rows.length === src.length ? 'Showing all ' + src.length : 'Showing ' + rows.length + ' of ' + src.length,
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      hasFilters: nf > 0, filterCount: nf ? nf + ' active' : 'None active', clearFilters: () => this.setState({ areas: [], labels: [] }),
+      selCount: s.sel.length + ' selected', hasSel: s.sel.length > 0,
+      allCls: allSel ? 'on' : (s.sel.length ? 'part' : ''), allAria: allSel ? 'true' : (s.sel.length ? 'mixed' : 'false'),
+      toggleAll: () => this.setState({ sel: allSel ? [] : allIds }), clearSel: () => this.setState({ sel: [] }),
+      bulkOn: bulk(true), bulkOff: bulk(false),
+      note: s.note, hasNote: !!s.note, dropNote: () => this.setState({ note: '' }),
+      dlg: s.dlg, newAuto: () => this.setState({ dlg: true }), closeDlg: () => this.setState({ dlg: false }),
+    });
+  }
+}
+</script>
+</body>
+</html>

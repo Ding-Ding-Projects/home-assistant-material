@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Automation editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--p:#00639B;--on-p:#FFFFFF;--pc:#CEE5FF;--on-pc:#004A76;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--t:#68587A;--tc:#EEDBFF;--on-tc:#4F4061;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--heat:#8C3A1D;--heatc:#FFDBCF;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);font-family:'Google Sans Flex','Roboto Flex',Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--p:#98CBFF;--on-p:#003354;--pc:#004A76;--on-pc:#CEE5FF;--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--t:#D4BEE6;--tc:#4F4061;--on-tc:#EEDBFF;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--heat:#FFB59E;--heatc:#6F2609;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e1:0 1px 2px rgba(0,0,0,.5);--e3:0 6px 16px rgba(0,0,0,.6)}
+:where(.m3) *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+:where(.m3) a{color:var(--p);text-decoration:none}
+:where(.m3) a:hover{color:var(--on-pc)}
+:where(.m3) input,:where(.m3) textarea{font:inherit;color:inherit}
+:where(.m3) h1,:where(.m3) h2,:where(.m3) h3,:where(.m3) p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.ic.l{width:32px;height:32px}
+.dx{font-size:88px;line-height:92px;font-weight:500;letter-spacing:-2px}
+.dl{font-size:57px;line-height:64px;font-weight:500;letter-spacing:-.5px}
+.dm{font-size:45px;line-height:52px;font-weight:500}
+.hl{font-size:32px;line-height:40px;font-weight:500}
+.hs{font-size:24px;line-height:32px;font-weight:500}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:600;letter-spacing:.1px}
+.ll{font-size:14px;line-height:20px;font-weight:600;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.2px}
+.mu{color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.app{display:flex;padding:12px 12px 12px 0;gap:0}
+.rail{width:88px;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 8px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:4px 0;color:var(--onv)}
+.ri .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ri:hover .pill{background:var(--sl4)}
+.ri.sel{color:var(--on)}
+.ri.sel .pill{background:var(--pc);color:var(--on-pc)}
+.badge{position:absolute;top:0;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--err);color:var(--sl0);font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sl0);border-radius:32px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;min-height:72px;padding:12px 20px 12px 28px;flex-wrap:wrap}
+.pt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.pt:hover{background:var(--sl2)}
+.pt.sel{background:var(--inv);color:var(--on-inv)}
+.find{display:flex;align-items:center;gap:12px;height:48px;padding:0 8px 0 16px;border-radius:24px;background:var(--sl2);color:var(--onv);min-width:0}
+.kbd{font-size:12px;line-height:16px;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--sl0);color:var(--onv);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--outv)}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib:hover{background:var(--sl2)}
+.ib.t{background:var(--sl2)}
+.ib.f{background:var(--p);color:var(--on-p)}
+.av{width:40px;height:40px;border-radius:20px;background:var(--tc);color:var(--on-tc);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:24px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.btn.sm{height:40px;padding:0 16px;border-radius:20px}
+.btn.lg{height:56px;padding:0 28px;border-radius:28px;font-size:16px}
+.btn.fill{background:var(--p);color:var(--on-p)}
+.btn.tonal{background:var(--sc);color:var(--on-sc)}
+.btn.out{box-shadow:inset 0 0 0 1px var(--outv);color:var(--on)}
+.btn.text{color:var(--p);padding:0 12px}
+.btn.err{background:var(--err);color:var(--sl0)}
+.btn.rs{border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--outv);color:var(--onv);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;flex:none}
+.chip.sel{background:var(--sc);box-shadow:none;color:var(--on-sc)}
+.card{background:var(--sl2);border-radius:32px;padding:28px}
+.card.hero{border-radius:40px;padding:32px}
+.sq{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sl0);color:var(--on)}
+.sw{width:52px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--out);background:var(--sl4);display:flex;align-items:center;padding:0 8px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:12px;background:var(--out)}
+.sw.on{box-shadow:none;background:var(--p);justify-content:flex-end;padding:0 4px}
+.sw.on i{width:24px;height:24px;background:var(--on-p)}
+.slide{height:56px;border-radius:28px;background:var(--sl0);display:flex;align-items:center;overflow:hidden;position:relative}
+.slide b{display:block;height:100%;background:var(--p);border-radius:28px 8px 8px 28px}
+.slide i{display:block;width:4px;height:40px;border-radius:2px;background:var(--p);margin-left:6px}
+.track{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.track b{display:block;height:100%;border-radius:4px;background:var(--p)}
+.li{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-radius:20px;width:100%}
+.li:hover{background:var(--sl2)}
+.li.sel{background:var(--pc);color:var(--on-pc)}
+.lead{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sl3);color:var(--onv);flex:none}
+.field{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--sl2);box-shadow:inset 0 -2px 0 var(--out)}
+.field.focus{box-shadow:inset 0 -3px 0 var(--p)}
+.field.bad{box-shadow:inset 0 -3px 0 var(--err)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:28px;background:var(--sl2);flex:none}
+.seg button{height:40px;padding:0 18px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--onv)}
+.seg button.sel{background:var(--sl0);color:var(--on);box-shadow:var(--e1)}
+.dlg{background:var(--sl0);border-radius:36px;padding:32px;box-shadow:var(--e3)}
+.menu{background:var(--sl1);border-radius:20px;padding:8px;box-shadow:var(--e3);min-width:280px}
+.mi{display:flex;align-items:center;gap:12px;height:48px;padding:0 12px;border-radius:12px;width:100%}
+.mi:hover,.mi.act{background:var(--sl3)}
+.note{display:flex;gap:12px;padding:16px;border-radius:20px;background:var(--sl2);color:var(--onv)}
+.note.warn{background:var(--errc);color:var(--on-errc)}
+.note.ok{background:var(--greenc);color:var(--green)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--sl3);color:var(--onv);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.tag.p{background:var(--pc);color:var(--on-pc)}
+.tag.g{background:var(--greenc);color:var(--green)}
+.tag.a{background:var(--amberc);color:var(--amber)}
+.tag.e{background:var(--errc);color:var(--on-errc)}
+.div{height:1px;background:var(--outv);opacity:.6}
+.foot{padding:12px 32px 20px;color:var(--onv);font-size:12px;line-height:16px}
+.stage{padding:12px;display:flex}
+@media (prefers-reduced-motion:no-preference){.ri .pill,.chip,.sw,.sw i,.btn,.pt,.li,.ib,.mi{transition:background-color .2s cubic-bezier(.2,0,0,1),box-shadow .2s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}.btn:active{border-radius:12px}}
+.root{min-height:900px;display:flex;gap:12px;padding:12px}
+.side{width:256px;flex:none;display:flex;flex-direction:column;gap:2px;background:var(--sl0);border-radius:32px;padding:14px 12px}
+.sh{display:flex;align-items:center;gap:12px;padding:2px 2px 10px}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
+.sec{padding:14px 16px 6px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--onv)}
+.nv{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border-radius:24px;color:var(--onv);font-weight:600;width:100%}
+.nv:hover{background:var(--sl2)}
+.nv.sel{background:var(--pc);color:var(--on-pc)}
+.nv .ct{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--err);color:var(--sl0);font-size:12px;line-height:22px;text-align:center}
+.nv .ct.n{background:var(--sl3);color:var(--onv)}
+.acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;border-radius:24px;background:var(--sl2)}
+.clock{padding:8px 16px 0;font-size:12px;line-height:16px;color:var(--onv)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 0 16px}
+.strip .pt{padding:0 12px}
+.strip{display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.tabsel{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 4px 0 16px;border-radius:20px;background:var(--inv);color:var(--on-inv);font-weight:600;white-space:nowrap;flex:none}
+.tabsel .x{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;color:var(--on-inv)}
+.tabsel .x:hover{background:rgba(255,255,255,.16)}
+.top .find{width:300px;flex:none;height:44px}
+.top .find input{border:0;background:none;outline:none;flex:1;min-width:0;height:100%;color:var(--on)}
+.crumb{font-size:13px;line-height:18px;color:var(--onv)}
+.tools{position:relative}
+.tmenu{position:absolute;right:0;top:52px;z-index:5;transform-origin:top right;animation:pop .18s cubic-bezier(.2,0,0,1) both}
+.body{flex:1;padding:4px 28px 24px;min-width:0}
+.foot{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .g{flex:1}
+.rise{animation:rise .42s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.btn:active,.ib:active,.chip:active{transform:scale(.97)}
+.btn,.ib,.chip,.nv{transition:background-color .2s,transform .12s,box-shadow .2s}
+.sw i{transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.compact .nv{min-height:40px}
+.compact .bar{min-height:60px;padding-top:6px;padding-bottom:6px}
+.compact .body{padding-top:0}
+@media (max-width:1180px){.side{width:84px;align-items:center}.side .lbl,.side .sec,.side .who,.side .clock,.nv .ct.n{display:none}.nv{justify-content:center;padding:0;width:56px;position:relative}.nv .ct{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:18px;line-height:18px;padding:0 4px;font-size:11px}.acct{padding:8px;background:none}.top .find{width:200px}}
+@media (max-width:760px){.root{flex-direction:column;padding:8px}.side{width:auto;flex-direction:row;overflow-x:auto;border-radius:24px;padding:6px}.side .sh,.side .acct{display:none}.nv{flex:none}.top .find{display:none}.bar{padding:12px 16px}.body{padding:4px 16px 20px}}
+.ed-grid{display:flex;gap:20px;align-items:flex-start}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:24px;background:var(--sl1)}
+.vr{width:1px;height:24px;background:var(--outv)}
+.sec2{display:flex;align-items:center;gap:12px;margin-top:4px}
+.blk{background:var(--sl1);border-radius:24px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--outv) 60%,transparent)}
+.bh{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 4px}
+.drag{width:32px;height:48px;display:grid;place-items:center;color:var(--out);cursor:grab;flex:none}
+.bt{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:56px;padding:6px 12px 6px 4px;border-radius:18px}
+.bt:hover{background:var(--sl3)}
+.chev{transition:transform .28s cubic-bezier(.2,0,0,1)}
+.bi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.bi.sun{background:var(--amberc);color:var(--amber)}
+.bi.per{background:var(--greenc);color:var(--green)}
+.bi.lt{background:var(--heatc);color:var(--heat)}
+.bi.nt{background:var(--pc);color:var(--on-pc)}
+.bb{display:flex;flex-direction:column;gap:14px;padding:8px 24px 22px 84px;animation:rise .3s cubic-bezier(.2,0,0,1) both}
+.fld{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fl{width:150px;flex:none;font-weight:600;color:var(--onv)}
+.fld .field{height:48px;background:var(--sl0)}
+.av.sm{width:32px;height:32px;font-size:13px}
+.chip .x{width:24px;height:24px;border-radius:12px;display:grid;place-items:center;margin-right:-6px}
+.chip .x .ic{width:16px;height:16px}
+.sw2{width:28px;height:28px;border-radius:14px;background:#FFB46B;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.yml{border-radius:24px;background:#14181D;color:#E0E2E8;overflow:hidden}
+.yh{padding:8px 8px 8px 18px;background:#1D2126;color:#C2C7CF}
+.yml .btn.text{color:#98CBFF}
+.yml pre{margin:0;padding:16px 18px;font-size:13px;line-height:21px;overflow-x:auto;counter-reset:ln}
+.yml .k{color:#98CBFF}.yml .v{color:#9BD6A4}.yml .n{color:#FFB59E}
+.yml .bs.mu{color:#C2C7CF}
+.savebar{position:sticky;bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 8px 8px 20px;border-radius:32px;background:var(--sl0);box-shadow:var(--e3);margin-top:8px;z-index:3}
+.savebar .btn{height:44px}
+.trace{width:340px;flex:none;display:flex;flex-direction:column;gap:12px;background:var(--sl1);border-radius:28px;padding:18px;position:sticky;top:12px}
+.runi{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 14px;border-radius:16px;width:100%}
+.runi:hover{background:var(--sl3)}
+.runi.sel{background:var(--pc);color:var(--on-pc)}
+.tline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tline li{display:flex;gap:12px;position:relative;padding-bottom:14px;animation:rise .35s cubic-bezier(.2,0,0,1) both}
+.tline li:not(:last-child)::before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:var(--outv)}
+.pt2{width:16px;height:16px;border-radius:8px;flex:none;margin-top:2px;background:var(--green);box-shadow:0 0 0 4px var(--greenc)}
+.st.stop .pt2{background:var(--amber);box-shadow:0 0 0 4px var(--amberc)}
+.st.err .pt2{background:var(--err);box-shadow:0 0 0 4px var(--errc)}
+.tt{font-size:12px;line-height:16px;color:var(--onv)}
+.compact .bb{gap:8px;padding:4px 20px 14px 84px}
+.compact .bt{min-height:44px}
+.compact .bi{width:36px;height:36px}
+.compact .fld .field{height:40px}
+.compact .tline li{padding-bottom:8px}
+.compact .ed .col{gap:10px}
+@media (max-width:1100px){.ed-grid{flex-direction:column;align-items:stretch}.trace{width:auto;position:static}}
+@media (max-width:760px){.bb{padding:8px 16px 18px}.fl{width:100%}}
+.fld>.bs.mu{flex-basis:100%;padding-left:162px;margin-top:-6px}
+@media (max-width:760px){.fld>.bs.mu{padding-left:0}}
+</style>
+</helmet>
+<div class="m3 root {{shellClass}}" style="{{shellVars}} min-height: 900px">
+<nav class="side" aria-label="Main">
+<div class="sh"><span class="logo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg></span><span class="tl lbl grow">Home</span><button class="ib lbl" aria-label="Collapse sidebar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6zM11 18l1.41-1.41L6.83 12l4.58-4.59L11 6l-6 6z"></path></svg></button></div>
+<div class="sec">Pages</div>
+<a class="nv" href="#" title="Overview"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path></svg><span class="lbl">Overview</span></a>
+<a class="nv" href="#" title="Energy"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51L11 21z"></path></svg><span class="lbl">Energy</span></a>
+<a class="nv" href="#" title="Map"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"></path></svg><span class="lbl">Map</span></a>
+<a class="nv" href="#" title="Activity"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path></svg><span class="lbl">Activity</span></a>
+<a class="nv" href="#" title="History"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"></path></svg><span class="lbl">History</span></a>
+<a class="nv" href="#" title="Media"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"></path></svg><span class="lbl">Media</span></a>
+<button class="nv" title="More pages: To-do lists, Logbook, Calendar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg><span class="lbl">More pages (3)</span><span class="ct n">3</span></button>
+<div class="sec">System</div>
+<a class="nv" href="#" title="Developer tools"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg><span class="lbl">Developer tools</span></a>
+<a class="nv sel" href="#" aria-current="page" title="Settings"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"></path></svg><span class="lbl">Settings</span><span class="ct" aria-label="1 repair">1</span></a>
+<a class="nv" href="#" title="Notifications"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg><span class="lbl">Notifications</span><span class="ct" aria-label="2 unread">2</span></a>
+<div class="acct"><span class="av">DU</span><span class="who grow col"><span class="ll">Demo User</span><span class="bs mu">Owner</span></span><button class="ib lbl" style="width:40px;height:40px" aria-label="Talk to Assist"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"></path></svg></button></div>
+<div class="clock">Thursday 10 December · 16:44</div>
+</nav>
+<main class="pane">
+<div class="top"><div class="strip" role="tablist" aria-label="Open pages">
+<a class="pt" href="#" role="tab" aria-selected="false">Overview</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Energy</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Map</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Activity</a>
+<a class="pt" href="#" role="tab" aria-selected="false">History</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Media</a>
+<a class="pt" href="#" role="tab" aria-selected="false">To-do lists</a>
+<a class="pt" href="#" role="tab" aria-selected="false">Settings</a>
+<div class="tabsel" role="tab" aria-selected="true"><span>Porch light</span><button class="x" aria-label="Close Porch light tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></div>
+<button class="ib" style="width:40px;height:40px" aria-label="New tab"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg></button></div>
+<label class="find"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.1-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><input type="search" placeholder="Search" aria-label="Search everything"><span class="kbd">Ctrl Shift F</span></label></div>
+<header class="bar">
+<button class="ib" aria-label="Back"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path></svg></button>
+<div class="col grow" style="min-width:200px"><span class="crumb">Settings · Automations and scenes</span><h1 class="hs">{{title}}</h1></div>
+<button class="ib" aria-label="Undo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"></path></svg></button><button class="ib" aria-label="Redo" disabled="disabled" style="opacity:.38"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"></path></svg></button><div class="seg" role="radiogroup" aria-label="Editor mode"><button role="radio" aria-checked="{{visAria}}" class="{{visCls}}" onClick="{{toVisual}}">Visual</button><button role="radio" aria-checked="{{yamlAria}}" class="{{yamlCls}}" onClick="{{toYaml}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"></path></svg>YAML</button></div>
+<div class="tools"><button class="btn out sm" aria-haspopup="menu" aria-expanded="{{toolsAria}}" onClick="{{toggleTools}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"></path></svg>Page tools<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button><sc-if value="{{toolsOpen}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Find on this page</button><button class="mi" role="menuitem">Page history</button><button class="mi" role="menuitem">Export page</button><button class="mi" role="menuitem">Lock this page</button><button class="mi" role="menuitem">Edit appearance</button><button class="mi" role="menuitem">Take a tour</button></div></sc-if></div><button class="ib" aria-label="Help for this page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"></path></svg></button>
+</header>
+<div class="body ed">
+<div class="ed-grid">
+<section class="col grow" style="gap:16px;min-width:0">
+<div class="meta {{rise}}">
+<button class="{{swCls}}" role="switch" aria-checked="{{swAria}}" aria-label="Automation enabled" onClick="{{toggleOn}}"><i></i></button>
+<span class="ll">{{onText}}</span>
+<span class="vr"></span>
+<span class="bm mu">Mode</span><button class="chip">Single<svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<span class="bm mu">Area</span><span class="tag">Outdoor</span>
+<span class="bm mu">Labels</span><span class="tag a">Lighting</span><span class="tag">Evening</span>
+<span class="grow"></span>
+<span class="bs mu">Last triggered today at 16:27 · 38 runs this month</span>
+</div>
+<sc-if value="{{visual}}" hint-placeholder-val="{{ true }}">
+<div class="row" style="gap:8px;flex-wrap:wrap">
+<p class="bm mu grow" style="min-width:240px">Door light to 80 % warm white 15 minutes before sunset, only when Paulus is home, then a note to his phone.</p>
+<button class="btn text sm" onClick="{{expandAll}}">Expand all</button><button class="btn text sm" onClick="{{collapseAll}}">Collapse all</button>
+</div>
+
+<div class="sec2 {{rise}}"><span class="tag p">When</span><span class="tm grow">Any of these happens</span><span class="bs mu">1 trigger</span></div>
+<div class="blk {{rise}}">
+<div class="bh"><span class="drag" title="Drag to reorder"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-2-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></span>
+<button class="bt" aria-expanded="{{aT1}}" onClick="{{tT1}}"><span class="bi sun"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"></path></svg></span><span class="col grow"><span class="ll">Sun: 15 minutes before sunset</span><span class="bs mu">Trigger id sunset · today at 16:27</span></span><svg class="ic s chev" style="transform:{{rT1}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<div class="tools"><button class="ib" aria-label="More options for the sun trigger" aria-haspopup="menu" onClick="{{mtT1}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></button>
+<sc-if value="{{mT1}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Test this trigger</button><button class="mi" role="menuitem">Rename</button><button class="mi" role="menuitem">Duplicate</button><button class="mi" role="menuitem">Copy as YAML</button><button class="mi" role="menuitem">Disable</button><button class="mi" role="menuitem" style="color:var(--err)">Delete</button></div></sc-if></div>
+</div>
+<sc-if value="{{oT1}}" hint-placeholder-val="{{ true }}"><div class="bb">
+<div class="fld"><span class="fl">Event</span><div class="seg"><button>Sunrise</button><button class="sel"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>Sunset</button></div></div>
+<div class="fld"><span class="fl">Offset</span><div class="field focus" style="width:220px"><span class="mono tm">-00:15:00</span></div><span class="bs mu">Negative is before. Sunset today is 16:42, so this runs at 16:27.</span></div>
+<div class="fld"><span class="fl">Trigger id</span><div class="field" style="width:220px"><span class="mono">sunset</span></div><span class="bs mu">Optional. Used in conditions and the trace.</span></div>
+</div></sc-if>
+</div>
+<div class="row" style="gap:8px"><button class="btn tonal sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>Add trigger</button><button class="btn text sm">Paste</button></div>
+
+<div class="sec2 {{rise}}"><span class="tag g">And if</span><span class="tm grow">All of these are true</span><span class="bs mu">1 condition</span></div>
+<div class="blk {{rise}}">
+<div class="bh"><span class="drag" title="Drag to reorder"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-2-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></span>
+<button class="bt" aria-expanded="{{aC1}}" onClick="{{tC1}}"><span class="bi per"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg></span><span class="col grow"><span class="ll">Paulus is Home</span><span class="bs mu">State condition · right now: Home</span></span><svg class="ic s chev" style="transform:{{rC1}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<div class="tools"><button class="ib" aria-label="More options for the Paulus condition" aria-haspopup="menu" onClick="{{mtC1}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></button>
+<sc-if value="{{mC1}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Test this condition</button><button class="mi" role="menuitem">Rename</button><button class="mi" role="menuitem">Duplicate</button><button class="mi" role="menuitem">Disable</button><button class="mi" role="menuitem" style="color:var(--err)">Delete</button></div></sc-if></div>
+</div>
+<sc-if value="{{oC1}}" hint-placeholder-val="{{ false }}"><div class="bb">
+<div class="fld"><span class="fl">Entity</span><div class="field" style="min-width:260px"><span class="av sm">P</span><span class="col"><span class="ll">Paulus</span><span class="bs mu">Person</span></span></div></div>
+<div class="fld"><span class="fl">State</span><div class="field" style="width:220px"><span class="grow">Home</span><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></div><span class="tag g">Test: passes now</span></div>
+<div class="fld"><span class="fl">For at least</span><div class="field" style="width:220px"><span class="mono">00:00:00</span></div></div>
+</div></sc-if>
+</div>
+<div class="row" style="gap:8px"><button class="btn tonal sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>Add condition</button><button class="btn text sm">Paste</button></div>
+
+<div class="sec2 {{rise}}"><span class="tag a">Then do</span><span class="tm grow">These actions, in order</span><span class="bs mu">2 actions</span></div>
+<div class="blk {{rise}}">
+<div class="bh"><span class="drag" title="Drag to reorder"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-2-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></span>
+<button class="bt" aria-expanded="{{aA1}}" onClick="{{tA1}}"><span class="bi lt"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"></path></svg></span><span class="col grow"><span class="ll">Light: Turn on Door light</span><span class="bs mu">80 % · warm white 2700 K · 2 second fade</span></span><svg class="ic s chev" style="transform:{{rA1}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<div class="tools"><button class="ib" aria-label="More options for the light action" aria-haspopup="menu" onClick="{{mtA1}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></button>
+<sc-if value="{{mA1}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Run this action</button><button class="mi" role="menuitem">Rename</button><button class="mi" role="menuitem">Duplicate</button><button class="mi" role="menuitem">Disable</button><button class="mi" role="menuitem" style="color:var(--err)">Delete</button></div></sc-if></div>
+</div>
+<sc-if value="{{oA1}}" hint-placeholder-val="{{ true }}"><div class="bb">
+<div class="fld"><span class="fl">Targets</span><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip sel"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"></path></svg>Door light<button class="x" aria-label="Remove Door light"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button></span><button class="chip"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>Choose area, device or entity</button></div></div>
+<div class="fld"><span class="fl">Brightness</span><div class="slide grow" style="max-width:420px;height:44px"><b style="width:80%"></b><i></i></div><span class="tm" style="width:56px">80 %</span></div>
+<div class="fld"><span class="fl">Colour temperature</span><span class="sw2" aria-hidden="true"></span><span class="ll">Warm white</span><span class="bm mu">2700 K</span><button class="btn text sm">Change</button></div>
+<div class="fld"><span class="fl">Transition</span><div class="field" style="width:160px"><span class="grow">2</span><span class="mu">seconds</span></div></div>
+</div></sc-if>
+</div>
+<div class="blk {{rise}}">
+<div class="bh"><span class="drag" title="Drag to reorder"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-2-8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></span>
+<button class="bt" aria-expanded="{{aA2}}" onClick="{{tA2}}"><span class="bi nt"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"></path></svg></span><span class="col grow"><span class="ll">Notify Paulus&#8217;s Pixel 9</span><span class="bs mu">Mobile app · &#8220;Porch light is on. Sunset at 16:42.&#8221;</span></span><svg class="ic s chev" style="transform:{{rA2}}" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"></path></svg></button>
+<div class="tools"><button class="ib" aria-label="More options for the notification action" aria-haspopup="menu" onClick="{{mtA2}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></button>
+<sc-if value="{{mA2}}" hint-placeholder-val="{{ false }}"><div class="menu tmenu" role="menu"><button class="mi" role="menuitem">Run this action</button><button class="mi" role="menuitem">Rename</button><button class="mi" role="menuitem">Duplicate</button><button class="mi" role="menuitem">Disable</button><button class="mi" role="menuitem" style="color:var(--err)">Delete</button></div></sc-if></div>
+</div>
+<sc-if value="{{oA2}}" hint-placeholder-val="{{ false }}"><div class="bb">
+<div class="fld"><span class="fl">Title</span><div class="field" style="min-width:260px"><span>Home</span></div></div>
+<div class="fld"><span class="fl">Message</span><div class="field grow" style="max-width:520px"><span>Porch light is on. Sunset at 16:42.</span></div></div>
+<div class="fld"><span class="fl">Options</span><span class="tag">Priority high</span><span class="tag">Group porch</span><button class="btn text sm">Edit options</button></div>
+</div></sc-if>
+</div>
+<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn tonal sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>Add action</button><button class="btn out sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l2.29 2.29-2.88 2.88 1.42 1.42 2.88-2.88L20 10V4zm-4 0H4v6l2.29-2.29 4.71 4.7V20h2v-8.41l-5.29-5.3z"></path></svg>Add building block</button><button class="btn text sm">Paste</button></div>
+</sc-if>
+
+<sc-if value="{{yaml}}" hint-placeholder-val="{{ false }}">
+<div class="yml rise"><div class="row yh"><span class="ll grow">automations.yaml · Turn on porch light at sunset</span><button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg>Copy</button></div>
+<pre class="mono"><code><span class="k">alias:</span> Turn on porch light at sunset
+<span class="k">description:</span> Door light to 80 % warm white before sunset when Paulus is home.
+<span class="k">mode:</span> single
+<span class="k">triggers:</span>
+  - <span class="k">trigger:</span> sun
+    <span class="k">event:</span> sunset
+    <span class="k">offset:</span> <span class="v">"-00:15:00"</span>
+    <span class="k">id:</span> sunset
+<span class="k">conditions:</span>
+  - <span class="k">condition:</span> state
+    <span class="k">entity_id:</span> person.paulus
+    <span class="k">state:</span> home
+<span class="k">actions:</span>
+  - <span class="k">action:</span> light.turn_on
+    <span class="k">target:</span>
+      <span class="k">entity_id:</span> light.door_light
+    <span class="k">data:</span>
+      <span class="k">brightness_pct:</span> <span class="n">80</span>
+      <span class="k">color_temp_kelvin:</span> <span class="n">2700</span>
+      <span class="k">transition:</span> <span class="n">2</span>
+  - <span class="k">action:</span> notify.mobile_app_paulus_pixel_9
+    <span class="k">data:</span>
+      <span class="k">title:</span> Home
+      <span class="k">message:</span> <span class="v">"Porch light is on. Sunset at 16:42."</span>
+      <span class="k">data:</span>
+        <span class="k">priority:</span> high
+        <span class="k">group:</span> porch</code></pre>
+<div class="bs mu" style="padding:10px 18px">Valid YAML · switching back to Visual keeps every change.</div></div>
+</sc-if>
+
+<div class="savebar" role="region" aria-label="Save">
+<span class="bm grow" role="status">{{saveText}}</span>
+<span class="bs mu">Shortcut: Ctrl S</span>
+<button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Run now</button>
+<button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>Check</button>
+<button class="btn text sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 18.4L14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"></path></svg>Dry run</button>
+<button class="{{saveCls}}" aria-disabled="{{saveDisabled}}" onClick="{{save}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"></path></svg>Save</button>
+</div>
+</section>
+
+<aside class="trace {{rise}}" aria-label="Run trace">
+<div class="row" style="gap:8px"><span class="tm grow">Run trace</span><button class="ib" style="width:40px;height:40px" aria-label="Download trace"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"></path></svg></button></div>
+<div class="col" style="gap:4px">
+<sc-for list="{{runs}}" as="r" hint-placeholder-count="4">
+<button class="{{r.rowCls}}" aria-current="{{r.cur}}" onClick="{{r.pick}}"><span class="ll grow">{{r.when}}</span><span class="{{r.cls}}">{{r.sum}}</span></button>
+</sc-for>
+</div>
+<div class="div"></div>
+<div class="row" style="gap:8px;flex-wrap:wrap"><span class="ll grow">{{runWhen}}</span><span class="{{runCls}}">{{runSum}}</span></div>
+<ol class="tline">
+<sc-for list="{{steps}}" as="x" hint-placeholder-count="5">
+<li class="{{x.cls}}" style="animation-delay:{{x.delay}}"><span class="pt2"></span><div class="col grow" style="min-width:0"><span class="row" style="gap:8px"><span class="ll grow">{{x.title}}</span><span class="bs mu">{{x.dur}}</span></span><span class="bs mu">{{x.detail}}</span><span class="mono tt">{{x.t}}</span></div></li>
+</sc-for>
+</ol>
+<div class="note" style="padding:12px"><span class="bs">Changed variables: <span class="mono">trigger.id = sunset</span>, <span class="mono">trigger.event = sunset</span></span></div>
+<a class="btn out sm" href="#" style="align-self:flex-start">Open full trace and timeline</a>
+</aside>
+</div>
+</div>
+<footer class="foot"><span class="g">Home Assistant Material 2026.12.1</span><span>Language: English</span><span>Search everything: Ctrl Shift F</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#00639B","options":["#00639B","#6750A4","#006A60","#8C4A00"]},"dark":{"editor":"boolean","default":false},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable"},"motion":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tools: false, yaml: false, open: { t1: true, c1: false, a1: true, a2: false }, menu: '', run: 0, saved: false, on: true };
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false, motion = this.props.motion ?? true, density = this.props.density ?? 'comfortable';
+    const acc = String(this.props.accent ?? '#00639B').toUpperCase();
+    const T = {'#00639B':['#CEE5FF','#004A76','#98CBFF','#003354','#004A76','#CEE5FF'],'#6750A4':['#EADDFF','#4F378B','#D0BCFF','#381E72','#4F378B','#EADDFF'],'#006A60':['#9EF2E4','#005048','#82D5C8','#003731','#005048','#9EF2E4'],'#8C4A00':['#FFDCC2','#6B3800','#FFB77C','#4C2700','#6B3800','#FFDCC2']};
+    const t = T[acc];
+    const v = dark ? (t ? [t[2], t[3], t[4], t[5]] : ['color-mix(in srgb,' + acc + ' 45%,white)', '#101418', 'color-mix(in srgb,' + acc + ' 55%,black)', 'color-mix(in srgb,' + acc + ' 18%,white)'])
+                   : (t ? [acc, '#FFFFFF', t[0], t[1]] : [acc, '#FFFFFF', 'color-mix(in srgb,' + acc + ' 18%,white)', 'color-mix(in srgb,' + acc + ' 72%,black)']);
+    const shellVars = '--p:' + v[0] + ';--on-p:' + v[1] + ';--pc:' + v[2] + ';--on-pc:' + v[3] + ';';
+    if (!this._entering) { this._entering = true; setTimeout(() => this.setState({ entered: true }), 1600); }
+    const shell = { accent: acc, shellVars, shellClass: [dark ? 'dark' : '', motion ? '' : 'still', density === 'compact' ? 'compact' : ''].join(' '),
+      rise: this.state.entered ? '' : 'rise', toolsOpen: !!this.state.tools, toolsAria: this.state.tools ? 'true' : 'false', toggleTools: () => this.setState({ tools: !this.state.tools }) };
+    const s = this.state;
+    const blk = (k) => {
+      const o = !!s.open[k];
+      return { o, a: o ? 'true' : 'false', r: o ? 'rotate(180deg)' : 'none', m: s.menu === k,
+        t: () => { const open = Object.assign({}, this.state.open); open[k] = !open[k]; this.setState({ open, menu: '' }); },
+        mt: () => this.setState({ menu: this.state.menu === k ? '' : k }) };
+    };
+    const B = { t1: blk('t1'), c1: blk('c1'), a1: blk('a1'), a2: blk('a2') };
+    const flat = {};
+    Object.keys(B).forEach((k) => { const K = k.toUpperCase(); flat['o' + K] = B[k].o; flat['a' + K] = B[k].a; flat['r' + K] = B[k].r; flat['m' + K] = B[k].m; flat['t' + K] = B[k].t; flat['mt' + K] = B[k].mt; });
+    const ok = 'ok', stop = 'stop', err = 'err';
+    const RUNS = [
+      { when: 'Today 16:27', sum: 'Finished in 1.84 s', cls: 'g', steps: [
+        ['16:27:00.004', 'Triggered by Sun', '15 minutes before sunset (sunset 16:42)', ok, ''],
+        ['16:27:00.011', 'Condition passed', 'Paulus is Home', ok, '7 ms'],
+        ['16:27:00.019', 'Light: Turn on', 'Door light to 80 %, warm white 2700 K, 2 s fade', ok, '0.42 s'],
+        ['16:27:00.447', 'Send a notification', 'Paulus’s Pixel 9: “Porch light is on. Sunset at 16:42.”', ok, '1.39 s'],
+        ['16:27:01.842', 'Finished', 'All 4 steps ran', ok, '']] },
+      { when: 'Yesterday 16:26', sum: 'Finished in 1.91 s', cls: 'g', steps: [
+        ['16:26:00.003', 'Triggered by Sun', '15 minutes before sunset (sunset 16:41)', ok, ''],
+        ['16:26:00.009', 'Condition passed', 'Paulus is Home', ok, '6 ms'],
+        ['16:26:00.016', 'Light: Turn on', 'Door light to 80 %, warm white 2700 K', ok, '0.47 s'],
+        ['16:26:00.488', 'Send a notification', 'Paulus’s Pixel 9', ok, '1.42 s'],
+        ['16:26:01.912', 'Finished', 'All 4 steps ran', ok, '']] },
+      { when: 'Tue 8 Dec 16:27', sum: 'Stopped by a condition', cls: 'a', steps: [
+        ['16:27:00.005', 'Triggered by Sun', '15 minutes before sunset (sunset 16:42)', ok, ''],
+        ['16:27:00.012', 'Condition not met', 'Paulus was Away (at Work since 08:51)', stop, '7 ms'],
+        ['16:27:00.012', 'Stopped', 'No actions ran. Door light stayed off.', stop, '']] },
+      { when: 'Sun 6 Dec 16:29', sum: 'Notification failed', cls: 'e', steps: [
+        ['16:29:00.004', 'Triggered by Sun', '15 minutes before sunset (sunset 16:44)', ok, ''],
+        ['16:29:00.010', 'Condition passed', 'Paulus is Home', ok, '6 ms'],
+        ['16:29:00.018', 'Light: Turn on', 'Door light to 80 %, warm white 2700 K', ok, '0.39 s'],
+        ['16:29:00.410', 'Send a notification', 'Phone could not be reached after 10 s (Mobile app)', err, '10.00 s'],
+        ['16:29:10.412', 'Finished with an error', '3 of 4 steps ran', err, '']] },
+    ];
+    const cur = RUNS[s.run] || RUNS[0];
+    const runs = RUNS.map((r, i) => ({ when: r.when, sum: r.sum, cls: 'tag ' + r.cls, rowCls: 'runi ' + (i === s.run ? 'sel' : ''), cur: i === s.run ? 'true' : 'false', pick: () => this.setState({ run: i }) }));
+    const steps = cur.steps.map((x, i) => ({ t: x[0], title: x[1], detail: x[2], cls: 'st ' + x[3], dur: x[4], delay: (i * 60) + 'ms' }));
+    return Object.assign({}, shell, flat, {
+      title: 'Turn on porch light at sunset',
+      yaml: s.yaml, visual: !s.yaml,
+      visCls: s.yaml ? '' : 'sel', yamlCls: s.yaml ? 'sel' : '', visAria: s.yaml ? 'false' : 'true', yamlAria: s.yaml ? 'true' : 'false',
+      toVisual: () => this.setState({ yaml: false }), toYaml: () => this.setState({ yaml: true, menu: '' }),
+      runs, steps, runWhen: cur.when, runSum: cur.sum, runCls: 'tag ' + cur.cls,
+      saveText: s.saved ? 'All changes saved' : '1 unsaved change',
+      saveDisabled: s.saved ? 'true' : 'false', saveCls: s.saved ? 'btn tonal' : 'btn fill',
+      save: () => this.setState({ saved: true }),
+      swCls: s.on ? 'sw on' : 'sw', swAria: s.on ? 'true' : 'false', onText: s.on ? 'Enabled' : 'Disabled',
+      toggleOn: () => this.setState({ on: !this.state.on }),
+      expandAll: () => this.setState({ open: { t1: true, c1: true, a1: true, a2: true } }),
+      collapseAll: () => this.setState({ open: {} }),
+    });
+  }
+}
+</script>
+</body>
+</html>
