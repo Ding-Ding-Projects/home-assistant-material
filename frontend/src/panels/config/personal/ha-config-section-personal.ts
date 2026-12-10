@@ -31,6 +31,11 @@ import {
   LIST_DENSITY_VARIABLES,
   normalizeListDensity,
 } from "../../../common/preferences/list-density";
+import {
+  normalizeSurfaceStyle,
+  SURFACE_OPACITY,
+  SURFACE_STYLES,
+} from "../../../common/preferences/surface-style";
 import { renderBilingual } from "../../../common/language-mode/bilingual-text";
 import {
   fillPlaceholders,
@@ -208,6 +213,7 @@ const ROW_FIELD: Record<
 const OVERVIEW_ONLY_ROWS = new Set<string>([
   "confirmation_drama",
   "list_density",
+  "surface_style",
 ]);
 
 const GROUPS: GroupId[] = [
@@ -980,6 +986,46 @@ export class HaConfigSectionPersonal extends LitElement {
                   </span>
                 </div>`
             )}
+          </div>
+        </div>`,
+      },
+      {
+        id: "surface_style",
+        group: "attention",
+        label: this._t("surface_style.label"),
+        description: this._tl("surface_style.description"),
+        defaultText: this._t("surface_style.default"),
+        reach: this._tl("surface_style.reach"),
+        active: true,
+        valueText: this._t(`surface_style.${p.surfaceStyle}`),
+        isDefault: follows("surfaceStyle"),
+        reset: () => this._follow(["surfaceStyle"]),
+        control: html`<div class="density">
+          <ha-button-toggle-group
+            .buttons=${SURFACE_STYLES.map((value) => ({
+              value,
+              label: this._t(`surface_style.${value}`),
+            }))}
+            .active=${p.surfaceStyle}
+            @value-changed=${this._surfaceChanged}
+          ></ha-button-toggle-group>
+          <div class="surface-preview" aria-hidden="true">
+            <span class="surface-blob"></span>
+            <span class="surface-blob second"></span>
+            <div
+              class="surface-card"
+              style=${styleMap(this._surfacePreviewStyle(p.surfaceStyle))}
+            >
+              <span class="density-icon"></span>
+              <span class="density-text">
+                <span class="density-name"
+                  >${this._t("list_density.preview_name")}</span
+                >
+                <span class="density-secondary"
+                  >${this._t("list_density.preview_secondary")}</span
+                >
+              </span>
+            </div>
           </div>
         </div>`,
       },
@@ -2237,6 +2283,26 @@ export class HaConfigSectionPersonal extends LitElement {
     this._change({ listDensity: normalizeListDensity(ev.detail.value) });
   };
 
+  private _surfaceChanged = (ev: CustomEvent<{ value: string }>) => {
+    this._change({ surfaceStyle: normalizeSurfaceStyle(ev.detail.value) });
+  };
+
+  /** The preview card drawn the way the chosen style draws every card. */
+  private _surfacePreviewStyle(style: string): Record<string, string> {
+    const choice = normalizeSurfaceStyle(style);
+    if (choice === "solid") {
+      return {
+        background: "var(--card-background-color)",
+        "backdrop-filter": "none",
+      };
+    }
+    const blur = choice === "glass" ? "blur(14px)" : "blur(22px)";
+    return {
+      background: `color-mix(in srgb, var(--card-background-color) ${SURFACE_OPACITY[choice]}%, transparent)`,
+      "backdrop-filter": `${blur} saturate(170%)`,
+    };
+  }
+
   private _rateChanged = (ev: Event) => {
     this._change({
       narratorRate:
@@ -2440,6 +2506,53 @@ export class HaConfigSectionPersonal extends LitElement {
     .search-current {
       box-shadow: inset 0 0 0 2px var(--primary-color);
       background: var(--ha-color-fill-primary-quiet-resting);
+    }
+    .surface-preview {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 140px;
+      padding: var(--ha-space-4);
+      border-radius: var(--ha-border-radius-xl);
+      background: var(--primary-background-color);
+    }
+    .surface-blob {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      inset-inline-start: 12%;
+      top: -20px;
+      background: var(--primary-color);
+      filter: blur(24px);
+      opacity: 0.8;
+    }
+    .surface-blob.second {
+      inset-inline-start: auto;
+      inset-inline-end: 14%;
+      top: 50px;
+      background: var(--accent-color);
+    }
+    .surface-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--ha-space-3);
+      width: min(320px, 100%);
+      box-sizing: border-box;
+      padding: var(--ha-space-3) var(--ha-space-4);
+      border-radius: var(--ha-border-radius-2xl, 24px);
+      border: 1px solid
+        color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+      transition:
+        background var(--ha-animation-duration-normal, 250ms) ease,
+        backdrop-filter var(--ha-animation-duration-normal, 250ms) ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .surface-card {
+        transition: none;
+      }
     }
     .density-preview {
       display: flex;

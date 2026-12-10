@@ -484,3 +484,29 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 }
 /* The current step's number stands out from its pill. */
 .stepper li.cur .sq{background:var(--p);color:var(--on-p)}
+/* Glass Material surfaces (2026-12-10). A soft colour field drawn from the main
+   colour sits behind translucent, blurred surfaces. Low stimulation, more contrast,
+   the system's reduce-transparency setting and a missing backdrop-filter all keep
+   the solid surfaces above, so text contrast never depends on what is behind it. */
+@supports (backdrop-filter:blur(1px)){@media (prefers-reduced-transparency:no-preference){
+#app:not(.lowstim):not(.contrast){--glass:color-mix(in srgb,var(--sl0) 62%,transparent);--glass-2:color-mix(in srgb,var(--sl1) 58%,transparent);--glass-edge:color-mix(in srgb,var(--on) 9%,transparent);--glass-blur:blur(22px) saturate(170%)}
+#app:not(.lowstim):not(.contrast) .shell{background:radial-gradient(ellipse 55% 45% at 6% 0%,color-mix(in srgb,var(--p) 30%,transparent),transparent 70%),radial-gradient(ellipse 45% 40% at 100% 55%,color-mix(in srgb,var(--t) 24%,transparent),transparent 70%),radial-gradient(ellipse 50% 40% at 40% 100%,color-mix(in srgb,var(--pc) 45%,transparent),transparent 70%),var(--surf);background-attachment:fixed}
+#app:not(.lowstim):not(.contrast) .topbar,#app:not(.lowstim):not(.contrast) .shell.edge-bottom .tabstrip{background:color-mix(in srgb,var(--surf) 55%,transparent);backdrop-filter:var(--glass-blur);position:sticky;top:0;z-index:5}
+#app:not(.lowstim):not(.contrast) .pane{background:var(--glass);backdrop-filter:var(--glass-blur);box-shadow:inset 0 0 0 1px var(--glass-edge),0 12px 40px color-mix(in srgb,var(--on) 8%,transparent)}
+#app:not(.lowstim):not(.contrast) :is(.tcard,.pcard,.icard,.stat,.card){background:var(--glass-2);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+#app:not(.lowstim):not(.contrast) .dialog{background:color-mix(in srgb,var(--sl0) 80%,transparent);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 1px var(--glass-edge),var(--e3)}
+#app:not(.lowstim):not(.contrast) .popover{background:color-mix(in srgb,var(--sl1) 82%,transparent);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 0 0 1px var(--glass-edge),var(--e3)}
+#app:not(.lowstim):not(.contrast) .overlay{backdrop-filter:blur(6px)}
+#app:not(.lowstim):not(.contrast) .pt.sel{box-shadow:0 4px 14px color-mix(in srgb,var(--inv) 25%,transparent)}
+}}
+@media (prefers-reduced-motion:no-preference){
+#app:not(.reduce) :is(.tcard,.pcard,.icard,.stat){animation:glassrise .5s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+#app:not(.reduce) :is(.grid4,.igrid,.stats)>:nth-child(2){animation-delay:.05s}
+#app:not(.reduce) :is(.grid4,.igrid,.stats)>:nth-child(3){animation-delay:.1s}
+#app:not(.reduce) :is(.grid4,.igrid,.stats)>:nth-child(4){animation-delay:.15s}
+#app:not(.reduce) :is(.grid4,.igrid,.stats)>:nth-child(n+5){animation-delay:.2s}
+#app:not(.reduce) :is(.tcard,.icard):hover{transform:translateY(-2px)}
+#app:not(.reduce) .dialog{animation:glasspop .4s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes glassrise{from{opacity:0;transform:translateY(12px)}}
+@keyframes glasspop{from{opacity:0;transform:translateY(18px) scale(.96)}}
