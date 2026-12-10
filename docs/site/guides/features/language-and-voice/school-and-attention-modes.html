@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School mode, one thing at a time and attention modes | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="school-mode-one-thing-at-a-time-and-attention-modes">School mode, one thing at a time and attention modes</h1>
+<p>Code: <code>frontend/src/common/preferences/</code> (<code>personal-preferences.ts</code>, <code>one-thing.ts</code>,
+<code>attention-modes.ts</code>, <code>focus-spotlight.ts</code>).</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>School mode is a switch with rules, each with a real effect (the rules are <code>SCHOOL_RULES</code> in
+<code>personal-preferences.ts</code>, one of them removes emojis), and a name of up to 40 characters.</li>
+<li>One thing at a time: when an expansion panel opens, the panels next to it in the same container close. A panel that sits alone is not touched.</li>
+<li>Attention modes: a small clock, an offer to go back to the page you were on, a focus
+spotlight and low stimulation.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>A shared School mode switch across other apps, and an unlock credential for it, are not built.</p>
+<h2 id="verification">Verification</h2>
+<p>Unit tests only. Nothing here has been seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/school-and-attention-modes.md">View source</a></p></article>
+  </main>
+</body>
+</html>

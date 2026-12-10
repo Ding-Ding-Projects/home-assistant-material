@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Narrator, read aloud and sounds | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="narrator-read-aloud-and-sounds">Narrator, read aloud and sounds</h1>
+<p>Code: <code>frontend/src/common/narration/</code>, <code>frontend/src/common/accessibility/accessibility-tools.ts</code>,
+<code>frontend/src/common/sound/action-sound.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>Narrator: off by default. It reads the name of the focused control with the browser's speech
+service.</li>
+<li>Read aloud: reads a page, or the text of an element chosen from the menu.</li>
+<li>Action sounds: short sounds for actions, with a volume and quiet hours.</li>
+</ul>
+<h2 id="privacy">Privacy</h2>
+<p>Both the narrator and read aloud use only a voice that runs on the device (<code>localService</code> is
+true). If the device has no such voice, they stay silent, so spoken text is never sent to a
+speech service anywhere else. Cantonese speech needs a Cantonese voice installed on the device.</p>
+<h2 id="verification">Verification</h2>
+<p>Unit tests only. Read aloud was not heard working because the test browser has no speech voices.
+The sounds have not been heard.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/narrator-and-read-aloud.md">View source</a></p></article>
+  </main>
+</body>
+</html>

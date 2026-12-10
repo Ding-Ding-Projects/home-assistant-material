@@ -57,7 +57,19 @@ function sourceDestination(article, href, known) {
   const local = decodeURI(url.pathname.slice(1));
   if (known.has(local)) return relativeLink(route(article), route(local)) + url.hash;
   if (bundledImages.has(local)) return relativeLink(route(article), local) + url.hash;
-  if (!href.startsWith("/")) return sourceUrl + "docs/" + local + url.hash;
+  if (!href.startsWith("/")) {
+    const relativeSourcePath = decodeURI(href.split(/[?#]/, 1)[0]);
+    const repositoryPath = path.posix.normalize(path.posix.join(
+      "docs",
+      path.posix.dirname(article),
+      relativeSourcePath,
+    ));
+    if (repositoryPath.startsWith("../")) return null;
+    if (repositoryPath === "docs" || repositoryPath.startsWith("docs/")) {
+      return sourceUrl + "docs/" + local + url.hash;
+    }
+    return sourceUrl + repositoryPath + url.hash;
+  }
   return sourceUrl + local + url.hash;
 }
 

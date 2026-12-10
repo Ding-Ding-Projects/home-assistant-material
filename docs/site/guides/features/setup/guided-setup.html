@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guided setup | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="guided-setup">Guided setup</h1>
+<p>Code: <code>core/homeassistant/components/guided_setup/</code>, <code>frontend/src/panels/config/guided-setup/</code>,
+<code>frontend/src/data/guided_setup.ts</code>, <code>frontend/src/dialogs/config-flow/step-flow-guidance.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Some integrations can only be set up by writing YAML. Guided setup creates them from Settings,
+Guided setup, or from Add integration, with a step-by-step form, a review of what will be
+written, and a note saying whether a reload or a restart follows. The setup dialogs of other
+integrations gain a short guidance note with a link to the documentation, which opens inside
+the interface.</p>
+<p>The list holds 240 integrations. 223 get drawn fields (text, numbers, switches, choices,
+templates, durations, entity pickers, and a first step asking which kind of item to add where
+an integration has several). 17 get one YAML box that is checked against the integration's own
+rules before saving: 8 because a package they need is not in the image, the rest because their
+options are named by the person. About one field in sixteen inside the drawn forms is still a
+YAML box.</p>
+<h2 id="server-commands-administrators-only">Server commands (administrators only)</h2>
+<p><code>guided_setup/catalog</code>, <code>form</code>, <code>validate</code>, <code>save</code> and <code>delete</code>. Saved items are files in
+<code>&lt;configuration folder&gt;/guided_setup/*.yaml</code>, merged by <code>core/homeassistant/config.py</code>.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>An invalid value is refused with the field named. A package missing from the image is stated
+before the form opens. Line-by-line YAML errors are not yet shown.</p>
+<h2 id="verification">Verification</h2>
+<p>Run in a container made from this repository's files: it starts and the list holds 240
+integrations. Checking and saving were run through the interface's own connection for two
+integrations and wrote the expected files. The wizard, the saved file and the reload have not
+been seen in the interface.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/setup/guided-setup.md">View source</a></p></article>
+  </main>
+</body>
+</html>

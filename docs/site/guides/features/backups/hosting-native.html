@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hosting an independent instance from a backup | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="hosting-an-independent-instance-from-a-backup">Hosting an independent instance from a backup</h1>
+<p>The backup hosting workflow creates a separate target and restores the uploaded Home Assistant backup through its first-run restore API. It does not restore over the source instance, edit automation configuration, or disable restored automations. Restored automations retain their original active state. Review the operational effect of running two copies before starting one.</p>
+<h2 id="targets-and-data">Targets and data</h2>
+<p>Docker and SSH targets create a uniquely named full-mode container and data volume, using the published <code>home-assistant-material-full</code> image so app backups are not silently reduced to Core configuration. VirtualBox and VMware use the existing appliance image provisioning paths. Raspberry Pi uses the existing verified-image writer only after a native confirmation names the re-enumerated removable drive. Card writing is followed by an explicit waiting-for-boot state, not a claim that hardware is ready.</p>
+<p>The native file picker returns an opaque, expiring upload handle and display metadata. Renderer requests cannot supply filesystem paths. File bytes are streamed in the main process. Native <code>.tar</code> backups and ZIP wrappers containing exactly one <code>.tar</code> or <code>.tar.gz</code> backup are supported. Imports preserve an original copy, inventory archive names and types, reject traversal, links, duplicate tar entries, encrypted ZIP wrappers, ambiguous payloads and excessive sizes, and reserve local storage before copying. An encrypted Home Assistant backup remains encrypted until the destination restore API consumes the transient password.</p>
+<p>Tar inventory accepts the single leading <code>./</code> prefix emitted by Core's metadata writer and checks normalized names for duplicates and required entries. Remaining dot segments, traversal, absolute paths, backslashes and links stay rejected. A zero-size root <code>./</code> directory is an inventory no-op; a file under that root marker is rejected. A bounded wire-header check runs before parser path/type normalization, including for gzip input. Its boundaries use the installed parser's <code>Header</code> and <code>Pax</code> implementations, including per-entry and global PAX sizes, so large-file size metadata does not desynchronize the inventory. Metadata is limited to 1 MiB per entry and 8 MiB total; malformed length records and out-of-bound sizes are rejected. ZIP member rules remain unchanged.</p>
+<p>Limits are 64 GiB of uploaded bytes, 10,000 tar entries, 1,000 ZIP entries and a maximum ZIP expansion ratio of 200 (with a 1 MiB small-file allowance). Backup metadata is limited to 1 MiB. These are application limits, not proof that every backup format or destination has been exercised.</p>
+<p>Upload admission reserves capacity synchronously before streaming: at most two imports globally and one per client. Each reservation accounts for staging, an original copy and bounded extraction, with an aggregate 256 GiB reservation ceiling and 1 GiB free-space reserve. Capacity is released in <code>finally</code>. Failed imports remove only their application-owned partial copies. Expired imports without unfinished job references are reclaimed; the originally selected user file is never deleted. Active and incomplete jobs retain their import data for recovery.</p>
+<p>New starts retain the original one-hour upload expiry. Resume has a narrower server-owned path: an existing unfinished job may use its retained expired input only when the authenticated owner, request ID, upload handle, target and supplied immutable options match the existing journal binding. Native IPC and HTTPS bridge starts share this validation; no renderer flag grants extended access. Payload and original must remain regular files inside the exact owned upload folder. New requests, cross-owner access, changed bindings, terminal jobs and retired or deleted input do not gain an expiry exception. The stored expiry is never edited or extended.</p>
+<p>Hosting work is limited to two active jobs globally and one per client, with at most 16 unfinished jobs globally and four per client. A client cannot create several unfinished jobs from the same upload using different request IDs. The journal retains at most 256 entries and refuses further admission rather than silently deleting recovery history. Queue passwords exist only in transient process memory; restarting requires entering them again.</p>
+<h2 id="native-interface">Native interface</h2>
+<p>All native calls return the existing <code>{ok,value}</code> or <code>{ok:false,error}</code> IPC envelope. The preload wrapper unwraps it for the renderer.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Input</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>backupPick</code></td>
+<td>None</td>
+<td><code>null</code> or <code>{upload_handle,name,size,expires_at}</code></td>
+</tr>
+<tr>
+<td><code>backupPiDrives</code></td>
+<td>None</td>
+<td>Removable-drive metadata with expiring <code>drive_handle</code>, no device paths</td>
+</tr>
+<tr>
+<td><code>backupHostStart</code></td>
+<td><code>{request_id,upload_handle,target,options,password?}</code></td>
+<td>Sanitized job</td>
+</tr>
+<tr>
+<td><code>backupHostJobs</code></td>
+<td>None</td>
+<td><code>{jobs:[...]}</code> for native-owned jobs</td>
+</tr>
+<tr>
+<td><code>backupHostCancel</code></td>
+<td>Job ID</td>
+<td>Sanitized job; submitted restores cannot be cancelled</td>
+</tr>
+<tr>
+<td><code>hostBridgeStatus</code></td>
+<td>None</td>
+<td>Bridge state, fingerprint, capabilities and available private bind addresses</td>
+</tr>
+<tr>
+<td><code>hostBridgeEnable</code></td>
+<td><code>{address,port?}</code></td>
+<td>HTTPS bridge state, default port <code>48321</code></td>
+</tr>
+<tr>
+<td><code>hostBridgePairApprove</code></td>
+<td>Pairing ID</td>
+<td>Native approval dialog, then pairing summary</td>
+</tr>
+<tr>
+<td><code>sshHostKeyApprove</code></td>
+<td>Saved host ID</td>
+<td>Unauthenticated key discovery, then native approval of that exact host, port and public-key fingerprint</td>
+</tr>
+</tbody></table>
+<p>Options accept <code>name</code>, a saved <code>hostId</code>, <code>memoryMb</code> (2048–65536), <code>cpus</code> (1–32), <code>diskGb</code> (0–2048), and Pi <code>model</code> (<code>rpi3</code>, <code>rpi4</code>, <code>rpi5</code>). Native Pi requests may additionally carry the opaque <code>drive_handle</code>; it is resolved only in the main process and never accepted as a device path. Passwords remain transient and do not enter the job journal.</p>
+<p>Docker and SSH targets also accept an explicit <code>tag</code> matching <code>[A-Za-z0-9._-]{1,128}</code>. Docker, SSH and VirtualBox accept an explicit integer <code>port</code> from 1 through 65535. Supplied zero, fractional, null or string ports are rejected instead of becoming defaults. The selected values pass unchanged into the shared allocator; a conflicting port fails rather than being replaced. Omitting either option retains the existing defaults. Retrying the same request cannot change a previously selected port or image tag. VMware and Pi do not accept these container-image controls, and VMware does not expose a host-port selection.</p>
+<p>Pi discovery additionally accepts <code>pi_addresses</code>, an optional list of at most 16 explicit private IPv4 addresses. If omitted, discovery resolves only <code>homeassistant.local</code>, with a five-second DNS bound; it never scans a subnet. A name or responding address is insufficient: the newly prepared card must present the exact job-owned TLS certificate before any backup is transmitted. An existing waiting-for-boot job can retry with revised candidate addresses while retaining its identity and backup. Native job metadata includes <code>host_id</code> and the owner-bound opaque <code>upload_handle</code> so a reopened window can resume the correct record.</p>
+<h2 id="appliance-bootstrap-composition">Appliance bootstrap composition</h2>
+<p>The native composition reads <code>src/backend/backup-bootstrap-image.json</code>, whose only field is <code>image</code>, containing an immutable <code>ghcr.io/ding-ding-projects/...@sha256:...</code> reference. A missing, mutable or invalid descriptor produces a typed setup state and disables new VM preparation rather than selecting an unverified helper. Protected storage must actually be available. No helper descriptor is synthesized from a mutable tag.</p>
+<p>The bootstrap service creates a private prepared VDI, VMDK or raw image from the verified cached base, with a job-owned certificate. VirtualBox and VMware attach only that prepared disk and wait for its exact TLS identity. The Pi writer receives the prepared raw image through its internal preparation callback after the separate native drive confirmation. Public certificate transport metadata is retained privately for resume; the private key stays in the protected bootstrap identity record and prepared appliance.</p>
+<p>Completed preparation can resume only after the source hash, prepared-image hash, job identity and certificate fingerprint agree with the stored receipt. A partial or mismatched preparation is not silently overwritten. Child stdin errors are handled without echoing the private helper request. If restoring the backup replaces the appliance's TLS configuration, the client retains its original pin and reports unavailable verification; it does not downgrade to plaintext transport.</p>
+<p>Jobs expose <code>id</code>, <code>request_id</code>, <code>state</code>, <code>phase</code>, <code>target</code>, <code>instance_id</code>, <code>lan_url</code>, <code>error_code</code> and <code>updated_at</code>. Unknown readiness, unavailable setup, missing hardware and authentication requirements remain explicit states. A visible URL alone is not a completed restore.</p>
+<p>The sanitized <code>can_resume</code> flag is true only for native-owned jobs in <code>needs_resume</code> or <code>needs_attention</code>. Jobs originating from another paired interface retain their owner and must be resumed through that interface. This flag exposes no owner credential or owner string and does not replace backend authorization.</p>
+<p>A sign-in link is exposed separately when <code>lan_url_verified</code> is true and <code>lan_url_verified_at</code> records a successful bounded check of the actual private IPv4 endpoint and Home Assistant manifest. <code>authentication_needed</code> remains incomplete even when that link is verified. Cancellation during provisioning stays <code>cancelling</code> until the current operation settles and its owned resource is reconciled; it does not claim terminal cancellation while a later provisioning action can still begin.</p>
+<p>Failure diagnostics retain only optional <code>error_http_status</code> (an integer from 100 through 599) and <code>error_stage</code> (<code>startup</code>, <code>upload</code> or <code>restore</code>). Both fields are validated before journal persistence and again when building the public job DTO. New attempts and successful restores clear stale details. Response bodies, request queries, headers and server messages are not retained. An earlier generic <code>target_request_failed</code> record without these fields has an unknown historical status; the new fields do not retroactively establish its cause.</p>
+<h2 id="core-to-host-https-bridge">Core-to-host HTTPS bridge</h2>
+<p>The native assistant runs a private-LAN HTTPS bridge because a nested Core container cannot operate the desktop host's container or virtual-machine APIs. The bridge binds only to an explicitly chosen private IPv4 address. It accepts no browser <code>Origin</code> or fetch-metadata request and provides no CORS permission.</p>
+<p>The certificate is generated with <code>selfsigned@4.0.1</code>, SHA-256 and a 2048-bit key. Certificate private material and paired-client authority are stored only through available operating-system protected storage; a plaintext storage backend is rejected. Core pins the native-confirmed certificate fingerprint and stores its own pairing credential privately.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Access</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /v1/status</code></td>
+<td>Public</td>
+<td>Only neutral protocol version, pairing-required state and certificate fingerprint</td>
+</tr>
+<tr>
+<td><code>GET /v1/status</code></td>
+<td>Paired</td>
+<td>Bridge state and capabilities</td>
+</tr>
+<tr>
+<td><code>GET /v1/capabilities</code></td>
+<td>Paired</td>
+<td>Supported target identifiers, archive formats and limits</td>
+</tr>
+<tr>
+<td><code>POST /v1/pair</code></td>
+<td>Challenge</td>
+<td><code>{core_instance_id,client_id,challenge}</code> creates a ten-minute pending native approval</td>
+</tr>
+<tr>
+<td><code>GET /v1/pair/:id</code></td>
+<td><code>X-Pairing-Challenge</code></td>
+<td>Pending state or a once-only credential after native approval</td>
+</tr>
+<tr>
+<td><code>POST /v1/uploads</code></td>
+<td>Paired</td>
+<td>Bounded binary stream with <code>Content-Length</code>, <code>Content-Type</code> and optional safe ASCII <code>X-Upload-Name</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/jobs</code></td>
+<td>Paired</td>
+<td>Create or reconcile a request using its stable <code>request_id</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/jobs</code></td>
+<td>Paired</td>
+<td>Only that client's jobs</td>
+</tr>
+<tr>
+<td><code>GET /v1/jobs/:id</code></td>
+<td>Paired</td>
+<td>Only that client's matching job</td>
+</tr>
+<tr>
+<td><code>POST /v1/jobs/:id/cancel</code></td>
+<td>Paired</td>
+<td>Cancel before restore submission without deleting provisioned data</td>
+</tr>
+</tbody></table>
+<p>Authenticated requests carry <code>Authorization: Bearer &lt;credential&gt;</code>, <code>X-Core-Instance</code> and <code>X-Client-Id</code>; both identities must match the approved binding. Each upload and job belongs to that binding. The credential is never returned by a status or job route. Pairing capacity is bounded, expired challenges are removed, and resolving a pairing twice is rejected.</p>
+<h2 id="restore-and-recovery">Restore and recovery</h2>
+<p>The coordinator checks <code>GET /api/onboarding/backup/info</code>, streams a multipart upload to <code>POST /api/onboarding/backup/upload?agent_id=hassio.local</code>, then submits JSON to <code>POST /api/onboarding/backup/restore</code>. It restores Core and the database and leaves app and folder selections to the official full-restore default. It never passes an official backup to the old target-specific snapshot/configuration restore methods.</p>
+<p>Before upload, the coordinator requires the actual first-run backup-info response with a <code>backups</code> array and manager <code>state: "idle"</code>. Busy, blocked, missing and invalid states stay in the bounded wait. This matches the receiver's precondition before it emits a receive event; it does not prove that a historical rejection was caused by a busy manager. A preparation service answering HTTP is insufficient. The GET-only warmup uses a monotonic 15-minute deadline and cancellable reads capped at 15 seconds. It retries recognized startup connection errors, HTTP 401/404/503 and malformed preparation responses without changing the loopback restriction, CA or certificate pin. The job remains <code>running</code> with phase <code>waiting_for_onboarding</code>. A configured user or a configured Core with removed first-run routes stops the workflow instead of overwriting it. Certificate and unexpected server errors are terminal for this attempt. Timeout reports <code>onboarding_not_ready</code> and preserves the same instance for explicit resume. A race after the idle check can still reject the upload, so status/stage diagnostics are retained and the POST is never automatically retried. Already submitted or accepted restores enter reconciliation immediately without warmup or replay.</p>
+<p>The private job journal records resource ownership before provisioning, the uploaded backup ID before restore and <code>restore_submitted</code> before transmission. Retrying an existing request reuses its identity. A restart marks unfinished work as needing resume; known owned resources are reconciled rather than created again. An uncertain provisioning or restore boundary stops for reconciliation instead of duplicating a destructive action. Original backup copies and provisioned data are retained on cancellation.</p>
+<p>Ordinary deployments and backup jobs share one allocation mutex. Port selection, collision checks and persistence are serialized before provisioning begins, including local Docker and VirtualBox ports on the same computer. An explicitly chosen conflicting port produces <code>port_in_use</code>; it is not silently replaced. Abort state is checked after each asynchronous prerequisite and immediately before provisioning.</p>
+<p>SSH hosts require approval of their exact host/port/public-key binding before authentication. Discovery offers no password, private key or agent. Every later connection verifies the saved SHA-256 pin, and a missing or changed key pauses the job for explicit native approval. SSH backup restoration uses a host-key-verified tunnel to the owned instance's loopback-published port. Archive bytes and restore passwords never travel over plaintext LAN HTTP. VirtualBox backup instances provide a TLS loopback forward for restoration and a separate TLS private-LAN forward for access. Other non-loopback restore endpoints require HTTPS with an explicitly verified certificate fingerprint and normal TLS chain/identity validation; there is no certificate-verification bypass or plaintext fallback.</p>
+<p>Typed destination outcomes include <code>incorrect_password</code>, <code>backup_version_too_new</code>, <code>backup_no_core_archive</code>, <code>restore_failed</code> and <code>authentication_needed</code>. Readiness requires restore completion evidence plus a successful check of the actual LAN endpoint. If restored authentication closes the first-run API before completion can be observed, the job returns <code>authentication_needed</code> and the checked LAN URL, not <code>ready</code>.</p>
+<h2 id="verification-state">Verification state</h2>
+<p>The 110 focused native tests passed on portable Node.js <code>v22.14.0</code>, including 11 retained-upload resume cases, 8 diagnostic/idle cases, 17 onboarding/ownership cases, 14 PAX cases, 15 tar-path cases, 19 explicit-option cases and 26 earlier native regressions. The checks cover trusted expired-input resume and its owner/identity/file/terminal negatives, authenticated bridge validation, real loopback HTTP responses, no upload before idle readiness, deadlines, cancellation, invalid certificates, configured-target protection, no POST retries, safe diagnostic persistence and stale-detail clearing. Red-before runs reproduced the leading-dot and PAX size regressions. A 3584-byte PAX size fixture yields the same two entries as the strict reference parser without allocating a large backup. The unchanged synthetic Core-format ZIP passed <code>BackupUploads.pick</code> with matching hashes and preserved originals. This does not prove the packaged runtime's version compatibility or native operation. No container, virtual machine or physical drive was created or resumed by this native repair session. Actual native pairing, all target provisioning, encrypted restoration, restart reconciliation and LAN readiness remain unverified.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/hosting-native.md">View source</a></p></article>
+  </main>
+</body>
+</html>

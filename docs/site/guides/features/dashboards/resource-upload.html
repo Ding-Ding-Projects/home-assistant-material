@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload a dashboard resource | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="upload-a-dashboard-resource">Upload a dashboard resource</h1>
+<p>Open <strong>Settings → Dashboards → Resources</strong>, choose <strong>Add resource</strong>, then choose <strong>Upload file</strong>.
+Pick a standalone JavaScript module (<code>.js</code> or <code>.mjs</code>) or stylesheet (<code>.css</code>) up to 5 MiB. Choose
+<strong>Create</strong>, then review and confirm the extension permission prompt. The <strong>URL</strong> option still works
+for hosted files and existing resource configurations.</p>
+<p>The server only accepts uploads from administrators while dashboard resources are managed in
+storage mode. Uploaded files are served through authenticated resource URLs. JavaScript runs in
+the dashboard session, so choose a file from a source you trust.</p>
+<p>To replace an upload, delete the resource entry, then upload the replacement. If the browser
+already loaded the old file, refresh it after deletion. Modules that import neighboring files and
+stylesheets that reference neighboring assets need those files to be hosted separately.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/resource-upload.md">View source</a></p></article>
+  </main>
+</body>
+</html>

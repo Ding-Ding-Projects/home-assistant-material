@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature documentation | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../m3.css">
+  <link rel="stylesheet" href="../../app.css">
+  <link rel="stylesheet" href="../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../">Project home</a><a href="index.html">Guides</a><a href="../wiki/index.html">Wiki</a><a href="../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="feature-documentation">Feature documentation</h1>
+<p>One Markdown file for each feature, grouped by category. Each category has its own <code>README.md</code>
+index. Every file says what the feature does, how it is configured, how it fails, what it
+protects, and what has really been verified. The current state of each feature is its item in
+<a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/ROADMAP.md"><code>../../ROADMAP.md</code></a>, and what is live is in <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/HANDOFF.md"><code>../../HANDOFF.md</code></a>;
+a file here never claims more than its roadmap item. <a href="../feature-status.html"><code>../feature-status.md</code></a>
+is the older row-by-row record (10 to 13 November 2026), kept for its history.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="setup/index.html"><code>setup/</code></a></td>
+<td>First-run setup, guided setup for integrations, Google setup</td>
+</tr>
+<tr>
+<td><a href="access/index.html"><code>access/</code></a></td>
+<td>Passkey sign-in and locks</td>
+</tr>
+<tr>
+<td><a href="language-and-voice/index.html"><code>language-and-voice/</code></a></td>
+<td>Language modes, playfulness, narrator and read aloud, School mode, attention modes, schedules and shared defaults, settings saved on the instance</td>
+</tr>
+<tr>
+<td><a href="help-and-privacy/index.html"><code>help-and-privacy/</code></a></td>
+<td>Offline help, the problem log, link confirmation</td>
+</tr>
+<tr>
+<td><a href="backups/index.html"><code>backups/</code></a></td>
+<td>Restoring official Home Assistant backups and the version rule</td>
+</tr>
+<tr>
+<td><a href="http-api/index.html"><code>http-api/</code></a></td>
+<td>Source-derived Postman collections and guidance for HTTP API routes; the backup category is the initial entry</td>
+</tr>
+<tr>
+<td><a href="integrations/index.html"><code>integrations/</code></a></td>
+<td>Exporting and importing the list of integrations and one integration's settings</td>
+</tr>
+<tr>
+<td><a href="tools/index.html"><code>tools/</code></a></td>
+<td>File converter and drawing board</td>
+</tr>
+<tr>
+<td><a href="automations/index.html"><code>automations/</code></a></td>
+<td>Testing and running a Choose step, the automation and script editors</td>
+</tr>
+<tr>
+<td><a href="history/index.html"><code>history/</code></a></td>
+<td>Bounded comparison with earlier numeric history, missing data and export behavior</td>
+</tr>
+<tr>
+<td><a href="dashboards/index.html"><code>dashboards/</code></a></td>
+<td>Editing built-in pages, export, import; history is in <code>dashboard-history/</code></td>
+</tr>
+<tr>
+<td><a href="interface/index.html"><code>interface/</code></a></td>
+<td>Search from the top bar, notifications, export, selection bar, entity dialogs and sheets, accessibility spacing and fonts, status screens, activity tray and recovery, split panes, information buttons, starting points</td>
+</tr>
+<tr>
+<td><a href="dashboard-history/index.html"><code>dashboard-history/</code></a></td>
+<td>Git history for every dashboard and every tab, with remote and push</td>
+</tr>
+<tr>
+<td><a href="minecraft-server/index.html"><code>minecraft-server/</code></a></td>
+<td>Minecraft server manager (second slice: Docker over SSH)</td>
+</tr>
+<tr>
+<td><a href="ollama/index.html"><code>ollama/</code></a></td>
+<td>Local Ollama suite (second slice: pull and delete)</td>
+</tr>
+<tr>
+<td><a href="hosting/index.html"><code>hosting/</code></a></td>
+<td>The full hosting mode: one container with its own Docker engine, so apps, the app store, backups with apps and real updates work</td>
+</tr>
+<tr>
+<td><a href="apps/index.html"><code>apps/</code></a></td>
+<td>Install progress and the log terminal for apps from the app store</td>
+</tr>
+<tr>
+<td><a href="media/index.html"><code>media/</code></a></td>
+<td>Dropping a picture, video or audio file on any page to add it to Media or Images</td>
+</tr>
+<tr>
+<td><a href="marketplace/index.html"><code>marketplace/</code></a></td>
+<td>Adding an item from a ZIP archive, detected without a history folder</td>
+</tr>
+<tr>
+<td><a href="activity-record/index.html"><code>activity-record/</code></a></td>
+<td>Permanent record of the Activity page in a Git repository: what is kept, what can still be lost, size and the Permanent record page</td>
+</tr>
+<tr>
+<td><a href="camera-recording/index.html"><code>camera-recording/</code></a></td>
+<td>Recording cameras around the clock to a disk, a folder, a Windows share or an SSH server with guided setup, the event timeline under the camera player, event clips (Play only with a real clip) and live video recorded around events</td>
+</tr>
+<tr>
+<td><a href="updates/index.html"><code>updates/</code></a></td>
+<td>Update progress and the queue, the "Update coming soon" card, which updates get a backup first, Notes and "What's new", automatic system updates</td>
+</tr>
+<tr>
+<td><a href="defenders/index.html"><code>defenders/</code></a></td>
+<td>AC Defender and Heat Defender integrations: guards, shared comfort band, the heating floor, restart memory</td>
+</tr>
+</tbody></table>
+<p>Other documents: <a href="../automation-repositories.html"><code>../automation-repositories.md</code></a> for the Git
+repository of each automation, and <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/deploy-assistant/FEATURES.md"><code>../../deploy-assistant/FEATURES.md</code></a>
+for the Deploy Assistant.</p>
+<p>This product adds no custom HTTP API beyond the upstream API. The current Postman collection
+documents the upstream Home Assistant Core backup HTTP routes. The master collection currently
+contains only this initial category; other applicable API categories remain uninventoried. WebSocket
+commands added by features remain listed in their feature documentation and are not included in the
+HTTP collections.</p>
+<h2 id="not-built-yet">Not built yet</h2>
+<p>Boards that exist in <code>design/</code> and are not built. The state of each is in
+<a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/ROADMAP.md"><code>../../ROADMAP.md</code></a>.</p>
+<ul>
+<li><strong>Extensions (the sandboxed store).</strong> An Extensions page with recorded consent exists (see
+<a href="interface/extensions-and-job-progress.html"><code>interface/extensions-and-job-progress.md</code></a>). The
+rest needs a server part that does not exist: a store of installed extensions, a sandboxed
+process for each, a permission record per version and a log. The interface must go through the
+marketplace's trust flow, never around it.</li>
+<li><strong>Handoff (editor and forge).</strong> Opening in an editor needs a way to detect an installed editor
+add-on; publishing sends the configuration out of the instance, so it needs a server part with
+credential storage and a preview of exactly what is sent.</li>
+<li><strong>Dim sum surprise.</strong> Needs a global notice shown at most once a launch, a local image
+catalogue (the board's photo slot must not load from an outside site) and a decision on the
+board's switch that cannot be turned off.</li>
+<li><strong>Unlock ladder.</strong> Needs server-side one-time tickets so answers are checked by the server, and
+each of the four games; only the waiting steps exist.</li>
+<li><strong>Embedded.</strong> The iframe panel exists but lacks the board's status chip, an open-in-new-window
+button and the notice about pages that refuse to be framed; it is outside the settings pages.</li>
+</ul>
+<p class="guide-source"><a href="index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

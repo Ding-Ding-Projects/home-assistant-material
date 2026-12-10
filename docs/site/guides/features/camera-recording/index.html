@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera recording and the event timeline | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="camera-recording-and-the-event-timeline">Camera recording and the event timeline</h1>
+<p>Code: <code>core/homeassistant/components/camera_recording/</code>, <code>frontend/src/components/ha-camera-timeline.ts</code>,
+<code>frontend/src/data/camera_recording.ts</code>, <code>frontend/src/dialogs/more-info/controls/more-info-camera.ts</code>.
+Design: <code>design/canvases/32-modern-cameras</code>, drawn by <code>design/source/modern2/g_cameras.py</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Cameras are recorded around the clock in short MP4 files, and the camera view shows a timeline of
+the day under the player, in the style of a doorbell camera app: recorded footage, gaps, and every
+motion, person, vehicle, animal, doorbell and sound event of the camera's device. Choosing an event
+or a moment on the timeline plays the recording from that moment; <strong>Back to live</strong> returns to the
+live picture.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<p>Settings › Devices and services › Add integration › <strong>Camera recording</strong> opens a guided setup:</p>
+<ol>
+<li><strong>Where should recordings go?</strong> A disk or folder on this computer, an external or USB disk, a
+Windows shared folder, an SSH server with SFTP, or an SSH server with SCP.</li>
+<li><strong>Connection.</strong> The details for the chosen place. A private key file can be uploaded for SSH.</li>
+<li><strong>Connection test.</strong> Before anything is saved, Home Assistant reaches the server, signs in,
+opens (and creates) the folder, writes a small file, reads it back, compares it, deletes it and
+reads the free space. Each step is shown with ✅ or ❌ and the reason; the setup only moves on
+when every step passes.</li>
+<li><strong>Cameras.</strong> Every camera is offered, all chosen by default.</li>
+<li><strong>How long to keep recordings.</strong> An age limit in days, an optional space limit in GB, how many
+hours of recent recordings stay on this computer for fast playback, and the length of each file.
+The form estimates how many days fit in the free space at about 2 Mbit/s per camera.</li>
+</ol>
+<p>Several destinations can be set up; a camera can be recorded to more than one. Cameras and limits
+change later under the integration's <strong>Configure</strong> button.</p>
+<h2 id="how-recording-works">How recording works</h2>
+<ul>
+<li>One <code>ffmpeg</code> process per camera reads the camera's stream source, copies the video as it is (no
+re-encoding) and converts audio to AAC, writing one MP4 file per segment. Files are cut on the
+clock (every 5 minutes by default) and named by their start time in UTC, for example
+<code>20261115T151000Z.mp4</code>.</li>
+<li>A folder or disk destination is written in place. For a share or an SSH server, segments are
+written to <code>camera_recording/&lt;entry&gt;/&lt;camera&gt;/</code> in the configuration folder first and copied
+every 10 seconds to <code>&lt;camera&gt;/&lt;YYYY-MM-DD&gt;/&lt;file&gt;</code> at the destination, so recording never waits
+for the network. When the destination cannot be reached, segments wait and are copied once it
+is back; the status shows how many are waiting and why.</li>
+<li>When ffmpeg stops (the camera reboots, the network drops), it is started again after 2, 5, 10,
+30 and then 60 seconds. A camera without a stream source is retried every minute and shown as
+having no stream.</li>
+<li>The oldest recordings are removed first when the age limit or the space limit is reached, at
+the destination and here. Copies kept here for fast playback are removed once they are older
+than the playback buffer.</li>
+<li>Stopping Home Assistant (or unloading the integration) finishes the open segment cleanly.</li>
+</ul>
+<h2 id="entities">Entities</h2>
+<p>Each destination is a device called <strong>Camera recording</strong> with:</p>
+<ul>
+<li>a <strong>recording</strong> binary sensor per camera (on while ffmpeg writes), with the recorder state and
+its last problem as attributes;</li>
+<li>a <strong>Record</strong> switch per camera, which pauses and resumes recording and stays off across restarts;</li>
+<li><strong>Space used</strong> and <strong>Waiting to copy</strong> sensors.</li>
+</ul>
+<h2 id="the-timeline">The timeline</h2>
+<ul>
+<li>The day can be changed with the arrows beside its name; 1, 6 and 24 hour zooms centre on the
+playhead.</li>
+<li>Green is recorded footage, red stripes are moments the camera was set up for recording but
+nothing was recorded. A camera that is not recorded shows its events and a link to set recording
+up.</li>
+<li>Event markers that would overlap are drawn as one marker with a count; hovering lists them.</li>
+<li>Chips filter the event kinds; the list under the timeline plays any event from 5 seconds before
+it starts.</li>
+<li>The track is a slider: left and right arrows move 10 seconds, Page Up and Page Down jump between
+events, Home goes to the start of the window and End returns to live.</li>
+<li>Events come from the camera's device: binary sensors with the motion, moving, occupancy,
+presence or sound device classes, and event entities with the doorbell or motion device classes.
+Words in the entity id or name (person, vehicle, animal, doorbell, sound) refine the kind.</li>
+</ul>
+<p>While a recording plays, the controls offer back and forward 10 seconds, pause, 1×, 2× and 4×
+speed, and a download of the file being played. Playback moves to the next file on its own.</p>
+<h2 id="websocket-and-http">WebSocket and HTTP</h2>
+<ul>
+<li><code>camera_recording/segments</code> with <code>entity_id</code>, <code>start_time</code> and <code>end_time</code> (at most 8 days):
+whether the camera is recorded, whether it is recording now, and its segments. Needs read access
+to the camera.</li>
+<li><code>camera_recording/status</code> (admin): every destination with its cameras, space, last copy and
+problem.</li>
+<li><code>camera_recording/pause</code> (admin) with <code>entry_id</code>, an optional <code>entity_id</code> and <code>paused</code>.</li>
+<li><code>GET /api/camera_recording/segment/&lt;entry_id&gt;/&lt;entity_id&gt;/&lt;file&gt;</code> plays one segment. Use a path
+signed with <code>auth/sign_path</code>. A segment no longer kept here is fetched back from the destination
+into a small cache first.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Video is copied as the camera sends it. A camera that sends H.265 records fine, but plays back
+only in browsers that can play H.265.</li>
+<li>SMB uses the <code>smbprotocol</code> library with NTLM or Kerberos sign-in. SSH host keys are not checked,
+the same as the SFTP backup location.</li>
+<li>Private keys protected by a passphrase are not supported.</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<p><a href="event-clips-and-live-recording.html"><code>event-clips-and-live-recording.md</code></a>: each event has its own record and Play appears only with a real clip, clips are copied in from the camera service, and live video is recorded around each event (proven only against a pretend camera service, never a real camera).</p>
+<p><a href="live-sharing-and-light-recording.html"><code>live-sharing-and-light-recording.md</code></a>: one shared live view per camera, the calm "limited" state when a provider refuses, light recording and event clips for provider-only cameras.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/camera-recording/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

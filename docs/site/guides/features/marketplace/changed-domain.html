@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Updating an integration whose domain changed | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="updating-an-integration-whose-domain-changed">Updating an integration whose domain changed</h1>
+<p>Some integrations change their manifest domain between versions. The files of an install live in
+<code>custom_components/&lt;domain&gt;</code>, so a plain update would leave the old folder and its configuration
+entries behind. The Marketplace handles this in <code>repositories/integration.py</code>
+(<code>core/homeassistant/components/marketplace/</code>).</p>
+<h2 id="what-happens-on-an-update">What happens on an update</h2>
+<p>When the new manifest names another domain than the installed one, the install looks for a
+bridge release and otherwise decides by whether configuration entries of the old domain exist.</p>
+<ol>
+<li><strong>A bridge release exists.</strong> A bridge is the newest release between the installed version and
+the target that carries both domains: ZIP assets <code>&lt;old_domain&gt;.zip</code> and <code>&lt;new_domain&gt;.zip</code>, or,
+for a repository without ZIP releases, a tree that holds <code>custom_components/&lt;old&gt;</code> and
+<code>custom_components/&lt;new&gt;</code>. The Marketplace installs that release instead of the target, each
+part into its own folder, remembers the old domain (<code>previous_domain</code> in the stored data),
+marks a restart as required and raises a repair issue that explains the move. The target stays
+the pending update, so the next update continues after the integration migrated its entries.</li>
+<li><strong>No bridge, no entries of the old domain.</strong> The new domain is installed normally and the
+folder of the old domain is removed, unless it is a symlink or belongs to another repository.</li>
+<li><strong>No bridge, but entries of the old domain exist.</strong> Nothing is changed. A fixable repair issue
+names both domains and says the entries have to be removed and added again under the new
+domain. Confirming it installs the new domain and keeps the old folder until no entries of it
+remain.</li>
+</ol>
+<h2 id="removing-the-old-folder">Removing the old folder</h2>
+<p>At startup and after every install, a repository with a <code>previous_domain</code> removes the old folder
+once no configuration entries of that domain are left. A symlink is never removed, and neither is
+a folder another installed repository owns. Uninstalling the repository removes both folders.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A bridge that does not download or does not pass the manifest check puts the old folder back
+and leaves the installed version unchanged.</li>
+<li>A failed install of the new domain returns the repository to the old domain.</li>
+<li>The existing checks apply to both domains: valid domain names, domain owned by another
+repository, replacing a built-in integration needs confirmation, download size limits.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p><code>core/tests/components/marketplace/test_domain_change.py</code> covers the bridge from assets and from a
+tree, a failed bridge, both no-bridge cases, the confirmed install, the startup cleanup, the
+symlink and the shared-folder protections, the uninstall and the repair flow. It was not tried on
+a live instance.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/marketplace/changed-domain.md">View source</a></p></article>
+  </main>
+</body>
+</html>

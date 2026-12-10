@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stacked toasts | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="stacked-toasts">Stacked toasts</h1>
+<p>Status: built, not yet seen in a running build. The queue rules and timers are covered by unit tests; no browser was used.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Toasts are short messages shown through <code>showToast</code> (<code>src/util/toast.ts</code>) and drawn by <code>notification-manager</code>. Toasts now stack with a limit:</p>
+<ul>
+<li>Up to three toasts are visible at once. The newest sits nearest the bottom edge; each older one is drawn slightly smaller (4 % per step).</li>
+<li>Further toasts wait in a queue and appear, oldest first, as visible ones close. A small "N more notifications waiting" chip shows above the stack while any wait.</li>
+<li>Each toast has its own timer. The timer pauses while the pointer is over the toast or keyboard focus is inside it, and continues with the time that was left.</li>
+<li>A toast can carry one primary action button, the existing secondary action, and a close button. Pressing an action closes that toast and runs its callback.</li>
+<li>An identical message without an <code>id</code> arriving within two seconds of the previous one is dropped. Toasts with an <code>id</code> update in place instead, as before.</li>
+<li>Errors and warnings without an explicit <code>duration</code>, and progress toasts, stay until dismissed or replaced.</li>
+</ul>
+<p>The public call is unchanged: <code>showToast(element, { message, action, duration, id, severity, progress, dismissable, bottomOffset })</code>.</p>
+<h2 id="where-the-rules-live">Where the rules live</h2>
+<p><code>src/common/toast/toast-stack.ts</code> holds the queue: maximum visible, overflow queue, de-duplication, in-place updates and duration normalisation. It has no DOM or timers. <code>notification-manager.ts</code> renders what it reports, and <code>ha-toast.ts</code> owns the per-toast timer and pause logic.</p>
+<h2 id="accessibility-and-motion">Accessibility and motion</h2>
+<ul>
+<li>One shared polite live region in the manager announces only the toast that has just appeared (or whose announce text changed). Each stacked toast sets <code>silent</code>, so older toasts are never read out again.</li>
+<li>Under <code>prefers-reduced-motion: reduce</code> there is no sliding: toasts only fade, for an instant.</li>
+<li>Action and close buttons are at least 44 px by 44 px. The toast shows an outline while focus is inside it.</li>
+<li>One column from 320 px: below 450 px wide the toast spans the safe width.</li>
+</ul>
+<h2 id="phone-bottom-bar">Phone bottom bar</h2>
+<p>The stack's bottom edge adds the CSS custom property <code>--ha-bottom-bar-height</code> on screens up to 870 px wide. A layout that shows a bottom tab bar must publish that height for the stack to sit above it; until a layout does, callers can keep using <code>bottomOffset</code>. No layout publishes it yet.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A toast that never closes (errors) is only removed by its close button, its action, or a call with <code>duration: 0</code> and the same <code>id</code>.</li>
+<li>If more than three errors arrive, the extra ones wait until a visible one is dismissed.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li><code>test/common/toast/toast-stack.test.ts</code>: queueing, promotion, de-duplication, in-place updates, durations.</li>
+<li><code>test/components/ha-toast.test.ts</code>: close reasons, pause on hover and on focus, resume with remaining time, silent mode.</li>
+<li><code>test/managers/notification-manager-stack.test.ts</code>: three visible, queue chip, promotion, depth, action callback, errors, live region.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/toast-stack.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSH access | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="ssh-access">SSH access</h1>
+<p>Settings &gt; System &gt; SSH access lets an owner or administrator paste a public key so that a trusted computer can sign in over SSH. Sign in is by key only; there is no password login. The page shows whether SSH is on, how to connect (with a copy button), the keys that can sign in with their fingerprints, a field that checks a pasted line before anything is saved, and a way to remove one key or all of them.</p>
+<h2 id="using-it">Using it</h2>
+<ol>
+<li>On the computer that will connect, run <code>ssh-keygen -t ed25519</code>.</li>
+<li>Open the file that ends in <code>.pub</code> and paste its one line under <strong>Add a public key</strong>. The page shows the key type, name and fingerprint before you press <strong>Add key</strong>.</li>
+<li>Connect with the command shown on the page: <code>ssh root@&lt;address&gt; -p 22222</code>. The private key never leaves that computer.</li>
+</ol>
+<p>What the field refuses, before anything is sent:</p>
+<ul>
+<li>a <strong>private key</strong> (OpenSSH, PEM or PuTTY format): the field is cleared at once, even when it was empty before the paste, and a red message says to paste the <code>.pub</code> file instead;</li>
+<li>more than one line (any line separator counts, not only a line feed), a line with an options prefix, a line that is not a key, a key body that is cut off or does not match its type, a line over 3000 bytes, and a key that is already on the list.</li>
+</ul>
+<p>The "not a key" message waits until you leave the field, press <strong>Add key</strong>, or the line can no longer become a key, so it does not shout while you type.</p>
+<p>Removing one key, or all of them, asks first, inline in the row, and keyboard focus follows. After a removal a toast offers <strong>Undo</strong>, which adds the removed keys back. An error from an add or a remove appears where you pressed, and stays until you try again. Removing the last key turns SSH off. Adding the first key turns it on. The page is for owners and administrators only.</p>
+<h2 id="two-backends-one-page">Two backends, one page</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Home Assistant OS</th>
+<th>Full Docker hosting mode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where keys live</td>
+<td>OS Agent, root's <code>authorized_keys</code> on the host</td>
+<td><code>/data/ssh/authorized_keys</code> in the Supervisor, which is <code>${SUPERVISOR_DATA}/ssh/authorized_keys</code> in the outer container</td>
+</tr>
+<tr>
+<td>SSH server</td>
+<td><code>dropbear.service</code> of the operating system</td>
+<td>dropbear in the outer image, started by <code>hosting/full/entrypoint.sh</code></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>22222</td>
+<td>22222 inside; published as <code>${HA_MATERIAL_SSH_PORT:-22222}</code> by <code>compose.full.yaml</code></td>
+</tr>
+<tr>
+<td>Passwords</td>
+<td>off</td>
+<td>off (<code>dropbear -s -g</code>)</td>
+</tr>
+<tr>
+<td>Host key</td>
+<td>the operating system's</td>
+<td>kept on the data volume (<code>ssh_host_ed25519_key</code>), so clients do not see it change on a restart</td>
+</tr>
+<tr>
+<td>What you get</td>
+<td>a shell on the host</td>
+<td>a root shell in the outer container, which is privileged: effectively root on the computer that runs Docker</td>
+</tr>
+</tbody></table>
+<p>The Supervisor picks the backend itself: with <code>SUPERVISOR_CONTAINER_HOST=1</code> it uses the file, otherwise OS Agent. The page is identical in both. The list endpoint also answers with a <code>mode</code> (<code>os</code>, <code>container</code> or <code>unsupported</code>) and the <code>port</code> to connect to, which the page uses for the connect command and the Docker note.</p>
+<p>The mode is <code>unsupported</code>, with status 200, on an operating system with an OS Agent older than 1.11.0 or none, and on a full-mode container whose outer image runs no SSH server (an older image, or an instance whose compose file does not publish the port). It is an answer, not an error, because the websocket relay between the page and the Supervisor drops the status code of errors. The page then says SSH access is not available here and shows no add form. The outer container tells the Supervisor that it runs SSH by setting <code>SUPERVISOR_SSH_PORT</code> (the published port) on the Supervisor container.</p>
+<p>In the full mode dropbear runs only while at least one key is listed, so "SSH is off" is true: a watcher in <code>hosting/full/entrypoint.sh</code> starts it when the first key appears and, when a key disappears, ends every dropbear process (the listener and every open session) within a few seconds. It listens on the outer container's own address, not on the inner bridge, so apps cannot reach it, and its log goes to the container output (<code>docker logs</code>).</p>
+<h2 id="supervisor-api">Supervisor API</h2>
+<p>Core-only access (the Core reaches it through the <code>supervisor/api</code> websocket command as an administrator).</p>
+<table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /os/ssh/authorized_keys</code></td>
+<td><code>{"keys": [...], "mode": "os", "container" or "unsupported", "port": 22222}</code></td>
+</tr>
+<tr>
+<td><code>POST /os/ssh/authorized_keys</code></td>
+<td>Add one key, <code>{"key": "ssh-ed25519 AAAA... name"}</code>. In the full mode the Supervisor checks the key itself (a recognised public key type, one line, no control characters, under 3000 bytes) and adding a key already listed changes nothing. Rejected submissions are not echoed back in the error message.</td>
+</tr>
+<tr>
+<td><code>DELETE /os/ssh/authorized_keys/{fingerprint}</code></td>
+<td>Remove the key with that SHA256 fingerprint. The fingerprint may carry the <code>SHA256:</code> prefix and may use the URL-safe alphabet (<code>-</code> and <code>_</code> for <code>+</code> and <code>/</code>), which the page does so it fits in a path. 404 when no key matches.</td>
+</tr>
+<tr>
+<td><code>DELETE /os/ssh/authorized_keys</code></td>
+<td>Remove every key.</td>
+</tr>
+</tbody></table>
+<p>On the operating system OS Agent can only append and clear, so removing one key reads the list, filters it, clears and writes the rest back as one queued job. If writing back fails, the original list is written back. The SSH service is then stopped (which ends established sessions, so a removed key cannot keep a session open) and started again if keys remain.</p>
+<p>In the full mode requests are serialized with a lock, comment lines in the file are kept when it is rewritten, and writes go through a temporary file in the same folder and an atomic rename; the folder is mode 700 and the file mode 600, which is what dropbear requires before it trusts the file.</p>
+<h2 id="fingerprints">Fingerprints</h2>
+<p>The page works out each key's SHA256 fingerprint in the browser from the base64 key body with SubtleCrypto, in the form OpenSSH prints (<code>SHA256:</code> and unpadded base64). The Supervisor computes the same value to find the key to remove.</p>
+<h2 id="security">Security</h2>
+<ul>
+<li>Keys only, no password. Keep the port inside your home network and do not forward it on your router; the page says so.</li>
+<li>Only owners and administrators can open the page, and the endpoints are not reachable by apps.</li>
+<li>The page never keeps a private key: a pasted private key is dropped from the field before anything else happens.</li>
+<li>In the full mode a key is root access to a privileged container, which is effectively root on the computer that runs Docker. Give keys only to people you trust with that computer. <code>HA_MATERIAL_SSH_BIND</code> in <code>compose.full.yaml</code> limits the address the port is published on.</li>
+<li>Lines are read the way the SSH server reads them (split on a line feed only), and a key line must start with its key type, so a key hidden in an options prefix cannot make the page show another key's fingerprint.</li>
+</ul>
+<h2 id="verified">Verified</h2>
+<ul>
+<li>Supervisor: unit tests for the key parser (decoy in an options prefix, truncated and mismatched key bodies, extra line separators), the file backend (comments kept, serialized changes) and the API in both backends (unsupported answers, rejected key not echoed, restore after a failed removal writes every original key back); 512 passed in a throwaway container with the existing OS, API and security-middleware tests.</li>
+<li>Frontend: tests for the key parser (same cases), the RSA bit length, the fingerprints, the input checks and the connect host, and a component test that pastes a private key into an empty field and checks the field is empty and nothing was sent.</li>
+<li>The watcher's key-removal check was run with the BusyBox tools of the full image's base.</li>
+</ul>
+<p>Not verified: the page in a browser on a running instance, the full mode image rebuilt and started with the new entrypoint (so the watcher, the bind address and the revocation of open sessions are untested end to end), and an operating system image with a real OS Agent. The deploy assistant publishes a free host port (from 22222 up, never one another instance uses) for container port 22222 on every full-mode instance it creates, sets HA_MATERIAL_SSH_PORT to it, and shows the port and a copyable ssh command in the instance list and details; instances made before this change have no SSH port and say so. That path is covered by unit tests of the compose file and the port choice, not yet by a real deploy.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/ssh-access.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USB recovery stick | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="usb-recovery-stick">USB recovery stick</h1>
+<p>Status: implemented in the operating system image source, tested with pretend hardware only. It has not yet been proven on a real Raspberry Pi or any other board.</p>
+<h2 id="what-it-is-for">What it is for</h2>
+<p>When an update leaves a device broken, you can repair it or reset it completely by plugging in a USB stick, without opening the case to remove the card. The operating system looks for a USB stick whose label is exactly <code>HA-RECOVERY</code>. If one is present and carries a valid request file, the device performs the one action the file asks for and writes a plain text report onto the stick.</p>
+<p>Without a stick labelled <code>HA-RECOVERY</code>, nothing at all happens. The recovery service is not even started, adds no boot delay, and no other part of the system depends on it.</p>
+<h2 id="which-breakages-it-covers">Which breakages it covers</h2>
+<p>The device must still start far enough to run the operating system, the update service and (for the app reset) mount its data partition.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Action to use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An update installed but the system misbehaves, and the system copy is damaged or a clean reinstall of the same version is wanted</td>
+<td><code>reinstall-os</code></td>
+</tr>
+<tr>
+<td>Apps or their container storage are corrupt and the apps will not start</td>
+<td><code>reset-apps</code></td>
+</tr>
+<tr>
+<td>The device must be returned to a fresh state, or the data partition is unusable</td>
+<td><code>factory-reset</code></td>
+</tr>
+</tbody></table>
+<h2 id="what-it-cannot-cover">What it cannot cover</h2>
+<ul>
+<li>A destroyed boot partition, or both system copies failing to boot. The device never reaches the point where it can read the stick, so the card still has to be removed and re-flashed. Making a Raspberry Pi try USB before the card is a separate boot configuration and is not part of this feature.</li>
+<li>A device that does not start at all and does not reach the operating system.</li>
+<li><code>factory-reset</code> on boards that do not use a <code>cmdline.txt</code> on the boot partition. Those boards report a clear failure in the result file and change nothing. Raspberry Pi 3, 4 and 5 use that file.</li>
+</ul>
+<p>The automatic fallback that already exists keeps working: if a freshly installed system copy fails to start, the device returns to the previous copy on its own. This feature is for the cases that fallback does not handle.</p>
+<h2 id="preparing-the-stick">Preparing the stick</h2>
+<p>The Deploy Assistant can write the request file (and the update file for a reinstall) for you: see <a href="offline-update-pack.html#making-a-stick-with-the-deploy-assistant">Making a stick with the Deploy Assistant</a>. It needs a stick that is already labelled <code>HA-RECOVERY</code> and does not relabel or format anything. For updating a device without internet from a whole build, see the <a href="offline-update-pack.html">offline update pack</a>.</p>
+<p>By hand:</p>
+<p>You need a USB stick of any size and another computer.</p>
+<ol>
+<li>Format the stick as FAT32 (best for most sticks), exFAT or ext4.</li>
+<li>Set its volume label to exactly <code>HA-RECOVERY</code> (capital letters, with the hyphen).</li>
+<li>For <code>reinstall-os</code> only: download the update file for your board from the release page and copy it to the root of the stick. The file name looks like <code>haos_rpi4-64-17.1.raucb</code>. Use the file for your own board; a file for another board is refused. The version must be the same as, or newer than, the version running on the device.</li>
+<li>Create a text file named exactly <code>recovery-request.json</code> in the root of the stick (not in a folder), containing one of the requests below. Use a plain text editor and make sure the file extension is really <code>.json</code>, not <code>.json.txt</code>.</li>
+<li>Eject the stick, plug it into the device and wait. The result file is on the stick afterwards.</li>
+</ol>
+<p>How to format and label the stick:</p>
+<ul>
+<li>Windows: right click the drive in File Explorer, choose Format, pick FAT32 or exFAT, type <code>HA-RECOVERY</code> as the volume label.</li>
+<li>macOS: Disk Utility, Erase, format MS-DOS (FAT) or ExFAT, name <code>HA-RECOVERY</code>.</li>
+<li>Linux: for example <code>sudo mkfs.vfat -F 32 -n HA-RECOVERY /dev/sdX1</code>. Double-check the device name first, because this erases that device.</li>
+</ul>
+<h3 id="request-files">Request files</h3>
+<p>Reinstall the operating system (same board, same or newer version):</p>
+<pre><code class="language-json">{
+  "format": 1,
+  "action": "reinstall-os",
+  "confirm": "REINSTALL-OS",
+  "bundle": "haos_rpi4-64-17.1.raucb"
+}
+</code></pre>
+<p>An optional <code>"minimum_version": "17.1"</code> refuses any update file older than that version.</p>
+<p>Reset the apps (container storage). Settings and the Home Assistant configuration are kept:</p>
+<pre><code class="language-json">{
+  "format": 1,
+  "action": "reset-apps",
+  "confirm": "RESET-APPS"
+}
+</code></pre>
+<p>Factory reset. This erases everything on the device: all settings, apps, history and the Home Assistant configuration:</p>
+<pre><code class="language-json">{
+  "format": 1,
+  "action": "factory-reset",
+  "confirm": "ERASE-EVERYTHING-ON-THIS-DEVICE"
+}
+</code></pre>
+<p>The <code>confirm</code> text must match the action exactly. Any other content, an unknown key, a file larger than 4 KiB, a link instead of a real file, or a second request file means nothing is done and the reason is written to the result file.</p>
+<h2 id="what-the-lights-and-the-result-file-say">What the lights and the result file say</h2>
+<p>If the board has an activity LED that can be controlled from user space (the green activity LED on Raspberry Pi boards), it shows:</p>
+<ul>
+<li>Fast blinking: the action is running.</li>
+<li>Slow, even blinking (one second on, one second off): finished successfully; the device restarts shortly.</li>
+<li>Rapid flickering: the action failed or the request was refused.</li>
+</ul>
+<p>If the board has no usable LED, the status is only printed to the console (HDMI or serial) and written to the result file.</p>
+<p>The file <code>recovery-result.txt</code> in the root of the stick is appended to on every run. Each line starts with the date and time in 24-hour UTC and the file records the board, the running version and slot, the action, each step and its result. Read it on another computer.</p>
+<p>The request file is renamed as the work proceeds:</p>
+<ul>
+<li><code>recovery-request.started-&lt;UTC time&gt;.json</code>: the action began.</li>
+<li><code>recovery-request.done-&lt;UTC time&gt;.json</code>: it finished.</li>
+<li><code>recovery-request.failed-&lt;UTC time&gt;.json</code>: it failed.</li>
+</ul>
+<h2 id="safety-rules">Safety rules</h2>
+<ul>
+<li>One shot. A stick that already carries a started, done or failed request is never acted on again. To run another action, make a fresh request on a clean stick or delete the old marker files.</li>
+<li>A stick with a valid-looking but refused request keeps its request file and can be corrected and tried again.</li>
+<li>Nothing is run, imported or read from the stick other than the request file and the update file. Settings import stays the job of the separate <code>CONFIG</code> stick.</li>
+<li>The stick is mounted from its label only, with no execute permission, no special device files and no set-user-ID files.</li>
+<li><code>reinstall-os</code> installs through the normal update service, which verifies the signature of the update file. A bad or unsigned file fails and nothing else is changed.</li>
+<li><code>reset-apps</code> and <code>factory-reset</code> use the existing reset mechanisms of the operating system; they do not delete anything themselves. <code>factory-reset</code> sets the existing erase flag, and the erase happens during the next start.</li>
+<li>If the stick is removed or the system is stopped part way, the request is marked failed (or stays marked started) and is not retried automatically.</li>
+<li>If anything about the stick is odd, the device simply continues to boot normally.</li>
+</ul>
+<h2 id="test-status-and-honest-limits">Test status and honest limits</h2>
+<p>The recovery script was tested with pretend hardware only: ordinary temporary folders standing in for the stick, the boot partition and the data partition, a fake update tool and a fake restart command. The tests cover refused and malformed requests, wrong or older update files, the three actions, the one-shot rule and failure handling. The systemd unit was reviewed by hand and was not run under systemd.</p>
+<p>It has not been proven on a real Raspberry Pi 3, 4 or 5 or on any other board. Still unproven: that the stick is recognised and the unit starts at the right time during a real boot, mounting FAT32, exFAT and ext4 sticks on the real kernel, a real signed update install from the stick, the erase on a real data partition, the LED patterns, and the behaviour of each board.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/usb-recovery.md">View source</a></p></article>
+  </main>
+</body>
+</html>

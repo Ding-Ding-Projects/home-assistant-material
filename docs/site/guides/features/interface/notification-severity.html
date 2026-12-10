@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification severity | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="notification-severity">Notification severity</h1>
+<p>The notifications page (Settings, Notifications) shows how urgent each persistent notification is, lets you filter by it, and keeps the existing buttons and Undo.</p>
+<h2 id="how-severity-is-decided">How severity is decided</h2>
+<p>The instance reports no severity field, so the interface never guesses from the words of a title or message. Severity comes only from an explicit marker at the start of the notification id:</p>
+<table>
+<thead>
+<tr>
+<th>Marker at the start of the id</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>error.</code>, <code>error_</code>, <code>error-</code>, <code>error:</code></td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>warning</code> followed by the same separators</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>info</code> followed by the same separators</td>
+<td>Information</td>
+</tr>
+<tr>
+<td><code>update_fail...</code> (an update failure)</td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>repair_</code> or <code>repairs_</code> (a repair)</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>system_</code> (a system source)</td>
+<td>Information</td>
+</tr>
+<tr>
+<td>anything else</td>
+<td>Neutral</td>
+</tr>
+</tbody></table>
+<p>An explicit level always wins over a source. Matching is case-insensitive. The logic lives in <code>frontend/src/panels/config/notifications/notification-insight.ts</code>.</p>
+<h2 id="what-you-see">What you see</h2>
+<ul>
+<li>A coloured edge on the start side of the row, an icon and the severity word, so colour is never the only signal. Neutral rows have no coloured edge.</li>
+<li>The icon and word mix the severity colour with the text colour, so they stay readable on the card in light and dark themes.</li>
+<li>Severity chips beside the search. Choose one or more to show only those severities; choose none to show all. A hidden notification is also removed from a bulk selection.</li>
+<li>Notifications are sorted most urgent first, then newest first.</li>
+</ul>
+<h2 id="actions">Actions</h2>
+<p>Each row keeps its action buttons: the links in the message that point inside the interface (or a named web host), and a dismiss button. Dismissed notifications are kept in this browser for 30 days and can be put back with Undo.</p>
+<h2 id="not-covered">Not covered</h2>
+<p>Toasts and the notification manager are unchanged. This page was not viewed in a browser while it was written; verify it in the running interface.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/notification-severity.md">View source</a></p></article>
+  </main>
+</body>
+</html>

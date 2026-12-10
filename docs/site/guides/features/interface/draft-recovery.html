@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft recovery for editors | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="draft-recovery-for-editors">Draft recovery for editors</h1>
+<p>Status: built for the template editor only. Every other editor is not covered.</p>
+<h2 id="what-exists-today">What exists today</h2>
+<p>The template tool (Developer tools, Template) keeps its working text as a draft
+on this device. If a newer draft is found when the tool opens, a banner offers
+three choices. Nothing is ever applied on its own.</p>
+<ul>
+<li><strong>Restore</strong> puts the draft into the editor and renders it.</li>
+<li><strong>Compare</strong> shows the text in the editor now and the draft side by side as
+plain read-only text (stacked on a narrow screen).</li>
+<li><strong>Discard</strong> deletes the draft.</li>
+</ul>
+<p>The banner says when the saved template changed after the draft was started, and
+that Restore then replaces what is in the editor now.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><code>frontend/src/common/drafts/draft-store.ts</code> keeps one <code>localStorage</code> entry per
+editor kind and item id, named <code>ha-draft:&lt;kind&gt;:&lt;item id&gt;</code>. An entry holds the
+text, the time it was saved and the base version it started from. The template
+tool uses the kind <code>template</code> and the single item id <code>default</code>, and its base
+version is a fingerprint of the template the editor opened with.</li>
+<li>Every storage access is guarded. Storage that is missing, blocked or full makes
+a save report "unavailable"; it never breaks the editor.</li>
+<li>Size cap: a draft larger than 200 KB (UTF-8 bytes) is not stored, and an
+earlier smaller draft is kept.</li>
+<li>Age cap: a draft older than 30 days is deleted when it is looked up or listed.</li>
+<li>Secrets: a kind must be declared with <code>registerDraftKind</code>. A kind that declares
+a secret field never stores anything. In any kind, a text that
+<code>maskYamlSecrets</code> would change is not stored. The template editor declares no
+secret field.</li>
+<li><code>listDrafts</code> returns every readable draft, newest first, and <code>discardDraft</code>
+deletes one.</li>
+<li><code>frontend/src/components/drafts/ha-draft-recovery.ts</code> is the banner. It takes
+its text from the owner and only reports Restore and Discard as events.</li>
+</ul>
+<p>When the draft is saved in the template tool:</p>
+<ul>
+<li>about 300 ms after the last change, and once more when the tool is left;</li>
+<li>not while an earlier draft is waiting for a decision, so new typing cannot
+overwrite what is on offer;</li>
+<li>not when the text is empty, is the demo template, or equals the text the editor
+opened with (nothing to recover);</li>
+<li>cleared on Restore, Discard, an explicit Clear and Reset to demo.</li>
+</ul>
+<h2 id="limits-to-know">Limits to know</h2>
+<ul>
+<li>The template tool already stores its working text under its own key a moment
+after each change, so a reload normally brings that text back without a draft.
+The draft covers the short gap before that write, a failed or cleared write,
+and a copy changed in another tab (the banner flags that case).</li>
+<li>Drafts stay in this browser. They are not synced and not sent anywhere.</li>
+<li>Nothing here was seen in a browser; the storage rules are covered by tests.</li>
+</ul>
+<h2 id="editors-not-covered">Editors not covered</h2>
+<p>The automation, script and dashboard editors are not covered. They keep their
+working copy in several places at once (form state, the YAML editor, sub-editors
+and the dirty tracking of <code>PreventUnsavedMixin</code>). Each needs one agreed getter
+for the whole current configuration and a setter that replaces it through the
+same path as loading a saved item before it can use the store and banner. Other
+editors that are not covered: scene, helper and blueprint editors, and the
+dialogs that edit one item.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/draft-recovery.md">View source</a></p></article>
+  </main>
+</body>
+</html>

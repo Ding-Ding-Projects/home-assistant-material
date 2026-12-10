@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>First-run setup | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="first-run-setup">First-run setup</h1>
+<p>Code: <code>frontend/src/onboarding/</code>, <code>core/homeassistant/components/onboarding/</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>First-run setup has three steps: create the account, set the home's name, location, units and
+time zone, and choose integrations. The account step shows password strength. The home step
+shows a preview of how dates and units will look and asks the person to review before saving.</p>
+<h2 id="what-was-removed">What was removed</h2>
+<ul>
+<li>The cloud restore and the links to outside sites on the Welcome screen.</li>
+<li>The analytics step (see <code>../help-and-privacy/problem-log.md</code>).</li>
+<li>The outside map lookup for an address: it contacts the outside map service only when a button
+that says so is pressed, behind a confirmation.</li>
+</ul>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A configuration flow that fails to open must report back, so the integrations step cannot
+leave both buttons off. This is fixed in source (the dialog reports <code>flowFinished: false</code>)
+and is not seen in a running build.</li>
+<li>Enter on a focused button must not also save and advance. A handler guards this in
+<code>onboarding-location.ts</code>; it has not been exercised.</li>
+</ul>
+<h2 id="security">Security</h2>
+<p>Nothing is sent out. Passwords are not logged by the interface.</p>
+<h2 id="verification">Verification</h2>
+<p>The Welcome screen was seen in a running build on 10 November 2026 and still showed the removed
+upstream items; the fix is in source and not seen. Nothing else here has been opened. Open
+items: the integrations step (device list, scan again) is not yet interactive, and the location
+lookup may be removed entirely (decision pending in <code>../../HANDOFF.md</code>).</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/setup/first-run-setup.md">View source</a></p></article>
+  </main>
+</body>
+</html>

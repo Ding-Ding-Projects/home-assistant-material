@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collapsible statistics on list pages | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="collapsible-statistics-on-list-pages">Collapsible statistics on list pages</h1>
+<p>List pages built on the shared list layout can show a strip of up to five
+labelled numbers, such as the total, the number shown and the number selected,
+above the table. The strip folds to a single summary line.</p>
+<h2 id="what-you-see">What you see</h2>
+<ul>
+<li>A strip above the table with the numbers, each with a label. On a phone
+(from 320 px) the numbers sit in two columns and wrap onto further rows.
+Wider, they fill one row.</li>
+<li>A toggle across the top of the strip. Folded, it shows one line with every
+label and number, for example "Total 12 · Shown 4 · Selected 0".</li>
+<li>The toggle is a button. It works with Enter and Space, reports
+<code>aria-expanded</code>, and is at least 44 px tall.</li>
+<li>The fold animates only when the system allows motion. With reduced motion
+the strip changes at once.</li>
+</ul>
+<h2 id="remembering-the-choice">Remembering the choice</h2>
+<p>The open or folded choice is kept in this browser for each page, under a key
+built from the page's route. A page that has never been folded is expanded. A
+stored value that cannot be read is ignored and the strip stays expanded.
+When the browser blocks storage the choice lasts until the page is left.</p>
+<h2 id="for-pages-that-use-the-layout">For pages that use the layout</h2>
+<p>Set the optional <code>statistics</code> property of <code>hass-tabs-subpage-data-table</code> to a
+list of <code>{ label, value }</code> items. <code>value</code> is a number or text that is already
+formatted. More than five items are ignored, in the order given. A page that
+does not set the property is unchanged.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>frontend/src/components/layout/ha-collapsible-statistics.ts</code>, the strip.</li>
+<li><code>frontend/src/components/layout/collapsible-statistics-logic.ts</code>, the rules
+for the numbers, the stored choice and the summary line.</li>
+<li><code>frontend/test/components/layout/collapsible-statistics-logic.test.ts</code>.</li>
+</ul>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>Storage blocked, full or damaged: the strip stays expanded and the choice is
+not kept.</li>
+<li>No statistics supplied: nothing is drawn.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/collapsible-statistics.md">View source</a></p></article>
+  </main>
+</body>
+</html>

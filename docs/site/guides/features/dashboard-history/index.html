@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard history | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="dashboard-history">Dashboard history</h1>
+<p>Every dashboard kept in storage has its own Git repository, every tab (view) of
+a dashboard has its own repository, and every dashboard and every tab has its
+own history manager page.</p>
+<h2 id="design">Design</h2>
+<h3 id="layout-on-disk">Layout on disk</h3>
+<p>Under the configuration folder, next to <code>automation_repos</code>:</p>
+<pre><code class="language-text">dashboard_repos/&lt;dashboard id&gt;/.git          the dashboard repository
+dashboard_repos/&lt;dashboard id&gt;/dashboard.yaml  settings, and the keys of the views in order
+dashboard_repos/&lt;dashboard id&gt;/meta.json     key, title and path of each view
+dashboard_repos/&lt;dashboard id&gt;/views.lock    the commit each view repository is at
+dashboard_repos/&lt;dashboard id&gt;/views/&lt;key&gt;/view.yaml   one view, tracked as an ordinary file
+dashboard_repos/&lt;dashboard id&gt;/_removed/&lt;key&gt;/         a deleted view
+dashboard_repos/&lt;dashboard id&gt;/.views/&lt;key&gt;.git        the repository of one view (ignored)
+dashboard_repos/_removed/&lt;id&gt;-&lt;UTC time&gt;/    the repository of a deleted dashboard
+</code></pre>
+<p>The dashboard id is the dashboard's URL path. The default dashboard uses the
+reserved id <code>_default</code>. Ids and view keys must match
+<code>[A-Za-z0-9][A-Za-z0-9_-]{0,63}</code>, so nothing can contain a dot, a slash or a
+leading dash. Anything else is refused.</p>
+<h3 id="what-was-built-separate-git-directories-not-submodules">What was built: separate Git directories, not submodules</h3>
+<p>Git submodules and plain nested repositories both fail the requirement that
+one clone or push of a dashboard repository carries every tab. A nested
+repository is only recorded as a pinned commit in its parent, so the parent
+does not hold its content or history. Bundles under <code>views/&lt;key&gt;.bundle</code> would
+be rewritten on every save and grow without bound.</p>
+<p>Instead, each view repository keeps its Git directory in <code>.views/&lt;key&gt;.git</code>
+and uses <code>views/&lt;key&gt;/</code> as its working folder, with no <code>.git</code> inside it (every
+Git call passes <code>--git-dir</code> and <code>--work-tree</code>). Because of that:</p>
+<ul>
+<li>The dashboard repository tracks <code>views/&lt;key&gt;/view.yaml</code> as an ordinary file,
+so every commit of the dashboard contains the full content of every tab.
+<code>.views/</code> is ignored by the dashboard repository.</li>
+<li>After each save, the history of every changed view is fetched into the
+dashboard repository as the branch <code>view/&lt;key&gt;</code>. The view's real commits
+(not copies) live in the dashboard repository's object store.</li>
+<li><code>views.lock</code> lists <code>&lt;key&gt; &lt;commit of the view repository&gt;</code>, so the
+dashboard history and each view history can be matched.</li>
+</ul>
+<p>A single clone of the dashboard repository therefore holds the content of
+every tab in <code>main</code> and every tab's history in <code>origin/view/&lt;key&gt;</code>. A push
+sends <code>HEAD:refs/heads/main</code> and <code>refs/heads/view/*</code>.</p>
+<p>Limits, stated plainly:</p>
+<ul>
+<li>The <code>view/&lt;key&gt;</code> branches have unrelated histories next to <code>main</code>. They are
+read with <code>git log origin/view/&lt;key&gt;</code>; they are not merged into <code>main</code>.</li>
+<li>A clone has the history of each view but not the view repositories as
+working repositories (<code>.views/</code> is ignored). Reading history from a clone
+works with plain Git. The history manager on the instance uses the real view
+repositories.</li>
+<li>The view repositories and branches are never rewritten, force-pushed or
+deleted.</li>
+</ul>
+<h3 id="remote-and-push">Remote and push</h3>
+<p><code>dashboard_repos/set_remote</code> sets or removes <code>origin</code> of one dashboard
+repository, and <code>dashboard_repos/push</code> sends it, with every view's history,
+never forced. Nothing is ever pushed or fetched unless a remote is set and a
+push is requested. The history page has a Remote section for both (see
+Interface).</p>
+<p>The address rule is stricter than the one the automation repositories use. An
+address is accepted only as:</p>
+<ul>
+<li><code>https://host/path</code></li>
+<li><code>ssh://host/path</code></li>
+<li><code>git@host:path</code></li>
+</ul>
+<p>with an optional port, and with no user name or password (so <code>ssh://git@host/x</code>
+is refused; use the <code>git@host:path</code> form), no query string, no fragment, no
+space or control character, and at most 500 characters. A bare local path is
+refused when setting a remote. A bare local path that was stored earlier keeps
+working, and is shown as it is.</p>
+<p>The address is never handed back with anything that could hold a secret. When
+the stored address does not follow the rule (it was set before the rule was
+tightened), status reports <code>remote: null</code> and <code>remote_unsafe: true</code>, and a push
+is refused until the address is removed or set again. The text of a failed push
+is cut down to one line, the address and any user information are removed from
+it, and the result carries the time of the push. The last push (time, result,
+masked error) is kept in the repository's <code>.git</code> folder, outside the history,
+and returned by <code>dashboard_repos/status</code> as <code>last_push</code>.</p>
+<h3 id="what-the-history-keeps-and-forgetting-it">What the history keeps, and forgetting it</h3>
+<p>A dashboard configuration can hold secrets typed into cards: an address with a
+token in an iframe card, a webhook id. Every save commits them, so they are in
+every old version, in backups of the configuration folder, and in everything
+a push sends to a remote. Going back to an old version brings old values back.
+The history page says so beside the Restore action and in the Remote section.</p>
+<p><code>dashboard_repos/forget</code> is the way out. It deletes the whole repository of
+one dashboard, with every tab's history, for good, and starts again from the
+dashboard as it is now. The interface asks for a confirmation that says what
+is deleted. Copies already pushed to a remote are not changed, and anything
+still typed into a card is in the new first version.</p>
+<p>When a dashboard is deleted, its repository is moved to
+<code>dashboard_repos/_removed/&lt;id&gt;-&lt;UTC time&gt;/</code> (a repository found at start-up
+with no matching dashboard is moved the same way). A new dashboard with the
+same address starts with an empty history. The moved folder is never read
+again by this feature; delete it by hand to remove its secrets.</p>
+<h3 id="stable-view-keys">Stable view keys</h3>
+<p>Views have no id. The key of a view is its <code>path</code> when that is a safe name
+that is not already used, otherwise a generated <code>view-&lt;8 hex&gt;</code>. The key is
+kept in <code>meta.json</code> inside the repository, not in the person's dashboard
+configuration. On every save the views are matched to the known ones:</p>
+<ol>
+<li>by <code>path</code>;</li>
+<li>by <code>title</code>, the nearest position first;</li>
+<li>by position alone, which is how a rename is followed.</li>
+</ol>
+<p>Behaviour:</p>
+<ul>
+<li><strong>Rename:</strong> the key and repository stay; the commit says "Rename view A to B".</li>
+<li><strong>Reorder:</strong> keys stay; the dashboard commit says "Reorder views".</li>
+<li><strong>Delete:</strong> the working folder moves to <code>_removed/&lt;key&gt;/</code>, its repository
+and history stay, and the dashboard commit says "Remove view X". A key is
+never reused.</li>
+<li><strong>New view:</strong> a new repository with a first commit "Add view X".</li>
+<li>A delete and an add in the same save at the same position is read as a
+rename. This is the limit of matching without an id.</li>
+</ul>
+<h3 id="when-commits-happen">When commits happen</h3>
+<p>On every save of a stored dashboard (the <code>lovelace_updated</code> event that
+<code>LovelaceStorage.async_save</code> already fires; Lovelace is not changed), each view
+whose content changed gets one commit, then the dashboard gets one. Existing
+dashboards get their first commit when Home Assistant has started.
+Dashboards written in YAML and generated dashboards have no stored
+configuration and are skipped (listed as such in the status). A save that
+changes nothing makes no commit. Messages are generated from the change
+(<code>Home: change cards</code>, <code>Add view X</code>, <code>Change settings: title</code>).</p>
+<p>Saves are coalesced: commits run one at a time, and a commit reads the newest
+saved configuration when its turn comes, so a storm of saves while one commit
+is waiting or running leaves at most one more commit waiting per dashboard.
+The listener never raises.</p>
+<p>Every view and the settings are written out and size-checked before the first
+commit, so one view over 2 MB refuses the whole save with nothing half
+recorded. Keys are compared lower-cased, so two views whose paths differ only
+by case never share a folder on a disk that ignores case. Names, keys and
+commit ids are matched in full (not "up to a trailing newline").</p>
+<p>A failure to commit never blocks the save: it is logged once and reported in
+<code>dashboard_repos/status</code> as <code>error</code>.</p>
+<h3 id="websocket-commands-admin-only">Websocket commands (admin only)</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dashboard_repos/status</code></td>
+<td>Every dashboard, its views, removed views, remote and last error.</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/history</code></td>
+<td>Commits of a dashboard, or of one view (<code>view_key</code>).</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/version</code></td>
+<td>The configuration at a commit, as data and YAML.</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/diff</code></td>
+<td>The difference between two commits, as text.</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/restore</code></td>
+<td>Put a dashboard or a view back to a commit.</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/forget</code></td>
+<td>Delete the whole history of a dashboard and start it again.</td>
+</tr>
+<tr>
+<td><code>dashboard_repos/set_remote</code>, <code>dashboard_repos/push</code></td>
+<td>Remote and push, with the stricter address rule above.</td>
+</tr>
+</tbody></table>
+<p>Restoring first waits for any save still queued and commits the current
+state ("Before restoring to <code>&lt;id&gt;</code>"), so going back never loses it. When that
+cannot be done the command refuses with the error code
+<code>current_state_not_recorded</code>, and the interface asks again with a second
+confirmation; only then does it send <code>without_saving_current</code>. One tab is put
+back by its key only, using the keys recorded at that commit of the current
+state, never its position or title. When no tab has the key any more the tab
+is added at the end as a new tab, and the result says so (<code>new_view</code>). The
+restored configuration is checked (a dashboard of views, each within the size
+limit) before it is saved. It is written back through Lovelace's own save, so
+open dashboards update, and the result carries the commit it made, so the
+page reloads when the server reports it. History is never rewritten.</p>
+<p>Error codes: <code>git_error</code>, <code>dashboard_not_found</code> (no such dashboard),
+<code>not_storage_dashboard</code> (it exists but is not edited in the interface),
+<code>dashboard_changed</code>, <code>save_failed</code> (the dashboard's own save failed),
+<code>current_state_not_recorded</code>. Restoring one tab into a dashboard that has no
+stored configuration is refused. The interface shows each known code as a
+localized sentence with the server text as detail, and offers Retry for
+<code>dashboard_changed</code>. A push no longer holds the commit queue: each dashboard
+has its own push lock, and a second push waits, then says it is still running.
+Replacing a remote asks first and says what stays on the old one. A failure at
+start-up on one dashboard no longer stops the others.</p>
+<h3 id="safety">Safety</h3>
+<p>Git is run with argument lists, never a shell, with hooks disabled, signing
+off, and no global or system configuration, by the same helper as the
+automation repositories. Ids, keys and commits are validated before use.
+Configurations over 2 MB, dashboards over 100 views and diffs over 200 000
+characters are bounded.</p>
+<h2 id="interface">Interface</h2>
+<p><code>/config/dashboard_history?dashboard=&lt;id&gt;&amp;view=&lt;key&gt;&amp;commit=&lt;sha&gt;</code></p>
+<p>Without <code>dashboard</code>, the page lists the dashboards with a link to the history
+of each dashboard and each tab. With one, it shows the commits (searchable),
+the changes and the content of the selected commit, a comparison with another
+commit and a restore with a confirmation that states exactly what is replaced
+(the whole dashboard with all its tabs, or only the one tab, or a new tab when
+the tab no longer exists). A warning about secrets typed into cards sits next
+to Restore.</p>
+<p>Below the commits, an admin sees:</p>
+<ul>
+<li><strong>Remote</strong>: the current address (never with credentials), a field to set or
+clear it that checks the same rule as the server in the browser (the server
+stays the authority), the same warning about secrets, a plain statement of
+what Push now sends (this dashboard's configuration, every tab and every old
+version, including anything typed into cards), the Push now button with a
+confirmation, the result, and the time of the last push. Nothing contacts a
+remote unless an address is set and the button is pressed. Pushes are never
+forced.</li>
+<li><strong>Forget this dashboard's history</strong> (whole-dashboard view only), with a
+confirmation.</li>
+</ul>
+<p>Not built: a screen to list or delete the <code>_removed</code> archives.</p>
+<h2 id="verification">Verification</h2>
+<p><code>core/tests/components/dashboard_repos/test_repos.py</code> uses real Git. It covers
+first save, unchanged save, one-view change, rename, reorder, delete, keys,
+reading back versions, diffs, notes, unsafe input, and cloning one dashboard
+repository into a fresh folder to read every tab's content and history.</p>
+<p><code>core/tests/components/dashboard_repos/test_repos.py</code> also covers: names,
+keys and commit ids that end in a newline, one oversized view or oversized
+settings recording nothing, a deleted dashboard's history not being adopted by
+a new one, forgetting, hostile remote addresses (credentials in every scheme,
+query strings, fragments, bare paths, option-like and <code>ext::</code> strings, an
+embedded newline, over-long addresses), credentials set earlier never being
+shown or used, push errors and the last push, restoring by key only and adding
+a new tab when the key is gone, rejecting a configuration that cannot be
+recorded, keys that differ only by case, and the commit queue (a burst becomes
+one commit, a save during a commit queues one more, a failing commit is not
+raised). <code>frontend/test/data/dashboard_repos.test.ts</code> checks the browser copy
+of the address rule against the same list.</p>
+<h3 id="run-on-a-real-instance">Run on a real instance</h3>
+<p>On 10 November 2026 the server commands were driven on a running copy: two saves, the history, a restore, and deleting an archived history. The interface page, setting a remote and pushing have not been seen, and no push to a real remote has been made.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboard-history/README.md">View source</a></p></article>
+  </main>
+</body>
+</html>

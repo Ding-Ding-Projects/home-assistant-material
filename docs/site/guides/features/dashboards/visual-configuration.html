@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit dashboard elements visually | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="edit-dashboard-elements-visually">Edit dashboard elements visually</h1>
+<p>Open a dashboard, choose <strong>Edit dashboard</strong>, and open an element's editor. If the element
+provides a visual form, it shows controls for that element. Otherwise the shared editor shows
+the values already present in its configuration. It provides switches for booleans, fields
+for numbers and text, pickers for compatible entity, icon, and navigation fields, and
+expandable controls for lists and dictionaries. A list of distinct entity IDs can use
+the entity picker. Lists containing custom rows stay in the structured editor. Custom
+elements can supply their own more specific editors.</p>
+<p>On the <strong>Repairs</strong> card, use <strong>Hide when empty</strong> or <strong>Vertical</strong>, and expand <strong>Interactions</strong>
+to set tap, hold, and double-tap actions. In a sections dashboard, set the card's grid size
+under <strong>Layout</strong>. The card normally opens the Repairs page when tapped.</p>
+<p>To try it, open the <a href="https://ding-ding-projects.github.io/home-assistant-material/demo/#/lovelace/home">sample dashboard</a>,
+choose <strong>Edit dashboard</strong>, then find <strong>Repairs</strong> in the <strong>Updates</strong> section. Edit <strong>Vertical</strong>,
+save, and reload to confirm the setting in the same browser. The demo uses sample records.</p>
+<p><img src="../../screenshots/published-repairs-editor.png" alt="The Repairs configuration at 390 × 820 with the Vertical setting enabled" loading="lazy"></p>
+<p>The screenshot is from the published demo built at 20:54:10 UTC on 13 November 2026, source
+<code>19c542b8f27b86e6bd7075cfca32984e9584c9f0</code>. The isolated Chromium check saved the setting,
+reloaded the dashboard, and read the saved configuration back. The screenshot SHA-256 is
+<code>f0d1e69cce1e224bac41a7526dc3a2e1f8bf8b11a0c3ca43f9ddd402c14d442c</code>.</p>
+<p>If the editor reports a duplicate key or invalid value, fix the draft before saving. Use
+<strong>Show code editor</strong> to edit YAML directly. Keep the component's documentation handy when
+adding settings that the component does not describe to Home Assistant.</p>
+<p><img src="../../screenshots/dashboard-visual-fallback-360.png" alt="The local dashboard fallback editor at 360 pixels with icon, navigation, and entity ordering controls" loading="lazy"></p>
+<p>The local demo built from <code>b288cdb27626caea30dcaf1914fb81fc3f8d9b42</code> was captured at
+23:23:49 UTC on 13 November 2026 in isolated Chromium at 360 × 800 and device pixel ratio 1.
+Keyboard ordering retained focus. The selected icon, navigation path, entity order, and
+custom fields survived save, reload, and reopening. The image contains sample data only.
+Its SHA-256 is <code>6cd39642a34b2511e69f751b9bc4adb20a1d0ece813a6364d32de1d9ef9b1265</code>.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/visual-configuration.md">View source</a></p></article>
+  </main>
+</body>
+</html>

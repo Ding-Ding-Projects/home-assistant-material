@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install a package file (.hapkg) in the Marketplace | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="install-a-package-file-hapkg-in-the-marketplace">Install a package file (.hapkg) in the Marketplace</h1>
+<p>A package is one file that carries an item for Home Assistant together with a manifest that
+describes it and lists a checksum for every file. A person drags the file onto the Marketplace page
+and it installs, without typing a repository link. It builds on
+<a href="add-from-a-file.html">add from a file</a> and uses the same dialog, the same server endpoint and the
+same install steps. A plain <code>.zip</code> archive keeps working as before.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Drag and drop.</strong> Dragging a file over the Marketplace page shows a cover over the whole panel
+that says "Drop a package to install". Dropping a <code>.hapkg</code> or <code>.zip</code> file opens the "Add from a
+file" dialog for that file. Any other file, or more than one file, is refused with a message and
+nothing is opened. Only administrators can install; for others a drop only shows a message.
+The cover does not animate when the system asks for reduced motion.</li>
+<li><strong>A button for people who cannot drag.</strong> The menu of the Marketplace page has "Install from a
+package file". It opens an ordinary file chooser (<code>.hapkg</code> and <code>.zip</code>), so it works with a
+keyboard and on a phone. The "Add from a file" dialog also has its own chooser.</li>
+<li><strong>The browser checks first.</strong> The dialog reads the manifest, checks every file against its
+checksum on this device and shows the title, version, source repository, how many files were
+verified and the address the package updates from. Add stays unavailable when a check fails.
+Nothing is sent to Home Assistant until Add.</li>
+<li><strong>The server checks everything again</strong> before it writes a file, with the same limits as an
+upload of a ZIP archive.</li>
+</ul>
+<h2 id="the-package-format">The package format</h2>
+<p>A package is a ZIP archive with the extension <code>.hapkg</code>. The root holds <code>hapkg.json</code> and the folder
+of the item. For an integration that is <code>custom_components/&lt;domain&gt;/...</code>; the other kinds follow
+the layouts that <a href="add-from-a-file.html">add from a file</a> recognises.</p>
+<pre><code class="language-json">{
+  "format": 1,
+  "kind": "integration",
+  "domain": "demo_x",
+  "version": "1.2.0",
+  "title": "Demo X",
+  "description": "Shows what a package looks like.",
+  "source": {
+    "repository": "Ding-Ding-Projects/home-assistant-integrations",
+    "path": "integrations/demo_x"
+  },
+  "update_url": "https://github.com/Ding-Ding-Projects/home-assistant-integrations/releases/latest/download/index.json",
+  "files": {
+    "custom_components/demo_x/__init__.py": "&lt;sha256 in hex&gt;",
+    "custom_components/demo_x/manifest.json": "&lt;sha256 in hex&gt;"
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>format</code></td>
+<td>Must be <code>1</code>. Any other value is refused.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>integration</code>, <code>plugin</code>, <code>theme</code>, <code>template</code> or <code>blueprint</code>. It must match what the archive holds.</td>
+</tr>
+<tr>
+<td><code>domain</code> (integration) or <code>name</code></td>
+<td>The domain of an integration, the name of anything else. For an integration it must match the domain that was detected.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Required text, at most 64 characters.</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>description</code></td>
+<td>Optional. The title falls back to the domain or name.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Optional. <code>repository</code> as <code>owner/name</code> and a relative <code>path</code>. Shown in the dialog and recorded.</td>
+</tr>
+<tr>
+<td><code>update_url</code></td>
+<td>Optional, plain <code>https</code> only. See automatic updates below.</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>Required. Every file of the package except <code>hapkg.json</code>, each with the lowercase SHA-256 of its content.</td>
+</tr>
+</tbody></table>
+<p>The check refuses a package when a listed file is missing, a listed file does not match its
+checksum, or the archive holds a file the manifest does not list. Each case has its own
+translated message.</p>
+<p>What is recorded at install time, in the marker file the upload already writes: the version, the
+source, the update address and whether automatic updates are on. A newer upload of the same item
+may replace it only through the normal install confirmation.</p>
+<h2 id="automatic-updates">Automatic updates</h2>
+<p>A package that names an <code>update_url</code> is checked for newer versions on the existing Marketplace
+schedule (every six hours) and on demand. Only the address recorded when the package was
+installed is ever used for that package.</p>
+<ul>
+<li><strong>The index</strong> is a JSON list (or an object with a <code>packages</code> list) of entries with <code>domain</code>,
+<code>kind</code>, <code>title</code>, <code>version</code>, <code>url</code> (an <code>https</code> download of the <code>.hapkg</code>), <code>sha256</code> (of the
+<code>.hapkg</code> file) and optionally <code>notes</code>. The monorepo publishes one with each release, pointing at
+the release assets.</li>
+<li><strong>An update entity</strong> shows the newer version in Settings, Updates, with the notes of the index
+as release notes. The update can be installed from there.</li>
+<li><strong>"Update automatically"</strong> is a switch per package, on by default for packages with an update
+address. When it is on and a newer version appears, the file is downloaded over https (with the
+same size limit as an upload), its SHA-256 is checked against the index, and then it goes
+through exactly the checks of a dropped package. In addition the kind and domain must match what
+is installed, and an older version is refused. For an integration the existing
+restart-required repair is raised; Home Assistant is never restarted by this.
+When the switch is off, an update is only offered.</li>
+<li><strong>A failed update changes nothing.</strong> The installed version stays, a repair that stays until it
+succeeds names the exact reason, and the next scheduled check tries again. There is no retry
+loop.</li>
+<li>The Marketplace page lists packages installed from a file on the Installed tab, with the version,
+the switch and the state: up to date, update available with notes, updating, restart needed, or
+failed with the reason.</li>
+</ul>
+<p>Updates are tracked for integrations, dashboard cards and themes, which keep a marker file.
+Templates and blueprints are single files without one, so they install but are not tracked.</p>
+<h2 id="security-notes">Security notes</h2>
+<p><strong>A package can run code.</strong> An integration runs with the reach of Home Assistant and a dashboard card
+with the reach of the browser. The checksums only prove that the file is the one the manifest
+describes, not that the author is trustworthy: whoever wrote the manifest wrote the checksums.
+Only install packages from people you trust. Automatic updates mean new code from the same
+address installs without a prompt; turn the switch off for a package you want to review first.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Same limits as an upload of a ZIP archive: 50 MiB, 20,000 entries, 100 MiB unpacked, no links,
+no encrypted entries.</li>
+<li>The manifest is at most 2 MiB.</li>
+<li>Apps and app repositories are not installed from a file.</li>
+<li><code>update_url</code> and every download address must be plain <code>https</code>; a redirect to anything else is
+refused.</li>
+</ul>
+<h2 id="where-it-lives">Where it lives</h2>
+<p>Server: <code>upload_package.py</code> (manifest rules), <code>upload.py</code> (install, shared by drops and updates),
+<code>package_updates.py</code> (index, download, install), <code>update.py</code> and <code>switch.py</code> (entities),
+<code>websocket/packages.py</code> (the list on the Installed tab). Browser:
+<code>frontend/src/data/marketplace/archive-package.ts</code>, <code>archive-upload.ts</code>,
+<code>ha-marketplace-package-drop.ts</code>, <code>ha-marketplace-installed-packages.ts</code>.</p>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Server: new tests for a good package, a bad checksum, an unlisted file, a missing file, an unknown
+format, a wrong kind and domain, a plain ZIP, a non-https update address, and for updates a newer
+version found, an automatic install, a refused download checksum, a refused file checksum, a
+refused downgrade, a refused domain change and the switch keeping its choice. Browser: unit tests
+for the manifest rules and for inspecting a package. Not confirmed: the drop cover, the menu
+entry, the Installed tab cards and the dialog have not been seen in a running browser, the
+panel tests need the browser test setup and were not run, and no update has been run against the
+real published index.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/marketplace/install-a-package.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pop-up cards, card styling and history compare | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="pop-up-cards-card-styling-and-history-compare">Pop-up cards, card styling and history compare</h1>
+<p>Built in batches 47 and 48.</p>
+<h2 id="pop-up-cards">Pop-up cards</h2>
+<p>"Open a pop-up" is a tap, hold or double-tap action. The action has a card list editor. Pop-ups may
+be nested three levels deep at most.</p>
+<h2 id="card-styling-without-an-add-on">Card styling without an add-on</h2>
+<p>A Style tab in the card editor sets text size and colour, icon colour, background, border, corner
+radius, padding and shadow. Values are checked as lengths and colours before they are saved, and
+are applied as custom properties on the card host, so nothing is injected as free CSS. Tap
+feedback is set in the Interactions tool.</p>
+<h2 id="history-compare">History compare</h2>
+<p>The history graph accepts fixed axis limits and a colour per entity (these already existed) and
+can now compare with an earlier period, drawn as a second dashed series.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Only values that validate as lengths or colours are applied.</li>
+<li>Styling reaches only what a card reads from its custom properties; it cannot restyle a card
+that ignores them.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested. Not seen in a browser. State: built, unit tested, not yet seen in a running
+build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/popups-styling-and-history-compare.md">View source</a></p></article>
+  </main>
+</body>
+</html>

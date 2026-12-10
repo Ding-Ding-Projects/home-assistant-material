@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTC transit | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="ttc-transit">TTC transit</h1>
+<p>Reads the Toronto Transit Commission's public information and shows current delays, next
+departures, elevators and escalators out of service, and vehicles near a stop. It adds entities,
+automation triggers and conditions, a page, eight dashboard cards and a Transit dashboard.</p>
+<blockquote>
+<p><strong>State.</strong> The integration is written and its tests pass against saved public answers. The
+page, the cards, the dashboard and the automation editors are written and type-checked, but
+<strong>nothing has been seen in a browser or in a real build yet</strong>, and nothing has run against the
+live feeds beyond a handful of requests made to learn their shape.</p>
+</blockquote>
+<p>Contains information licensed under the Open Government Licence - Toronto. Every entity carries
+this attribution, and the page and cards show it.</p>
+<h2 id="what-it-reads">What it reads</h2>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Address</th>
+<th>Used for</th>
+<th>How often</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Live service alerts, the feed behind the agency's own alerts page</td>
+<td><code>https://alerts.ttc.ca/api/alerts/live-alerts</code></td>
+<td>Route alerts, elevator and escalator outages, general alerts</td>
+<td>Once a minute for alerts. Every 3 minutes for elevators and escalators, reusing a recent alerts answer so the feed is asked once</td>
+</tr>
+<tr>
+<td>Next vehicle arrival predictions</td>
+<td><code>https://retro.umoiq.com/service/publicJSONFeed</code> with <code>command=predictions&amp;a=ttc&amp;stopId=&lt;stop&gt;</code></td>
+<td>Next departures at the chosen stops</td>
+<td>Every 45 seconds, one request per chosen stop</td>
+</tr>
+<tr>
+<td>The same service, <code>command=vehicleLocations&amp;a=ttc&amp;r=&lt;route&gt;</code></td>
+<td></td>
+<td>Vehicles near a stop</td>
+<td>Every 25 seconds, <strong>only while a card or the page is showing them</strong>. Never when nobody is looking</td>
+</tr>
+<tr>
+<td>The same service, <code>command=routeList</code> and <code>command=routeConfig</code></td>
+<td></td>
+<td>Route names, the stops of a route, and stop positions</td>
+<td>Route names once a day. Stops while choosing them. Stop positions once per route while vehicles are shown</td>
+</tr>
+</tbody></table>
+<p>No key and no account are needed.</p>
+<h2 id="what-is-sent">What is sent</h2>
+<p>Only the chosen stop numbers and route numbers, and the agency code <code>ttc</code>. Nothing about the home
+is sent: no location, no address, no identifier. The requests name the project in their user agent
+and carry no contact details. No request is made at all when nothing is being watched.</p>
+<h2 id="polite-polling">Polite polling</h2>
+<ul>
+<li>Each request has a 20 second timeout.</li>
+<li>After an error the wait doubles each time, up to 15 minutes. A refusal (403, 429 or 503) waits
+at least as long as the feed asks.</li>
+<li>The next attempt time and the last error are shown on the "information is fresh" entities and on
+the page.</li>
+</ul>
+<h2 id="old-information">Old information</h2>
+<p>Every figure carries the time it was read (<code>read_at</code>). When the information is older than its
+limit, the entities become unavailable rather than showing old figures as current. The limits are
+10 minutes for alerts, 20 minutes for elevators and escalators, 3 minutes for departures and 2
+minutes for vehicle positions. The page and cards dim old figures and say since when the TTC has
+not answered.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<p>Three steps:</p>
+<ol>
+<li><strong>What to watch.</strong> Choose any of service alerts, elevators and escalators, and next departures.</li>
+<li><strong>Routes and stations.</strong> Subway lines, buses and streetcars are chosen from the real route list
+by search. If the list cannot be read, the subway lines are still offered. Stations are chosen
+from a list of rapid transit stations; a station that is not listed can be typed.</li>
+<li><strong>Stops for next departures.</strong> Choose from the stops of the chosen bus and streetcar routes, or
+type the number from the stop sign. Each stop is checked against the predictions service before
+it is accepted.</li>
+</ol>
+<p>Options change routes, stations and stops. Reconfigure changes what is watched. Only one entry can
+exist.</p>
+<h2 id="what-the-agency-does-not-offer">What the agency does not offer</h2>
+<ul>
+<li><strong>Next train times for the subway.</strong> The predictions service covers buses and streetcars only.
+Asking it for a subway route returns an error, and no public feed without a key for subway next
+train times was found on the agency's developer and open data pages. Typing a subway station as a
+stop explains this rather than failing silently.</li>
+<li><strong>How many elevators a station has.</strong> The alerts feed lists only the elevators that are out, so
+the step-free card shows the elevators that are out and the place each one cuts off, not "3 of 4
+working".</li>
+<li><strong>When an outage ends.</strong> The alerts feed has no estimate for elevators and escalators, so none is
+shown.</li>
+</ul>
+<h2 id="entities">Entities</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Kind</th>
+<th>One per</th>
+<th>State and attributes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Status</td>
+<td>Sensor, enum</td>
+<td>Route</td>
+<td><code>regular</code>, <code>slow</code>, <code>delay</code>, <code>detour</code>, <code>reduced_service</code>, <code>no_service</code>. The alerts in effect, with the agency's own text, are in <code>alerts</code></td>
+</tr>
+<tr>
+<td>Problem</td>
+<td>Binary sensor, problem</td>
+<td>Route</td>
+<td>On when the status is not regular</td>
+</tr>
+<tr>
+<td>Next departure, Second departure, Third departure</td>
+<td>Sensor, timestamp</td>
+<td>Stop</td>
+<td>The predicted time; route, direction, vehicle and <code>predicted: true</code> in the attributes</td>
+</tr>
+<tr>
+<td>Minutes to next departure</td>
+<td>Sensor, duration</td>
+<td>Stop</td>
+<td>Whole minutes until the next predicted departure</td>
+</tr>
+<tr>
+<td>Elevators out, Escalators out</td>
+<td>Sensor</td>
+<td>Station</td>
+<td>A count; the outages with the agency's text in <code>outages</code></td>
+</tr>
+<tr>
+<td>Step-free</td>
+<td>Binary sensor</td>
+<td>Station</td>
+<td>On when no elevator is reported out. The feed cannot say whether a station is accessible at all</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>Sensor</td>
+<td>Network</td>
+<td>The number of alerts in effect, with counts by kind</td>
+</tr>
+<tr>
+<td>New alert</td>
+<td>Event</td>
+<td>Network</td>
+<td>Fires once for each alert that was not there before. Event types: <code>route</code>, <code>elevator</code>, <code>escalator</code>, <code>general</code></td>
+</tr>
+<tr>
+<td>Service alerts are fresh, Elevator information is fresh, Departures are fresh</td>
+<td>Binary sensor, diagnostic</td>
+<td>Network</td>
+<td>On while that feed's information is recent enough. Last error, failures and next attempt are in the attributes</td>
+</tr>
+</tbody></table>
+<p>There is one device per route, per stop, per station and for the network. Each device links to the
+TTC transit page.</p>
+<h2 id="automation-triggers">Automation triggers</h2>
+<p>Each trigger compares an answer with the previous one, so it fires <strong>once for each thing that
+happened</strong>, not on every refresh. What is already true when the automation starts does not fire.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Fires</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Route gets a delay (<code>ttc.route_delayed</code>)</td>
+<td>When a route in regular service gets any problem. For one route, or for every chosen route</td>
+</tr>
+<tr>
+<td>Route is back to regular service (<code>ttc.route_resumed</code>)</td>
+<td>When a route with a problem is back to regular</td>
+</tr>
+<tr>
+<td>Next departure is within (<code>ttc.departure_within</code>)</td>
+<td>Once for each departure, when its predicted time first drops to the chosen number of minutes or less</td>
+</tr>
+<tr>
+<td>Time to leave (<code>ttc.time_to_leave</code>)</td>
+<td>Once for each departure, when it is time to walk to the stop; <code>leave_by</code> is in the trigger data</td>
+</tr>
+<tr>
+<td>Elevator or escalator goes out or comes back (<code>ttc.lift_changed</code>)</td>
+<td>Once for each outage that starts, ends, or both, at one station or any</td>
+</tr>
+<tr>
+<td>New alert is posted (<code>ttc.new_alert</code>)</td>
+<td>Once for each new alert, optionally of one kind</td>
+</tr>
+</tbody></table>
+<p>Conditions: <strong>Route has a problem</strong> (<code>ttc.route_has_problem</code>) and <strong>Station is step-free</strong>
+(<code>ttc.station_is_step_free</code>). Old or missing information does not pass either condition.</p>
+<p>The automation editor has tailored controls for each trigger, condition and action.</p>
+<h2 id="actions">Actions</h2>
+<ul>
+<li><code>ttc.refresh</code> reads the feeds again now.</li>
+<li><code>ttc.get_departures</code> returns the predicted departures at any stop number, read now. It accepts an
+optional route and limit.</li>
+</ul>
+<h2 id="the-page">The page</h2>
+<p>Settings, TTC transit. It has four sections: Now, Alerts, Lifts and Stops, with search in the top
+bar. All times use the 24-hour clock. The "Add the transit dashboard" button creates a dashboard
+that uses the Transit dashboard strategy.</p>
+<h2 id="dashboard-cards">Dashboard cards</h2>
+<table>
+<thead>
+<tr>
+<th>Card</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ttc-alert-banner</code></td>
+<td>The most serious alert on your routes, as a banner</td>
+</tr>
+<tr>
+<td><code>ttc-subway</code></td>
+<td>The status of each chosen subway line</td>
+</tr>
+<tr>
+<td><code>ttc-departures</code></td>
+<td>Predicted departures at a stop, by route and direction</td>
+</tr>
+<tr>
+<td><code>ttc-leave-by</code></td>
+<td>When to leave to catch the next departure, with a walking time</td>
+</tr>
+<tr>
+<td><code>ttc-route-alerts</code></td>
+<td>Alerts on your routes, in the agency's own words</td>
+</tr>
+<tr>
+<td><code>ttc-step-free</code></td>
+<td>Elevators and escalators out at your stations, and "Not step-free to ..." when the agency's text names the place an elevator cuts off</td>
+</tr>
+<tr>
+<td><code>ttc-vehicles</code></td>
+<td>Vehicles of the stop's routes within 2.5 km, on a schematic strip, with "Positions as reported N seconds ago". Tapping opens the app's own map with the stop and the vehicles. The card asks for positions only while it is showing</td>
+</tr>
+<tr>
+<td><code>ttc-line-history</code></td>
+<td>A route's last 24 hours, drawn from the recorded status sensor, with the time spent in each status</td>
+</tr>
+</tbody></table>
+<p>Each card has a visual editor. The <strong>Transit</strong> dashboard, offered in the new dashboard dialog,
+builds these cards each time it opens from the routes, stops and stations the integration watches,
+so it follows changes made in the integration's options.</p>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Core tests in <code>core/tests/components/ttc/</code>. They use saved public answers and never contact the
+network. They cover the setup flow, the coordinators (timeouts, server errors, refusals,
+malformed answers, going stale and recovering), every entity kind, triggers firing once,
+conditions, actions, page data, vehicle positions only while subscribed, and diagnostics.</li>
+<li>Not yet verified: anything in a browser, the cards, the dashboard, the device page link, and
+behaviour against the live feeds over time.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/transit/ttc.md">View source</a></p></article>
+  </main>
+</body>
+</html>

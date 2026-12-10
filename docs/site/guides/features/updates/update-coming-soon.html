@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update coming soon | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="update-coming-soon">Update coming soon</h1>
+<p>While a newer build is being made but is not yet published, the Updates page shows one card,
+"Update coming soon". It never installs anything. When the build is published, the card gives
+way to the ordinary update offer.</p>
+<h2 id="what-it-shows">What it shows</h2>
+<p>Closed (about 120 px tall on a phone):</p>
+<ul>
+<li>the build number,</li>
+<li>the real percentage,</li>
+<li>a thin progress bar,</li>
+<li>how many jobs are done,</li>
+<li>the start time and the running time.</li>
+</ul>
+<p>Open (the whole header opens it):</p>
+<ul>
+<li>each stage with its state,</li>
+<li>an estimate, labelled as coming from earlier builds,</li>
+<li>up to three things that will be in the build,</li>
+<li>what can be done now.</li>
+</ul>
+<p>The card sits at the top of the page. An earlier version was several cards with poster-size words
+and took more than a screen (<code>11e60d596</code>).</p>
+<h2 id="where-the-numbers-come-from">Where the numbers come from</h2>
+<p>The percentage, jobs and start time come from the build progress that the build publishes beside
+the update feed (inferred from the design and the commit history; the exact source file was not
+re-read for this document). Nothing is estimated except the time, and that is labelled.</p>
+<h2 id="when-the-build-is-installed">When the build is installed</h2>
+<p>The card kept showing progress after the build it described was installed. On main
+(<code>c9e3a5e67</code>) the build card goes quiet once that build is installed. Build 523 still shows
+the fault. The fix is tested (<code>build-progress.test.ts</code>, <code>build-notes.test.ts</code>), and the quiet
+build card was seen working in a real run of build 2026.11.1.524 (built from <code>c9e3a5e67</code>).</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>The commit records do not state what the card does when the build record is missing or the build
+fails. Check the source before relying on a particular behaviour.</p>
+<h2 id="verification">Verification</h2>
+<p>Seen in a local build at 390 px, with a mocked response for the build record (<code>11e60d596</code>). Not
+seen against a real build in progress, and Cantonese was not seen rendered.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/updates/update-coming-soon.md">View source</a></p></article>
+  </main>
+</body>
+</html>

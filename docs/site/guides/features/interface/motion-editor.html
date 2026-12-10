@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animation and transitions (motion editor) | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="animation-and-transitions-motion-editor">Animation and transitions (motion editor)</h1>
+<p>A page under Personal settings, built in batch 48.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Profiles, a master switch, a speed control, nine element kinds that can each be timed, a curve
+editor and a live preview. Seven shared components read a timing token and keep their old timing
+as the fallback, so a missing value changes nothing.</p>
+<h2 id="reduced-motion-always-wins">Reduced motion always wins</h2>
+<p>The system reduced-motion setting and the accessibility tool's reduced-motion option switch motion
+off whatever the page says. There is no way to override them from this page.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Per-row entrance animation is not done (rows are virtualised); hover lift on cards is not done.</li>
+<li>The page changes timing only; it never changes what an action does.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Seen in published build 371 (the page opened and drew correctly in the headless pass). The effect
+on the seven components, and the reduced-motion paths, are unit tested and have not been watched
+moving. State: built, page seen in published build 371.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/motion-editor.md">View source</a></p></article>
+  </main>
+</body>
+</html>

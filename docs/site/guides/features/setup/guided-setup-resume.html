@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guided setup: save and resume, and jumping to a step | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="guided-setup-save-and-resume-and-jumping-to-a-step">Guided setup: save and resume, and jumping to a step</h1>
+<p>Code: <code>frontend/src/panels/config/guided-setup/guided-setup-logic.ts</code>,
+<code>frontend/src/panels/config/guided-setup/ha-guided-setup-wizard.ts</code>.
+Tests: <code>frontend/test/panels/config/guided-setup/guided-setup-resume.test.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>Save and close.</strong> On the options and review steps of a drawn form that holds something,
+Save and close keeps the setup as a draft and leaves without asking. Closing in any other
+way asks first and also keeps the draft.</li>
+<li><strong>Resume or start again.</strong> Opening the same integration again shows "You have an unfinished
+setup" with Resume and Start again. Resume returns to the options with the saved values;
+Start again deletes the draft.</li>
+<li><strong>Step list.</strong> The steps are listed on the side on a wide screen and as a strip across the
+top on a phone. A step that was already visited can be selected. The review step can only
+be selected while the options have no problem. The current step and steps not reached yet
+are not selectable. After saving, only the last step remains.</li>
+<li><strong>Skip.</strong> When no option is required, Skip, use defaults goes straight to the review.</li>
+</ul>
+<h2 id="what-is-stored">What is stored</h2>
+<p>The draft lives in this browser's <code>localStorage</code> under <code>guided-setup-draft:&lt;integration&gt;:&lt;target&gt;</code>,
+format version 1: the step, the chosen kind, the target and the values. It is kept 14 days;
+an older draft, a draft of another version, a damaged draft or one dated in the future is
+ignored and removed. A password, key or token field is never stored, neither is a free-form
+YAML value, and any key whose name looks like a secret is dropped at any depth. The names of
+the dropped fields are kept so the wizard can ask for them again. Forms that are a single
+YAML box never get a draft. If browser storage is blocked, the wizard works as before without
+drafts.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>A draft is per browser, not per account: it is not available on another device. Entries that
+are edited (not created) have no draft.</p>
+<h2 id="verification">Verification</h2>
+<p>Unit tests cover the round trip, secrets being dropped, a version mismatch, the 14 day limit,
+unreachable storage and the jump rules. The wizard itself has not been seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/setup/guided-setup-resume.md">View source</a></p></article>
+  </main>
+</body>
+</html>

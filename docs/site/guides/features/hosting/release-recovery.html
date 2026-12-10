@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recover a release from build artifacts | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="recover-a-release-from-build-artifacts">Recover a release from build artifacts</h1>
+<h2 id="a-scoped-manual-core-update">A scoped manual Core update</h2>
+<p>An update to the running Core can be delivered separately from appliance images.
+Build an immutable source export through <code>build.bat /s</code>, with a reserved numeric
+<code>HA_BUILD_NUMBER</code> and the exact <code>HA_BUILD_SOURCE</code> revision. The entrypoint stamps
+the Core version and image revision, and its image marker contains no workstation
+identity. The default local build remains unnumbered.
+Set <code>HA_BUILD_MACHINE</code> to a machine listed for the current processor in
+<code>versions.json</code> to produce <code>home-assistant-material:machine-local</code> through its
+existing machine wrapper. Unsupported machine names stop before compilation.</p>
+<p>For that update, publish only the verified machine image and ready frontend wheel,
+with a normal release, source revision, file hashes and an explicit machine/language
+inventory. Preserve Supervisor, other-machine and appliance feed entries that were
+not built. Advance only the intended machine's Core entry after release readback.
+Do not imply that an x86-64 update builds or verifies ARM or appliance images.</p>
+<p>Automatic source pushes retain build outputs; the full workflow publishes only
+when explicitly dispatched. Coordinate tags before either manual route so an
+update has one immutable release. Never overwrite an existing tag or image.</p>
+<p>The root entrypoint also accepts <code>--supervisor</code>, <code>--backup-bootstrap-helper</code> and
+<code>--deploy-assistant</code>. Supervisor uses the same explicit source/build-number inputs
+and produces <code>home-assistant-material:supervisor-local</code>. The offline backup helper
+uses the reviewed immutable base and exact package versions from
+<code>hosting/backup-bootstrap/build-lock.json</code>; it never includes a user's appliance
+image, backup or cryptographic keys in its build context. Its published immutable
+digest must be supplied to the desktop runtime before appliance hosting is enabled.
+These targets do not imply publication, deployment or completed runtime verification.
+<code>build-installer.bat --deploy-assistant /s</code> selects the native Squirrel installer
+instead of starting the unrelated operating-system build. Native tests remain a
+separate final verification step. The desktop publisher, like the main publisher,
+publishes only on explicit workflow dispatch; push builds retain their outputs.</p>
+<p>Open the exact <strong>Release</strong> workflow run and find <strong>Artifacts</strong>. The frontend wheel,
+operating system images and checksums, and Deploy Assistant files are uploaded by
+their build jobs before the publisher runs. New runs retain them for 14 days.
+The <strong>publication-recovery</strong> artifact for the run attempt records the source,
+intended release tag, job status, and release notes and file list when available.
+Download the build files from their respective artifacts.
+The publisher can use a repository or organization release credential configured
+in GitHub Actions. The default workflow credential can publish from the current
+default-branch source. A historical source with different workflow files may need
+a credential with workflow write access.</p>
+<p>If the build jobs succeed and automatic publication fails, download the artifacts
+from that run using <code>gh run download &lt;run-id&gt;</code>. Verify the board checksums,
+expected asset names and sizes, and the exact source revision of the published
+container images. Publish the missing release with the intended tag and source
+using an authorized account. Read back the release and all its files before moving
+the update feed. Keep the previous operating system feed entries unless every
+board confirms it used the persistent signing key.</p>
+<p>These downloads contain build outputs. Back up an existing Home Assistant
+installation through the Supervisor before updating it.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/hosting/release-recovery.md">View source</a></p></article>
+  </main>
+</body>
+</html>

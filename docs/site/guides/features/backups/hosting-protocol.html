@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Independent backup hosting protocol | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="independent-backup-hosting-protocol">Independent backup hosting protocol</h1>
+<p>The backup interface can request a new independent container or Linux appliance on the computer running Deploy Assistant. It does not restore into, stop, or change the original Home Assistant instance. Restored automations keep their original active state. Users should consider the effects of running a second active instance against the same devices before starting it.</p>
+<h2 id="pair-this-computer">Pair this computer</h2>
+<p>Enable the HTTPS host bridge in Deploy Assistant and copy its URL and SHA-256 certificate fingerprint into the backup hosting dialog. Core generates an independent client identifier and a cryptographically random challenge. Approve the exact requesting instance, client and certificate in the native assistant. The challenge expires after ten minutes and exists only in Core memory. Restarting Core requires a fresh pairing request.</p>
+<p>Core accepts HTTPS with an explicit port from 1024 through 65535 on <code>localhost</code>, loopback IP addresses, <code>host.docker.internal</code>, <code>gateway.docker.internal</code>, or an explicitly selected literal RFC1918 IPv4 address emitted by the native assistant. A selected LAN address still requires the exact certificate fingerprint and native approval of the physical-host, instance and client tuple. Public, link-local, carrier-grade NAT and arbitrary DNS destinations, URL credentials, paths, queries and fragments are rejected. Requests pin the complete certificate fingerprint, do not follow redirects, do not use environment proxies, do not accept cookies, and never send a browser Origin. This is a physical-host bridge, not a general network request proxy.</p>
+<p>After native approval, only Core receives the once-only credential. It stores the credential in the private <code>.storage/backup.hosting</code> store. Neither WebSocket responses nor entity state contain the credential. The store also holds a distinct hosting instance identity. Both Core and Supervisor exclude that exact file from configuration backups, while normal authentication, configuration, history and automations remain included. A newly restored instance consequently has no source-host pairing authority and must pair independently.</p>
+<h2 id="administrator-websocket-commands">Administrator WebSocket commands</h2>
+<p>Every command requires an authenticated administrator. The ordinary WebSocket <code>id</code> field accompanies the fields below.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Request fields</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>backup/hosting/status</code></td>
+<td>None</td>
+<td><code>{bridges: [{id, url, paired, capabilities?, error_code?}]}</code></td>
+</tr>
+<tr>
+<td><code>backup/hosting/pair</code></td>
+<td><code>url</code>, <code>fingerprint</code></td>
+<td><code>{bridge_id, state: "pending_native_approval", pairing_id}</code></td>
+</tr>
+<tr>
+<td><code>backup/hosting/pair</code></td>
+<td><code>bridge_id</code></td>
+<td>Pending result or <code>{bridge_id, state: "paired"}</code></td>
+</tr>
+<tr>
+<td><code>backup/hosting/start</code></td>
+<td><code>request_id</code>, <code>backup_id</code>, <code>agent_id</code>, <code>bridge_id</code>, <code>target</code>, optional <code>options: {name}</code>, optional <code>password</code></td>
+<td>Immediate upload job</td>
+</tr>
+<tr>
+<td><code>backup/hosting/jobs</code></td>
+<td><code>bridge_id</code></td>
+<td><code>{jobs: [...]}</code></td>
+</tr>
+<tr>
+<td><code>backup/hosting/cancel</code></td>
+<td><code>bridge_id</code>, <code>job_id</code></td>
+<td>Job or typed error</td>
+</tr>
+</tbody></table>
+<p>Targets are <code>docker</code>, <code>virtualbox</code>, or <code>vmware</code>. Authenticated bridge status returns <code>capabilities.targets</code> for protocol support and <code>capabilities.target_status[target].available</code> for checked local availability. A false or absent availability verdict never enables provisioning. Availability can change after the check; the native provisioning step must still validate its runtime. The browser resolves the appliance action against actual available hypervisors and asks for a choice when appropriate. It never silently substitutes a container for an appliance.</p>
+<p>Jobs expose only <code>id</code>, <code>request_id</code>, <code>state</code>, <code>phase</code>, <code>target</code>, <code>instance_id</code>, <code>error_code</code>, <code>updated_at</code>, and a verified <code>lan_url</code> when ready. An <code>authentication_needed</code> job may additionally expose the independently probed sign-in URL only when the native host supplies <code>lan_url_verified: true</code> and a timezone-qualified <code>lan_url_verified_at</code> timestamp. The interface labels this as an incomplete sign-in action, never a completed restore. Core adds the selected <code>backup_id</code> and <code>agent_id</code> from its request journal. Native response bodies, filesystem paths, exception text, passwords, credentials and arbitrary option fields are never forwarded. A LAN URL must use an ordinary HTTP or HTTPS private IP address, without credentials, query values or fragments. Loopback and unspecified addresses are not a reachable-LAN result.</p>
+<h2 id="transfer-progress-and-cancellation">Transfer, progress and cancellation</h2>
+<p>Core resolves the selected backup through its authorized backup agent, checks its metadata, and streams the original protected archive directly to the approved bridge. The browser never buffers archive bytes and cannot supply a filesystem path. Missing agents, deletion races, missing decryption keys, unavailable runtimes and changed archive lengths produce typed errors. Protected archives require the supplied decryption password, which is forwarded only in the authenticated job request and is never persisted in the request journal.</p>
+<p>The archive limit is 64 GiB. Uploads send a declared content length and abort if the stream is shorter or longer. Responses are bounded to 256 KiB, native job lists to 1000 entries, and Core permits at most two simultaneous transfer tasks. Connections have a ten-second connect limit, a sixty-second read limit, and a one-hour total upload limit. Non-upload calls have a thirty-second total limit. Native archive parsing separately enforces extraction and file-count limits.</p>
+<p>Start returns an upload job immediately. Poll <code>jobs</code> for progress and reconnect recovery. Cancellation during transfer closes the stream; cancellation after native submission goes through the native owned-job endpoint. An uncertain submission cannot truthfully be reported as cancelled and remains <code>reconciliation_needed</code> until native state can be read.</p>
+<h2 id="idempotency-and-recovery">Idempotency and recovery</h2>
+<p>The request journal is saved before transfer begins. A <code>request_id</code> is bound to the same bridge, backup, agent and target. Reusing it for different input is rejected. Reconnecting lists native jobs by that identifier and does not replay provisioning or restoration. A disconnected or interrupted upload is retained as an explicit incomplete record; starting a new attempt requires a new request identifier after examining the prior state.</p>
+<p>There is one deliberate retry exception: if the native job reports <code>incorrect_password</code>, an explicit new password with the same identity can resubmit the same request and already uploaded handle. The native host resumes that existing restore instead of provisioning another instance. The password remains transient. No automatic reconnect path performs this retry.</p>
+<p>Core retains at most 1000 request journal entries. A full journal returns <code>request_journal_full</code>; it does not silently delete recovery records. Completed instance lifecycle management and journal retirement are separate work.</p>
+<h2 id="verification-state">Verification state</h2>
+<p>The two focused Core hosting files pass 57 tests, including real archive exclusion. The Supervisor archive-exclusion selection passes 29 cases, with 10 unrelated cases deselected, while retaining ordinary identity and authentication stores. These ran in isolated containers with read-only source and no production configuration or Docker socket.</p>
+<p>The built Core 444 fixture registers hosting, accepts an owner status request and rejects a nonadministrator request. The repaired web dialog passes 24 actual list/details, container/appliance, width and language combinations. Native pairing, actual selected-backup transfer, completed restoration and LAN reachability remain separate acceptance work. A private runtime route retains the exact page and causally related worker; the strict one-entry website-promotion check is not claimed passed.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/hosting-protocol.md">View source</a></p></article>
+  </main>
+</body>
+</html>

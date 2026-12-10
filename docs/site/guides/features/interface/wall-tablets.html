@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wall tablets | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="wall-tablets">Wall tablets</h1>
+<p>Built in batch 52: a mode for tablets mounted on a wall, and a server integration, <code>wall_tablet</code>.</p>
+<h2 id="wall-tablet-mode">Wall tablet mode</h2>
+<ul>
+<li>Burn-in drift: the picture moves slightly over time.</li>
+<li>Lockdown with a PIN to leave it.</li>
+<li>Wake on motion, where the device allows.</li>
+<li>An opt-in screen wake lock.</li>
+</ul>
+<h2 id="the-wall_tablet-integration">The <code>wall_tablet</code> integration</h2>
+<p>An internal integration in the default set (<code>core/homeassistant/components/wall_tablet/</code>). A
+tablet announces itself, and the interface can list tablets, send a command and forget one.
+Websocket commands: announce, list, command, forget. Services: <code>wall_tablet.wake</code>, <code>sleep</code>,
+<code>reload</code> and <code>navigate</code> (with a required <code>path</code>; each takes an optional <code>tablet_id</code>).</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>A path starting with two slashes is refused, so a command cannot send a tablet to another site.</li>
+<li>The wake lock and motion wake depend on what the browser offers.</li>
+<li>Settings for wall tablets are part of the page that holds them, not their own page yet.</li>
+<li>Not built: home-screen widgets and car actions, which need the native phone apps that are not in
+this repository.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>On a throwaway instance with the changed server files mounted, the instance started with
+<code>wall_tablet</code> loaded and its four services; list, command and forget answered; a path starting
+with two slashes was refused. The first run found that the navigate service was registered without
+its first argument, which made set-up fail and left the websocket commands missing; fixed before
+the push. The interface was not seen. State: server run for real, interface built, unit tested,
+not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/wall-tablets.md">View source</a></p></article>
+  </main>
+</body>
+</html>

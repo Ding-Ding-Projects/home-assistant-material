@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select by rule | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="select-by-rule">Select by rule</h1>
+<p>Built in batch 50, in every settings list that has a selection bar.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>A rule picks rows instead of ticking them one at a time. Conditions: text contains, does not
+contain, starts with, ends with or matches a pattern; has or does not have a label; area,
+integration, domain and state. Conditions combine with all, any and not. The result is applied
+as replace, add, remove or keep only, and a live count is shown before anything is applied.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>A rule selects rows; it does not act on them. The usual previews and confirmations of bulk
+actions still apply afterwards.</li>
+<li>Patterns go through the shared matcher, which limits its time and size like every search.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested (the select-by-rule, translations, native controls and regex tests pass). Not seen in
+a browser. State: built, unit tested, not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/select-by-rule.md">View source</a></p></article>
+  </main>
+</body>
+</html>

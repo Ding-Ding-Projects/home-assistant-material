@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Nest registration guidance | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="google-nest-registration-guidance">Google Nest registration guidance</h1>
+<p>Code: <code>frontend/src/panels/config/google-setup/nest-guidance.ts</code> and the Nest block of
+<code>ha-config-google-setup.ts</code>. Tests: <code>frontend/test/panels/config/google-setup/nest-guidance.test.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>When Nest is among the Google integrations available, the last step of the Google setup page
+("Add integrations") shows a checklist for registering for Device Access:</p>
+<ol>
+<li>Create a Google Cloud project.</li>
+<li>Switch on the Smart Device Management API.</li>
+<li>Register for Device Access.</li>
+<li>Note the Device Access project ID and paste it.</li>
+<li>Add this instance's redirect address to the OAuth client.</li>
+<li>Create the OAuth client and paste its JSON file to check it.</li>
+</ol>
+<p>Each step has a tick box and a plain-language text. Progress is shown as "N of 6 Nest steps done".
+The ticks are remembered in this browser only.</p>
+<h2 id="addresses-and-the-redirect">Addresses and the redirect</h2>
+<p>Outside addresses (Google Cloud console, Device Access console) are shown as plain text in a field
+with a copy button. The page never opens them and never requests them.</p>
+<p>The redirect address is built from the current page origin (<code>&lt;origin&gt;/auth/external/callback</code>), or
+the My Home Assistant address when that integration is loaded, and has a copy button.</p>
+<h2 id="validation">Validation</h2>
+<ul>
+<li>The project ID must be a UUID (8-4-4-4-12 hexadecimal characters). It is checked as you type.</li>
+<li>The pasted client file goes through the same parser as the credential step, so the same errors
+appear (not JSON, no client ID, no secret, and so on).</li>
+</ul>
+<h2 id="privacy">Privacy</h2>
+<p>Nothing is sent anywhere by this step. The pasted client file is held in memory only, is never
+stored, and is dropped when you leave the page. The project ID is kept in the existing setup draft.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>If browser storage is unavailable the ticks are not remembered; the checklist still works.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/setup/google-nest-guidance.md">View source</a></p></article>
+  </main>
+</body>
+</html>

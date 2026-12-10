@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command search by keyboard | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="command-search-by-keyboard">Command search by keyboard</h1>
+<p>Command search (Ctrl+Shift+F, or Cmd+Shift+F) lists pages, commands, settings, entities, devices and areas. Every row can now be reached and used without a pointer.</p>
+<h2 id="keys">Keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Down, Up</td>
+<td>Move the active row. Moving past the last row continues at the first, and Up from nothing goes to the last. Section titles, disabled rows and the "nothing found" row are skipped.</td>
+</tr>
+<tr>
+<td>Home, End</td>
+<td>Jump to the first or last row that can be chosen.</td>
+</tr>
+<tr>
+<td>Page Up, Page Down</td>
+<td>Move a page at a time.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Runs the default action of the active row. Ctrl or Cmd with Enter opens it in a new tab, or switches a setting in place.</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Switches the live switch of the active row on or off, for personal settings and for entities that can be toggled. See below.</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Closes the search. While text is typed, the search field handles Escape first.</td>
+</tr>
+</tbody></table>
+<p>Typing a query forgets the active row, so a new list never starts with a row from the old one selected.</p>
+<h2 id="space-and-the-search-field">Space and the search field</h2>
+<p>The search field keeps keyboard focus while you move through the rows, so Space is also a character in a query with several words. Space therefore switches the active row only when the field is empty. Ctrl or Cmd with Space always switches the active row, even with text typed. A row without a switch ignores Space.</p>
+<h2 id="the-active-row">The active row</h2>
+<p>The active row has a background from the shared list, a 2 px ring in the primary colour, and is scrolled into view. A polite status line, hidden from sight and read by screen readers, says the label and place of the row ("Action sounds, 2 of 14") when the active row changes and says "turned on" or "turned off" after a switch changes.</p>
+<p>The shared list already marks its rows as a list box with options. The search field cannot name the active option with <code>aria-activedescendant</code>, because the field and the rows live in different shadow roots, and an id reference cannot cross that boundary. The status line stands in for it.</p>
+<h2 id="places-that-already-exist">Places that already exist</h2>
+<p>Three entries open places that were already built. They sit in the Settings group and are found by plain words and by a pattern such as <code>/wording|vocabulary/i</code>, tested against the label, the description and the caption.</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Opens</th>
+<th>Who sees it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Personal wording file</td>
+<td>The card on the localization page of the profile, where a file is chosen, replaced or cleared.</td>
+<td>Everyone</td>
+</tr>
+<tr>
+<td>Accessibility tools</td>
+<td>The accessibility panel, the same as Alt+A.</td>
+<td>Everyone</td>
+</tr>
+<tr>
+<td>Language mode</td>
+<td>The Language mode row of the personal settings.</td>
+<td>People who can open the settings panel, because that row only lives there</td>
+</tr>
+</tbody></table>
+<p>The accessibility panel belongs to the main layout, which the dialog sits outside of. The entry closes the search and then sends the Alt+A key press the layout already listens for.</p>
+<h2 id="language">Language</h2>
+<p>All new text follows the language mode and has a Cantonese counterpart.</p>
+<h2 id="where-it-lives">Where it lives</h2>
+<ul>
+<li><code>frontend/src/dialogs/quick-bar/quick-bar-navigation.ts</code> holds the row rules: which rows can be active, moving with a wrap, resetting on a new query, the position text, when Space toggles, and the three place entries.</li>
+<li><code>frontend/src/dialogs/quick-bar/ha-quick-bar.ts</code> listens for the keys before the shared list, draws the ring and says the active row.</li>
+<li><code>frontend/test/dialogs/quick-bar/quick-bar-navigation.test.ts</code> covers wrapping, skipped rows, the reset, positions, Space and the entries.</li>
+</ul>
+<h2 id="not-done">Not done</h2>
+<ul>
+<li>The ring and the status line were not seen in a browser.</li>
+<li>The accessibility entry depends on the Alt+A shortcut of the main layout.</li>
+<li><code>aria-activedescendant</code> is not possible across the shadow roots, as described above.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>The row rules are covered by unit tests. The dialog was not opened in a browser for this change.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/command-search-keyboard.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cantonese on entity sheets, state words and stacked labels | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="cantonese-on-entity-sheets-state-words-and-stacked-labels">Cantonese on entity sheets, state words and stacked labels</h1>
+<p>Code: <code>frontend/src/common/language-mode/</code> (<code>entity-language-mode.ts</code>, <code>stacked-label.ts</code>,
+<code>mode-format.ts</code>, <code>language-mode.ts</code>), <code>frontend/src/state/state-display-mixin.ts</code>,
+<code>frontend/src/common/entity/compute_state_display.ts</code>,
+<code>frontend/src/common/entity/compute_attribute_display.ts</code>,
+<code>frontend/src/translations/yue-own.json</code>. Tests:
+<code>frontend/test/common/language-mode/entity-language-mode.test.ts</code>,
+<code>frontend/test/common/language-mode/stacked-label.test.ts</code>.</p>
+<p>Three commits carry this work: <code>6e399887e</code> (Cantonese on entity sheets, Backups and the camera
+timeline), <code>44d5a60e5</code> (both-language mode fits on a phone; Backups pages) and <code>6db767de3</code> (state
+words, attribute names and weekdays follow the language mode). The language modes themselves are
+described in <a href="language-modes.html"><code>language-modes.md</code></a>.</p>
+<h2 id="which-build-has-it">Which build has it</h2>
+<table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>In which build</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>6e399887e</code></td>
+<td>Build 2026.11.1.525 (built from <code>44d5a60e5</code>)</td>
+<td>Published, being verified, not live</td>
+</tr>
+<tr>
+<td><code>44d5a60e5</code></td>
+<td>Build 2026.11.1.525</td>
+<td>Published, being verified, not live</td>
+</tr>
+<tr>
+<td><code>6db767de3</code></td>
+<td>None</td>
+<td>On main, not built</td>
+</tr>
+<tr>
+<td><code>71824ce14</code>, <code>a3cb56d37</code></td>
+<td>None yet: a release for <code>a3cb56d37</code> was dispatched on 18 November</td>
+<td>Being built and verified, not live</td>
+</tr>
+</tbody></table>
+<p>The hosted instance runs build 2026.11.1.524, which has none of this. The release dispatched for
+<code>a3cb56d37</code> will be the first build to carry <code>6db767de3</code> and the later commits.</p>
+<h2 id="later-additions-71824ce14-a3cb56d37">Later additions (<code>71824ce14</code>, <code>a3cb56d37</code>)</h2>
+<ul>
+<li><code>71824ce14</code>: words an integration supplies itself (a fan mode that says "Off") borrow the common
+Cantonese word when the English is exactly the same; groups, schedules, calendars and cameras
+gained Cantonese states.</li>
+<li><code>a3cb56d37</code>: ten page captions gained Cantonese (backups, integrations, entities, devices,
+scenes, scripts, areas, helpers, automations, dashboards). The blueprint, energy, application
+credentials, roles and zone captions stay English, because the Cantonese file has no block for
+them. The same commit carries Cantonese on about 57 settings pages, with the tests
+<code>settings-pages-cantonese.test.ts</code> and <code>rich-values.test.ts</code>.</li>
+</ul>
+<h2 id="cantonese-on-entity-sheets-backups-and-the-camera-timeline-6e399887e">Cantonese on entity sheets, Backups and the camera timeline (<code>6e399887e</code>)</h2>
+<p>In Cantonese mode an entity sheet used to answer in English for almost everything except its one
+line of purpose. About 240 control labels now have Cantonese: lights, covers, locks, fans, climate,
+media players, alarms, vacuums, timers, weather, the details table and the related list.</p>
+<p>Relative times such as "5 minutes ago" follow the mode. They use the browser's own Hong Kong
+Cantonese wording (the <code>zh-HK</code> language tag), so no time phrase is written by hand.</p>
+<p>The camera timeline, the Backups overview and its dialogs, and a few lines on the Updates page
+follow the mode as well.</p>
+<h2 id="both-languages-on-a-phone-44d5a60e5">Both languages on a phone (<code>44d5a60e5</code>)</h2>
+<p>With English and Cantonese shown together, the four tabs at the foot of an entity sheet wrapped onto
+two rows and took a third of the screen at 320 px. Each tab now stacks the English with the
+Cantonese smaller beneath it (<code>renderStackedLabel</code> with <code>stackedLabelStyles</code>): one row, 44 px
+targets, and a 61 px bar in every mode.</p>
+<ul>
+<li>Segmented buttons no longer split a word in half.</li>
+<li>The camera timeline's range chips read 1 h, 6 h and 24 h on one row.</li>
+<li>Rows in the related list reach 44 px.</li>
+</ul>
+<p>The Backups pages get their Cantonese: the page title, "Set up backups", "Back up now", "My
+backups", the backup types, and the Filters and More labels that every list page shares.</p>
+<p><code>6db767de3</code> extends the stacked labels to the fan speed buttons and the sensor range chips, which
+still wrapped in both-language mode after <code>44d5a60e5</code>.</p>
+<h2 id="state-words-and-attribute-names-6db767de3">State words and attribute names (<code>6db767de3</code>)</h2>
+<p>Words such as On, Off, Open, Closed, Home and Heating come from the server's translation bundle
+for the one language chosen in the profile, so they were the last text on lists and tiles that
+spoke only English.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The functions that build <code>hass.formatEntityState</code>, <code>formatEntityAttributeName</code> and
+<code>formatEntityAttributeValue</code> look the words up through a <code>localize</code> function, with keys such as
+<code>component.&lt;domain&gt;.entity_component.&lt;device class&gt;.state.&lt;state&gt;</code>. Neither those functions nor
+their callers changed. Instead, the <code>localize</code> function they receive is wrapped once
+(<code>createEntityModeLocalize</code>, reached through <code>entityModeLocalize</code>). The wrapper answers the same
+keys from the <code>yue_entity</code> block of <code>yue-own.json</code>, which mirrors the server keys one to one. The
+order of lookup (integration key, device class, domain default) is unchanged because it stays in
+the callers.</p>
+<ul>
+<li><strong>English:</strong> exactly what the original lookup returns. English mode is unchanged.</li>
+<li><strong>Cantonese:</strong> the Cantonese word, or the English word when the table has none.</li>
+<li><strong>Both:</strong> English first, then the Cantonese word, or a single word when the two are equal.</li>
+</ul>
+<p>The wrapper is never applied twice, so a format function that calls another one does not join the
+words twice. The chosen mode is read from browser storage at most twice a second; a change of mode
+clears the remembered value.</p>
+<h3 id="the-table">The table</h3>
+<p>The <code>yue_entity</code> block holds 463 entries (counted from <code>yue-own.json</code> on 18 November 2026; the
+commit says "about 460"): state words for 25 domains, the domain defaults and attribute names. A
+test reads the server's own <code>strings.json</code> word lists for the listed domains and fails when:</p>
+<ul>
+<li>a server state word or attribute name has no Cantonese entry;</li>
+<li>a Cantonese entry has no server word behind it;</li>
+<li>an entry is English text, unless it is one of the abbreviations kept on purpose (GPS, HS, ID,
+RGB, RGBW, RGBWW, XY);</li>
+<li>a domain is neither covered nor listed as having no words. Two domains are listed: scenes and
+buttons, whose state is a date (the last time they were activated or pressed).</li>
+</ul>
+<p>The test that reads the server word lists is skipped when the server sources are not present in
+the checkout.</p>
+<h3 id="speed">Speed</h3>
+<p>Formatting 5,000 states took 2.3 ms in English and 3.2 ms in Cantonese (from the commit). A test
+formats 5,000 states in each mode and fails when Cantonese or both modes cost more than four times
+English plus 20 ms; the limit is loose on purpose, to catch an accidental storage read on every
+call rather than noise. Another test checks that the wrapped lookup gives the same English text as
+the unwrapped one for 200 entities.</p>
+<h3 id="weekdays">Weekdays</h3>
+<p>Weekday names in the weather sheet follow the mode: the usual name in English, the Hong Kong
+Cantonese name in Cantonese and both modes (<code>mode-format.ts</code>).</p>
+<h2 id="what-stays-english">What stays English</h2>
+<ul>
+<li>State words and attribute names the table does not have, including integration-specific text.</li>
+<li>Lookups that carry arguments, and lookups whose English text is missing (those must keep falling
+through to the next key).</li>
+<li>Numbers, units, dates and durations, which pass through unchanged.</li>
+<li>A handful of sentences whose blanks are filled with links or buttons (<code>6e399887e</code>).</li>
+<li>Pages written by the upstream project that this work does not reach.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li><code>6e399887e</code>: not seen in a browser.</li>
+<li><code>44d5a60e5</code>: seen in a browser at 390 and 320 px.</li>
+<li><code>6db767de3</code>: written and unit-tested only; not seen in a browser.</li>
+<li>Build 525, which carries the first two commits, is published and being verified; no result is
+recorded yet.</li>
+<li><code>71824ce14</code>: in English mode 1,474 texts on the dashboard, lists and sheets were compared with the
+published build in a browser, and none changed.</li>
+<li>Integration look of 18 November, on a local build of the tree (not a released build), 390 px,
+dark: English mode read the same as the 525 image on the dashboard, Entities, the light sheet and
+the climate sheet. In Cantonese and both modes, eight pages (dashboard, Entities, Devices,
+Automations, Integrations, Settings home, Logs, Release notes) and thirteen kinds of entity sheet
+showed no overflow, no cut text and no page errors, and state words showed in Cantonese and in
+both languages. Attribute names and weekdays were not recorded as seen; sorting and filtering
+Entities by state was not tried; no door sheet was opened.</li>
+<li>None of the Cantonese has been read by a native reader.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/language-and-voice/entity-words-and-stacked-labels.md">View source</a></p></article>
+  </main>
+</body>
+</html>

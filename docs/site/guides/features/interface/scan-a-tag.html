@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan a tag | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="scan-a-tag">Scan a tag</h1>
+<p>A "Scan a tag" button in the New tag dialog, built in batch 46.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>It listens on this device's reader where the browser has one (Chrome on Android over a secure
+address). A tag read here fills the ID field. A scan with the Home Assistant app is added by Home
+Assistant itself, and the dialog says so.</p>
+<h2 id="limits-and-failure-modes">Limits and failure modes</h2>
+<ul>
+<li>Safari and Chrome on an iPhone have no reader for web pages; the dialog says that too.</li>
+<li>A page that is not on a secure address cannot use the reader.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Unit tested. Not seen in a browser and not tried with a real tag. State: built, unit tested,
+not yet seen in a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/scan-a-tag.md">View source</a></p></article>
+  </main>
+</body>
+</html>

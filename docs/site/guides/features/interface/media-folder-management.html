@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media folder management | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="media-folder-management">Media folder management</h1>
+<p>The Manage dialog on the Media page creates, opens, renames, moves and deletes
+folders as well as files in the local media directories.</p>
+<h2 id="behaviour">Behaviour</h2>
+<ul>
+<li><strong>Add media</strong> uploads into the folder that is open in the dialog. <strong>New
+folder</strong> creates a folder there.</li>
+<li>A breadcrumb shows where you are. Folders open in place; the crumbs go back up
+as far as the folder the dialog was opened on.</li>
+<li>Each row has a checkbox, the name (a folder name opens the folder, a file name
+toggles the checkbox) and an overflow menu with <strong>Rename</strong>, <strong>Move</strong> and
+<strong>Delete</strong>. Rename works for files and folders. Renaming a file keeps it a
+media file: the new name must still end in a media extension.</li>
+<li><strong>Move</strong> shows a folder picker for the same media directory. Moving into the
+folder an item is already in, or into the item itself, is not offered.</li>
+<li>Multi-select delete and move work on files and folders together.</li>
+<li>Deleting a folder asks for confirmation. A folder that holds something says how
+many files and subfolders will go with it, then asks a second time: the folder
+name must be typed for a single folder, and the number of selected items for
+several items that include a non-empty folder. An empty folder is deleted after
+one confirmation. The buttons stay disabled while a confirmation is open.</li>
+<li>The delete is held to what was confirmed: the dialog sends the counts it showed
+and <code>recursive</code> only for a folder that held something. If the folder changed in
+the meantime, nothing is deleted and the person is told to delete it again.</li>
+<li>Move here stays disabled while the chosen folder is loading. When a move of
+several items stops part way, the message says how many were moved.</li>
+<li>Add media uploads to the folder that was open when the button was pressed.</li>
+<li>Manage is shown to administrators only.</li>
+<li>An error code the dialog does not know shows a fixed message, never the server
+text.</li>
+<li>Every change refreshes the list and the Media page behind the dialog.</li>
+<li>The image upload source keeps the old behaviour: files only, upload and delete.</li>
+<li>On a phone the actions sit in a wrapping row under the title, every target is
+at least 44 px high and long names wrap.</li>
+</ul>
+<h2 id="server-commands">Server commands</h2>
+<p>All commands are administrator only and work only inside a configured media
+directory. Each answers with <code>media_content_id</code> (the new item) unless noted.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Data</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>media_source/local_source/create_folder</code></td>
+<td><code>parent_media_content_id</code>, <code>name</code></td>
+<td>the new folder</td>
+</tr>
+<tr>
+<td><code>media_source/local_source/rename</code></td>
+<td><code>media_content_id</code>, <code>new_name</code></td>
+<td>the renamed item</td>
+</tr>
+<tr>
+<td><code>media_source/local_source/move</code></td>
+<td><code>media_content_id</code>, <code>destination_media_content_id</code></td>
+<td>the moved item</td>
+</tr>
+<tr>
+<td><code>media_source/local_source/folder_info</code></td>
+<td><code>media_content_id</code></td>
+<td><code>files</code>, <code>folders</code> held inside</td>
+</tr>
+<tr>
+<td><code>media_source/local_source/remove_folder</code></td>
+<td><code>media_content_id</code>, optional <code>recursive</code>, optional <code>expected_files</code> and <code>expected_folders</code></td>
+<td><code>files</code>, <code>folders</code> removed inside the folder (counted as <code>folder_info</code> counts, the folder itself not included)</td>
+</tr>
+</tbody></table>
+<p>A non-empty folder is only removed with <code>recursive: true</code>. When expected counts
+are given and the live counts differ, nothing is removed and the answer is
+<code>changed</code>. Removing a single file still uses <code>media_source/local_source/remove</code>.</p>
+<h3 id="error-codes">Error codes</h3>
+<p><code>not_found</code>, <code>exists</code>, <code>invalid_name</code>, <code>not_empty</code>, <code>not_allowed</code>, <code>changed</code>; a
+bad media content ID answers <code>invalid_format</code>. An operating system error answers
+<code>unknown_error</code> with a fixed message; the detail is only written to the log.</p>
+<h3 id="safety">Safety</h3>
+<ul>
+<li>Names are checked with the upload rule plus: no path separators, no <code>.</code> or
+<code>..</code>, no leading dot, no surrounding spaces, no control characters, at most 255
+bytes.</li>
+<li>Every parent and destination is resolved to its real path and must stay inside
+the media directory. A link that leads outside is refused, and a link itself is
+never renamed, moved or removed through these commands. File upload and single
+file delete follow the same rule.</li>
+<li>The media directory itself cannot be renamed, moved or removed, and a location
+with a <code>.</code> component (such as <code>.</code> or <code>a/./b</code>) is refused for those commands.</li>
+<li>A name that already exists is never overwritten. A rename onto the same file is
+allowed only as a case-only change.</li>
+<li>A folder that cannot be read completely is not counted or removed.</li>
+<li>All file work runs in the executor.</li>
+</ul>
+<h2 id="verification-state">Verification state</h2>
+<p>Server tests are in <code>core/tests/components/media_source/test_local_source.py</code>;
+they pass in a Linux container test harness. The pure helper tests are in
+<code>frontend/test/data/media_source_folders.test.ts</code>. The dialog has not been seen in
+a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/media-folder-management.md">View source</a></p></article>
+  </main>
+</body>
+</html>

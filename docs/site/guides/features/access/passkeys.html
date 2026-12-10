@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passkeys | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="passkeys">Passkeys</h1>
+<p>Code: <code>core/homeassistant/components/passkey/</code>, <code>frontend/src/auth/ha-passkey-login.ts</code>,
+<code>frontend/src/panels/profile/ha-passkeys-card.ts</code>, <code>frontend/src/data/passkey.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>A person can sign in with a fingerprint, face or security key on a secure address, beside the
+password, which stays. Passkeys are added, renamed and removed on the profile page.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>The origin and relying party are derived from the request, never from its body. WebAuthn
+needs a secure context and a domain name, so plain http is accepted only for localhost and
+IP addresses are refused. Hosts containing <code>@</code>, <code>/</code>, <code>?</code>, <code>#</code>, a backslash, whitespace or a
+trailing dot are refused.</li>
+<li>User verification is required, so a passkey sign-in does not ask for a second sign-in step.</li>
+<li>A person may hold up to 20 passkeys; names are at most 64 characters.</li>
+<li>Adding a passkey needs a connection from a normal interactive sign-in made in the last 10
+minutes (<code>recent_sign_in_required</code> otherwise), and so does removing one. The sign-in may be
+with the password or with a passkey the person already holds: both prove the person, and a
+passkey sign-in is recorded against the same account credential. A long-lived access token and
+a sign-in that asks for no secret (such as trusted networks) never qualify.</li>
+<li>Run on 11 November 2026 in build 109 with a browser virtual authenticator (not a hardware key
+or a phone): adding, signing in without the password, adding a second and removing one, a
+clean failure once the authenticator no longer held the credential, and a clean refusal
+without user verification all worked. A browser reports a refusal by the authenticator in the
+same way as a dismissed prompt, so the interface cannot tell the two apart and says
+"cancelled" for both.</li>
+<li>Pending registrations are limited to 3 per person and 500 overall; a full pool refuses the
+newcomer and never evicts another person's entry. Starting a sign-in stores nothing on the server: the challenge and what it is bound to travel
+in a token signed with a key kept only in memory, and the only state is the set of token ids
+already presented, kept until the token would have expired (<code>sign_in_token.py</code>).</li>
+<li>The signature counter is checked and updated before any waiting step, so two assertions with
+the same counter cannot both pass.</li>
+<li>A malformed stored item is skipped and logged, not fatal.</li>
+</ul>
+<h2 id="websocket-commands">WebSocket commands</h2>
+<p><code>passkey/list</code>, <code>rename</code>, <code>delete</code>, <code>delete_all</code>, <code>register_begin</code> and <code>register_finish</code>;
+sign-in uses <code>/auth/passkey/begin</code>, <code>/finish</code> and <code>/status</code>.</p>
+<h2 id="verification">Verification</h2>
+<p>143 server tests passed in a running copy on 10 November 2026. No real authenticator was used,
+and the sign-in page and the profile card have not been seen in a running build. Review findings
+still to confirm (hiding the button on an IP address, the card's wording about sessions, a
+"remove all passkeys" button) are in <code>../../HANDOFF.md</code>.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/access/passkeys.md">View source</a></p></article>
+  </main>
+</body>
+</html>

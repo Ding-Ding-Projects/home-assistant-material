@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search for each tab group | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="search-for-each-tab-group">Search for each tab group</h1>
+<p>The New tab catalog behind the plus button of the page tab bar lists every page in four groups: pinned tabs, pages, settings and tools. Each group has its own search field in its header. A group search filters only that group, so a short list of settings can be narrowed without hiding any page.</p>
+<h2 id="what-each-group-offers">What each group offers</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Search</th>
+<th>Count</th>
+<th>Close matching</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pinned</td>
+<td>Own field</td>
+<td>Shown of total</td>
+<td>Closes matching pinned tabs. Only this button closes pinned tabs, because pinned tabs are kept from closing by accident.</td>
+</tr>
+<tr>
+<td>Pages</td>
+<td>Own field</td>
+<td>Shown of total</td>
+<td>Closes matching open tabs that are not pinned.</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>Own field</td>
+<td>Shown of total</td>
+<td>None. Choosing a settings page opens it as its own tab (see Settings pages and tools as tabs below).</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>Own field</td>
+<td>Shown of total</td>
+<td>None. Choosing a tool opens it as its own tab.</td>
+</tr>
+</tbody></table>
+<p>The search field at the top of the catalog still filters everything. A group shows the items that match both the top field and its own field.</p>
+<h2 id="search-text">Search text</h2>
+<p>Plain text matches the title or address of a page, ignoring case. Text written as <code>/pattern/flags</code> is a regular expression, and each field has its own pattern workbench with its own pattern, flags and validation. Nothing is shared between the fields.</p>
+<p>A pattern that cannot be used never hides anything: the group keeps showing all of its items and Close matching stays disabled with a note that the pattern cannot be used.</p>
+<h2 id="close-matching-and-undo">Close matching and Undo</h2>
+<p>Close matching acts only on the tabs of its own group, and only on tabs that are open. The page you are on is never closed. Tabs of other groups, tab order, pins and the stored history of closed tabs are left alone. After a close the group shows how many tabs closed and an Undo button that reopens exactly those tabs. Opening the catalog again clears the group fields and the Undo note.</p>
+<h2 id="settings-pages-and-tools-as-tabs">Settings pages and tools as tabs</h2>
+<p>A destination tab is a settings page (for example Automations and scenes, or System, Updates) or a tool (for example the file converter or YAML tools) that has its own tab in the strip, with its own icon and title. It is made only by choosing the page in the catalog; visiting it from a menu or the navigation rail never adds a tab, and Open every tab never opens a destination the person did not choose.</p>
+<ul>
+<li><strong>One tab per destination.</strong> Choosing a destination that already has an open tab focuses that tab. A closed one is opened again; one never opened is added after the other tabs. Each entry in the catalog says which of the three it is: open as a tab, closed by you, or open as a new tab.</li>
+<li><strong>Which tab is selected.</strong> A destination tab is selected while its address, or any address below it, is shown. The most specific open tab wins. When no destination tab claims the address, the Settings page tab stays the selected tab for every other settings route. The selection follows navigation inside a page, not only changes of page.</li>
+<li><strong>Same options as any tab.</strong> A destination tab can be pinned, grouped, reordered, locked, given its own look, found by the searches, closed, and docked to any edge like a page tab. Closing the destination tab that is in use goes to the neighbouring tab (the next one, or the previous one when it was last). A pinned or locked destination tab is protected from bulk close as any other tab.</li>
+<li><strong>Saved and synced.</strong> The destinations that were opened are saved per strip under <code>pageTabsDestinations</code> (settings and tools only, at most 100, validated and bounded like the other tab lists), carried by the instance settings sync and listed in the local change history as Settings and tools tabs. Which of them are closed, and their order, pins, groups, looks and locks, live in the same keys as every other tab. A reload brings them back; the titles are loaded again first, because settings titles are loaded on demand.</li>
+<li><strong>Visibility.</strong> The catalog offers only the destinations the person may see: it uses the same checks as the catalog rows (administrator pages for an administrator, tools whose integration is loaded), and also requires that the panel serving the address exists for the account, because an account without the settings panel is sent to its default page instead. An open tab whose destination is not offered is hidden, not deleted, and comes back when the destination is offered again.</li>
+</ul>
+<p>Limits: the list holds at most 100 destinations per strip and refuses more; a settings page and a tool at the same address share one tab; the phone Pages sheet reads the strip's saved lists but does not yet list or open destination tabs; the strip itself has no entry for a destination that is not in the catalog (for example a page inside a dashboard).</p>
+<h2 id="on-a-phone">On a phone</h2>
+<p>The group fields live in the same catalog sheet. On a narrow screen the search field in the bar becomes a button, and the catalog fills the width with one column and fields that are at least 44 px tall.</p>
+<h2 id="where-it-lives">Where it lives</h2>
+<ul>
+<li><code>frontend/src/common/tabs/tab-group-search.ts</code> holds the pure filtering and the close plan.</li>
+<li><code>frontend/src/components/ha-page-tabs.ts</code> renders the fields.</li>
+<li><code>frontend/src/common/tabs/tab-destinations.ts</code> (identity, address, selection and neighbour rules) and <code>tab-destination-list.ts</code> (the saved list) hold the destination model; <code>frontend/src/components/tabs/destination-tabs.ts</code> resolves titles and icons and handles choosing one.</li>
+<li><code>frontend/test/common/tabs/tab-destinations.test.ts</code>, <code>tab-destination-list.test.ts</code> and <code>frontend/test/components/tabs/destination-tabs.test.ts</code> cover selection, no duplicates, closing and reopening, hiding, validation and bounds.</li>
+<li><code>frontend/test/common/tabs/tab-group-search.test.ts</code> covers filtering per group, unusable patterns, pinned tabs and empty results.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>The logic is covered by unit tests. The rendered catalog was not opened in a browser for this change.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/tab-group-search.md">View source</a></p></article>
+  </main>
+</body>
+</html>

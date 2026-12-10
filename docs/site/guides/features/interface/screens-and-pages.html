@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status screens, maintenance, name and logo, release notes, backup encryption default | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="status-screens-maintenance-name-and-logo-release-notes-backup-encryption-default">Status screens, maintenance, name and logo, release notes, backup encryption default</h1>
+<h2 id="status-screens-and-not-found">Status screens and not-found</h2>
+<p>The starting, connection lost, no-access, loading and error screens are redrawn
+(<code>frontend/src/layouts/ha-init-page.ts</code>, <code>hass-error-screen.ts</code>, <code>hass-loading-screen.ts</code>), and
+unknown pages under Settings show a not-found screen (<code>hass-not-found-screen.ts</code>,
+<code>frontend/src/panels/notfound/</code>).</p>
+<h2 id="maintenance">Maintenance</h2>
+<p><code>frontend/src/panels/maintenance/</code> opens with what needs the person and counts one row per
+device.</p>
+<h2 id="name-and-logo">Name and logo</h2>
+<p>Settings, name and logo (<code>frontend/src/panels/config/identity/</code>,
+<code>frontend/src/common/identity/</code>) renames the app and sets its logo in this browser only. About
+keeps the product name, and so does every file, update and diagnostic.</p>
+<h2 id="release-notes">Release notes</h2>
+<p><code>frontend/src/panels/config/release-notes/</code> lists the changelog by day with a filter for fixed
+and new items and links to the page a note is about when its first word names one.</p>
+<h2 id="backups-encryption-off-by-default">Backups: encryption off by default</h2>
+<p>A storage location that needs encryption is off while encryption is off, and a stored key is
+never replaced or removed without asking (<code>frontend/src/panels/config/backup/</code>).</p>
+<h2 id="verification">Verification</h2>
+<p>All of this is checked by lint, the type check and unit tests only. None of it has been seen in
+a running build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/screens-and-pages.md">View source</a></p></article>
+  </main>
+</body>
+</html>

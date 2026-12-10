@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Named palette, gamut chips and hue strip | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="named-palette-gamut-chips-and-hue-strip">Named palette, gamut chips and hue strip</h1>
+<p>The colour tools share four additions that help a person choose and understand a colour.</p>
+<ul>
+<li><strong>Where:</strong> the Colour tool (<code>frontend/src/panels/config/tools/colour/tools-colour.ts</code>) and the colour picker inside the appearance editor (<code>frontend/src/components/appearance/ha-appearance-color-picker.ts</code>).</li>
+<li><strong>Logic:</strong> <code>frontend/src/common/color/named-palette.ts</code>, tested in <code>frontend/test/common/color/named-palette.test.ts</code>.</li>
+</ul>
+<h2 id="named-palette">Named palette</h2>
+<p>48 named colours: twelve Material families (red, orange, amber, yellow, lime, green, teal, cyan, blue, indigo, purple, pink) in four tones each (light, regular, dark, deepest). Every colour has a stable id such as <code>red_500</code>, a hex value and a translation key (<code>ui.common.color_palette.name_&lt;id&gt;</code>). The names exist in English and Cantonese.</p>
+<p>The grid shows every colour as a button. The accessible name is the localized colour name, the button that matches the current colour is marked as pressed, and every button is at least 44 px square so it works on a phone. Choosing a colour sets it at once.</p>
+<p>A "nearest named colour" line states which palette colour is closest to the current colour, or that the colour is exactly that palette colour. The distance is measured in CIE Lab space with the existing helpers from <code>lab.ts</code> and <code>convert-color.ts</code>. The older line that names the closest web colour name stays.</p>
+<h2 id="gamut-chips">Gamut chips</h2>
+<p>Three chips, sRGB, Display P3 and Outside, show where the current colour sits, with one sentence below that explains what it means for screens. Display P3 is approximated from the same D65 XYZ values as the Lab helpers, so it is a close estimate and not a colour-managed measurement. Both pickers work with opaque hex colours, which are always inside sRGB; the other two states appear for values that come from wider colour spaces. The functions <code>gamutOfRgb</code> (components that may lie beyond 0 to 255) and <code>gamutOfLab</code> give the answer for any such value.</p>
+<h2 id="hue-strip">Hue strip</h2>
+<p>A rainbow strip for hue picking. Drag or tap it, or use the keyboard: the arrow keys change the hue by 1 degree (10 with Shift), Page Up and Page Down by 30 degrees, Home and End go to the ends. It is a slider with a spoken value. A soft light moves across it slowly; when the system asks for reduced motion the strip stays still. The existing hue slider stays as well.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The Display P3 test is an approximation.</li>
+<li>Nothing here sends data anywhere; the palette is part of the interface.</li>
+<li>Nothing here has been seen in a browser yet; it is covered by the unit tests of the logic and by type and lint checks.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/named-palette.md">View source</a></p></article>
+  </main>
+</body>
+</html>

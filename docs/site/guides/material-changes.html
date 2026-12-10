@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changes made to the vendored upstream sources | Home Assistant Material</title>
+  <link rel="stylesheet" href="../m3.css">
+  <link rel="stylesheet" href="../app.css">
+  <link rel="stylesheet" href="../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../">Project home</a><a href="features/index.html">Guides</a><a href="wiki/index.html">Wiki</a><a href="../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="changes-made-to-the-vendored-upstream-sources">Changes made to the vendored upstream sources</h1>
+<p>Every edit to a vendored subfolder is listed here so it can be re-applied when that
+subfolder moves to a newer upstream release.</p>
+<h2 id="updates-come-from-this-repository">Updates come from this repository</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>supervisor/supervisor/const.py</code></td>
+<td><code>URL_HASSIO_VERSION</code> reads the update feed from this repository's <code>channel</code> branch.</td>
+</tr>
+<tr>
+<td><code>supervisor/supervisor/supervisor.py</code></td>
+<td>The default supervisor image is <code>ghcr.io/ding-ding-projects/{arch}-hassio-supervisor</code>.</td>
+</tr>
+<tr>
+<td><code>supervisor/supervisor/homeassistant/module.py</code></td>
+<td>The default core image is <code>ghcr.io/ding-ding-projects/{machine}-homeassistant</code>.</td>
+</tr>
+<tr>
+<td><code>operating-system/buildroot-external/rootfs-overlay/usr/sbin/haos-supervisor</code></td>
+<td>The boot service starts this repository's supervisor image and falls back to this repository's feed.</td>
+</tr>
+<tr>
+<td><code>operating-system/buildroot-external/package/hassio/dind-import-containers.sh</code></td>
+<td>The preloaded supervisor image is tagged with this repository's image name.</td>
+</tr>
+<tr>
+<td><code>operating-system/buildroot-external/package/hassio/hassio.mk</code></td>
+<td>The build reads this repository's feed, or the file named by <code>HAOS_VERSION_JSON</code> when a build pins exact versions.</td>
+</tr>
+</tbody></table>
+<p>The AppArmor profile URLs still point at upstream. The DNS, audio, CLI, multicast and
+observer images are unchanged upstream images.</p>
+<h2 id="system-release-note-links">System release-note links</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>core/homeassistant/components/hassio/update.py</code></td>
+<td>Core, Supervisor and operating-system update entities link to this project's public updates log. Both parsers normalize the same ASCII whitespace; every component must be ASCII decimal, the count must match the platform, and the suffix is bounded to 64 characters and JavaScript's safe integer range before conversion. Malformed versions use the index.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/update.ts</code></td>
+<td>Identifies the three built-in system update kinds from their stable titles.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/build-notes.ts</code></td>
+<td>Uses platform-specific version component counts; it trims the same ASCII whitespace as the backend, validates each ASCII decimal component, and bounds the suffix before numeric conversion. Invalid versions fall back to the updates index.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/core/ha-config-section-updates.ts</code></td>
+<td>Routes offered and completed system update links through the project build-notes helper.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/core/updates/ha-update-queue-card.ts</code></td>
+<td>Completed system updates use stable system IDs and saved target versions, recover legacy roles from stable entity IDs, and use the updates index when the target is absent; other update types keep their entity URL.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/core/updates/update-queue.ts</code></td>
+<td>Resolves built-in update roles from stable entity IDs and titles using own-property checks, including records saved before the role field existed.</td>
+</tr>
+<tr>
+<td><code>frontend/src/dialogs/more-info/controls/more-info-fan.ts</code></td>
+<td>Keeps the current stable accessible label without the duplicate Material binding.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/backup/dialogs/dialog-backup-onboarding.ts</code></td>
+<td>Preserves mode-aware copy wording and the upstream wrapping row without a duplicate label binding.</td>
+</tr>
+<tr>
+<td><code>frontend/test/data/build-notes.test.ts</code></td>
+<td>Updates the expected fallback for system versions without a project build.</td>
+</tr>
+</tbody></table>
+<h2 id="material-design-3-interface">Material Design 3 interface</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>frontend/src/resources/theme/color/core.globals.ts</code></td>
+<td>Primary and neutral colour scales replaced with the design's scales.</td>
+</tr>
+<tr>
+<td><code>frontend/src/resources/theme/color/color.globals.ts</code></td>
+<td>Window, pane and card surface colours for light and dark; the sidebar uses the window colour and the header uses the pane colour.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code></td>
+<td>Navigation rail width; the floating pane, drawn by a frame and reported to pages as safe area.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-sidebar.ts</code></td>
+<td>Collapsed sidebar is a navigation rail with a selection pill and labels; expanded rows use a pill selection.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-drawer.ts</code></td>
+<td>No rule between the rail and the pane.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-card.ts</code></td>
+<td>Cards are borderless with a 24 px radius.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-tab-group.ts</code>, <code>ha-tab-group-tab.ts</code></td>
+<td>Tabs are pills: the active tab is filled and there is no underline track.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/lovelace/hui-root.ts</code></td>
+<td>Header title weight; view tabs centred in the header.</td>
+</tr>
+<tr>
+<td><code>frontend/src/resources/google-sans-flex.ts</code>, <code>theme/theme.ts</code>, <code>theme/typography.globals.ts</code></td>
+<td>Google Sans Flex is the interface typeface, loaded from vendored files; Roboto remains the fallback. Headings use the medium weight.</td>
+</tr>
+<tr>
+<td><code>frontend/public/static/fonts/google-sans-flex/</code></td>
+<td>Vendored font files, licence and checksums, written by <code>scripts/vendor-fonts.sh</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/.gitattributes</code></td>
+<td>Font files are marked binary, so line-ending conversion cannot alter them.</td>
+</tr>
+<tr>
+<td><code>frontend/build-scripts/bundle.cjs</code>, <code>frontend/src/types.ts</code></td>
+<td>Build-time constants <code>__MATERIAL_BUILD__</code> and <code>__BUILD_TIME__</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-sidebar.ts</code>, <code>frontend/src/translations/en.json</code></td>
+<td>Version and build time shown at the foot of the rail on the first screen.</td>
+</tr>
+<tr>
+<td><code>frontend/src/state/quick-bar-mixin.ts</code>, <code>frontend/src/dialogs/shortcuts/dialog-shortcuts.ts</code></td>
+<td>The quick bar opens with Ctrl+Shift+F instead of Ctrl+K.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-page-tabs.ts</code> (new)</td>
+<td>The bar of open pages: every page open by default, close buttons, the New tab catalog with search, and Open every tab. Only the closed list is stored, in the browser.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code>, <code>frontend/src/translations/en.json</code></td>
+<td>The bar is placed at the top of the pane on wide screens and its height is reported to pages as safe area; its strings.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/accessibility/accessibility-tools.ts</code> (new)</td>
+<td>Accessibility choices: storage, the stylesheet that turns them into theme variables, the focus ring that follows the focused control through components and dialogs, and reading a page aloud.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-accessibility-tools.ts</code> (new)</td>
+<td>The accessibility tools panel.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-page-tabs.ts</code></td>
+<td>Search button (opens the command search) and accessibility button at the end of the bar.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code></td>
+<td>Applies the accessibility choices, hosts the panel, handles Alt+A, and keeps the rail at the top of the window.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-sidebar.ts</code></td>
+<td>The rail grows with the text size.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/regex/</code> (new)</td>
+<td>Search queries that can be plain text or <code>/pattern/flags</code>: parsing, compiling with limits, static risk screening, the explainer, code generation, the worker used by the workbench, the helpers lists filter with (<code>filter.ts</code>) and the hand-written catalogue of search fields (<code>search-surfaces.ts</code>).</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/regex/ha-regex-workbench.ts</code> (new)</td>
+<td>The pattern workbench panel.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/input/ha-input.ts</code>, <code>ha-input-search.ts</code></td>
+<td>A hook for fixed content after the input; the search field's workbench button, loaded on first use.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/data-table/sort-filter-worker.ts</code>, <code>frontend/src/resources/fuseMultiTerm.ts</code></td>
+<td>Table filtering and fuzzy search accept <code>/pattern/flags</code>. <code>fuseSearch</code> replaces direct Fuse.js calls in the pickers and add dialogs.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-filter-*.ts</code>, <code>ha-ansi-to-html.ts</code>, <code>chart/ha-network-graph.ts</code>, <code>media-player/ha-media-player-browse.ts</code>, <code>ha-page-tabs.ts</code></td>
+<td>Filter panes, log lines (with highlighting), network maps, media folders and the New tab catalog filter through the shared matcher.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/</code> (apps, helpers, integrations, zha, logs, tools/state, voice-assistants, dashboard), <code>frontend/src/panels/lovelace/editor/</code> (badge and card pickers)</td>
+<td>Their own filters go through the shared matcher or <code>fuseSearch</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/tabs/bulk-close.ts</code> (new), <code>frontend/src/components/ha-page-tabs.ts</code></td>
+<td>Close tabs that match the catalog search, or that do not; guards for an empty search and an unusable pattern; Undo.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/automation/condition/ha-automation-condition-row.ts</code>, <code>option/ha-automation-option-row.ts</code></td>
+<td>A visible test button on every condition, and a test button on every Choose option that checks the option's conditions.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/vocabulary/</code> (new)</td>
+<td>Private vocabulary: the strict parser for the wording file, the whole-word replacer that leaves addresses and identifiers alone, the browser cache, file import and the confirmation overlay.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/translations/localize.ts</code>, <code>frontend/src/state/translations-mixin.ts</code></td>
+<td>Localized text passes through the private vocabulary; the localize function is rebuilt when the vocabulary changes.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/profile/ha-personal-wording-card.ts</code> (new), <code>ha-profile-section-localization.ts</code></td>
+<td>The private vocabulary card on Profile, Localization.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code></td>
+<td>A wording file dropped anywhere in the window is loaded; a dropped file never replaces the page.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/appearance/</code> (new)</td>
+<td>Per-element appearance: the model, storage, styles, element paths, and the page-wide session that applies stored choices.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/appearance/ha-appearance-tools.ts</code>, <code>ha-appearance-editor.ts</code> (new)</td>
+<td>The menu on every element, the pick tool, the shortcut, and the appearance editor.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code>, <code>frontend/src/components/ha-page-tabs.ts</code></td>
+<td>The tools are created by the main layout; a paint button in the top bar starts the pick tool.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/automation_repos/</code> (new), <code>core/tests/components/automation_repos/</code> (new)</td>
+<td>The integration that keeps a Git repository for each automation and a master repository. See <code>docs/automation-repositories.md</code>.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/default_config/manifest.json</code></td>
+<td>Loads <code>automation_repos</code> with the default configuration.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/automation_repos.ts</code>, <code>frontend/src/common/automation/version-tests.ts</code> (new)</td>
+<td>Calls to the repositories integration; the logic for testing and running versions, with the guard for locks, doors and alarms.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/automation-history/</code> (new), <code>config-sections.ts</code>, <code>ha-panel-config.ts</code></td>
+<td>The history manager page and its tab beside Automations.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/automation.ts</code></td>
+<td><code>testAllConditions</code>: several conditions tested as one.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/page/</code> (new)</td>
+<td>Search this page (ranges of matches, drawn as CSS highlights), the export of a page and its tables, and the list of help articles.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/locks/</code> (new), <code>frontend/src/common/util/sha256.ts</code> (new)</td>
+<td>Page locks: the store, the PIN as a salted hash, the waits after wrong PINs, and a controller that tells a layout its page is locked. SHA-256 is written out because the browser only offers its own on secure origins.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/history/local-history.ts</code> (new)</td>
+<td>The journal of local changes, and the hook the stores call after a change.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/page/</code> (new)</td>
+<td>The page tools cluster, the tools panel (export, history, lock, help), the page footer and the locked-page line.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/hass-subpage.ts</code>, <code>hass-tabs-subpage.ts</code>, <code>hass-tabs-subpage-data-table.ts</code></td>
+<td>The shared page layouts carry the page tools and the footer, and stop input on a locked page. They are now flex columns: the header, the tab row and the footer take what they need and the content gets the rest, so the table and filter pane no longer size themselves from the window. Section tabs moved from the header into a row under it, and the page title is always shown.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/dashboard/ha-config-dashboard.ts</code>, <code>ha-config-navigation.ts</code>, <code>section-summaries.ts</code> (new), <code>frontend/src/components/ha-config-navigation-list.ts</code></td>
+<td>Settings home: its own header with a large title, a search of the sections, banners, the sections as a grid of cards with live counts, the page tools and the footer. The list of sections is one flat list.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/confirm/two-key.ts</code>, <code>frontend/src/components/ha-two-key-confirm.ts</code> (new), <code>frontend/src/dialogs/generic/dialog-box.ts</code></td>
+<td>Two-key confirmation: a question marked <code>destructive</code> shows the two keys and the slider in place of its confirm button.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/core/ha-config-system-navigation.ts</code></td>
+<td>System: the card about the running system and the grid of sections.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/hass-subpage.ts</code></td>
+<td>A breadcrumb above the title for pages reached from Settings; <code>breadcrumb</code> sets or removes it.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/dialog/ha-dialog-tools.ts</code> (new), <code>frontend/src/components/ha-dialog.ts</code>, <code>frontend/src/dialogs/generic/dialog-box.ts</code></td>
+<td>The row of tools at the foot of every dialog, and no input in a locked dialog. <code>without-tools</code> leaves the row out; alerts and the plain question dialog have none.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/dom/is-not-shown.ts</code> (new), <code>frontend/src/common/accessibility/accessibility-tools.ts</code></td>
+<td>Reading the text of a page no longer stops at an element without a box of its own (a slot, or a wrapper with <code>display: contents</code>).</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-top-app-bar-fixed.ts</code>, <code>ha-two-pane-top-app-bar-fixed.ts</code></td>
+<td>The page tools in the actions, the footer under the content, and no input on a locked page. <code>no-page-tools</code> leaves them out; the loading and error screens and the dashboard code editor set it.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/lovelace/hui-root.ts</code></td>
+<td>Dashboards end in the page footer and stop taking input when locked.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/home/home-greeting.ts</code>, <code>frontend/src/panels/lovelace/cards/hui-home-greeting-card.ts</code> (new), <code>cards/types.ts</code>, <code>create-element/create-card-element.ts</code>, <code>strategies/home/home-overview-view-strategy.ts</code></td>
+<td>The <code>home-greeting</code> card and the facts behind its sentence; Home uses it in place of the welcome line.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/notifications/ha-config-notifications.ts</code> (new), <code>ha-panel-config.ts</code>, <code>frontend/src/dialogs/notifications/notification-drawer.ts</code></td>
+<td>Notifications as a page at <code>/config/notifications</code>, and a link to it in the drawer.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/info/ha-config-info.ts</code></td>
+<td>About is about this project: its version and build time, where updates come from, that it is free and independent. The foundation card, the merchandise link and the upstream issue links are removed.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/changelog/parse-changelog.ts</code>, <code>frontend/src/data/changelog.json</code>, <code>frontend/build-scripts/sync-changelog.mjs</code>, <code>frontend/src/panels/config/changelog/ha-config-changelog.ts</code> (new), <code>ha-panel-config.ts</code></td>
+<td>What changed: the changelog bundled with the build and the page that shows it, at <code>/config/changelog</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/color/translate-color.ts</code>, <code>frontend/src/panels/config/tools/colour/tools-colour.ts</code> (new), <code>tools-router.ts</code>, <code>ha-panel-tools.ts</code></td>
+<td>The Colour tool and its tab under Tools.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/base64/base64.ts</code>, <code>frontend/src/panels/config/tools/base64/tools-base64.ts</code> (new), <code>tools-router.ts</code>, <code>ha-panel-tools.ts</code></td>
+<td>The Base64 toolkit and its tab under Tools.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/home/home-hero.ts</code>, <code>frontend/src/panels/lovelace/cards/hui-home-hero-card.ts</code> (new)</td>
+<td>The <code>home-hero</code> card: the large cards on Home and the facts behind them. Home's view strategy adds it as its first section.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-sidebar.ts</code></td>
+<td>An Assist button at the top of the rail.</td>
+</tr>
+<tr>
+<td><code>frontend/src/state/connection-mixin.ts</code></td>
+<td>The rail starts compact (<code>dockedSidebar: "auto"</code>).</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/ha-page-tabs.ts</code></td>
+<td>A language button and the user's picture in the top bar.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/data-table/ha-data-table.ts</code></td>
+<td><code>row-cards</code>: each row drawn as a rounded card, without changing row or column geometry.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/hass-tabs-subpage.ts</code>, <code>hass-tabs-subpage-data-table.ts</code>, <code>frontend/src/panels/config/config-sections.ts</code>, <code>ha-panel-config.ts</code></td>
+<td>A breadcrumb above the title (the panel, then the section, which the settings panel resolves from the tabs); list pages show a large title, a <code>summary</code> line and an export button, and use row cards.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/</code> (devices, entities, automations, scripts, scenes, helpers), <code>frontend/src/panels/marketplace/dashboards/ha-marketplace-dashboard.ts</code></td>
+<td>Each passes a summary line with its own noun and count.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/home-assistant-main.ts</code>, <code>frontend/src/common/appearance/</code></td>
+<td>The tools panel is created by the main layout; local history starts there; the appearance store reports its changes and can be read again after an undo.</td>
+</tr>
+<tr>
+<td><code>frontend/build-scripts/check-minify-templates.mjs</code> (new)</td>
+<td>Runs the production template minifier over given files, with the legacy browser targets, so a template that only breaks a production build is found before pushing.</td>
+</tr>
+<tr>
+<td><code>frontend/test/common/regex/</code> (new)</td>
+<td>Tests for the query, explainer, code generation and filter helpers, and the guard that every search field is in the catalogue.</td>
+</tr>
+</tbody></table>
+<p>| <code>core/homeassistant/config.py</code>, <code>core/homeassistant/bootstrap.py</code>, <code>core/CODEOWNERS</code>, <code>core/homeassistant/components/guided_setup/</code> (new), <code>core/tests/components/guided_setup/</code> (new) | Guided setup. <code>config.py</code> merges every <code>&lt;config&gt;/guided_setup/*.yaml</code> file as a package, so entries made in the interface load without editing <code>configuration.yaml</code>; <code>bootstrap.py</code> loads the new integration by default. |
+| <code>frontend/src/panels/config/guided-setup/</code> (new), <code>frontend/src/data/guided_setup.ts</code> (new), <code>frontend/src/dialogs/config-flow/</code> (<code>step-flow-guidance.ts</code> new, <code>dialog-data-entry-flow.ts</code>), <code>frontend/src/panels/config/integrations/dialog-yaml-integration.ts</code>, <code>dialog-add-integration.ts</code> | The guided setup page and wizard, the ways into it, and a guidance note in setup dialogs. |
+| <code>frontend/src/common/locks/</code>, <code>frontend/src/components/locks/</code> (new), <code>frontend/src/components/page/ha-page-tool-panel.ts</code>, <code>frontend/src/components/appearance/ha-appearance-tools.ts</code> | Element locks with their own credentials, the lock wizard, prompt, keypad and list; the element menu opens by touch and hold and scrolls on a phone. |
+| <code>frontend/src/panels/config/personal/</code> (new), <code>frontend/src/common/preferences/</code> (new), <code>frontend/src/common/sound/</code> (new), <code>frontend/src/layouts/home-assistant-main.ts</code> | The personal settings page, its stored preferences applied at start, and action sounds. |
+| <code>frontend/src/components/ha-sidebar.ts</code> | A Developer tools item above Settings. |
+| <code>frontend/src/components/media-player/ha-media-player-browse.ts</code>, <code>frontend/src/panels/config/tools/event/event-subscribe-card.ts</code> | Their search and filter fields use the pattern workbench. |</p>
+<p>| <code>core/homeassistant/components/analytics/</code> (reduced to a no-op; <code>http.py</code>, <code>config_flow.py</code>, <code>const.py</code>, <code>strings.json</code> removed), <code>core/homeassistant/components/onboarding/</code> (<code>const.py</code>, <code>__init__.py</code>, <code>views.py</code>), <code>core/homeassistant/generated/labs.py</code>, <code>config_flows.py</code>, <code>core/homeassistant/bootstrap.py</code>, their tests | Nothing is sent to the upstream analytics service and first-run setup has no analytics step. Stored preferences from earlier builds still load. |
+| <code>supervisor/supervisor/utils/sentry.py</code>, <code>config.py</code>, <code>core.py</code>, <code>bootstrap.py</code>, <code>api/supervisor.py</code>, their tests | Crash reporting and diagnostics are off and cannot be turned on. |
+| <code>core/homeassistant/components/problem_log/</code> (new), <code>core/tests/components/problem_log/</code> (new), <code>frontend/src/panels/config/problem-log/</code> (new), <code>frontend/src/data/problem_log.ts</code> (new) | Warnings and errors are written, with private values removed, to a Git repository at <code>&lt;config&gt;/problem_log/</code> and listed on a page. Loaded by default. |
+| <code>frontend/src/onboarding/</code>, <code>frontend/src/panels/config/labs/ha-config-labs.ts</code>, <code>logs/dialog-system-log-detail.ts</code>, <code>integrations/ha-config-integration-page.ts</code>, <code>info/ha-config-info.ts</code>, <code>integrations/integration-panels/zwave_js/zwave_js-config-dashboard.ts</code>, <code>frontend/src/panels/my/ha-panel-my.ts</code>; removed <code>frontend/src/components/ha-analytics.ts</code>, <code>frontend/src/data/analytics.ts</code>, <code>system_log_report.ts</code>, <code>frontend/src/common/url/github.ts</code>, the analytics settings pages | Report, feedback and analytics entries removed from the interface; where a report button stood, a link to the problem log. |
+| <code>frontend/src/common/vocabulary/</code>, <code>frontend/src/components/wording/</code> (new), <code>frontend/src/panels/profile/ha-personal-wording-card.ts</code> | A celebration and sounds when a wording file is applied or refused. |
+| <code>frontend/src/panels/config/storage/</code>, <code>hardware/</code>, <code>network/</code>, <code>core/ha-config-section-general.ts</code>, <code>tools/state/</code>, <code>tools/action/</code>, <code>tools/template/</code>, and the everyday panels under <code>frontend/src/panels/</code> (home, energy, map, logbook, history, todo, calendar, light, climate, security, lovelace cards) | Pages drawn to their boards on canvases 01 and 06. |
+| <code>frontend/src/components/phone/</code> (new), <code>frontend/src/components/ha-page-tabs.ts</code>, <code>ha-accessibility-tools.ts</code>, <code>frontend/src/components/support/</code> (new), <code>frontend/src/dialogs/generic/</code>, <code>frontend/src/components/ha-two-key-confirm.ts</code>, <code>frontend/src/util/show-error-toast.ts</code> (new) | The phone bar and sheet of open pages, the support desk, replacements for blocking browser boxes and the two-step confirmation. |</p>
+<h2 id="added-later-on-10-november-2026">Added later on 10 November 2026</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>core/homeassistant/components/passkey/</code> (new), <code>core/tests/components/passkey/</code> (new), <code>core/homeassistant/bootstrap.py</code></td>
+<td>Passkey sign-in beside the password, added to the default integrations. <code>frontend/src/auth/ha-passkey-login.ts</code>, <code>frontend/src/panels/profile/ha-passkeys-card.ts</code>, <code>frontend/src/data/passkey.ts</code> (new) draw the sign-in button and the profile card. See <code>docs/features/access/passkeys.md</code>.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/google_setup/</code> (new), <code>core/tests/components/google_setup/</code> (new), <code>frontend/src/panels/config/google-setup/</code> (new), <code>frontend/src/data/google_setup.ts</code> (new), <code>core/homeassistant/bootstrap.py</code></td>
+<td>One-time Google setup. See <code>docs/features/setup/google-setup.md</code>.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/dashboard_repos/</code> (new), <code>core/tests/components/dashboard_repos/</code> (new), <code>core/homeassistant/components/default_config/manifest.json</code>, <code>frontend/src/panels/config/dashboard-history/</code> (new), <code>frontend/src/data/dashboard_repos.ts</code> (new)</td>
+<td>A Git repository for every dashboard and every tab, with history, restore, remote and push. See <code>docs/features/dashboard-history/README.md</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/lovelace/import-export/</code> (new), <code>frontend/src/panels/config/dashboard/</code>, <code>frontend/src/panels/maintenance/</code></td>
+<td>Editable copies of built-in dashboards, dashboard export and import by drop with a summary. See <code>docs/features/dashboards/edit-export-import.md</code>.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/minecraft_manager/</code> (new), <code>core/tests/components/minecraft_manager/</code> (new), <code>frontend/src/panels/config/minecraft/</code> (new), <code>frontend/src/data/minecraft_manager.ts</code> (new), <code>core/homeassistant/bootstrap.py</code></td>
+<td>Minecraft server definitions with a guided form; starting servers is not built. See <code>docs/features/minecraft-server/README.md</code>.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/ollama_suite/</code> (new), <code>core/tests/components/ollama_suite/</code> (new), <code>frontend/src/panels/config/ollama/</code> (new), <code>frontend/src/data/ollama_suite.ts</code> (new), <code>core/homeassistant/bootstrap.py</code></td>
+<td>Read-only view of Ollama servers and models. See <code>docs/features/ollama/README.md</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/public/static/help/</code> (new), <code>frontend/src/components/help/</code> (new), <code>frontend/src/util/documentation-url.ts</code>, <code>frontend/build-scripts/sync-help-articles.mjs</code> (new), <code>frontend/build-scripts/help-articles-convert.mjs</code> (new), <code>frontend/landing-page/src/</code></td>
+<td>Help links open bundled copies of the documentation inside the interface, including on the sign-in and landing pages. The licence notice is <code>frontend/public/static/help/LICENSE-NOTICE.md</code>. See <code>docs/features/help-and-privacy/offline-help.md</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/tools/converter/</code> (new), <code>frontend/src/common/converter/</code> (new), <code>frontend/src/panels/config/tools/drawing/</code> (new), <code>frontend/src/common/drawing/</code> (new), <code>tools-router.ts</code>, <code>ha-panel-tools.ts</code></td>
+<td>The Convert and Drawing tabs under Tools.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/identity/</code> (new), <code>frontend/src/common/identity/</code> (new), <code>frontend/src/panels/config/release-notes/</code> (new), <code>frontend/src/panels/maintenance/</code>, <code>frontend/src/panels/notfound/</code> (new), <code>frontend/src/layouts/</code> (<code>ha-init-page.ts</code>, <code>hass-error-screen.ts</code>, <code>hass-loading-screen.ts</code>, <code>hass-not-found-screen.ts</code>)</td>
+<td>Name and logo, release notes, the maintenance page, the not-found screen and the redrawn status screens.</td>
+</tr>
+<tr>
+<td><code>frontend/src/common/language-mode/</code>, <code>common/playful/</code>, <code>common/narration/</code>, <code>common/preferences/</code> (<code>one-thing.ts</code>, <code>attention-modes.ts</code>), <code>translations/yue-own.json</code>, <code>frontend/src/panels/config/personal/</code></td>
+<td>Language modes, playfulness, the on-device narrator, School mode, one thing at a time and attention modes. See <code>docs/features/language-and-voice/</code>.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/automation/</code> (<code>ha-automation-status-bar.ts</code>, <code>motion-styles.ts</code>, <code>motion-helpers.ts</code>, <code>run-helpers.ts</code>, <code>automation-check.ts</code>), <code>frontend/src/panels/config/script/ha-script-editor.ts</code>, <code>frontend/src/components/ha-expansion-panel.ts</code></td>
+<td>Choose step test and run, editor motion, status bar and enable switch, the script editor, and expansion panels that complete directly under reduced motion.</td>
+</tr>
+<tr>
+<td><code>frontend/src/dialogs/more-info/</code>, <code>frontend/src/dialogs/config-flow/</code>, <code>frontend/src/onboarding/</code>, <code>frontend/src/panels/config/backup/</code>, <code>frontend/src/panels/my/</code></td>
+<td>Redrawn entity dialogs and shared state controls, setup dialogs that check fields as you type, first-run setup without cloud restore or outside links, the backup encryption default, and link confirmation.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/guided_setup/</code>, <code>frontend/src/panels/config/guided-setup/</code></td>
+<td>Guided setup with drawn fields for 223 of 240 integrations.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/notifications/</code>, <code>frontend/src/layouts/hass-tabs-subpage-data-table.ts</code>, <code>frontend/src/components/data-table/ha-data-table.ts</code>, <code>frontend/src/common/page/export-page.ts</code></td>
+<td>Notification history, the selection bar, the header checkbox keeping hidden selections only where a page opts in, and export in a tab-separated format.</td>
+</tr>
+<tr>
+<td><code>.github/workflows/release.yml</code></td>
+<td>A push is compared with the last build that published images, not with the previous commit, so a documentation-only push on top of unbuilt code still builds that code.</td>
+</tr>
+<tr>
+<td><code>.github/workflows/release.yml</code>, <code>scripts/ci/check-release.py</code> (new)</td>
+<td>No release exists until every build job of the run has succeeded. Jobs stage their files as workflow artifacts; a final <code>publish</code> job creates one normal release, reads it back, checks every file and size, and only then moves the update feed; any failure removes the release and its tag. The release waits for the operating system images. Runs are queued one at a time (workflow-level concurrency, no cancelling of a started run). Container images are still pushed by their own jobs, so an image tag can exist for a build that never becomes a release.</td>
+</tr>
+<tr>
+<td><code>deploy-assistant/</code> (new), <code>.github/workflows/deploy-assistant.yml</code> (new)</td>
+<td>The Deploy Assistant and its release workflow; see <code>deploy-assistant/README.md</code> and <code>deploy-assistant/FEATURES.md</code>.</td>
+</tr>
+</tbody></table>
+<h2 id="added-on-12-and-13-november-2026">Added on 12 and 13 November 2026</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>core/homeassistant/components/recorder/storage_usage.py</code> (new), <code>core/homeassistant/components/recorder/websocket_api.py</code></td>
+<td>Two administrator-only websocket commands, <code>recorder/storage/overview</code> and <code>recorder/storage/entity</code>: database size, table size, growth, the biggest entities and rows per day, run in the recorder executor with bounded limits.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/recorder/entity_options.py</code> (new), <code>entity_rules.py</code> (new), <code>__init__.py</code></td>
+<td>Per-entity recording rules: <code>recorder/entity_options/get</code> and <code>set</code> (administrators only) with <code>recording_disabled</code>, <code>min_interval</code> (0 to 3600 seconds) and <code>always_on_change</code>, kept in <code>.storage/recorder.entity_options</code> and applied at once. The recorder consults an in-memory rule set beside the YAML filter, which stays authoritative. A change to a different value is recorded at once unless <code>always_on_change</code> is off.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/helpers/config_validation.py</code></td>
+<td><code>editor_locked</code> is accepted and dropped on automation steps, so a step locked in the editor still validates and runs.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/marketplace/upload.py</code> (new), <code>upload_archive.py</code> (new), <code>strings.json</code>, <code>__init__.py</code></td>
+<td>An administrator-only endpoint, <code>POST /api/marketplace/upload</code>, that places an item from an uploaded ZIP archive: size, entry-count, unpacked-size and ratio limits, no <code>..</code>, absolute or drive paths, symlinks, encrypted entries or ZIP64, built-in integration domains refused, and nothing it did not create is overwritten.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/marketplace/</code> (<code>archive-zip.ts</code>, <code>archive-detect.ts</code>, <code>archive-upload.ts</code>), <code>frontend/src/panels/marketplace/</code></td>
+<td>The browser side of Add from a file: reads the archive's directory, detects the item by marker files and shows the "Repository found" dialog.</td>
+</tr>
+<tr>
+<td><code>frontend/src/data/dashboard-visibility.ts</code>, <code>data/presentation-roles.ts</code>, <code>data/frontend.ts</code></td>
+<td>Visibility conditions and presentation roles kept in the shared frontend settings (<code>dashboard_visibility</code>, <code>default_panel_overrides</code>); roles are evaluated in the browser only. No core dashboard record is changed.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/automation/tools/</code>, <code>frontend/src/panels/lovelace/editor/tools/</code>, <code>frontend/src/panels/config/storage/</code>, <code>frontend/src/panels/config/core/</code>, <code>frontend/src/panels/config/dashboard/</code>, <code>frontend/src/layouts/tool-pill-order.ts</code> (new), <code>frontend/landing-page/</code></td>
+<td>Automation and dashboard tools, the Storage page, the navigation pane and tool pill, the "preparing" page.</td>
+</tr>
+</tbody></table>
+<h2 id="added-on-13-november-2026-batches-52-to-54">Added on 13 November 2026 (batches 52 to 54)</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>core/homeassistant/components/wall_tablet/</code> (new: <code>__init__.py</code>, <code>manifest.json</code>, <code>services.yaml</code>, <code>strings.json</code>), <code>core/homeassistant/components/default_config/manifest.json</code></td>
+<td>A system integration for wall tablets, in the default set: websocket commands to announce, list, command and forget a tablet, and the services <code>wake</code>, <code>sleep</code>, <code>reload</code> and <code>navigate</code> (a path starting with two slashes is refused). Run for real on a throwaway instance.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/energy/data.py</code>, <code>websocket_api.py</code> (<code>colors</code>)</td>
+<td>A colour per energy source and device, stored with the preferences; a value that is not a colour is refused. Saved, read back and cleared on a throwaway instance.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/helpers/config_validation.py</code></td>
+<td><code>editor_group</code> is accepted and dropped on triggers, so a trigger placed in a group in the editor still validates and runs.</td>
+</tr>
+<tr>
+<td><code>core/homeassistant/components/frontend/helpers.py</code> (web app manifest)</td>
+<td>Four shortcuts are listed in the web app manifest.</td>
+</tr>
+</tbody></table>
+<h2 id="notes-from-the-move-to-core-2026112-and-frontend-202610286-19-november-2026">Notes from the move to core 2026.11.2 and frontend 20261028.6 (19 November 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>frontend/src/components/data-table/ha-data-table.ts</code></td>
+<td>Upstream replaced the per-group action slots with a <code>renderGroupActions</code> function. The sticky group header keeps this project's <code>_modeLocalize</code> and passes the new function.</td>
+</tr>
+<tr>
+<td><code>frontend/src/layouts/hass-tabs-subpage-data-table.ts</code></td>
+<td>The slot pass-through and its observer are gone, as upstream; this project's empty-action slot, tool-row fitting and phone chip row fade are kept. <code>disconnectedCallback</code> keeps only this project's clean-up.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/automation/ha-automation-picker.ts</code></td>
+<td>Category group actions are passed as <code>renderGroupActions</code>, as upstream; the filter chip menus stay.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/scene/ha-scene-dashboard.ts</code></td>
+<td>Unchanged: this page is drawn by this project without the grouped table, so the upstream category group actions do not apply to it.</td>
+</tr>
+</tbody></table>
+<h2 id="notes-from-the-move-to-core-2026113-frontend-202610288-and-supervisor-2026111-30-november-2026">Notes from the move to core 2026.11.3, frontend 20261028.8 and supervisor 2026.11.1 (30 November 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>frontend/src/components/ha-web-rtc-player.ts</code></td>
+<td>Upstream now cleans the stream up at once when a companion app is hidden, using <code>isExternal</code>. That behaviour and its import are kept; this project's own state panel (buttons in place of the upstream alert) stays.</td>
+</tr>
+<tr>
+<td><code>frontend/src/panels/config/integrations/integration-panels/mqtt/mqtt-subscribe-card.ts</code></td>
+<td>Upstream narrowed and centred the card and changed the form padding. This project's card is laid out by its own page, so its own rules stay; only <code>direction: ltr</code> remains.</td>
+</tr>
+<tr>
+<td><code>supervisor/supervisor/api/__init__.py</code></td>
+<td>Upstream registers the CLI, Observer, Multicast, DNS and Audio plugins through one helper, so the <code>APICli</code> import is gone. The helper and plugin imports are taken; this project's <code>cloud_host</code> API is unchanged.</td>
+</tr>
+<tr>
+<td><code>supervisor/supervisor/api/backups.py</code></td>
+<td>Upstream schedules a location reload as a job. Its <code>JobSchedulerOptions</code> import is added; this project's backup exceptions and <code>LANDINGPAGE</code> import stay.</td>
+</tr>
+<tr>
+<td><code>supervisor/supervisor/backups/manager.py</code></td>
+<td>Upstream moved the backup job names to constants and schedules reloads as jobs. Its imports are added; this project's <code>LANDINGPAGE</code> handling stays.</td>
+</tr>
+</tbody></table>
+<h2 id="notes-from-the-move-to-core-2026120-frontend-202611255-and-supervisor-2026120-4-december-2026">Notes from the move to Core 2026.12.0, Frontend 20261125.5 and Supervisor 2026.12.0 (4 December 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Reconciliation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core onboarding, analytics and Marketplace</td>
+<td>Keep backup-restore status and the local analytics no-op. Keep the Marketplace update flow independent of the removed warning acknowledgement.</td>
+</tr>
+<tr>
+<td>Core Energy and automation validation</td>
+<td>Store both gas-device preferences and custom statistic colors. Keep editor lock and grouping metadata handling with the upstream schema changes.</td>
+</tr>
+<tr>
+<td>Core Supervisor interface</td>
+<td>Preserve the signed-in user's binding for backup-free downgrade passes alongside the upstream dedicated, permission-checked ingress endpoints.</td>
+</tr>
+<tr>
+<td>Frontend selectors and automation editors</td>
+<td>Preserve regular-expression filtering, clearable empty states, language-mode labels and editor layouts while adopting upstream typed list selection and structured validation.</td>
+</tr>
+<tr>
+<td>Frontend Energy and cover controls</td>
+<td>Keep the Energy overview, color preferences and section links. Carry the local presentation and accessible copy into the new linked editors and cover controls.</td>
+</tr>
+<tr>
+<td>Frontend restore and dashboard dialogs</td>
+<td>Preserve local restore and dashboard-copy flows. Copying a dashboard also rewrites links to its new path.</td>
+</tr>
+<tr>
+<td>Frontend distribution requirements</td>
+<td>Use 20261125.5 in the three Core constraints so installation resolves the wheel built from this repository.</td>
+</tr>
+<tr>
+<td>Buildroot Go downloads</td>
+<td>Use the upstream configurable proxy. Its default keeps this project's previous official mirror and direct fallback.</td>
+</tr>
+</tbody></table>
+<p>The original OS 18.5 Buildroot pin and this project's later maintenance-branch pin are recorded
+separately in <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/UPSTREAM.md">UPSTREAM.md</a>.</p>
+<h2 id="build-time-stamping-not-committed">Build-time stamping (not committed)</h2>
+<p><code>scripts/ci/set-versions.py</code> writes the build number into <code>core/homeassistant/const.py</code>,
+<code>core/pyproject.toml</code> and <code>operating-system/buildroot-external/meta</code> inside the build
+runner. The committed files keep the upstream version numbers.</p>
+<p class="guide-source"><a href="features/index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/material-changes.md">View source</a></p></article>
+  </main>
+</body>
+</html>

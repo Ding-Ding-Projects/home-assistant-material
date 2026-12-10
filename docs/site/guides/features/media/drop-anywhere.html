@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drop files anywhere to add media | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="drop-files-anywhere-to-add-media">Drop files anywhere to add media</h1>
+<p>Also: choose files with a picker, or paste them (see "Touch screens, the picker and paste").</p>
+<p>Code: <code>frontend/src/common/file-drop/</code> (<code>drop-routing.ts</code>, <code>drop-convert.ts</code>, <code>media-target.ts</code>,
+<code>drop-upload-queue.ts</code>, <code>file-drop-controller.ts</code>, <code>add-media.ts</code>, <code>paste-guard.ts</code>, <code>format-bytes.ts</code>),
+<code>frontend/src/util/upload-with-progress.ts</code>, <code>frontend/src/components/file-drop/ha-add-media-sheet.ts</code>, <code>frontend/src/components/file-drop/ha-drop-upload-overlay.ts</code>, mounted once
+in <code>frontend/src/layouts/home-assistant-main.ts</code>. Tests: <code>frontend/test/common/file-drop/</code>.
+Strings: <code>ui.drop_upload</code> in <code>en.json</code> and <code>yue-own.json</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>An administrator can drag pictures, video or audio from their computer onto the window, on any page,
+and drop them anywhere.</p>
+<ul>
+<li>While the files are over the window an overlay says what will happen: "Drop to add to your media",
+how many files, and where they go. When every file is a picture the overlay also offers
+a second, smaller zone, "Images" (the pictures used for people, areas and dashboards). The media
+library is the larger default; dropping on the "Images" zone sends the pictures to the image store.
+If the person is looking at the image store in the Media browser, the image zone is the default.</li>
+<li>Files go to the media library root. If the person is on the Media browser inside a local folder, they
+go into that folder.</li>
+<li>Each drop is one entry in the activity tray ("Adding 3 files to Media") with a progress count and
+Cancel. A drop made while another is uploading waits its turn.</li>
+<li>When it finishes a toast says what was added, with "Show in Media" (opens that folder in the Media
+browser) or "Show images" (opens the image store in the Media browser). A Media browser or Manage
+dialog that is open refreshes itself.</li>
+<li>Files that were not sent are named with the reason in a second, warning toast. Failures name the file
+and the reason the upload gave.</li>
+</ul>
+<h2 id="one-router-and-who-wins">One router, and who wins</h2>
+<p><code>drop-routing.ts</code> is the whole rule, a pure function:</p>
+<ol>
+<li>A page or component that already handled the event owns the drop. The router sees the event after the
+page: it did <code>preventDefault</code> (router does nothing) or it stopped the event so the window never sees
+it (the router takes its overlay down at once). This covers <code>ha-file-upload</code> (backup upload, restore,
+file selector, picture upload, firmware), the converter, Base64 and drawing tools, the identity
+logo area and the personal wording card.</li>
+<li>A drop with no picture, video or audio file keeps the older path unchanged: a single dashboard file
+is imported as a dashboard, anything else goes to the personal wording import. The older "Drop to
+import" indicator is shown for those drags.</li>
+<li>A drop with at least one picture, video or audio file is a media drop. Someone who is not an
+administrator gets one calm toast, "Only an administrator can add media", and nothing is sent (the
+server also requires administrator rights).</li>
+<li>In a media drop each file is checked against the server's limits: type (the type the browser reports
+decides, never the name), 2 GB for the media library, 50 MB for the image store, which takes
+JPEG, PNG and GIF. A file the chosen place cannot take as it is is converted first when a
+conversion exists (next section) and skipped with a reason when it does not. Two dropped
+files with the same name: the second is skipped. A name that already exists in the folder is never
+overwritten: it is skipped and the toast says nothing was replaced. The server remains the authority.</li>
+</ol>
+<p>Drags that carry no files (text, links, tab reordering) are never touched. The overlay never takes the
+pointer or focus (it is a non-interactive top layer element, so it also shows above an open dialog),
+Escape takes it away, and the existing "Add media" buttons are unchanged. Reduced motion removes its
+fade. The overlay is a polite live region.</p>
+<h2 id="large-files">Large files</h2>
+<p>The media library takes files up to 2 GB and the image store pictures up to 50 MB. Both limits are
+set on the server (<code>MAX_UPLOAD_SIZE</code> in <code>media_source/local_source.py</code>, <code>MAX_SIZE</code> in
+<code>image_upload/__init__.py</code>) and in the interface (<code>MEDIA_MAX_BYTES</code> and <code>IMAGE_MAX_BYTES</code> in
+<code>drop-routing.ts</code>) and must be changed together.</p>
+<ul>
+<li>The server never holds an upload in memory: aiohttp writes file fields of a multipart request to
+a temporary file, and the copy into the media folder is chunked and runs in an executor. The
+image store reads the stored file in chunks too. Pillow's decompression-bomb guard stays on: a
+picture with an absurd pixel count is refused with a clear error.</li>
+<li>Uploads use <code>XMLHttpRequest</code> so the tray shows how much of the current file has been sent
+("Uploading name, 42%"). Cancel aborts the request.</li>
+<li>A reverse proxy in front of the instance may have its own body-size limit (for example nginx
+<code>client_max_body_size</code>, which defaults to 1 MB, or a Cloudflare plan limit). Raise it to at
+least 2 GB for large uploads, or the proxy answers 413 before the file reaches the server.</li>
+<li>Sizes are shown in GB from 1 GB up (whole when it is a whole number), otherwise in MB.</li>
+</ul>
+<h2 id="automatic-conversion">Automatic conversion</h2>
+<p>A file that the chosen place cannot take is converted in this browser with the product's own file
+converter (the same adapters as Tools, File converter; nothing is uploaded for it) and then stored.
+The file on the person's disk is never changed. The rules are in <code>drop-convert.ts</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Image store: JPEG, PNG, GIF within 50 MB</td>
+<td>Stored as they are</td>
+</tr>
+<tr>
+<td>Image store: WebP, BMP, AVIF</td>
+<td>Converted to PNG; if that exceeds 50 MB, JPEG at falling quality, then smaller</td>
+</tr>
+<tr>
+<td>Image store: JPEG above 50 MB</td>
+<td>Re-encoded at quality 85, 70, 55, then made smaller until it fits</td>
+</tr>
+<tr>
+<td>Image store: PNG above 50 MB</td>
+<td>Made smaller as a PNG (transparency kept) until it fits</td>
+</tr>
+<tr>
+<td>Image store: SVG, TIFF, HEIC, other pictures</td>
+<td>Skipped: no adapter here can read them</td>
+</tr>
+<tr>
+<td>Media library: anything within 2 GB</td>
+<td>Stored as it is</td>
+</tr>
+<tr>
+<td>Media library: a picture above the limit</td>
+<td>Re-encoded as above (pictures up to 256 MB are read for this)</td>
+</tr>
+<tr>
+<td>Media library: audio or video above 2 GB</td>
+<td>Skipped: the converter has no adapter for it</td>
+</tr>
+<tr>
+<td>Animated GIF above the limit</td>
+<td>Never flattened: skipped</td>
+</tr>
+</tbody></table>
+<p>The stored name keeps the original base name with the new extension (<code>.png</code> or <code>.jpg</code>). A name
+that already exists is skipped, never overwritten, also after a rename. A picture above the
+converter's pixel budget (40 million pixels) is skipped with the reason. The tray shows
+"Converting name" then "Uploading name". The result toast and the skipped list say which files were
+converted, from what to what, and what was lost (resized from A×B to C×D, quality reduced to N%,
+transparency replaced with white); a failed conversion skips that file only. The overlay says that
+other picture types are converted automatically. The same conversion runs when a picture is chosen
+in the picture upload control.</p>
+<h2 id="touch-screens-the-picker-and-paste">Touch screens, the picker and paste</h2>
+<p>A phone has no drag and drop, so the same path has other ways in:</p>
+<ul>
+<li><code>pickFilesToAdd({ zone? })</code> in <code>add-media.ts</code> opens the system file picker (pictures, video and
+audio; on a phone it also offers the camera and the photo library) and sends the chosen files
+through the same routing, conversion and queue. When every chosen file is a picture and no zone is
+given, a small sheet asks "Media" or "Images" (44 px choices, at most 320 px wide, Escape closes it
+without adding anything). Call it only from a tap or key press.</li>
+<li>Pasting picture, video or audio files adds them the same way, on every page. A paste inside an
+input, text area, select, rich text area or code editor, or one a page already handled, is left
+alone. A pasted <code>image.png</code> is named <code>pasted-YYYYMMDD-HHMMSS.png</code>.</li>
+<li>Entry points: "Add media" in the activity tray header (administrators, while the tray shows),
+"Add media" in the quick bar (command list), and an upload button in the Media browser toolbar.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>A file that is in flight when Cancel is pressed is aborted; it may or may not have reached the server.
+Files already added stay.</li>
+<li>The browser reports file types only by extension, so a file with an unusual extension may be skipped
+as "not a picture, video or audio file" even if its content is.</li>
+<li>With several media directories configured, the library root is the first one the server lists.</li>
+<li>The newest file is not highlighted in the folder: the Media browser has no such option.</li>
+<li>Phones rarely allow dragging files from another app, so there is nothing new to use on a phone; the
+upload buttons remain.</li>
+</ul>
+<h2 id="what-was-verified">What was verified</h2>
+<p>Unit tests cover the routing rule (wording and dashboard files, pictures, video, audio, mixed, unknown
+types, oversize, no files, a page that took the drop, a non-administrator, the image zone), the folder
+and address reading, the queue (order, name clash, one failed file, Cancel) and the controller on the
+window. A running build was driven with headless Edge and synthetic drag events: drops on Overview, a
+Settings page and the entities table; a mixed drop; the image zone and "Show images"; a drop inside a
+subfolder and a name clash; the media Manage dialog; a wording file; the converter page (took the drop,
+nothing uploaded); and a second account that is not an administrator. Real operating-system file drags
+and touch devices were not tried unless the section below says so.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/media/drop-anywhere.md">View source</a></p></article>
+  </main>
+</body>
+</html>

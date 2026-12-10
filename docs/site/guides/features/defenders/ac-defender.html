@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AC Defender | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="ac-defender">AC Defender</h1>
+<p>AC Defender keeps cooling on the way it was set. When something turns the unit off or changes its
+setting, the defender puts it back, within guards that stop it from fighting people or wearing the
+unit out.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<p>Settings, Devices and services, Add integration, AC Defender. The setup flow picks the units to
+look after. Setup pickers that listed nothing were fixed in <code>b62a3e0ef</code> so that they now list the
+units, and numbers are sliders.</p>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li>One device, with a switch per guard.</li>
+<li>Its own page with four parts: Now, Guards, Cost and Log. The page says what it is doing and why,
+and shows the comfort band bar and, when a sister is looking after the same unit, that sibling on
+top (see <a href="shared-band-and-handovers.html"><code>shared-band-and-handovers.md</code></a>).</li>
+<li>A link from each device to its page, and plain messages instead of raw errors when a band is
+wrong.</li>
+<li>Services for pausing and stopping everything, and buttons, numbers, selects, sensors and an
+event entity for the log.</li>
+</ul>
+<h2 id="the-engine">The engine</h2>
+<ul>
+<li>51 guards, each a small class behind one interface, in <code>ac_defender/guards/</code>. Each has a one-line description, and the reason line is worded by the page in English and Cantonese from a reason code (see <a href="guard-descriptions-and-reasons.html"><code>guard-descriptions-and-reasons.md</code></a>).</li>
+<li>Direction-aware: the same engine holds cooling on or heating off.</li>
+<li>A cost model that shows time only unless the owner supplies a power figure.</li>
+<li>Numbers corrected from the reference program (<code>d78560d34</code>): direct cooling at target plus 2.0,
+touch and command pressure, the governor score, and parking at 28.0. Each number has a test; three
+were watched failing with the old values (<code>32949f117</code>).</li>
+</ul>
+<h2 id="remembering-across-a-restart">Remembering across a restart</h2>
+<p>A pause, "stop everything", today's running time and cost, who holds the room and the last hundred
+log lines are saved and read back. After a restart the defenders keep their hands off the unit
+until a fresh reading arrives, so a burst of commands is not sent on startup. A pause given right
+after a restart was being lost and is saved since <code>b62a3e0ef</code>.</p>
+<h2 id="failure-modes-inferred-from-the-design-not-read-from-a-commit-record">Failure modes (inferred from the design, not read from a commit record)</h2>
+<ul>
+<li>No fresh reading after a restart: the defender waits and does nothing.</li>
+<li>A guard that cannot read what it needs does not act.</li>
+<li>With no power figure supplied, the Cost tab shows time only and no money figure.</li>
+</ul>
+<h2 id="security-and-safety">Security and safety</h2>
+<p>The defender only changes the units the owner chose in setup, and every guard has its own switch.</p>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<ul>
+<li>Engine: 76 tests (<code>a5bbfa5da</code>); a test for each number taken from the reference program.</li>
+<li>First run in a real Home Assistant instance (<code>b62a3e0ef</code>): the setup pickers, sliders, the pause
+after a restart, the settings rows and the band bar were seen working. The same run caught the
+sibling quarrel described in the shared band file.</li>
+<li>Not seen against a real air conditioner; the cost figures were not checked against real power use.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/defenders/ac-defender.md">View source</a></p></article>
+  </main>
+</body>
+</html>

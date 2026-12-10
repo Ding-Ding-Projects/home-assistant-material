@@ -1,0 +1,166 @@
+{
+  "info": {
+    "_postman_id": "8f779ab4-07a6-4ec9-97f8-1d011fe37b36",
+    "name": "Home Assistant Material API collection",
+    "description": "Initial master collection. It embeds the verified-source Home Assistant Core backup HTTP request group. Other applicable API categories have not yet been inventoried.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8123",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "agent_id",
+      "value": "backup.local",
+      "type": "string"
+    },
+    {
+      "key": "backup_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authenticated Core backup routes",
+      "description": "These routes require an authenticated administrator account.",
+      "item": [
+        {
+          "name": "Download a backup",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/x-tar"
+              }
+            ],
+            "url": "{{base_url}}/api/backup/download/{{backup_id}}?agent_id={{agent_id}}",
+            "description": "Downloads one backup as a tar stream. Set `backup_id` to a known backup and `agent_id` to a configured location that contains it. The source also accepts an optional `password` query parameter for protected archives. This collection omits that parameter so a password is not stored in the URL, request history, or collection. If a protected archive requires it, use only a private local Postman environment over HTTPS and clear it after use."
+          }
+        },
+        {
+          "name": "Upload a backup to selected agents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "backup",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/backup/upload?agent_id={{agent_id}}",
+            "description": "Uploads the first multipart form part as a backup and writes it to each configured `agent_id` query value. The request requires an administrator bearer token. Select a real backup file in Postman before sending. The expected success response is HTTP 201 with `{ \"backup_id\": \"...\" }`. The response does not mean that a local copy was removed; pointer conversion is controlled separately by the backup pointer settings and verification flow."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Onboarding-only routes",
+      "description": "These routes are unauthenticated by design and are available only while onboarding is incomplete. Do not expose them to an untrusted network. The restore request changes the instance configuration and is intended only for a deliberately selected backup on a disposable or otherwise recoverable instance.",
+      "item": [
+        {
+          "name": "List backups during onboarding",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/onboarding/backup/info",
+            "description": "Available only before onboarding is marked complete. Returns an object containing `backups`, the backup manager `state`, and `last_action_event`. The response can contain backup metadata. Keep the instance on a trusted local network."
+          }
+        },
+        {
+          "name": "Upload a backup during onboarding",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "backup",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/onboarding/backup/upload?agent_id={{agent_id}}",
+            "description": "Available only before onboarding is marked complete. Select a real backup file in Postman before sending. The expected success response is HTTP 201 with `{ \"backup_id\": \"...\" }`. The route reuses the Core upload implementation but intentionally has no bearer authentication during onboarding. Do not expose it to an untrusted network."
+          }
+        },
+        {
+          "name": "Restore a backup during onboarding (state-changing)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"backup_id\": \"{{backup_id}}\",\n  \"agent_id\": \"{{agent_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/onboarding/backup/restore",
+            "description": "Available only before onboarding is marked complete. This is a state-changing restore operation: it can replace configured Home Assistant data. Use only after selecting the intended backup on a disposable or otherwise recoverable instance. A successful response is HTTP 200 with an empty body. Source-declared validation errors use HTTP 400 JSON with a `code` and, for some errors, a `message`. Optional request fields include `password`, `restore_addons`, `restore_database` (default `true`), and `restore_folders`. Add a password only in a private local environment over HTTPS; never save it in this shared collection or use HTTP on a network."
+          }
+        }
+      ]
+    }
+  ]
+}

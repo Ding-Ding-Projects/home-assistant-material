@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search from the top bar | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="search-from-the-top-bar">Search from the top bar</h1>
+<p>The search of a page lives in the page's top bar instead of at the top of its content. On a long
+page the top of the content scrolls away; the top bar never does. Design: canvas 40
+(<code>design/canvases/40-search-top-bar</code>, <code>a5e08cb1a</code>). Build: <code>19767b529</code>, <code>02dd3f9b4</code>, <code>92fb942bc</code>,
+<code>28cd39810</code>, <code>c9e3a5e67</code>.</p>
+<p>Code: <code>frontend/src/components/ha-top-bar-search.ts</code> draws the control. The subpage layouts
+(<code>frontend/src/layouts/hass-subpage.ts</code>, <code>hass-tabs-subpage.ts</code>, <code>hass-tabs-subpage-data-table.ts</code>)
+host it for any page that opts in with the <code>searchable</code> property. The matching itself stays in
+each page's own file, so every page keeps its own words, its own pattern builder state and its
+own results.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>At rest</strong> the control is one 44 px button in the top bar. <strong>Open</strong>, it is a 40 px field with
+the pattern builder, a count, previous and next, and a close button.</li>
+<li><strong>On a settings page such as Personal settings</strong> it opens in the bar, leaves the page where it
+is, marks the matches and steps between them, across tabs too. Closing it leaves the page where
+it is and keeps the words that were typed.</li>
+<li><strong>On a list page</strong> it filters the rows in place and shows a count ("n of total" in the bar; on
+a phone it is the same bar field as on a wide window).</li>
+<li><strong>At wide width</strong> the bar keeps to one row and the field is a fixed 360 px. The pattern builder
+opens holding the words already typed. A reload with a search in the address shows the button
+as holding that search. The summary line under a list title stays on one line.</li>
+<li><strong>Focus.</strong> The field takes focus when it opens. Before <code>090bf8e62</code> it did not, so typing the word
+"language" started the voice assistant instead of searching.</li>
+<li><strong>Language.</strong> The count, "no matches" and "found in" speak Cantonese in Cantonese mode, and the
+"found in" line wraps instead of being cut off (<code>c9e3a5e67</code>).</li>
+<li><strong>Keyboard (rule on the board).</strong> The slash key opens it, Escape closes it and Enter goes to
+the next match. Whether each of these is built exactly as drawn was not recorded in a commit
+body; check before relying on it.</li>
+</ul>
+<h2 id="pages-that-use-it">Pages that use it</h2>
+<table>
+<thead>
+<tr>
+<th>Commit</th>
+<th>Pages</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>19767b529</code></td>
+<td>Personal settings (a search that jumps to and marks matches); list pages at wide width</td>
+</tr>
+<tr>
+<td><code>02dd3f9b4</code></td>
+<td>Release notes, notifications, support, extensions, logs, scenes, tags, the apps pages (installed and available), sidebar labels and the integrations page</td>
+</tr>
+<tr>
+<td><code>92fb942bc</code></td>
+<td>The problem log and the help page; "n of total" in the bar on logs and integrations</td>
+</tr>
+<tr>
+<td><code>28cd39810</code></td>
+<td>Developer tools tabs (state, statistics, action history, converter, YAML), list pages on a phone, Settings home, automation history and its repository page, the activity record, dashboard history, guided setup, the Ollama page, the defender Guards list, and the "What changed" list on the Updates page</td>
+</tr>
+</tbody></table>
+<p>Two pages changed how they behave. Automation history had two search fields and now has one that
+filters both lists. The developer tools page shell was replaced by the standard page shell plus a
+small event route (<code>tools-search.ts</code>), so each tab drives the bar and keeps its own words; the
+commit calls this the riskiest edit in the batch.</p>
+<h2 id="fixes-from-looking-at-the-pages-c9e3a5e67">Fixes from looking at the pages (<code>c9e3a5e67</code>)</h2>
+<ul>
+<li>A search on Personal settings no longer matches help text nobody can see.</li>
+<li>Release notes search marks the words it finds and steps through them; before, it matched
+without marking or stepping.</li>
+<li>A stray dark box in the developer tools state header is gone.</li>
+</ul>
+<h2 id="later-changes-6db767de3-on-main-not-built">Later changes (<code>6db767de3</code>, on main, not built)</h2>
+<ul>
+<li><strong>Short words are matched as written.</strong> A list search used to fall back to a typo-forgiving
+match when nothing matched exactly, so typing "light" found "midnight", which has no "light" in
+it to mark. The forgiving match now waits for every word typed to have six letters or more
+(<code>FUZZY_MIN_TERM_LENGTH</code> in <code>frontend/src/components/data-table/sort-filter-worker.ts</code>).</li>
+<li><strong>Developer tools remember the search per tab.</strong> Each developer tools tab keeps its own search
+text (<code>frontend/src/panels/config/tools/ha-panel-tools.ts</code>).</li>
+<li><strong>Settings home shows a count</strong> in the top bar search: how many settings the search shows out of
+how many there are (<code>frontend/src/panels/config/dashboard/ha-config-dashboard.ts</code>).</li>
+</ul>
+<p>These are unit-tested only and not seen in a browser.</p>
+<h2 id="pages-that-keep-their-own-field">Pages that keep their own field</h2>
+<p>Search fields inside dialogs, pickers, filter panes, editors, the log terminal, the network
+graphs and the tab catalog were not moved. The commit records name no reason, and no list of the
+remaining pages exists in them. Inferred, not read from a record: each of those searches sits
+inside something that has no page top bar of its own, so the top bar has nothing to hold. The
+registered list of every search field is <code>frontend/src/common/regex/search-surfaces.ts</code>; a test
+fails when a field is added without an entry there. Treat any page not named in the table above
+as still having its search in the content until you have checked.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A page that opts in but does not report its matches shows no count.</li>
+<li>A page that does not opt in keeps the old field in its content; nothing hides it.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Unit tests: <code>frontend/test/components/ha-top-bar-search.test.ts</code> (73 lines at its creation).</li>
+<li>Seen in a real run of build 523: the top bar search on Personal settings.</li>
+<li>Seen in a browser at phone width for most of the pages added in <code>02dd3f9b4</code>; every moved page
+was looked at in a browser before <code>c9e3a5e67</code> (the build used for that look is not recorded).</li>
+<li>Seen working in a real run of build 2026.11.1.524 (built from <code>c9e3a5e67</code>, so it contains
+<code>92fb942bc</code> and <code>28cd39810</code> too): release notes search marking the words it finds and stepping
+through them, and the developer tools tabs after their page shell was replaced.</li>
+<li>Not seen: stepping with Enter read back, the apps pages with a Supervisor, and each page moved
+in <code>92fb942bc</code> and <code>28cd39810</code> one by one on a released image (the 524 run does not record them
+page by page).</li>
+<li>Integration look of 18 November, on a local build of the tree (not a released build): searching
+Entities for "light" in both-language mode at 390 px returned 15 rows, each containing the word,
+so the shorter-word rule of <code>6db767de3</code> held there. At 1440 px in light theme the Entities top
+bar showed two search icons side by side (one beside the title, one in the tool group); this was
+not compared with build 525 or the board and is an open question. The Settings home search count
+was not identified, developer tools search per tab was not tried, and Personal settings with the
+top bar search open and the field width at 360 px were not seen.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/top-bar-search.md">View source</a></p></article>
+  </main>
+</body>
+</html>

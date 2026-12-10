@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automation editor and script editor | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="automation-editor-and-script-editor">Automation editor and script editor</h1>
+<p>Code: <code>frontend/src/panels/config/automation/</code> (<code>ha-automation-status-bar.ts</code>, <code>motion-styles.ts</code>,
+<code>motion-helpers.ts</code>, <code>ha-automation-editor.ts</code>), <code>frontend/src/panels/config/script/ha-script-editor.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>The automation editor shows the name as a large title and triggers, conditions and actions as
+three named cards. In a Choose step, options are numbered chips.</li>
+<li>It has an on and off switch beside the title, a Check button, and a strip showing the
+automation's history.</li>
+<li>Motion: cards open and close smoothly, new steps slide in, results fade in. Every motion
+respects the reduce-motion setting, and the shared expansion panel completes directly when the
+motion duration is zero.</li>
+<li>The script editor is redrawn with a mode selector, Run now and See past runs.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>Not built: the sticky bottom bar next to Save in both editors (it needs the shared editor
+layout in <code>ha-manual-editor-mixin.ts</code>), a dry run of the whole automation, and the repository
+strip. <code>fields_empty</code> in the script editor is unused.</p>
+<h2 id="verification">Verification</h2>
+<p>Lint, the type check and unit tests only. Not seen in a running build. Reviewer findings are in
+<code>../../HANDOFF.md</code>.</p>
+<h2 id="narrow-screen-mode-and-condition-results">Narrow-screen mode and condition results</h2>
+<p>The script editor keeps its run-mode controls at the top of its content scrollport.
+The search panel sticks below those controls using their measured height, including
+wrapped labels and the maximum-runs field. Search navigation reserves both panels'
+height when bringing a matching step into view. The toolbar remains owned by the
+page layout; no extra fixed toolbar padding is added.</p>
+<p>Condition summaries and persistent live-test results share a vertical header in both
+sidebar and inline expansion layouts. Result text wraps within the available width,
+so an unknown result remains readable without covering the condition description.
+Transient event chips, drag handles, test buttons and menus retain their existing slots.</p>
+<p>These changes have been source-reviewed only. Builds, type checks, automated tests
+and rendered narrow-screen verification have not been run for this change. The
+reported photo shows a partially scrolled mode row; it does not establish an incorrect
+page-toolbar offset. Sticky mode controls are an explicit reachability improvement.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/editor-and-script-editor.md">View source</a></p></article>
+  </main>
+</body>
+</html>

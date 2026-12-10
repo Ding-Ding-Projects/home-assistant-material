@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk actions on the Dashboards list | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="bulk-actions-on-the-dashboards-list">Bulk actions on the Dashboards list</h1>
+<p>Code: <code>frontend/src/panels/config/lovelace/dashboards/ha-config-lovelace-dashboards.ts</code> (the page),
+<code>dashboard-bulk-actions.ts</code> (the rules), and the shared bar in <code>frontend/src/components/bulk/</code>.
+Tests: <code>frontend/test/panels/config/lovelace/dashboard-bulk-actions.test.ts</code>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Ticking rows on Settings, Dashboards shows the same selection bar as the helpers list. It sits above
+the bottom navigation on a phone, and every button in it is at least 44 px high. The bar offers:</p>
+<ul>
+<li><strong>Show in sidebar</strong> and <strong>Hide from sidebar</strong>, using the existing dashboard update call.</li>
+<li><strong>Delete</strong>, which is destructive.</li>
+</ul>
+<p>Each action first opens a preview that names every dashboard and what will happen to it. Delete asks
+twice: press Delete, read the list, press the confirm button, then press it again when it says
+"Yes, ...". Nothing runs before the last press.</p>
+<h2 id="what-is-skipped-and-why">What is skipped, and why</h2>
+<p>Rows that cannot be changed are never an error. They are listed in the preview as skipped, with the
+reason, and the rest still run:</p>
+<ul>
+<li>the default dashboard (it cannot be hidden or deleted),</li>
+<li>built-in pages such as Overview pages, which the dashboard update and delete calls do not manage,</li>
+<li>dashboards set up in YAML, which are read only.</li>
+</ul>
+<p>For show and hide, a dashboard already in the wanted state is listed as "already" and not touched.
+The confirm button counts only the dashboards that will really change, and is disabled when there are
+none.</p>
+<h2 id="what-the-count-covers">What the count covers</h2>
+<p>An action covers only the rows the table shows. A ticked row that the search or a filter hides stays
+ticked, the bar says how many are hidden, the preview repeats it, and the action leaves those rows
+alone. "Select all" and "Invert" also touch only the rows shown.</p>
+<h2 id="history">History</h2>
+<p>Deleting a dashboard keeps its archived history exactly as the dashboard history feature already
+does: the instance moves the dashboard's repository aside instead of erasing it (see
+<code>docs/features/dashboard-history/README.md</code>). The preview says so when the history feature is on.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<p>Requests run side by side and one failure never stops the others. Afterwards a message names each
+dashboard that could not be changed, with the reason the instance gave. The rows that worked are
+updated or removed in the list.</p>
+<h2 id="verification">Verification</h2>
+<p>The rules (mixed selection, all skipped, one failure among many, a filter hiding ticked rows) are
+unit tested. The page wiring was not seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/dashboards/bulk-dashboards.md">View source</a></p></article>
+  </main>
+</body>
+</html>

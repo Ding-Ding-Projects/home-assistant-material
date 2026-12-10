@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity tray and recovery card | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="activity-tray-and-recovery-card">Activity tray and recovery card</h1>
+<p>Status: built, not yet seen in a running build. Board <code>Progress</code>. The update dialog is not wired
+into the tray, and draft recovery for editors is design only (see <a href="draft-recovery.html"><code>draft-recovery.md</code></a>).</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Work that takes time (a download, an import, a backup) reports to a small in-memory list. The
+activity tray shows that list, so a task stays visible after the page that started it has been
+left. A failed task shows a recovery card that says what happened and, where one exists, offers
+Retry.</p>
+<ul>
+<li><code>frontend/src/common/activity/activity-store.ts</code> keeps the list. Finished activities are kept
+for display up to a limit of 12; running ones are never dropped. Nothing is stored across a
+reload.</li>
+<li><code>frontend/src/components/activity/ha-activity-tray.ts</code> draws the tray and
+<code>ha-recovery-card.ts</code> draws the card.</li>
+<li><code>activity-backup-bridge.ts</code> mirrors backup progress the backup page already receives.
+<code>activity-announcer.ts</code> announces changes to screen readers.</li>
+</ul>
+<h2 id="rules-the-store-keeps">Rules the store keeps</h2>
+<ul>
+<li>Progress is only what the caller measured. A value that is not a finite count with a positive
+total is dropped and the activity shows as running with no percentage. No remaining time is
+estimated and no percentage is invented.</li>
+<li>Cancel is offered only when the server can really stop the work. Undo and Retry appear only
+when the caller supplied one.</li>
+</ul>
+<h2 id="failure-modes-and-security">Failure modes and security</h2>
+<ul>
+<li>A failure's technical text is redacted before it is copied or shown: credentials in addresses,
+authorization and cookie header lines, bearer values, signed-token shapes and values whose key
+names a secret are replaced with a placeholder (<code>redact-details.ts</code>). It errs toward hiding.</li>
+<li>Labels already arrive localized from the caller; nothing in the tray puts details in an address
+or a log.</li>
+</ul>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p>Unit tests in <code>frontend/test/common/activity/activity.test.ts</code> pass. The tray and the card were
+not opened in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/activity-and-recovery.md">View source</a></p></article>
+  </main>
+</body>
+</html>

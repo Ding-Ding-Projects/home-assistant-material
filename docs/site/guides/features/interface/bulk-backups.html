@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk delete on the Backups table | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="bulk-delete-on-the-backups-table">Bulk delete on the Backups table</h1>
+<p>The backups list (Settings, System, Backups, My backups) uses the shared
+selection bar for deleting several backups at once. The old selection menu of
+the table is gone; the bar is the same one the helpers list uses.</p>
+<h2 id="behaviour">Behaviour</h2>
+<ul>
+<li>Ticking rows shows the bar at the bottom: how many backups are selected,
+select all on the page, invert, and a note when a search or filter hides
+some of the selected ones. Hidden selected backups stay selected and are
+included in the delete.</li>
+<li><strong>Delete selected</strong> opens a preview before anything happens. It lists each
+backup with its name, date and size, and adds:<ul>
+<li>a line saying so for the <strong>most recent backup</strong> of all backups, not only of
+the selection;</li>
+<li>a line for every backup that is the <strong>only copy</strong>, meaning it is stored in
+one location only, naming that location.</li>
+</ul>
+</li>
+<li>Deleting asks twice. The first press of <strong>Delete</strong> turns the button into
+"Yes, Delete" with a warning; only the second press deletes. Changing the
+selection closes the preview.</li>
+<li>Backups that are locked, still being created or no longer present are listed
+as skipped with the reason and are not deleted. When nothing is left to
+delete the confirm button stays disabled.</li>
+<li>If some deletions fail, the others still go through. A message says how many
+were deleted and lists each backup that failed with the server's message. The
+failed backups stay selected so they can be tried again.</li>
+<li>The row overflow menu keeps <strong>Download</strong> and <strong>Delete</strong> for a single backup.
+The old selection bar offered delete only, so no bulk download was removed.</li>
+</ul>
+<h2 id="never-shown">Never shown</h2>
+<p>The preview and the delete use the id, name, date, size and locations of a
+backup. No encryption key is read, shown or sent.</p>
+<h2 id="limits-of-the-data">Limits of the data</h2>
+<ul>
+<li>The instance does not report a lock on a backup, and a backup that is still
+being created is not in the list yet. The skip rules support both, but the
+page has nothing to pass, so today nothing is skipped for these two reasons.</li>
+<li>"Only copy" is decided from the locations the backup list reports.</li>
+</ul>
+<h2 id="code">Code</h2>
+<ul>
+<li>Rules: <code>frontend/src/panels/config/backup/backup-bulk-actions.ts</code>
+(<code>planBackupDelete</code>, <code>summarizeBackupDelete</code>).</li>
+<li>Page: <code>frontend/src/panels/config/backup/ha-config-backup-backups.ts</code>.</li>
+<li>Tests: <code>frontend/test/panels/config/backup/backup-bulk-actions.test.ts</code>.</li>
+</ul>
+<h2 id="verification-state">Verification state</h2>
+<p>The rules are covered by unit tests. The page has not been seen in a running
+build.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/bulk-backups.md">View source</a></p></article>
+  </main>
+</body>
+</html>

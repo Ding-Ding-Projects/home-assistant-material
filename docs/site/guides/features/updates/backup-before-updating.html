@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup before updating | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="backup-before-updating">Backup before updating</h1>
+<p>One choice, "Make a backup first for", decides which updates get a backup of their own before
+they run. Commit <code>4cb1fe589</code>, with the wording in <code>a5bbfa5da</code>. The design is board 38 of
+<code>design/canvases/38-progress-drafts-entities</code>.</p>
+<h2 id="the-choice">The choice</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>System updates only</td>
+<td>Core, Supervisor and the operating system get a backup first; everything else does not.</td>
+</tr>
+<tr>
+<td>Every update</td>
+<td>Every update gets a backup first. This is the default and is what the old single switch meant.</td>
+</tr>
+<tr>
+<td>No update</td>
+<td>No update gets a backup first.</td>
+</tr>
+<tr>
+<td>Custom</td>
+<td>A selectable choice. Opens a searchable list with a tick per app, and a choice for apps installed later. It was a disabled button, and later stayed unselected or did nothing without a Supervisor; see below.</td>
+</tr>
+</tbody></table>
+<p>A list under the choice states what the option means kind by kind, and each kind can be set by
+hand. Update rows carry a small mark saying whether a backup comes first. A chosen app gets a
+backup of itself alone right before its own update. Core, Supervisor and the operating system
+share one backup, made by the first of them in a run.</p>
+<h2 id="finding-the-per-app-choice">Finding the per-app choice</h2>
+<p>"Custom" used to be a disabled button, so the per-app choice hid behind it. In <code>19767b529</code> Custom
+opens the list, and a plain row says "Apps: choose which apps get a backup first". That row was
+seen in a real run of build 523. Later faults: Custom did nothing when there was no Supervisor
+(fixed in <code>02dd3f9b4</code>). In build 523 it does not stay selected after it is chosen; that is fixed
+on main in <code>c9e3a5e67</code>, tested, and not yet seen in a real run.</p>
+<h2 id="one-decision-three-users">One decision, three users</h2>
+<p>The row's Update button, "Update everything" and automatic updates on the server all use the same
+decision, so the page and the automatic path cannot disagree. The update's own detail dialog
+follows the choice; flipping its switch there applies to that one update.</p>
+<h2 id="safety">Safety</h2>
+<p>Turning backups off for a system update asks for the two-key confirmation, in the page and in the
+detail dialog.</p>
+<h2 id="migration-and-changed-behaviour">Migration and changed behaviour</h2>
+<p>The old single switch migrates: on becomes "every update", off becomes "no update". The row's
+Update button made no backup before; it now follows the choice.</p>
+<h2 id="failure-modes-and-gaps">Failure modes and gaps</h2>
+<ul>
+<li>Apps show no size, because nothing reports one; "about N MB in the last backup" appears only
+when a past backup recorded a size.</li>
+<li>If the backup for an update fails, the behaviour is the server's existing one; this was not
+re-examined for this change.</li>
+</ul>
+<h2 id="how-it-was-verified">How it was verified</h2>
+<p>Server part: 128 tests pass. Frontend: 398 tests in the affected folders (plus <code>backup-choice.test.ts</code>
+for the Custom fix). The per-app row was seen in a real run of build 523. "Custom" staying
+selected was seen in a real run of build 2026.11.1.524. Not yet seen: a real update that makes a
+backup of a chosen app.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/updates/backup-before-updating.md">View source</a></p></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual web app builder | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="visual-web-app-builder">Visual web app builder</h1>
+<p><strong>State: not started.</strong> This article records the required capability and its current gap. It is
+not a description of a shipped editor.</p>
+<h2 id="what-the-finished-builder-must-provide">What the finished builder must provide</h2>
+<p>The installed product and the project website each need a visual studio for creating web apps.
+Both surfaces must use the same component model and project format so a project can move between
+them without losing its pages, data, appearance, or layout.</p>
+<ul>
+<li>A drag-and-drop component palette, page canvas, layers tree, and inspector with every setting for
+the selected element.</li>
+<li>Multiple pages and routes, themes and design tokens, forms and data, responsive previews,
+keyboard operation, undo and redo, and context menus for editing the selected element.</li>
+<li>Import of existing web projects and export of a clean project that includes a Dockerfile and
+Compose configuration.</li>
+<li>A project manager with real-time previews, version history, side-by-side comparison, restore as
+a new version, and clear ownership of projects created by this product.</li>
+<li>One-click deployment to a local container runtime, a remote container host, an appliance image,
+a cloud container service, and a cloud appliance image. Each deployment needs versioned records,
+health checks, rollback, and a clear handoff when the current surface cannot deploy a target.</li>
+<li>A browser implementation that uses browser storage, shares the component model, and exchanges
+project files with the installed product in both directions.</li>
+</ul>
+<h2 id="current-state">Current state</h2>
+<p>The inspected source contains no builder surface, project exchange flow, deployment integration,
+or matching builder design board. The project feature inventory now lists this work as not started.
+No builder implementation or runtime evidence is available.</p>
+<h2 id="design-and-verification-still-required">Design and verification still required</h2>
+<p>The builder requires a reviewed design board before GUI implementation. No matching board has been
+created, so design work and implementation remain pending. A completed builder also needs built
+desktop and browser proof for project editing, import and export, target deployment, history,
+comparison, restore, narrow layouts, keyboard access, and recovery paths.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/visual-web-app-builder.md">View source</a></p></article>
+  </main>
+</body>
+</html>

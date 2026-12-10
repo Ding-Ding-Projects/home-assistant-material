@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entity sheets, list rows and tiles for every entity kind | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="entity-sheets-list-rows-and-tiles-for-every-entity-kind">Entity sheets, list rows and tiles for every entity kind</h1>
+<p>Every kind of entity has a list row, a detail sheet and a tile, each with a first control chosen
+for that kind. Three passes: <code>80af39d52</code>, <code>218279a85</code>, <code>d94590113</code>. Design: board 38 (every entity
+kind, with the first control named for twenty-four groups of kinds). Earlier groundwork was the
+rich editors in <code>a1312548c</code>.</p>
+<h2 id="control-a-live-entity-from-a-list">Control a live entity from a list</h2>
+<p>In <strong>History</strong>, open <strong>Sources</strong> and select one entity directly. Its current-state control is
+labelled with that entity's name. A switch changes the live entity through its normal service.
+The chart continues to show the samples recorded in the selected time range. Choosing another
+entity creates a fresh control. A device, area or multi-entity selection can still be graphed.
+Choose one entity as the source to operate it. <a href="../history/index.html">History guide</a></p>
+<p>In <strong>Developer tools → States</strong>, filter the results to the entity you want. The row control
+sends the entity's normal action, which can operate a connected device. The separate <strong>Set state</strong>
+form edits the state representation in Home Assistant. A sensor's value remains readable in the
+table. A removed or unavailable entity has no live action. Existing confirmations apply to
+actions that require them. On a narrow screen the control sits below the name and identifier.</p>
+<h2 id="read-a-card-without-opening-its-editor">Read a card without opening its editor</h2>
+<p>In the <strong>Tags</strong> card view, use <strong>Show more details</strong> to read or copy the tag ID, name,
+description and last scan time when available. In <strong>Areas</strong>, the same button shows the area ID,
+floor and aliases. Use the area link to navigate and the pencil to edit. The link also acts as
+the drag handle when changing the order or moving an area between floors. Opening details sends
+no service call. Each card keeps its own open state while it remains in the list.</p>
+<p>The revised local frontend was exercised on a synthetic installation in English, Cantonese and
+bilingual mode at 360 and 1440 px. The 24 browser cases covered keyboard activation, live state,
+historical samples, filtering and card interactions. The width check measured each line of the
+entity ID against the switch. There were zero intersections in the revised build. See the
+<a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/HANDOFF.md#build-548-verification-22-november-2026">release and verification handoff</a>.</p>
+<h2 id="pass-1-put-every-kind-on-screen-and-use-it">Pass 1: put every kind on screen and use it</h2>
+<p>One entity of each of 60 kinds was put in front of a phone-size window and used with a real
+pointer: 129 detail sheets, 129 list rows, 89 tiles, 207 actions in the automation editor and 512
+triggers and conditions. Eight faults were found and fixed:</p>
+<ul>
+<li>Buttons had no Press control, and remotes no power control.</li>
+<li>The row of mode choices on a thermostat or vacuum ran off the right edge; it wraps.</li>
+<li>A media player's cover picture took 320 px of a phone; it is smaller.</li>
+<li>67 list rows were taller than 60 px because an empty area showed a dash on its own line.</li>
+<li>"Above" and "below" for a number were plain boxes; they are sliders with the entity's own limits.</li>
+<li>Hero numbers in sheets were up to 57 px on a phone; they are capped at 28 px.</li>
+<li>A lock's control was a 168 px square; on a phone it is a 64 px pill.</li>
+</ul>
+<h2 id="pass-2">Pass 2</h2>
+<ul>
+<li>The lock is a slide to unlock, with Enter on the thumb for keyboards, so a thumb brushing it no
+longer opens a door.</li>
+<li>Lights and covers get one wide bar instead of a tall tower. Fans get a row of levels. A select
+with five options or fewer shows them as tiles.</li>
+<li>Trackers and zones get their map. Assistant and speech entities say what they are for.</li>
+<li>A test reads the list of entity platforms and fails if one has no first control or if any type
+in a sheet goes over 28 px.</li>
+</ul>
+<h2 id="pass-3">Pass 3</h2>
+<ul>
+<li>A sheet title no longer breaks a word in half; controls start right under the header.</li>
+<li>Every button on a sheet is at least 44 px to hit, without looking bigger.</li>
+<li>Valves, covers and remotes use a compact row instead of the tall toggle. Long select lists open
+as a searchable sheet. Trackers and zones show their map first. List rows keep the name on one
+line.</li>
+</ul>
+<h2 id="later-changes">Later changes</h2>
+<ul>
+<li><strong>A sheet is as tall as what is in it</strong> (<code>17fce491f</code>). On a phone a sheet used to rent the whole
+screen for a single switch. Switches, input booleans, sirens and plain fans get the compact 56 px
+switch; valve, cover and script buttons are visible in the light theme.</li>
+<li><strong>Cantonese.</strong> The sheets speak Cantonese for this project's own wording, plus the tabs and the
+headings (a large addition to <code>yue-own.json</code>).</li>
+<li><strong>A test guards the helper kinds.</strong> The coverage test now also checks the fifteen helper kinds;
+removing the zone mapping was watched turning it red.</li>
+<li><strong>First look in a browser (<code>ecc3e18ef</code>).</strong> The script sheet's Run button was a blank rectangle
+with no word on it; the label is back. A sheet shrank the moment you left the Details tab,
+because the saved height was thrown away; it holds now. Disabled sheet buttons get a thin
+outline in the light theme, because their fill was 1.24 to 1 against white.</li>
+<li><strong>Height changes glide</strong> instead of jumping (<code>c9e3a5e67</code>). Build 523 still jumps between tabs.
+Tested; the glide is in build 524 but was not recorded as seen in its real run.</li>
+<li><strong>More Cantonese</strong> (<code>6e399887e</code>, in build 525). About 240 control labels on the sheets, the
+details table, the related list and relative times such as "5 minutes ago" follow the language
+mode. See
+<a href="../language-and-voice/entity-words-and-stacked-labels.html"><code>../language-and-voice/entity-words-and-stacked-labels.md</code></a>.</li>
+<li><strong>Both-language tab bar</strong> (<code>44d5a60e5</code>, in build 525). The four tabs at the foot of a sheet
+stack English over smaller Cantonese: one row, 44 px targets, a 61 px bar in every mode, instead
+of two rows taking a third of a 320 px screen. Related list rows reach 44 px. Seen in a browser
+at 390 and 320 px.</li>
+<li><strong>State words follow the mode</strong> (<code>6db767de3</code>, on main, not built). On, Off, Open, Closed and
+similar words, attribute names and weekday names in the weather sheet follow the language mode.</li>
+<li><strong>History tab glide</strong> (<code>6db767de3</code>, on main, not built). The History tab no longer jumps a
+second time when its content arrives. Fan speed buttons and sensor range chips stack the two
+languages on one row. Unit-tested only.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Pass 3 was checked in a real browser at 390 px: 118 of 119 tiles open the right sheet, 33
+actions hold after close and reopen, and the 37 triggers and conditions that would not save now
+do.</li>
+<li>Pass 1: nine new tests pass.</li>
+<li>Not run: the light theme and wide windows, tile tap actions, and save then reopen for the other
+actions tried in pass 1. After pass 3, touch targets on a few controls may still be under 44 px
+in places the test did not reach (pass 2 recorded some as still under 44 px; pass 3 addressed
+sheet buttons; inferred, not re-measured everywhere).</li>
+<li>Not seen: most sheets in both-language mode (stated at <code>ecc3e18ef</code>). The tab bar in
+both-language mode was seen at 390 and 320 px (<code>44d5a60e5</code>); the other sheet controls in that
+mode were not recorded as seen.</li>
+<li>Differences from the board recorded after pass 1 and not stated as fixed since: a media player
+shows volume before transport, the humidifier ring and one numeral are still large, and the
+light and cover bars were tall (pass 2 changed these to wide bars; not re-measured against the
+board).</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/entity-sheets.md">View source</a></p></article>
+  </main>
+</body>
+</html>

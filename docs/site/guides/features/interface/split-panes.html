@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Split panes and the resizable filter pane | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="split-panes-and-the-resizable-filter-pane">Split panes and the resizable filter pane</h1>
+<p>Status: built, not yet seen in a running build. Board <code>Panels</code>. Collapsible statistics are not built.</p>
+<h2 id="what-it-does">What it does</h2>
+<p><code>ha-split-panels</code> (<code>frontend/src/components/layout/</code>) shows two sides with a movable divider. The
+start side has a size in pixels; the end side takes the rest.</p>
+<ul>
+<li>The divider is a keyboard and pointer control (<code>ha-split-divider.ts</code>). The sizing rules are in
+<code>split-panels-logic.ts</code> and have unit tests.</li>
+<li>Either side can be folded away with a button on the divider; the other side then fills the width.</li>
+<li>The size and the folded side are remembered in this browser under the <code>storage-key</code> given to the
+component. A stored value that does not make sense is ignored.</li>
+<li>When the container is narrower than <code>stack-below</code>, the sides stack with no divider, so a phone
+(320 px upward) gets one column.</li>
+</ul>
+<p>The shared list layout (<code>frontend/src/layouts/hass-tabs-subpage-data-table.ts</code>) uses the same idea
+for its filter pane, which can be resized. The Ollama page also uses the split panes.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A corrupt or out-of-range stored size falls back to the default size.</li>
+<li>If browser storage is not available, the layout still works and simply forgets the size.</li>
+</ul>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p><code>frontend/test/components/layout/split-panels-logic.test.ts</code> passes. The divider, the keyboard use
+and the stacking on a phone were not seen in a browser.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/split-panes.md">View source</a></p></article>
+  </main>
+</body>
+</html>

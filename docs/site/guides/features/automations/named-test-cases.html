@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Named test cases and simulated runs | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="named-test-cases-and-simulated-runs">Named test cases and simulated runs</h1>
+<p>The automation history manager lists every saved version of every automation.
+Test cases add a way to describe a situation once, give it a name, and check
+what a version would do in it, without touching the house.</p>
+<h2 id="what-a-test-case-is">What a test case is</h2>
+<p>A test case belongs to one automation and holds:</p>
+<ul>
+<li>a <strong>name</strong> (at most 80 characters, unique within the automation);</li>
+<li>a <strong>trigger</strong>: the trigger id that fires (used by <code>trigger</code> conditions), a
+short description of what fires it, and trigger variables as <code>name = value</code>;</li>
+<li>optional <strong>fake states</strong>, one <code>entity id = state</code> per line;</li>
+<li>the <strong>expected result of the conditions</strong>: pass or do not pass.</li>
+</ul>
+<p>Limits: at most 20 test cases per automation, 20 trigger variables, 50 fake
+states, 255 characters per state or variable value, 200 characters for the
+description. Entity ids must look like <code>domain.object_id</code>; variable names use
+letters, digits and underscores.</p>
+<h2 id="using-it">Using it</h2>
+<p>Choose one automation in the scope selector of the history page. The Test cases
+card appears below the version list. From it you can:</p>
+<ul>
+<li>create, edit, rename, duplicate and delete cases;</li>
+<li>pick which version to simulate (the live version by default);</li>
+<li>simulate one case, or all of them.</li>
+</ul>
+<p>Every result is labelled <strong>Simulated</strong>. After a run each case shows:</p>
+<ul>
+<li>a verdict against the expectation: as expected, not as expected, or could not
+be decided;</li>
+<li>the conditions in reading order with their individual results, and the reason
+when one failed or could not be decided;</li>
+<li>when the conditions pass, the actions that would run, in order. Only the
+top-level steps are listed; a <code>choose</code>, <code>if</code> or <code>repeat</code> is named but not
+entered.</li>
+</ul>
+<h2 id="what-the-simulation-does-and-does-not-do">What the simulation does and does not do</h2>
+<p>The simulation reads only the saved version and the fake states. It calls no
+service, reads no real entity state and writes nothing.</p>
+<p>Evaluated: <code>state</code> (single or several entities, a list of states, <code>match</code>),
+<code>numeric_state</code> (plain numeric <code>above</code> and <code>below</code>, both strict), <code>trigger</code>,
+and <code>and</code>, <code>or</code> and <code>not</code> in every written form, nested. A condition that is
+turned off is skipped. An entity with no fake state does not exist in the run, so
+a state or numeric condition on it does not pass.</p>
+<p>Not evaluated, and reported as undecided instead of guessed: conditions on
+attributes, a <code>for</code> duration, templates, time, sun, zone, device and platform
+conditions, and limits that name another entity. A decided result still wins
+where logic allows it, for example one failed condition inside <code>and</code>.</p>
+<p>Fake states are plain text. Because of that a numeric condition needs the state
+written as a number.</p>
+<h2 id="where-cases-are-stored">Where cases are stored</h2>
+<p>Test cases are kept in this browser's <code>localStorage</code>, one list per automation id
+under the key <code>ha-automation-test-cases:&lt;automation id&gt;</code>. They are never sent to
+the server. If the browser refuses to store them, the page says so and keeps the
+cases only until it is closed. A stored case that no longer fits the limits is
+left out when loading.</p>
+<h2 id="code">Code</h2>
+<ul>
+<li><code>frontend/src/panels/config/automation-history/test-cases.ts</code>: the model,
+validation, list operations and storage.</li>
+<li><code>frontend/src/panels/config/automation-history/simulated-run.ts</code>: the
+simulation and the comparison with the expected result.</li>
+<li><code>frontend/src/panels/config/automation-history/ha-config-automation-history.ts</code>:
+the Test cases card.</li>
+<li><code>frontend/test/panels/config/automation-history/test-cases.test.ts</code>: tests for
+validation, storage failure and the condition logic.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/named-test-cases.md">View source</a></p></article>
+  </main>
+</body>
+</html>

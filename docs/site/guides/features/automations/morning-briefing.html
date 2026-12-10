@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning briefing | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="morning-briefing">Morning briefing</h1>
+<p>A helper that sends one notification each morning summarizing the home: the weather, transit
+alerts, your grow lights and anything else you pick. It leaves out empty sections and sends "All quiet." when every selected source is readable and there are no updates. Missing sources are listed explicitly, including when none could be checked. Companion app notifications include shortcuts to the first three unavailable entities.</p>
+<p>Add it from <strong>Settings &gt; Devices &amp; services &gt; Helpers &gt; Create helper &gt; Morning briefing</strong>.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Name</td>
+<td>The name of the briefing and its entities.</td>
+</tr>
+<tr>
+<td>Send at</td>
+<td>The time of day, in 24-hour time. Defaults to 07:30.</td>
+</tr>
+<tr>
+<td>Send to</td>
+<td>One or more <code>notify</code> actions, listed from the actions Home Assistant has. Type a custom action such as <code>notify.mobile_app_phone</code> if it is not listed.</td>
+</tr>
+<tr>
+<td>Weather</td>
+<td>Optional <code>weather</code> entity. Today's daily forecast is used through the <code>weather.get_forecasts</code> action; if that fails, the current condition and temperature are used.</td>
+</tr>
+<tr>
+<td>Transit alerts</td>
+<td>Optional <code>sensor</code> or <code>binary_sensor</code> entities. Quiet states such as <code>ok</code>, <code>none</code>, <code>off</code> and <code>normal</code> are omitted. Unknown and unavailable sources are listed separately.</td>
+</tr>
+<tr>
+<td>Extra entities</td>
+<td>Optional. Each is listed as a line with its name and state (and unit). Unavailable selections are reported by name.</td>
+</tr>
+</tbody></table>
+<p>All of them except the name can be changed later from the helper's <strong>Options</strong>.</p>
+<h2 id="grow-lights">Grow lights</h2>
+<p>Every <a href="grow-light.html">Grow light</a> helper is included automatically; there is nothing to configure.
+The briefing reads each one's entities from the entity registry and reports:</p>
+<ul>
+<li><strong>Water today:</strong> crops whose <strong>Next watering</strong> is today or earlier.</li>
+<li><strong>New stage:</strong> crops that moved into a new growth stage today.</li>
+<li><strong>Ready to harvest:</strong> crops in the <code>harvest</code> stage.</li>
+<li><strong>Light paused (door open):</strong> lights whose <strong>Status</strong> is <code>paused</code>.</li>
+</ul>
+<h2 id="entities">Entities</h2>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Button <strong>Send now</strong></td>
+<td>Sends a briefing immediately, whatever the schedule or switch say.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Next briefing</strong></td>
+<td>When the next briefing goes out. Empty while the switch is off.</td>
+</tr>
+<tr>
+<td>Sensor <strong>Last briefing</strong></td>
+<td>When the last briefing was sent, with the text in the <code>message</code> attribute. Kept across restarts.</td>
+</tr>
+<tr>
+<td>Switch <strong>Enabled</strong></td>
+<td>When off, the daily briefing is skipped. Its state is kept across restarts.</td>
+</tr>
+</tbody></table>
+<p>Each briefing also fires the <code>morning_briefing_sent</code> event with <code>name</code>, <code>message</code> and <code>sent_at</code>, so
+automations can react to it.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li>A notify action that fails is logged and the other targets still receive the briefing.</li>
+<li>A weather entity without a forecast service falls back to its current state.</li>
+<li>Without any notify target the briefing is still composed, stored in <strong>Last briefing</strong> and fired as
+an event.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Covered by automated tests under <code>core/tests/components/morning_briefing</code>: the flow, message
+composition (weather, transit, grow lights, empty, extras), the button and the daily timer. It has
+not been run in a live Home Assistant.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/automations/morning-briefing.md">View source</a></p></article>
+  </main>
+</body>
+</html>

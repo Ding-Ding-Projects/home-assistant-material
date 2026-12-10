@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pairing an authenticator (QR step) | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="pairing-an-authenticator-qr-step">Pairing an authenticator (QR step)</h1>
+<h2 id="what-the-board-is">What the board is</h2>
+<p>The board <code>QrPairing</code> ("Pair an authenticator", step 3 of 3 of a lock's setup) is not a way to sign in on another device. It is the step of the lock wizard where a lock that uses a one-time code shows a QR picture and the key as text, and asks for one correct code before the lock starts asking for codes. It pairs an authenticator app with a lock, and it grants no session.</p>
+<p>This step is already built in the lock wizard (<code>frontend/src/components/locks/ha-lock-wizard.ts</code>): the QR is drawn locally with <code>ha-qr-code</code>, the key is shown in groups of four, can be copied, and one correct code must be typed before the step passes. See <a href="locks.html"><code>locks.md</code></a>.</p>
+<h2 id="related-card-on-the-profile-page">Related card on the profile page</h2>
+<p>The profile page's Security tab has an Authenticator app card (<code>frontend/src/panels/profile/ha-authenticator-card.ts</code>) that sets up the server's existing time-based one-time password module for sign-in, using the module's own setup flow, and removes it. It is separate from the lock wizard: lock secrets stay in this browser, sign-in secrets stay on the server.</p>
+<ul>
+<li>The QR picture and the key come from the server's setup step. They are held in memory only while the setup window is open and are never put in a label, a live region, a log, an address or browser storage.</li>
+<li>The key is masked until Show is pressed. Copy puts it on the clipboard and announces only "Key copied".</li>
+<li>The code field accepts digits only and counts the digits left. The server checks the code.</li>
+<li>Removing asks for confirmation and calls <code>auth/depose_mfa</code>.</li>
+<li>The card is hidden when the server has the module switched off in <code>auth_mfa_modules</code>. It is on by default (<code>id: totp</code>).</li>
+</ul>
+<h2 id="not-designed-here">Not designed here</h2>
+<p>Signing in on one device by scanning a code shown on another, signed-in device is not what either board shows, so no flow is designed for it in this document. If that feature is wanted later it needs its own board and a security review first.</p>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/access/qr-pairing.md">View source</a></p></article>
+  </main>
+</body>
+</html>

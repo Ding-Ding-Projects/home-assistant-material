@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restoring official Home Assistant backups | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="restoring-official-home-assistant-backups">Restoring official Home Assistant backups</h1>
+<p>This product restores backups made by official Home Assistant Container and Core installs, and
+its own backups can be restored by official builds of the same release. This page records what
+was really restored, the version rule, and what has not been exercised.</p>
+<h2 id="what-was-restored-for-real">What was restored for real</h2>
+<p>Restores were done through the real interface (first-run page and Settings, System, Backups) in a
+headless browser, then checked over the WebSocket API: version, both users sign in, entities
+(including a renamed helper and its area), helpers, automation, script, scene, dashboard and
+history.</p>
+<table>
+<thead>
+<tr>
+<th>Official version</th>
+<th>Protection</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026.11.1</td>
+<td>plain</td>
+<td>restored, first run and Settings</td>
+</tr>
+<tr>
+<td>2026.11.1</td>
+<td>encrypted</td>
+<td>wrong key refused with a message, right key restored</td>
+</tr>
+<tr>
+<td>2025.1.4</td>
+<td>plain</td>
+<td>restored, database schema migrated 48 to 53</td>
+</tr>
+<tr>
+<td>2024.6.4</td>
+<td>plain (old <code>backup.json</code> without version or protected keys)</td>
+<td>restored, schema migrated 43 to 53</td>
+</tr>
+<tr>
+<td>Supervisor-style full backup (crafted from the 2026.11.1 file)</td>
+<td>plain</td>
+<td>config restored, add-ons and folders listed as unsupported</td>
+</tr>
+<tr>
+<td>Legacy securetar v1 (crafted, Supervisor key derivation)</td>
+<td>encrypted</td>
+<td>wrong key refused, right key restored</td>
+</tr>
+</tbody></table>
+<p>Backups with the inner archive named <code>./homeassistant.tar.gz</code> (older Supervisor releases),
+newer-release backups, four-part versions and free-text names were fixed afterwards; the test
+suite and a run against the saved fixture files cover them (see Verification).</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><strong>Member names.</strong> The outer archive may name members <code>backup.json</code> and <code>homeassistant.tar[.gz]</code>
+with or without a leading <code>./</code>. Both spellings are found. A wrong password is still reported as
+wrong; an archive with no core archive at all gets its own error and is not reported as a wrong
+password.</li>
+<li><strong>Version rule.</strong> Only the core release (year.month.patch) counts. The build number this product
+appends as a fourth part (<code>2026.11.1.119</code>) and beta or dev suffixes are ignored. A backup is
+accepted when its year.month is the same as or older than the release this product is based on,
+so a later patch of the same month (an official <code>2026.11.2</code> backup) is accepted: patch releases
+do not change the storage formats a restore depends on. This is an assumption about upstream
+release practice, not checked per release. A newer year.month (including its betas and dev
+builds) is refused. A version that cannot be parsed is not refused.</li>
+<li><strong>Pre-check.</strong> The version is checked before the restore is scheduled, so the interface shows
+"this backup was made by a newer version (X); update first" and core is not stopped. The startup
+restore applies the same rule as the last line of defence.</li>
+<li><strong>Backups made here</strong> record the three-part base version in <code>backup.json</code>
+(<code>homeassistant.version</code>), so an official build of that release accepts them. The build number
+is not written anywhere in the metadata.</li>
+<li><strong>Names.</strong> The display name of an uploaded backup is cleaned rather than refused: path
+separators become <code>-</code>, a drive-like prefix loses its colon, the text is trimmed and limited to
+200 characters, and an empty name becomes "Backup". The on-disk file name is derived from the
+cleaned name and stays safe.</li>
+<li><strong>Interface.</strong> A refused restore of an unprotected backup shows the reason on the first-run page
+and in the Settings dialog; a key is asked for only when the backup is protected. The first-run
+restore page no longer lists "Created" and "Content" twice.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<ul>
+<li>Server tests under <code>core/tests/components/backup/</code> and <code>core/tests/test_backup_restore.py</code>.</li>
+<li>A script that runs the fixed functions against the ten fixture files from the verification run.
+This was done without a running instance and was not seen through the interface.</li>
+</ul>
+<h2 id="not-exercised">Not exercised</h2>
+<ul>
+<li>A real Home Assistant OS or Supervised backup, add-on restore and folder restore (not possible in
+Container installs).</li>
+<li>Cloud-stored backups and the Home Assistant Cloud key flow.</li>
+<li>Backups from schemas before 2024.6 and large databases with long migrations.</li>
+<li>Encrypted backups made by official 2025.x releases (one 2026.11.1 encrypted file and a crafted
+legacy file were used).</li>
+<li>Restoring database only or settings only.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/backups/official-backups.md">View source</a></p></article>
+  </main>
+</body>
+</html>

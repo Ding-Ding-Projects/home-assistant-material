@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App install progress and log terminal | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="app-install-progress-and-log-terminal">App install progress and log terminal</h1>
+<p>Installing, updating, rebuilding or removing an app can take minutes. This page describes what the interface shows while that happens, where each number comes from, and what the log terminal can do.</p>
+<p>It applies to hosting modes that run the Supervisor (the full mode). Without a Supervisor there is no app store and nothing here appears.</p>
+<h2 id="what-you-see">What you see</h2>
+<ul>
+<li><strong>On the app's store card</strong>: a thin bar and the current step in words, while an install or update of that app is running.</li>
+<li><strong>On the app's page</strong>: a progress card under the title with the app's icon, the bar, the steps, the time passed, how the work ended, and the log terminal underneath.</li>
+<li><strong>In the activity list</strong>: installs, rebuilds and removals are listed with their step and percentage. <strong>Show details</strong> opens the same progress card with the terminal in a dialog, so it can be reopened at any time while the work runs. An update started from Settings, System, Updates already has its own row there (the update entity); the app page shows the same update's bar and terminal as well.</li>
+</ul>
+<p>You can leave the page: the work and the progress keep going, and coming back shows them again. If the connection to Home Assistant drops and returns, the run is read again from the Supervisor, and the terminal says that the connection was lost.</p>
+<h2 id="where-the-numbers-come-from">Where the numbers come from</h2>
+<p>The Supervisor describes every install, update, rebuild and removal as a job and sends a <code>job</code> event each time one changes. The interface subscribes to those events and, when it starts and after a reconnect, reads the Supervisor's job list. Nothing else is used.</p>
+<table>
+<thead>
+<tr>
+<th>Shown</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Percentage</td>
+<td>The job's <code>progress</code>, between 0 and 100. For an install or update it is the progress of pulling the image.</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>Three steps: getting ready, downloading and unpacking the image, finishing. The Supervisor's own install job reports progress but, in the version tested, no stage. When it does send a stage (Downloading, Extracting, Pull complete) the interface uses it and shows it in words. A reported progress value means the pull has begun, and earlier steps count as done when their events were missed.</td>
+</tr>
+<tr>
+<td>End</td>
+<td>The job's <code>done</code> flag. A job that ends with entries in its <code>errors</code> list is a failure and shows the Supervisor's own message.</td>
+</tr>
+<tr>
+<td>Time passed</td>
+<td>The time since the run began, counted in the browser.</td>
+</tr>
+</tbody></table>
+<p>Rules the interface keeps:</p>
+<ul>
+<li><strong>A percentage is shown only when the Supervisor reported one.</strong> Until then, and for removals and rebuilds, which report none, the bar shows that it is working without a number.</li>
+<li><strong>Progress never goes down.</strong> A late or repeated event cannot move the bar or the steps back.</li>
+<li><strong>A finished run stays finished.</strong></li>
+<li><strong>There is no Cancel button.</strong> The Supervisor has no way to stop one of these jobs.</li>
+<li><strong>There is no list of layers.</strong> The Supervisor does not send per-layer progress, so none is shown rather than invented.</li>
+<li>If a call fails before the Supervisor made a job (for example the machine is out of space), the run ends as failed with that error.</li>
+</ul>
+<p>Several apps can install at once; each has its own run.</p>
+<h2 id="the-log-terminal">The log terminal</h2>
+<p>The terminal is read only. It shows output and takes no commands. It has two kinds of lines: what the Supervisor reports about the job ("Stage: Downloading", "Progress: 41%", the end or the error), and, after the work ended and the app exists, the app's own log under an "App log" heading line (the same source as the app's Log tab, read every three seconds while the terminal is open). It keeps the newest 5,000 lines and says how many older lines were dropped.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Follow</td>
+<td>Follows the newest line. Scrolling up pauses; <strong>Jump to newest</strong> brings it back. The pause button pauses and resumes explicitly.</td>
+</tr>
+<tr>
+<td>Wrap, times, text size</td>
+<td>Switches in the toolbar: wrap lines, show times, smaller and larger text. They are remembered in this browser.</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>The product's search field with the pattern workbench button. Plain text by default; <code>/pattern/flags</code> is a regular expression. An invalid or risky pattern is reported and never run. Shows "n of m", Next and Previous (or Enter and Shift+Enter) and marks every match.</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td><strong>Show only matching lines</strong> hides the rest.</td>
+</tr>
+<tr>
+<td>Levels</td>
+<td>Lines are marked and coloured as error, warning, info or debug when the line says so. Errors and warnings also carry an icon and the word, so colour is never the only signal. The level menu hides levels.</td>
+</tr>
+<tr>
+<td>Colours</td>
+<td>Colour codes from app logs are drawn by the same renderer as the logs page.</td>
+</tr>
+<tr>
+<td>Copy</td>
+<td>Copy all lines, copy the selection, copy one line (the button on a line, shown on hover or focus; tap a line to show it on a touch screen).</td>
+</tr>
+<tr>
+<td>Download</td>
+<td>The whole buffer as a text file or as JSON lines (time, source, level, text), named after the app and the time. Nothing is sent anywhere.</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>The pane takes focus. Arrow keys and Page Up and Page Down scroll, Home and End jump, Ctrl+F (or Cmd+F) focuses the search, Escape leaves the pane without closing the dialog.</td>
+</tr>
+<tr>
+<td>Screen readers</td>
+<td>A named, read only region. The newest error is announced once, not the stream. The bar is a progress bar with a spoken value, and a polite message announces step changes, not every percent.</td>
+</tr>
+</tbody></table>
+<p>Right-click (or a long press) on the terminal opens the usual element menu, so its appearance can be edited and it can be locked. The terminal does not take over that event. The wording follows the language mode and the personal wording file like every other surface.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The app's own log is only read once the run ended without a failure and the app exists. Before it is started there may be no log yet; the terminal says so.</li>
+<li>Updates started elsewhere (another browser, the updates page) are picked up from the Supervisor's events, as long as the signed-in user may use the Supervisor.</li>
+<li>An update through the update entity keeps its own entry in the activity list; the app run adds no second one.</li>
+<li>Not seen: a removal reports no stage, so it shows a bar without a percentage.</li>
+</ul>
+<h2 id="where-the-code-is">Where the code is</h2>
+<ul>
+<li><code>frontend/src/common/app-jobs/app-job-logic.ts</code> turns job events into the state the views show (tests in <code>frontend/test/common/app-jobs</code>).</li>
+<li><code>frontend/src/data/hassio/app-job-tracker.ts</code> follows runs outside any page and reports to the activity list (tests in <code>frontend/test/data/hassio</code>).</li>
+<li><code>frontend/src/components/app-job/ha-app-job-progress.ts</code> is the progress view, <code>frontend/src/panels/config/apps/dialogs/dialog-app-job-progress.ts</code> the dialog.</li>
+<li><code>frontend/src/components/log-terminal/ha-log-terminal.ts</code> and <code>frontend/src/common/log-terminal/log-terminal-logic.ts</code> are the terminal and its rules (tests in <code>frontend/test/common/log-terminal</code>).</li>
+<li><code>frontend/src/common/string/ansi-segments.ts</code> is the colour-code reader shared with the log renderer.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/apps/install-progress.md">View source</a></p></article>
+  </main>
+</body>
+</html>
