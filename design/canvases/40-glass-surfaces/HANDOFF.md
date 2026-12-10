@@ -32,3 +32,10 @@ The motion Tweak and `prefers-reduced-motion` both still every animation on ever
 - No board or code has been seen in a running build or a real browser.
 - The full type check did not finish in the available memory; a scoped check showed no errors in
   the changed files.
+
+## Rejected by the owner, 10 December 2026
+
+The owner reviewed the glass direction and rejected it: it looked worse than the original design.
+The implementation (`2a23e743c`) was reverted the same day, so the app and the Deploy Assistant are
+back to their earlier look. These boards stay here only as the record of a rejected direction; do
+not build from them.

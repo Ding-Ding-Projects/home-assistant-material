@@ -20950,15 +20950,6 @@
             "preview_name": "Living room lamp",
             "preview_secondary": "Lights, Living room"
           },
-          "surface_style": {
-            "label": "Surface style",
-            "description": "How cards, top bars and dialogs are drawn. Glass lets the colour behind show through softly, frosted is thicker glass, and solid draws plain surfaces. Low stimulation, the system's reduce transparency setting and browsers that cannot blur always use solid.",
-            "default": "Glass.",
-            "reach": "Active on every page: cards, top bars, dialogs and the dashboard background. A theme that sets its own card or background colours keeps them.",
-            "glass": "Glass",
-            "frosted": "Frosted",
-            "solid": "Solid"
-          },
           "low_stimulation": {
             "label": "Low stimulation",
             "description": "Softens colour, shortens animations and silences action sounds and the spoken narrator.",

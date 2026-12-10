@@ -15,12 +15,6 @@ import {
   normalizeListDensity,
 } from "./list-density";
 import type { ListDensity } from "./list-density";
-import {
-  applySurfaceStyle,
-  DEFAULT_SURFACE_STYLE,
-  normalizeSurfaceStyle,
-} from "./surface-style";
-import type { SurfaceStyle } from "./surface-style";
 import { oneThingAtATime } from "./one-thing";
 import { applyOverlay, overlaySignature } from "./preference-schedule";
 import {
@@ -123,8 +117,6 @@ export interface PersonalPreferences {
   confirmationDrama: ConfirmationDrama;
   /** How tall list rows are: compact, comfortable or cosy. */
   listDensity: ListDensity;
-  /** How cards, bars and dialogs are drawn: glass, frosted or solid. */
-  surfaceStyle: SurfaceStyle;
   /** A comfort setting in this browser, see `effectivePreferences`. */
   schoolMode: boolean;
   /** The name School mode is shown under. */
@@ -163,7 +155,6 @@ export const DEFAULT_PERSONAL_PREFERENCES: PersonalPreferences = {
   oneThingAtATime: false,
   confirmationDrama: DEFAULT_CONFIRMATION_DRAMA,
   listDensity: DEFAULT_LIST_DENSITY,
-  surfaceStyle: DEFAULT_SURFACE_STYLE,
   schoolMode: false,
   schoolName: "School mode",
   schoolRules: ["plain_english", "low_stimulation", "quiet_sounds"],
@@ -284,7 +275,6 @@ export const normalizePersonalPreferences = (
       d.confirmationDrama
     ),
     listDensity: normalizeListDensity(source.listDensity, d.listDensity),
-    surfaceStyle: normalizeSurfaceStyle(source.surfaceStyle, d.surfaceStyle),
     schoolMode: asBool(source.schoolMode, d.schoolMode),
     schoolName: asName(source.schoolName, d.schoolName),
     schoolRules: asRules(source.schoolRules, d.schoolRules),
@@ -625,7 +615,6 @@ export const applyPersonalPreferences = (
   narrator.setEnabled(preferences.narratorEnabled);
   oneThingAtATime.setEnabled(preferences.oneThingAtATime);
   applyListDensity(preferences.listDensity);
-  applySurfaceStyle(preferences.surfaceStyle);
 };
 
 let initialized = false;
