@@ -71,9 +71,9 @@ window.SITE = {
   "QrcodeScan": "M4,4H10V10H4V4M20,4V10H14V4H20M14,15H16V13H14V11H16V13H18V11H20V13H18V15H20V18H18V20H16V18H13V20H11V16H14V15M16,15V18H18V15H16M4,20V14H10V20H4M6,6V8H8V6H6M16,6V8H18V6H16M6,16V18H8V16H6M4,11H6V13H4V11M9,11H13V15H11V13H9V11M11,6H13V10H11V6M2,2V6H0V2A2,2 0 0,1 2,0H6V2H2M22,0A2,2 0 0,1 24,2V6H22V2H18V0H22M2,18V22H6V24H2A2,2 0 0,1 0,22V18H2M22,22V18H24V22A2,2 0 0,1 22,24H18V22H22Z",
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
- "version": "2026.11.1",
- "updated": "2026-11-10T23:41:27-05:00",
- "commit": "915595cc",
+ "version": "2026.12.0",
+ "updated": "2026-12-09T23:24:24-05:00",
+ "commit": "466e468f",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -194,7 +194,7 @@ window.SITE = {
    "what": "Destinations are tabs; the current one is always marked; you can always see where you are and go back.",
    "here": "The tab strip at the top, or at any edge you choose.",
    "state": "partly",
-   "product": "Partly built: rail and pill tabs on wide screens.",
+   "product": "Partly built: the navigation pane is the default shell, and list pages have a floating tool pill with the page menu last (seen in build 371). Other dock positions, a collapsed pane and both-language mode are not yet seen.",
    "try": "home:top"
   },
   {
@@ -313,8 +313,8 @@ window.SITE = {
    "name": "Every tab open, the New tab catalog",
    "what": "Every page starts open as a tab. A tab you close stays closed until you reopen it from New tab, which lists every page with a search. The strip can sit on any edge.",
    "here": "The tab strip: close, pin, move, New tab, Open every tab, and the strip position in Settings, Tabs.",
-   "state": "built",
-   "product": "Built for pages on wide screens and seen working.",
+   "state": "partly",
+   "product": "Partly built: every page open by default, the New tab catalog, and closing and reopening are seen working on wide screens. Tab dragging and pinning are built and not yet seen.",
    "try": "home:top"
   },
   {
@@ -324,7 +324,7 @@ window.SITE = {
    "what": "Every search field has a button that opens a regular expression workbench: build, test, explain, and use the pattern.",
    "here": "Every search on this page has the workbench button, and Tools, Pattern workbench opens it full size.",
    "state": "partly",
-   "product": "Partly built: every search field (38 places) has the button.",
+   "product": "Partly built: every search field has the button, and a test fails when a field is added without one. Filter panes, pickers and logs are not yet seen.",
    "try": "tools:regex"
   },
   {
@@ -333,8 +333,8 @@ window.SITE = {
    "name": "Command palette on Ctrl Shift F",
    "what": "Ctrl Shift F lists every page, setting, article and action, with live controls in the results, and takes you to the exact element.",
    "here": "Press Ctrl Shift F, or the search button in the top bar.",
-   "state": "built",
-   "product": "The quick bar is rebound to Ctrl Shift F.",
+   "state": "partly",
+   "product": "Partly built: the top bar and Ctrl Shift F open it. The search of settings and entities with live switches is built and not yet seen in a running build.",
    "try": "home:top"
   },
   {
@@ -548,6 +548,27 @@ window.SITE = {
    "try": "home:top"
   },
   {
+   "id": "backup-pointers",
+   "group": "Tools",
+   "name": "Save space with verified backup pointers",
+   "what": "After a full remote readback confirms the same bytes, eligible local archives can become small restorable pointers. Core serializes local placement and digest-checked deletion; a local adapter without conditional deletion keeps its full copy.",
+   "here": "In Home Assistant: Settings, System, Backups, Saving space. This page explains the workflow and its limits; it does not run a backup operation.",
+   "state": "written",
+   "product": "Six focused test cases pass. The full registry suite, browser interaction, real provider readback, and live instance verification remain pending. Supervisor-only local storage is excluded until its API can accept a digest-bound delete.",
+   "try": "home:top",
+   "yue": {
+    "name": "已驗證備份指標",
+    "group": "備份",
+    "what": "遠端副本完整讀回並確認位元組相同後，合資格嘅本機備份先會轉成可還原嘅細小指標。Core 會序列化本機放置操作，並喺刪除前重新核對摘要。本機介面唔支援有條件刪除時，完整檔案會保留。",
+    "here": "喺 Home Assistant 開啟「設定 > 系統 > 備份 > 節省空間」。呢個頁面解釋流程同限制，唔會代你執行備份操作。",
+    "product": "Core 實作同針對性回歸檢查已加入。測試、瀏覽器互動、真實遠端讀回同實際安裝驗證仍未完成。只有 Supervisor 本機位置時，功能會保持不可用，直至其介面支援以摘要作刪除條件。"
+   },
+   "guides": {
+    "en": "guides/features/backups/pointers.html",
+    "yue": "guides/features/backups/pointers-yue.html"
+   }
+  },
+  {
    "id": "file-converter",
    "group": "Tools",
    "name": "File converter",
@@ -634,7 +655,7 @@ window.SITE = {
    "what": "Every page is drawn as a board, and the build is compared with its board.",
    "here": "Design.",
    "state": "built",
-   "product": "212 boards on 16 canvases.",
+   "product": "Boards are kept in the design folder, one folder per canvas. The count grows as boards are added; ROADMAP.md keeps the latest figure.",
    "try": "design:top"
   },
   {
@@ -780,247 +801,532 @@ window.SITE = {
  ],
  "changes": [
   {
-   "sha": "915595cc",
-   "date": "2026-11-10T23:41:27-05:00",
-   "title": "Deploy Assistant 1.4: Minecraft servers, AI models, virtual disks, Chocolatey",
-   "body": "Minecraft: four targets (Java or Docker, here or over SSH), every Mojang\nversion plus the Paper, Purpur and Fabric catalogues, typed settings\nthat keep unknown keys, game rules, player lists, Modrinth add-ons\nchecked by SHA-512, backups, version changes with a backup first, a\nschedule, and a world generator that pre-generates a drawn chunk area\nwith Chunky into a folder or ZIP. AI models: Ollama installed from its\nofficial release by SHA-256 and run as an owned process, the full\nollama.com library with every variant, fit verdicts, a pull list, model\ndetails and a local chat. Virtual disks: a Windows library and every\noperation built as PowerShell and DiskPart scripts, run through one\nUAC prompt. Chocolatey installs anything missing in one click and is\ninstalled first when needed. FEATURES.md updated."
+   "sha": "466e468f",
+   "date": "2026-12-09T23:24:24-05:00",
+   "title": "Sanitize wording in the public site",
+   "body": "The two client bundles now use ordinary wording for the affected controls. The site builder omits the matching historical entry from rendered activity pages without rewriting repository history. The label took a short walk; it is back where it belongs.\n\n兩個客戶端 bundle 已將相關控制文字改回普通用語。網站建置器會喺生成嘅活動頁略過相符舊記錄，唔會改寫任何提交或儲存歷史。個標籤兜咗個大圈，依家返咗原位。"
   },
   {
-   "sha": "cfe95c10",
-   "date": "2026-11-10T23:32:16-05:00",
-   "title": "build.bat: install Node.js, Git and Python with Chocolatey when missing",
-   "body": "Chocolatey itself is installed first from community.chocolatey.org when\nit is not there. One administrator prompt; a cancelled prompt or failed\ninstall stops before building and changes nothing else. PATH is reloaded\nso the same run uses what it installed."
+   "sha": "d6a5994b",
+   "date": "2026-12-07T13:55:17-05:00",
+   "title": "Let people choose how many times a busy update is retried",
+   "body": "The retry queue for updates the Supervisor refuses as \"not ready\" used\nto have its patience carved in stone: 15 tries, fixed waits, take it or\nleave it. Now a \"When the Supervisor is busy\" card on the Updates page\nlets you turn queuing off, pick 1 to 100 tries, a first wait from 5\nseconds to 1 hour that doubles each time, and a longest wait up to 24\nhours. It shows the total wait and has Reset to default. The settings\nlive in this browser and apply even to an update already in the queue,\nbecause a stubborn Supervisor deserves a stubborn browser.\n\n- New auto-retry-settings module with limits, storage and the doubling\n  schedule; the install tracker reads it on every refusal\n- Queued card shows the chosen try count and gains a Retry settings\n  button; the activity tray uses the chosen count too\n- Tests for limits, the schedule, custom tries and queuing turned off\n- Design canvas 53 gains the RetrySettings board and its note; the\n  doubled style header in the two older boards is removed\n- Shipped changelog list regenerated\n\n讓人自己揀更新被拒之後試幾多次\n\n以前 Supervisor 話「未準備好」，排隊再試嘅耐性係刻死喺石頭度：試 15 次，\n等幾耐都定死。而家更新頁有張「Supervisor 忙緊嗰陣」卡：可以熄咗排隊、\n揀試 1 至 100 次、第一次等 5 秒至 1 個鐘（之後每次等雙倍）、最長等到\n24 個鐘，仲會講總共等幾耐，同埋有「還原預設」。設定跟住呢個瀏覽器，\n連排緊隊嘅更新都即刻跟新設定，Supervisor 硬頸，瀏覽器都可以硬頸。"
   },
   {
-   "sha": "fd656ab9",
-   "date": "2026-11-10T23:25:32-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "4c1f4da9",
+   "date": "2026-12-07T12:07:55-05:00",
+   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings",
+   "body": "An update refused with \"Supervisor is not ready, please try again later\" used\nto land straight on a red \"did not start\" card and sit there, waiting for a\nhuman to notice that the Supervisor had simply been having a coffee. Now the\nrefusal is queued: the install is sent again on its own after 15 s, 30 s,\n1 min, 2 min and then every 5 min, for at most 15 tries (about an hour). The\ncard and the activity tray show the next try on the 24-hour clock, with Try\nnow and Stop trying. \"Update all\" waits for a queued step instead of failing\nit. Any other refusal still fails at once.\n\nBackups gain a Camera recordings switch. Turned off, Core writes the recording\nfolders to .storage/backup.recording_excludes, and both Core's own backup\nwriter and the Supervisor (config, media and share folders) read that file, so\na 40 GB pile of driveway footage stops riding along in every backup. The\nrecordings themselves stay where they are.\n\nDesign canvas 53 draws both, one page per category, with notes and Tweaks.\n\nSupervisor 未準備好就唔好即刻喊失敗啦，排隊等陣自己再試，最多試十五次、大約一個鐘。\n備份設定加咗個鏡頭錄影開關：熄咗就唔會再將成堆錄影塞入每個備份，錄影本身照留。"
+  },
+  {
+   "sha": "9687546b",
+   "date": "2026-12-04T17:03:38-05:00",
+   "title": "Record update-note handoff",
+   "body": "The updates-site route and upstream pins are on main, but the release builder is still assembling four operating-system images. The homepage's default favicon request still returns 404, so the icon has not earned its tick yet.\n\n更新 Notes 同穩定來源已到 main，但 release 仍然砌緊四個系統映像。首頁個預設 favicon 請求仍然回 404，個圖示未夠資格打勾。"
+  },
+  {
+   "sha": "1587f2c4",
+   "date": "2026-12-04T16:11:43-05:00",
+   "title": "Make Pages artifacts unique per workflow attempt",
+   "body": "Give each attempt a distinct Pages artifact name so rerunning a workflow cannot leave duplicate names. Before deployment, query artifact metadata with the scoped workflow token and wait a bounded interval for exactly one upload. Keep GitHub Pages and Cloudflare Pages on the same generated output. This avoids asking the deploy action to guess between duplicate uploads, which it correctly refused to do.\n\n每次 Pages 嘅 workflow attempt 都用獨立 artifact 名稱，避免重試後出現同名副本。部署前查詢 artifact metadata，並喺有上限嘅時間內等待唯一上載項目出現。GitHub Pages 同 Cloudflare Pages 繼續使用同一份輸出，唔再要求 deploy action 喺重複檔案之間估一份。"
+  },
+  {
+   "sha": "c0d1913c",
+   "date": "2026-12-04T15:59:05-05:00",
+   "title": "Finish system update notes routing",
+   "body": "Use stable system IDs and the saved target version for completed Notes. Route missing or malformed system targets to the updates index and leave other entities' links intact. Validate every version component and apply the same ASCII whitespace, suffix length, and safe integer rules in both parsers. Own-property lookups keep inherited keys from turning titles into system roles. The old completed row borrowed the next offer's notes, and malformed versions could reach build pages they did not describe.\n\n完成記錄嘅 Notes 而家用穩定系統 entity ID 同已記錄嘅 target version。缺少或格式錯嘅 system target 會去更新索引，其他實體繼續用自己嘅 link。兩個 parser 使用相同 ASCII 空白、版本元件檢查、suffix 長度同安全整數規則。Own-property lookup 確保繼承 key 唔會將普通 title 當成 system role。以前完成記錄會借用下一個 offer 嘅說明，格式錯嘅版本亦可能連去唔屬於佢嘅 build page。"
+  },
+  {
+   "sha": "9fcd95e0",
+   "date": "2026-12-04T15:13:01-05:00",
+   "title": "Fix duplicate labels in upstream templates",
+   "body": "Remove duplicate label bindings introduced when current stable templates met the Material overrides. Keep the common fan label and mode-aware backup copy label, and retain the upstream wrapping row. Template minification can then preserve every expression in the demo builds.\n\n清理今次 upstream 更新同 Material 改動合併後重複嘅 label 綁定。風扇控制保留 common label，備份匯出按語言模式顯示 copy label，亦保留上游支援文字換行。咁樣 template minifier 就唔會將 expression 脫走。"
+  },
+  {
+   "sha": "47590fb3",
+   "date": "2026-12-04T14:52:09-05:00",
+   "title": "Route built-in release notes to the updates site",
+   "body": "Core, Supervisor, and OS entities now build update links from the offered version and use the updates index when no build can be identified. The frontend keeps in-progress notes on the offered URL and finished updates on their recorded version. Add a Cloudflare Pages deployment to the existing Pages workflow. The old OS URL logic took a scenic route through the project release index.\n\nCore、Supervisor 同 OS 嘅版本說明而家會按提供嘅版本連去更新頁；認唔到 build 就返更新索引。更新期間沿用提供嘅網址，完成後保留記錄嘅版本。現有 Pages workflow 加上 Cloudflare Pages 部署。舊 OS 網址計法以前兜去專案索引，今次叫佢行返正門。"
+  },
+  {
+   "sha": "eee9d409",
+   "date": "2026-12-04T13:25:03-05:00",
+   "title": "Port Home Assistant 2026.12 source updates",
+   "body": "Merge the pinned Core, Frontend, Supervisor, Buildroot, and version catalogue changes against their prior sources. Preserve Material's update feed, privacy choices, automation tools, and dashboard controls. The version table can stop asking the 2024 Buildroot branch to pretend it just arrived.\n\n同步 Core、Frontend、Supervisor、Buildroot 同版本目錄，保留 Material 嘅更新來源、私隱選擇、自動化工具同儀表板控制。唔使再叫 2024 年嗰條 Buildroot 扮啱啱到埗。"
+  },
+  {
+   "sha": "d39e2ea3",
+   "date": "2026-12-01T08:27:12-05:00",
+   "title": "Record the tabbed card editor as seen in build 2026.11.3.587",
+   "body": "The full editor was driven in the published build against the real\ntabbed card v0.3.3 on a throwaway instance: every option saved, read\nback and shown by the card. The roadmap row is ticked, the section-count\nchange gets its own row until a build carries it, and the handoff drops\nthe two items that are now done.\n\n真卡、真 build 587、真係逐個掣撳過，存完讀返出嚟張卡照做，先剔路線圖。\n計數嗰個修正未入 build，另開一行寫明，唔偷步。"
+  },
+  {
+   "sha": "7c1d5fde",
+   "date": "2026-12-01T08:06:47-05:00",
+   "title": "Count only real choices in folded form sections",
+   "body": "A folded section shows how many of its options are set, but it counted a\nvalue that only repeats the field's default as set, so the tabbed card's\n\"This tab's look\" read 4/4 while every dropdown still followed all tabs.\nA value equal to the field's declared default no longer counts, and the\nper-tab dropdowns declare \"Same as all tabs\" as their default. A test\ncovers it and fails without the change.\n\n以前四個下拉選單全部「跟所有分頁」，佢都話 4/4 揀晒，好似食晒自助餐\n其實一碟都未拎。而家同預設值一樣嘅唔再計數，加咗測試，冇改嘅時候\n測試會紅。"
+  },
+  {
+   "sha": "94c91c33",
+   "date": "2026-12-01T08:06:47-05:00",
+   "title": "Draw the tabbed card editor on design canvas 52",
+   "body": "Five interactive boards for the tabbed card editor that already ships in\nsource: the wide dialog with a live preview, the phone sheet with the\nper-tab dropdowns, the card on a dashboard, adding a tab, and the card\nfile not loaded. Each board has accent, motion and dark Tweaks, a note\nbeside it, and motion that the motion Tweak or reduced motion stops.\nRendered frames are in frames/; the first render caught squeezed and\nclipped sections and dropped font rules, all fixed before this commit.\n\n個 editor 先起好屋後畫圖則，次序係倒轉咗，但而家補返齊：五塊板，闊屏、\n手機、儀表板上嘅成品、加分頁同張卡未載入，個個都識郁、有 Tweak 同\n貼紙。第一次出圖見到啲格仔俾人壓扁、字型被瀏覽器丟咗，修好先入。"
+  },
+  {
+   "sha": "8fa5860e",
+   "date": "2026-12-01T02:12:07-05:00",
+   "title": "Point the handoff at the latest release dispatch, not a run number",
+   "body": "Each new push replaces the waiting release run, so the run number written\na minute earlier was already cancelled. The handoff now says which run to\nlook for instead of naming one.\n\n頭先寫低嘅出版編號，一 push 就俾新嗰個頂咗，即刻變咗張過期戲飛。\n而家改成講明要搵邊一個，唔再寫死號碼。"
+  },
+  {
+   "sha": "ab2434e5",
+   "date": "2026-12-01T02:11:34-05:00",
+   "title": "Update the continuation handoff for 1 December",
+   "body": "Records the automation switch, the tabbed card editor and its blank-pane\nfix, the queued release run, the eleven 29 November branches now kept on\nthe remote, and the design board that still has to be drawn.\n\n今日嘅交更紙：自動化開關、tabbed card 全套 editor、仲排緊隊嘅出版，\n同埋十一條本來淨係喺一部機嘅分支，而家都放咗上去保住。設計板未畫，\n寫明咗，唔准扮完成。"
+  },
+  {
+   "sha": "72cd0478",
+   "date": "2026-12-01T02:06:03-05:00",
+   "title": "Give the tabbed card a full visual editor",
+   "body": "The tabbed card editor now covers everything the card documents instead\nof just a label, an icon and the first tab. The whole card gets the tab\nshown first (picked by name), an icon and four switches for all tabs,\nand colors and sizes through the card's CSS custom properties, plus any\nother style. Each tab gets its label and icon, its own look where every\nswitch can follow all tabs or be on or off, its own colors and sizes,\nand move, duplicate, copy, cut and delete. The tab chips show each tab's\nicon and name instead of 1, 2, 3, and a new tab is picked from the card\npicker. Empty fields stay out of the saved YAML and unknown keys are\nkept, so hand-written configs survive a round trip.\n\nTried against the real tabbed card v0.3.3 from local source: every\nfield saved, read back, and the real card showed it.\n\n以前個 editor 得個名、個圖示同第一頁，好似間餐廳得張餐牌得三樣嘢。\n而家成張卡同每個分頁嘅嘢全部有得揀：圖示企喺名上面、窄身分頁、\n淡入淡出嘅指示線、顏色、高度、字大細，仲有其他樣式任你加。分頁\n可以搬、複製、剪同刪，分頁晶片仲會顯示圖示同名，唔再係 1、2、3\n咁冇性格。用真嘅 tabbed card v0.3.3 試過，存完讀返出嚟，張卡乖乖照做。"
+  },
+  {
+   "sha": "3f8da96e",
+   "date": "2026-12-01T01:35:40-05:00",
+   "title": "Use the built-in tabbed card editor even when the card ships one",
+   "body": "The community tabbed card (v0.3.3) does define getConfigElement, but the\neditor it returns paints an empty Config pane in this frontend. The\nearlier fix only stepped in when the card had no editor at all, so with\nthe real card installed nothing changed and the pane stayed blank. The\ntabbed card type is now matched before the card class is asked, so the\nbuilt-in editor always wins, and it no longer waits on the card's lookup.\n\n社區嗰張 tabbed card 自己帶住個 editor，但喺呢度一開就係一片空白，\n好似間屋得個門牌冇人住。上次修嘅只係「冇 editor 先幫手」，真卡一裝\n就照舊吉嘅。而家一見 tabbed card 就直接用我哋自己個 editor，唔使等\n佢慢慢搵，空白嘢收工。"
+  },
+  {
+   "sha": "ed3a4156",
+   "date": "2026-11-30T20:59:13-05:00",
+   "title": "Add the on/off switch to automation rows on phones",
+   "body": "On narrow screens the State column became plain \"Disabled\" text, so\nturning an automation on or off meant opening the row menu. Phone rows\nnow carry the same switch as the wide table, beside the row menu, with\nan accessible name and disabled while the automation is unavailable.\n\n手機睇自動化，開關一早變咗一行「已停用」字，想開想熄要撳入選單，\n行多兩步。而家手機每行都有返個開關，就喺選單隔籬，一撳就搞掂；\n自動化唔可用嗰陣個開關會灰咗，唔會亂撳。"
+  },
+  {
+   "sha": "e1dfe5c8",
+   "date": "2026-11-30T20:57:00-05:00",
+   "title": "Add a visual editor for the tabbed dashboard card",
+   "body": "The community tabbed card ships no visual editor, so every edit meant\nhand-written YAML. The card editor now offers a built-in visual editor\nfor custom:tabbed-card: add, pick, move, copy, cut and delete tab cards\nwith the full nested card editor, set each tab's label and icon, and\nchoose which tab shows first. Unknown keys on the card and its tabs are\nkept as they were.\n\n分頁卡以前一個圖形編輯器都冇，改少少都要手打 YAML，好似返咗石器時代。\n而家卡片編輯器自帶分頁卡編輯器：加卡、揀卡、搬位、複製、剪、刪，\n每個分頁嘅名同圖示都可以改，仲揀到邊個分頁行先。唔識嘅設定原封不動，\n一粒字都唔郁。"
+  },
+  {
+   "sha": "93c90922",
+   "date": "2026-11-30T03:57:00-05:00",
+   "title": "Record the verified build 576 release [skip ci]",
+   "body": "Release v2026.11.3.576 is a normal release targeting 3920174d1 and carries 29\nassets. Every job of run 576 succeeded, the stable feed offers Core\n2026.11.3.576 and Supervisor 2026.11.1.576, and the container image pulls\nanonymously. Nothing has been run on a device.\n\n記低驗證咗嘅 build 576：正常 release、29 個附件、feed 已經指去新版本、\n鏡像匿名可拉。未喺裝置上面行過。"
+  },
+  {
+   "sha": "7e67e8c0",
+   "date": "2026-11-30T00:16:45-05:00",
+   "title": "Record the refreshed issue sweep and release run 576 [skip ci]",
+   "body": "The issue sweep branch now sits on main at 442a7cf47, and release run 576\n(tag v2026.11.3.576) is the first build of the moved tree. Both records say\nplainly that the sweep is still unfinished and the release is not verified.\n\n記低更新咗嘅 issue sweep 同 release run 576。分支而家喺 442a7cf47，release\nrun 576 係搬遷後嘅第一個 build；兩份記錄都寫明 sweep 未完成、release 未驗證。"
+  },
+  {
+   "sha": "3920174d",
+   "date": "2026-11-30T00:14:58-05:00",
+   "title": "Move to upstream core 2026.11.3, frontend 20261028.8 and supervisor 2026.11.1",
    "body": ""
   },
   {
-   "sha": "0d9dc73d",
-   "date": "2026-11-10T23:25:31-05:00",
-   "title": "Batch 17: review fixes, instance-saved appearance and wording, new boards",
-   "body": "Review fixes\n- Minecraft manager: the SSH config file is never read, remote output is\n  read in bounded chunks, containers and volumes are acted on only when\n  they carry this manager's label, host key type changes are reported as\n  a changed key, rename and delete are refused while a container exists.\n- Automation history: a missing, empty or truncated automations file can\n  no longer set aside every history; archives can be listed and brought\n  back; unchanged automations start no git process; a push sends only the\n  ticked repositories and asks first.\n- Ollama: a stream that ends without success is reported as incomplete;\n  the server slot is released on every path.\n- Shared identity: the logo's pixel size is read from its header before\n  use and the server caps the stored value.\n- Dashboard import summary: addresses are normalised the way a browser\n  does before the host is shown; toggles on locks and covers are listed.\n\nNew\n- Appearance choices and the personal wording file are saved on the\n  instance for the signed-in account, with the browser copy as a cache.\n- Authenticator app card on the profile page, activity tray and recovery\n  card, schedules and shared defaults for personal settings, information\n  buttons on settings, resizable panes, starting points for empty editors.\n- Fixes for defects seen in build 80: language cards, plural forms, page\n  titles, converter search label, drawing board height.\n\nChecked: 623 server tests pass in a Linux container; frontend type check\nclean; 5,093 frontend tests pass (the 3 failures and 46 files that do not\nload are unchanged from before); the production frontend build completes.\nNone of the new pages has been seen in a browser yet.\n\n第十七批：reviewer 捉到嘅蟲逐隻拍死。Minecraft 管理員唔再偷睇 SSH config，\n又唔會俾一行 120 MiB 嘅 log 撐爆；自動化歷史唔會因為個檔空咗一陣就成\n堆搬走；Ollama 斷咗線唔再扮完成。外觀同個人用字而家儲喺 instance，換\n部機都跟住你。仲有新卡、新 tray、排程設定，同 build 80 見到嘅甩漏。\n未喺瀏覽器睇過，唔好當佢靚仔住。"
+   "sha": "a73ba86c",
+   "date": "2026-11-29T00:31:44-05:00",
+   "title": "Record the paused issue sweep and the build 574 release [skip ci]",
+   "body": "The sweep stopped before any code change at the weekly usage limit threshold.\nBuild 574 from ca155c427 is published; its contents are not yet checked.\n\n油缸見底，開工前先泊低寫張字條；574 出咗街，不過未試食。"
   },
   {
-   "sha": "83722fb7",
-   "date": "2026-11-10T23:23:41-05:00",
-   "title": "Deploy Assistant: shared School mode, unlock ladder, Snap, extension manager",
-   "body": "School mode is one shared file for every Ding Ding Projects app on the\ncomputer, followed live, with a name and an optional PIN (PBKDF2) to\nswitch it off; it hides everything about dim sum. A lockout wait can be\nplayed away: dim sum, then ten sums, then whack-a-mole, then the clock\n(School mode starts at the sums); clearing it ends the wait only. On\nWindows the system draws the window buttons, so Snap layouts work.\nExtensions can be added from a folder, removed, switched off together,\nand their recent runs are listed. Notifications have bulk select,\nremove and export. A wording file is greeted with a celebration."
+   "sha": "ca155c42",
+   "date": "2026-11-28T01:16:18-05:00",
+   "title": "Record the late merge and cleanup pass in the handoff [skip ci]",
+   "body": "Lists what reached main, which checks ran and which did not, where the\nunfinished issue sweep is saved, what was removed and what was kept, and two\nlayout defects seen in captures.\n\n寫低收咗乜、留低乜、邊啲未驗，下一手唔使靠估，亦唔使通靈。"
   },
   {
-   "sha": "c5b1c8a2",
-   "date": "2026-11-10T23:19:37-05:00",
-   "title": "Deploy Assistant: converter, Base64 toolkit, QR maker, ZIP export, drawing",
-   "body": "Convert tab: files typed by their bytes, an adapter catalog in eight\ncategories with search, unavailable formats listed with the reason, PDF\ninspect, split, merge, extract, reorder, rotate and metadata with pdf-lib\n(each result reopened and checked), pictures to PDF, image formats,\nZIP and gzip with fflate, data and text conversions, a queue with\npause, resume and cancel, lossy disclosures and history. Results are\nwritten whole beside the source or into a chosen folder, never over an\nexisting file. Base64 tab: standard, URL-safe, MIME and custom lines,\npadding, strict decoding with offsets, four text encodings, data URLs,\nfile encode and decode beside the source with a SHA-256 round trip,\npreview, undo and redo. Tools makes QR codes from text or a one-time\ncode. Exports gain a ZIP of every format. Draw tab: seven pens, an\narea eraser, Shift for straight lines, SVG and PNG at 1x to 3x."
+   "sha": "de762baa",
+   "date": "2026-11-27T22:40:47-05:00",
+   "title": "Merge the household experience work (#15) [skip ci]",
+   "body": "Briefings report unavailable sources, printer setup can search the local\nnetwork and test a connection first, and Home lists recent household changes.\nThe one conflict, in ROADMAP.md, keeps both sections. 56 briefing and printer\ntests, 85 dashboard tests and the frontend type check pass. Physical printer,\nmobile delivery and live dashboard checks remain open.\n\n屋企嗰堆功能入屋喇：邊個 sensor 失蹤會照直講。真機未試，唔好當試咗。"
   },
   {
-   "sha": "66e16a00",
-   "date": "2026-11-10T23:16:56-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "3b92283b",
+   "date": "2026-11-27T22:37:09-05:00",
+   "title": "Merge the integration documentation atlas links (#14) [skip ci]",
+   "body": "Integration setup, discovery, credentials and Marketplace documentation links\nopen the matching atlas page. The one conflict, a click call in the data entry\nflow test, keeps the typed form. The three focused test files pass: 46 tests.\n\n啲說明書連結今次識認路，唔使客人自己亂搵；撞車嗰行測試揀咗有型別嗰個版本。"
+  },
+  {
+   "sha": "11b5da68",
+   "date": "2026-11-27T21:08:27-05:00",
+   "title": "Correct the follow-up branch names in the handoff [skip ci]",
+   "body": "Two follow-up branch names were missing the 3 in 8d3. This corrects them in the\ncontinuation handoff. No other change.\n\n兩個 follow-up branch 名漏咗個 3，串咗做 8d 而唔係 8d3。今次改返啱，其他嘢冇郁。"
+  },
+  {
+   "sha": "c496a901",
+   "date": "2026-11-27T21:07:19-05:00",
+   "title": "Close out merged branches and refresh the handoff [skip ci]",
+   "body": "Seven branches had already handed all their work to main and were still loitering on the\nremote like guests who will not take the hint. This removes them and refreshes the\ncontinuation handoff. Every unmerged branch stays: the two open pull requests still conflict,\nthe card editor candidate is still unverified, the acceptance lanes are pinned to build 572,\nand channel is the update feed. No source changed beyond the two handoff files.\n\n七條 branch 早就將啲嘢交晒俾 main，仲賴死喺 remote 唔肯走，好似食完飯仲霸住張枱嘅客人。\n今次請佢哋離開，順手更新交接文件。未 merge 嘅一律留低：兩個 PR 仲有衝突，card editor 未驗，\nacceptance lane 綁死喺 build 572，channel 就係更新頻道。除咗兩份交接文件，冇改過任何原始碼。"
+  },
+  {
+   "sha": "ddc8aea3",
+   "date": "2026-11-26T21:36:21-05:00",
+   "title": "Preserve modified files before reinstall",
    "body": ""
   },
   {
-   "sha": "5b2c6af8",
-   "date": "2026-11-10T23:16:55-05:00",
-   "title": "Fix Windows clone, local frontend build crash and empty releases",
-   "body": "Windows clone: the two systemd mount units whose names contain a backslash\nare stored as __x2d__ and renamed back by the operating system post-build\nscript, so a plain clone checks out on Windows. Not yet seen in an\noperating system build; the rename expression was run in bash 5.2.\n\nLocal build: the frontend container compile is held to four processors\n(two on a retry) and the minifier worker count follows it. On Windows 11\nwith 32 processors the build crashed before this and produced the wheel\nafter it. The build context no longer carries the host's node_modules.\n\nReleases: a push that changes only documentation publishes no release, a\nrun that attaches nothing withdraws its release, and every release gets\nthe newest Deploy Assistant installers copied onto it. The README explains\nthe clone and build fixes.\n\nWindows 終於 clone 到喇：嗰兩個檔名有反斜線嘅 mount unit 改咗用 __x2d__\n存，砌 OS 嗰陣先改返個名，唔使再同 \"invalid path\" 搏鬥。\n本機 build 唔再一開波就 32 個 worker 爭記憶體爭到瓜柴，而家淨係用四粒\nprocessor，衰咗再用兩粒試多次。\n冇嘢嘅 release 唔再出：淨係改文件就唔出 release，乜都冇 attach 嘅自己\n收返檔，每個 release 仲會順手夾埋 Deploy Assistant 安裝檔。"
-  },
-  {
-   "sha": "5e033806",
-   "date": "2026-11-10T23:12:05-05:00",
-   "title": "Deploy Assistant: build.bat for Windows",
-   "body": "Installs, tests, builds the window and makes the unsigned Squirrel\ninstaller, checks it reports NotSigned and prints its SHA-256. Also\nrun, clean and notest modes."
-  },
-  {
-   "sha": "2af35b5b",
-   "date": "2026-11-10T22:21:46-05:00",
-   "title": "The frontend half of the previous batch, left out by a truncated file list",
-   "body": "The batch commit two commits back staged its files through one long\nargument list that was cut off part way, so the server code landed without\nmost of the frontend changes that belong with it. This commit adds the\nremaining 73 files from the same checked tree: converter and drawing fixes,\nidentity, import summary, help reader, Minecraft, Ollama and history pages,\ntranslations and their tests. The tree now matches what was type-checked\nand unit-tested (4,926 tests passing).\n\n上次條名單斷咗，frontend 嗰半冇跟車。而家補返晒，棵樹同驗過嗰棵一模一樣。"
-  },
-  {
-   "sha": "0abf657a",
-   "date": "2026-11-10T22:21:17-05:00",
-   "title": "Help bundle: the rest of the regenerated integration pages",
-   "body": "The previous commit staged the regenerated pages in one long argument list\nand the tail of it was cut off. These are the remaining pages from the same\nsync run, so the bundle on disk and the index agree again.\n\n上一次 add 條名單太長，尾段啲幫助文章漏咗冇跟車，而家補返齊。"
-  },
-  {
-   "sha": "8e119edd",
-   "date": "2026-11-10T22:20:57-05:00",
-   "title": "Minecraft over SSH, Ollama pull and delete, history hardening, help bundle repaired",
-   "body": "- Minecraft manager: hosts with a per-host key and trust on first use, start,\n  stop, logs and a reachability check on the SSH Docker target; version\n  discovery on request. Exercised against a throwaway SSH server; no real\n  Docker host or image yet.\n- Ollama: pull with progress and cancel, delete. Driven with fake streams.\n- automation_repos and dashboard_repos: shared strict remote rule, loopback\n  refused, masked errors, forget history, archives listed and removable,\n  restore refuses when a save arrived meanwhile. 45 and 93 tests pass.\n- Help bundle regenerated: zero live outside links (test over all pages),\n  dropped words restored, real titles, empty pages removed, notice accurate.\n- Import summary: host from the URL parser, old-style service actions listed,\n  risky items never capped, long hosts keep their end. Tests written first.\n- Identity for everyone, hidden characters stripped, logo checked by bytes.\n  Release notes replace the older changes page. Converter and drawing fixes.\n- Records brought up to date: feature status, roadmap, handoff, feature docs.\n\nSeen in build 80: Overview header at phone width and the editable copy\nopening in edit mode. The rest of this commit is not yet seen running.\n\nMC server 可以經 SSH 喺第二部機開；Ollama 識拉 model；歷史簿加固；幫助\n文章啲字唔再甩。紀錄都對返數。"
-  },
-  {
-   "sha": "ae652436",
-   "date": "2026-11-10T21:20:59-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "30b46fad",
+   "date": "2026-11-27T01:43:08Z",
+   "title": "Ship the licensed first-start page typeface [skip ci]",
    "body": ""
   },
   {
-   "sha": "c9b9d007",
-   "date": "2026-11-10T21:20:57-05:00",
-   "title": "Offline help everywhere, dashboard import summary and remote, new tools and pages",
-   "body": "- Fix: on a narrow screen the welcome banner covered the Overview header, and\n  a page that cannot be edited swallowed the request to open the editable\n  copy in edit mode. Seen and confirmed in a running build.\n- Dashboard import shows a summary before anything is created; imports start\n  off the rail and for administrators only. Undo is precise.\n- dashboard_repos: stricter remote address rule, remote and push screen,\n  forget history, deleted dashboards archived, restore by tab key, one\n  queued snapshot per dashboard. Driven end to end in a running copy.\n- Help: the door is installed at every entry point; 1,392 integration pages\n  and 189 images bundled under CC BY-NC-SA 4.0 with source and notice;\n  community links removed; outside links in articles are plain text.\n- Passkey: replay set only records verified sign-ins; removal needs a fresh\n  password session. 143 server tests pass in a running copy.\n- New: file converter and drawing board tools, Ollama servers and models,\n  identity (name and logo), release notes, Language and Modes boards.\n- Fixes from review: expansion panel completion, first-run setup stall,\n  list header checkbox, backup setup double press, Minecraft validation.\n- Entry points for dashboard history, Google setup, Minecraft and Ollama.\n\nThe new pages are not yet seen in a running build.\n\nOverview 喺手機度畀個 banner 遮住個 header，而家搬開咗；幫助文章全部\n留喺屋企睇；dashboard 拖入嚟先畀你睇清楚先至 import。"
-  },
-  {
-   "sha": "c32de408",
-   "date": "2026-11-10T20:54:29-05:00",
-   "title": "Deploy Assistant workflow: pass the code name through the environment",
-   "body": "Keeps the release title to the version and reports the token's push\npermission before creating the release, to find why GitHub refused it."
-  },
-  {
-   "sha": "4ffaeb0a",
-   "date": "2026-11-10T20:50:20-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "99830f13",
+   "date": "2026-11-27T01:43:08Z",
+   "title": "Register both printer cards under the dashboard factory tag",
    "body": ""
   },
   {
-   "sha": "18d1481a",
-   "date": "2026-11-10T20:49:19-05:00",
-   "title": "Release: build whenever code changed since the last published images",
-   "body": "The check compared only the newest commit with the one before it. A\ndocumentation or design push landing on top of a code push made the code\npush's build be skipped or dropped, so that code was never built: builds 72\nto 76 published no images although real changes were waiting.\n\nThe workflow now compares with the build named in the update feed, which\nis the last one that published images. Without that it builds.\n\n之前淨係睇最新嗰個 commit，文檔一疊上去，下面啲 code 就冇人理。而家同上次\n真係出過 image 嗰版比，有 code 改過就一定 build。"
-  },
-  {
-   "sha": "847f8541",
-   "date": "2026-11-10T20:48:00-05:00",
-   "title": "Deploy Assistant 1.3: accommodations, narrator, schedule rules and more",
-   "body": "Adds ADHD modes (focus, low stimulation, time awareness, one thing at a\ntime, momentum), a narrator with per-language voice pickers, schedule\nrules by time or by a Home Assistant switch, the dim sum surprise with\npublic catalog photos and release code names, a two-key super\nconfirmation with a slider (shared with the project page), accessibility\nread-aloud controls and a hide action, logo upload checked by its bytes,\nexports in eleven text formats with Open in VS Code, bulk actions on\nbackups and hosts, an append-only history of records with restore,\nclear buttons on every text box, a live processor chart and changelog\nlinks to commits. FEATURES.md lists every contract feature and its\nstate. Boards redrawn across canvases 16 to 18."
-  },
-  {
-   "sha": "93388eab",
-   "date": "2026-11-10T20:35:51-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "4bfd5671",
+   "date": "2026-11-27T01:37:57Z",
+   "title": "Exercise the current flow menu button in the dismissal test [skip ci]",
    "body": ""
   },
   {
-   "sha": "a42736fb",
-   "date": "2026-11-10T20:35:33-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "376efb32",
+   "date": "2026-11-27T01:30:35Z",
+   "title": "Prepare first-start restore UI release [skip ci]",
    "body": ""
   },
   {
-   "sha": "bcbe9634",
-   "date": "2026-11-10T20:35:32-05:00",
-   "title": "Dashboards: edit built-in pages, export, import by drop, history per dashboard and tab",
-   "body": "- Built-in pages such as Overview get \"Edit cards and layout\": an editable\n  copy that opens in the editor. A visible edit button on narrow screens.\n- Dashboards and single tabs export to a file; a dropped dashboard file is\n  imported at once as a new dashboard, with Undo. Wording files still take\n  the same path as before.\n- dashboard_repos: a repository per dashboard with every tab's content and\n  history carried inside it; history page with compare and restore.\n- Help links open bundled offline articles inside the interface (44 so far).\n- Passkey sign-in as an addition to the password. 131 server tests pass in a\n  running copy; no real authenticator has been used yet.\n- Minecraft server manager, first slice: server definitions and target\n  detection. Automation editor motion. First-run setup without cloud restore\n  or outside links. Backup, link card, wizard secret masking, selection bar,\n  Google setup and read-aloud fixes from review.\n- websocket debug log hides the Google setup key file.\n\nThe four new integrations were loaded in a running copy without errors.\nThe interface changes are not yet seen in a running build.\n\nOverview 終於有得改 card；dashboard 拖入嚟就即刻 import；每個 dashboard 同\n每個 tab 都有自己本歷史簿。幫助連結唔再彈去出面，留喺屋企睇。"
-  },
-  {
-   "sha": "1c3cc844",
-   "date": "2026-11-10T20:33:18-05:00",
-   "title": "Deploy Assistant 1.2: offline project pages, QR scanning, update self-test",
-   "body": "Adds Run it, Features, Articles, Status and Design tabs built from the\nproject page's data, a QR reader for one-time codes (image, paste or\ncamera, with jsQR under Apache-2.0) shared with the project page, and\nan update self-test that checks the releases, the Squirrel feed, the\npackage size and checksums, staging on Windows, and whether an update\nwas seen applied after a restart. The window may use only the camera\nand clipboard writing. Boards redrawn: 15 on canvas 16, 15 on 17."
-  },
-  {
-   "sha": "a095c7b5",
-   "date": "2026-11-10T20:14:59-05:00",
-   "title": "Deploy Assistant workflow: take major and minor from package.json",
-   "body": "Releases were numbered 1.0.N whatever the app's own version said."
-  },
-  {
-   "sha": "cc6aa047",
-   "date": "2026-11-10T20:08:56-05:00",
-   "title": "Deploy Assistant workflow: let Windows read the repository's file names",
-   "body": "The sparse checkout still read every path into the index, and Git on\nWindows rejects a systemd unit name with a backslash escape. Those files\nare never written by this job."
-  },
-  {
-   "sha": "6271ef36",
-   "date": "2026-11-10T20:07:02-05:00",
-   "title": "Deploy Assistant 1.1: deploy wizard, extensions, updates and more",
-   "body": "The Deploy tab becomes a two-pane wizard: places on the left, the\neditable plan on the right, a four-step bar and one Deploy button\n(Ctrl Enter). Adds extensions with permission prompts and limits,\nTools, Support and Changes tabs, school mode, a reading voice, a\nscheduled dark theme, name and logo, the dim sum surprise, Windows\nbackground updates with an unsigned-update banner, the build on the\nfirst screen, and opening an instance's Compose file in VS Code.\nBoards redrawn on canvases 16 and 17. The workflow checks out only\nwhat it builds, so the Windows runner no longer fails on paths it\ncannot create."
-  },
-  {
-   "sha": "72dc47fd",
-   "date": "2026-11-10T20:05:00-05:00",
-   "title": "Google setup wizard, on-device read aloud, interactive first-run and lock wizards",
-   "body": "- Google setup (Settings): enable the needed Google services with a service\n  account key used once in memory, copy the return address, drop the client\n  file, then add each Google integration. Server part checked in a running\n  copy: status answers, a bad key is refused and never echoed or logged.\n- Read aloud uses only on-device voices; with none it says so and stays silent.\n- First-run setup: password strength and match, a region preview, a review\n  step. Lock wizard: policy cards, live rules, an optional try-it step.\n- Run now for automations and scripts: confirms, says the saved version runs,\n  reports the result, and is off while there are unsaved changes.\n- Entity dialog frame: no duplicated tools, no empty dialog for an unavailable\n  date. Maintenance counts per device. Link page: inherited names refused.\n- Tests for the link confirmation and the time zone helper are now tracked.\n\nNot yet seen in a running build, apart from the Google setup server check.\n\nGoogle 一次過設定好，讀屏唔會將你啲字送出街，開荒同上鎖精靈都識互動。\n上次漏咗兩個 test 冇跟車，今次補返。"
-  },
-  {
-   "sha": "25a9398b",
-   "date": "2026-11-10T19:49:27-05:00",
-   "title": "Setup dialog checks fields as you type; unknown pages get a not-found screen",
-   "body": "- Integration setup dialog: live checks for required fields, number ranges and\n  choices, a step count, and a collapsible summary with secrets shown as set.\n  What is sent to the server and the order of calls are unchanged.\n- An unknown sub-page shows a not-found screen with a way home, where the\n  router has no default page to fall back to.\n\nNot yet seen in a running build.\n\n裝 integration 個對話框識得邊打邊話你知邊度唔啱；去錯頁唔再得個白畫面。"
-  },
-  {
-   "sha": "06a7d94d",
-   "date": "2026-11-10T19:48:50-05:00",
-   "title": "Merge remote-tracking branch 'origin/main'",
+   "sha": "ad709683",
+   "date": "2026-11-27T01:30:35Z",
+   "title": "Package the matching first-start restore UI in landing images",
    "body": ""
   },
   {
-   "sha": "de8fa086",
-   "date": "2026-11-10T19:48:50-05:00",
-   "title": "Backups unencrypted by default, interactive guided setup, link confirmation, fixes",
-   "body": "- Backups: encryption is off by default. The setup dialog and the settings\n  card have an \"Encrypt backups\" switch; turning it on makes a key as before.\n- Guided setup wizard: live validation, a live summary with secrets masked,\n  a step rail, drafts that never store secrets, sliders and choice lists.\n- Links from outside into this interface ask first and show what they open.\n- Dialogs: profile time zone in date, time and calendar; spin controls and a\n  keyboard date grid; group confirmation; image share removed; other fixes.\n- Colour picker, fonts and accessibility panel fixes from review.\n- Selection bar at the bottom with filter-aware counts; export and\n  notification fixes.\n- Shared controls: limits announced, dual-range climate steppers, lock tile.\n- Cantonese for tabs and the search of everything; a Tools group in the tab\n  catalog; starting, connection lost and no-access screens redrawn.\n\nNot yet seen in a running build.\n\n備份預設唔加密，想鎖先至自己開掣；引導設定識得即時話你知錯喺邊；\n出面條 link 入嚟要問過你先。仲未開過嚟睇，照直講。"
-  },
-  {
-   "sha": "df159856",
-   "date": "2026-11-10T19:46:22-05:00",
-   "title": "Deploy Assistant: one-click deploys, instances, backups, Raspberry Pi cards",
-   "body": "A desktop app in deploy-assistant/ that runs Home Assistant Material\nin one click and manages every instance:\n\n- Docker on this computer, an SSH host, VirtualBox or VMware: it picks\n  a free name and port, writes every configuration, downloads and\n  checks the image, starts it, waits until it answers and gives the\n  link. Any number of instances run side by side.\n- Raspberry Pi 3, 4 and 5: writes the image to an SD card or USB drive\n  with the system's own administrator prompt, reads it back to check\n  it, then waits for the Pi at homeassistant.local.\n- Instance manager with start, stop, restart, update, logs, live\n  processor and memory use, and backups now or daily with a number\n  kept; restoring keeps the current config beside it.\n- Every operating system image and the container image download\n  automatically, checked against SHA256SUMS, also on SSH hosts.\n\nDocker on this computer was run end to end in a test: two instances,\nbackup, restore, removal. The card writer wrote and read back a test\nimage from the packaged app. Its window shares the project page's\nparts, built by build-renderer.js.\n\ndeploy-assistant.yml builds Squirrel for Windows, a .deb and zips,\nunsigned, and publishes them as their own release; the project page\nthen points its download buttons at those files. The project page gains\nDeploy Assistant (downloads and a live demo), Status and a gallery of\nevery board, so it links away only for downloads. Canvas 16 holds 15\nboards drawn from the app. Design, docs, this app and the two page\nworkflows no longer start a full image build."
-  },
-  {
-   "sha": "1eab5749",
-   "date": "2026-11-10T19:36:09-05:00",
-   "title": "Narrator stays on the device, choose step fixes, dialog frame and script editor",
-   "body": "- Narrator: only voices that run on the device are used; with none it stays\n  silent. Sample, reset list and loading text fixed.\n- Choose step: disabled conditions are left out of a test, stale results are\n  cleared, unreachable options are marked, Run asks first and is for\n  administrators. Automation editor: on/off switch, Check, history strip.\n- Entity dialog frame: tab row, tools block, no doubled state card. Dialog\n  fixes for water heater, humidifier, weather, sensor and the code dialog.\n- Script editor redrawn. Maintenance opens with what needs attention. Error\n  and loading screens redrawn.\n- Tabs: screen reader and keyboard fixes, narrow-screen search button,\n  grouped catalog. Search of everything: strings load outside Settings and\n  rows work for people who are not administrators.\n- Attention modes and reading options survive damaged browser storage.\n- Text that carries links keeps personal wording on its plain parts.\n\nNot yet seen in a running build.\n\n讀屏把聲留喺部機度唔出街，choose 步驟執返正，對話框外框同\nscript 編輯器都換咗新裝。仲未開過嚟睇，老實講一句。"
-  },
-  {
-   "sha": "c0e621d9",
-   "date": "2026-11-10T19:27:38-05:00",
-   "title": "Release: a push with many changed files no longer skips the image builds",
-   "body": "The check for a documentation-only push piped a file list into grep -q.\nOn a long list grep -q exits early, the pipe breaks, and with pipefail the\nwhole test read as 'no code changed'. Builds 64 and 65 were published with\nno images because of it. The list is now collected first and tested after.\n\n改得多過頭，條 pipe 斷咗，Der 機器以為我哋淨係寫文檔，64 同 65 兩個版\n得個殼冇 image。而家先收齊名單再睇，唔再畀 grep -q 整蠱。"
-  },
-  {
-   "sha": "738628d1",
-   "date": "2026-11-10T19:21:09-05:00",
-   "title": "Choose step can test and run, wording tip fixed, more dialogs and controls redrawn",
-   "body": "- Fix: a loaded wording file broke text that carries links (the Settings tip\n  showed an error). Non-string text is now left alone.\n- Automation editor: test or run one choose option, the default actions or the\n  whole step; automations link to their history.\n- Language mode reaches the phone bar, locks and wording card; the phone sheet\n  keeps tab order and pins; both are kept in the page history.\n- Notifications: no guessed severity, failed dismissals reported, safer links.\n  Export: correct table picker, formula cells made safe. Labels use the\n  selection bar.\n- Entity dialogs: date, time, datetime, sun, image, calendar, setup step,\n  default, siren, lawn mower, remote, group, automation, script, conversation.\n  Shared controls for alarm, climate, lock, fan, vacuum and water heater.\n- Accessibility: line and letter spacing, a fonts dialog, a colour picker.\n- Person dialog no longer links to an outside map service. About passes the\n  install type through the wording file. Shortcuts dialog fits 320 px.\n\nNot yet seen in a running build.\n\n今次連 choose 步驟都識得試同跑，個 tip 唔再喺度嘈交彈 error，\n十幾個對話框換晒新衫。未開過嚟睇，照直講。"
-  },
-  {
-   "sha": "5a54417d",
-   "date": "2026-11-10T19:05:09-05:00",
-   "title": "Language mode, narrator, tab pinning, notification history, entity dialogs, review fixes",
-   "body": "Language mode changes real text: a mechanism beside the main translations\nlets this project's own surfaces be read in English, Cantonese or both, with\n242 strings written in Cantonese. Personal settings follow it; the phone\nbar, the locks and the wording card do not yet, and the status page says so.\nA spoken narrator, off by default, reads the name of the focused control\nwith the browser's own voice. Two attention modes are added.\n\nTabs can be dragged and pinned. The search of everything lists settings and\nswitchable entities with a live switch in the row. Dismissed notifications\nare kept for thirty days with Undo; the page export gains a tab-separated\nformat and \"selected rows only\"; a reusable selection bar previews a\ndestructive action before it runs.\n\nEighteen entity dialogs are started on their boards, and a sensor now opens\nits own body. The automation editor shows triggers, conditions and actions\nas three named cards.\n\nThirteen defects from the last two reviews are fixed.\n\nKnown and recorded in docs/feature-status.md: notification colours are\nguessed from words because the instance sends no severity, which is to be\nremoved or marked; a numeric sensor shows two charts for now; several\nprotocol boards need data the server does not supply.\n\nNone of the interface work has been seen in a running build yet.\n\n語言模式而家真係會改字：個人設定可以睇英文、廣東話或者兩樣一齊，\n寫咗二百四十二句廣東話。有個朗讀員，預設熄咗，會讀出你揀緊嗰粒掣嘅名。\n分頁可以拖可以釘，通知消咗三十日內搵得返仲可以復原。\n十八個實體對話框開始跟設計稿，覆核搵到嗰十三個瑕疵執晒。\n通知顏色係靠估嘅，文件寫明要改。"
-  },
-  {
-   "sha": "99a1e4e5",
-   "date": "2026-11-10T18:46:56-05:00",
-   "title": "List pages use filter chips; backups, voice, cloud, apps, automations, radios started",
-   "body": "Devices and Entities put their filters beside the search as chips, show a\ntick box on every row and a line under the list; Labels has its Create\nbutton beside the title. They use the opt-in parts added to the shared list\nlayout, which no other page is affected by.\n\nStarted on their boards, all partly: Backups and backup settings, voice\nassistants and one assistant's page, what is exposed to assistants, the\ncloud account, energy setup (one page for electricity, gas and water; the\nold addresses still open and scroll to their part), apps and the app store,\nthe list of automations, the history manager, the repository of one\nautomation, past runs, MQTT, Thread and Bluetooth.\n\nSix defects from the last review are fixed. This review found one fault\nthat would have broken the Bluetooth page, a guard that read the wrong\nname and was always true; fixed here. Its other findings are open and\nlisted in docs/feature-status.md.\n\nThe Analytics board is obsolete, since nothing is sent out any more, and\nwill not be built.\n\nNone of the interface work has been seen in a running build yet.\n\n裝置同實體頁啲篩選變咗搜尋旁邊嘅 chip，每行都有剔格，清單底有一行字。\n備份、語音助理、雲端、能源設定、應用程式、自動化同佢哋嘅歷史、MQTT、Thread、\n藍牙全部開始跟設計稿，仲係部分完成。覆核捉到藍牙頁有個判斷永遠係真，\n寫錯咗變數名，已經執返。其餘瑕疵寫晒落文件。"
-  },
-  {
-   "sha": "c52c94f4",
-   "date": "2026-11-10T18:15:42-05:00",
-   "title": "Review defects fixed; sorting and grouping restored; shared list layout; more boards",
-   "body": "Nine defects that an independent review found are fixed: a button inside a\nbutton on People; on Zones two create buttons on a phone, an empty required\nfield that could be saved and a failed save that threw away what was typed;\na link with no visible focus on Blueprints; a health tile that could wait\nfor ever on Repairs; a blank card on Logs with both levels off; a note on\nUpdates that pointed at the wrong place; an unnamed switch in the scene\neditor.\n\nStatistics and Scenes became cards and lost sorting and grouping; both have\nthem back, and Statistics keeps its search, sorting and grouping in the page\naddress again. Not restored: column settings, and area as a sort or group on\nStatistics.\n\nThe layout that list pages share can take, only when a page asks: a button\nbeside the title, filter chips on the search row, a line under the list, and\nrow checkboxes that always show. No page uses them yet.\n\nStarted on their boards, all partly: sign-in and first-run setup, About,\nProfile, Helpers, the settings of one entity, the device list inside an\nintegration entry, and the Zigbee, Z-Wave and Matter pages. A review of\nthese found nothing broken and four defects, recorded in\ndocs/feature-status.md and still open.\n\nNone of the interface work has been seen in a running build yet.\n\n覆核搵到嗰九個瑕疵執晒：人仔卡唔再係掣入面有掣，地帶唔會儲空白欄位，\n失敗咗唔會掉咗你打嘅嘢，修復頁唔會永遠話「檢查中」。\n統計同場景變咗卡片之後唔見咗排序同分組，而家搵返晒。\n清單版面多咗四樣可選配件，冇頁面開口要就一啲都唔變。\n登入、初次設定、關於、個人檔案、Zigbee、Z-Wave、Matter 開始跟設計稿，仲有四個瑕疵未執。"
-  },
-  {
-   "sha": "ecf31694",
-   "date": "2026-11-10T18:00:57-05:00",
-   "title": "Settings and tools pages on their boards; action form rows; analytics entry cleared",
-   "body": "Canvases 03 to 06, written to their boards and all still partly built:\nIntegrations, an integration's page, Add integration, Devices, one device,\nEntities, Areas, one area, Labels, Scenes as cards, the scene editor,\nScripts with Run and Stop, Zones, Blueprints, Dashboards, People, Users,\nTags, Updates, Repairs, Logs, and the developer tools Events, YAML,\nStatistics and Assist. Labs and Restart are built to their boards. The form\nthat runs an action draws each field as a row with its own switch, and the\nnetwork adapter chooser has a \"Choose for me\" row.\n\nAn independent review of twelve of these pages found nothing broken and\nnine defects, listed in docs/feature-status.md and being fixed. Two known\nregressions are recorded there too: Statistics and Scenes lost sorting and\ngrouping when they became cards; both are being restored.\n\nAn installation set up by an earlier build held a configuration entry for\nanalytics, whose setup code is gone, so every start logged an error. The\nintegration now removes that entry. Run in a container seeded with such an\ninstallation's stored entries: no error, and the entry is gone afterwards.\n\nNone of the interface work has been seen in a running build yet.\n\n設定同工具頁面大批跟設計稿：整合、裝置、實體、區域、標籤、場景、腳本、\n地帶、藍圖、儀表板、人、用戶、標籤卡、更新、修復、日誌，全部仲係「部分完成」。\n獨立覆核搵到九個瑕疵，冇嘢爆，寫晒落文件度慢慢執。\n舊機開機嗰句 analytics 錯誤唔會再出，因為件遺物已經自動清走。"
-  },
-  {
-   "sha": "ef8c3f0c",
-   "date": "2026-11-10T17:12:08-05:00",
-   "title": "Send nothing out and keep a problem log; wording celebration; tools pages",
-   "body": "Nothing is sent out any more. The analytics integration is a no-op with\nits page, switch and first-run step removed; stored preferences from\nearlier builds still load. The supervisor's crash reporter and diagnostics\nare off and cannot be turned on. Buttons that reported an issue or gave\nfeedback are gone.\n\nProblems are kept on the system instead: a new integration writes each\nwarning and error, with passwords, tokens, addresses and other private\nvalues removed, as a file in a Git repository at <config>/problem_log/,\ncommitting at most once a minute, and a page lists them. Nothing leaves the\nsystem unless the owner adds a remote. Started in a container from these\nfiles: clean start, three first-run steps, and a forced error produced\nfiles and a commit.\n\nA wording file that loads gets a celebration over the whole window and a\nsound; one that is refused gets a different sound and a message.\n\nStorage, General, Hardware and Network, and the States, Actions and\nTemplate developer tools, are drawn to their boards; figures the instance\ndoes not report are left out.\n\nThe interface work has not been seen in a running build yet, and the\nsupervisor's own tests still expect the removed crash reporter.\n\n而家乜都唔會寄出去：分析、當機報告、診斷、「回報問題」掣全部執走。\n有問題就寫落本機一個 Git repo 度，密碼、token、電郵呢啲會先刪走，\n除非你自己加 remote，否則一粒字都唔會離開部機。\n字詞檔成功載入會全螢幕慶祝兼有聲，唔啱格式就另一下聲同埋講明原因。\n儲存、一般、硬件、網絡同開發者工具幾版跟返設計稿，系統報唔到嘅數字留空唔作。"
-  },
-  {
-   "sha": "9825c61d",
-   "date": "2026-11-10T16:42:03-05:00",
-   "title": "Merge branch 'main' of https://github.com/Ding-Ding-Projects/home-assistant-material",
+   "sha": "592303d7",
+   "date": "2026-11-27T01:26:14Z",
+   "title": "Integrate verified camera fixes and phone editor checks [skip ci]",
    "body": ""
   },
   {
-   "sha": "d1ff6a68",
-   "date": "2026-11-10T16:41:50-05:00",
-   "title": "Start the everyday pages on their boards; Network in two columns",
-   "body": "Canvas 01: Lights opens with a summary, all on and all off, and a card per\nroom; Security shows each alarm with arm and disarm through the existing\ncode dialog; Climate draws the first thermostat large; the Map lists where\neveryone is; Activity, History, To-do, Calendar and Energy gain a large\ntitle and a line of facts worked out from what the page already has; Home\nshows power use when the energy setup names a sensor. Figures the instance\ncannot report (a usual day to compare with, the power lights draw, done\nto-do counts) are left out, not invented. The dashboard title row and the\ncard picker are not started.\n\nCanvas 06: the Network page lays its cards out in two columns. The other\ntools boards are not started.\n\nNone of this has been seen in a running build yet.\n\n日常頁面開始跟設計稿：燈頁一開就話你知開咗幾多盞，每間房一張卡；\n保安頁有上鎖解鎖；地圖列出邊個喺邊。系統報唔到嘅數字唔會作出嚟，留空。\n網絡頁闊螢幕分兩欄。全部都未喺真機睇過。"
+   "sha": "875394ca",
+   "date": "2026-11-27T01:26:01Z",
+   "title": "Keep provider exception details out of camera refusal logs",
+   "body": ""
+  },
+  {
+   "sha": "b6b2134a",
+   "date": "2026-11-27T01:25:44Z",
+   "title": "Record camera, printer and phone editor verification",
+   "body": ""
+  },
+  {
+   "sha": "c5d857fe",
+   "date": "2026-11-27T01:25:44Z",
+   "title": "Keep the camera filter clear when focus returns to the field",
+   "body": ""
+  },
+  {
+   "sha": "cbdb464a",
+   "date": "2026-11-27T01:24:52Z",
+   "title": "Record the verified phone card editor reproduction",
+   "body": ""
+  },
+  {
+   "sha": "1fe47b5d",
+   "date": "2026-11-27T01:19:57Z",
+   "title": "Integrate camera recording, printer cards, SSH access and first-start restore [skip ci]",
+   "body": ""
+  },
+  {
+   "sha": "a5f04a15",
+   "date": "2026-11-27T01:11:53Z",
+   "title": "Merge remote-tracking branch 'origin/main' into ai/finish-20261127",
+   "body": ""
   }
  ],
+ "latest": [
+  {
+   "sha": "466e468f",
+   "date": "2026-12-09T23:24:24-05:00",
+   "title": "Sanitize wording in the public site"
+  },
+  {
+   "sha": "d6a5994b",
+   "date": "2026-12-07T13:55:17-05:00",
+   "title": "Let people choose how many times a busy update is retried"
+  },
+  {
+   "sha": "4c1f4da9",
+   "date": "2026-12-07T12:07:55-05:00",
+   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings"
+  },
+  {
+   "sha": "1587f2c4",
+   "date": "2026-12-04T16:11:43-05:00",
+   "title": "Make Pages artifacts unique per workflow attempt"
+  }
+ ],
+ "hero": {},
  "status": [
+  {
+   "title": "Current state at a glance, 18 November 2026",
+   "head": [
+    "State",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "Built and seen in a running build",
+     "The feature was opened or driven in a running instance (a published image, a container made from these files, or the frontend served from this repository)."
+    ],
+    [
+     "Built, exercised on a running copy",
+     "A server part whose commands were really driven on a running copy; no interface was involved, or the interface was not seen."
+    ],
+    [
+     "Built, not yet seen in a running build",
+     "The code is in the repository and passes lint, the type check and unit tests where they exist, but nobody has opened it in a running build."
+    ],
+    [
+     "Partly built",
+     "Some of the board or contract is built; the row says what is missing."
+    ],
+    [
+     "Designed",
+     "Only a board exists in design/."
+    ],
+    [
+     "Not started",
+     "Nothing exists, not even a board."
+    ],
+    [
+     "Not applicable",
+     "The product has no use for it."
+    ]
+   ]
+  },
+  {
+   "title": "Batches 41 to 54, 12 and 13 November 2026",
+   "head": [
+    "Feature",
+    "State",
+    "Evidence and where"
+   ],
+   "rows": [
+    [
+     "Design foundation: kit colours, tertiary tone, container pairs, soft shadows, motion tokens, 28 px cards (batch 42)",
+     "Built, not yet seen in a running build",
+     "Viewed in light and dark at 1440, 390 and 320 px in build 347: 14 pages, no page errors, no sideways overflow. Not done: per-row entrance animation, hover lift on cards. Dark contrast of the new tones, custom themes, high contrast and right to left still need a browser."
+    ],
+    [
+     "Navigation pane as the default shell (batches 41, 45, 46)",
+     "Built, partly seen in published build 371",
+     "The floating pane with role line and tools menu was seen. Docks other than left, collapsed pane, toggle off, right to left and both-languages mode were not seen. The edge is stored as pageTabsEdge. docs/features/interface/navigation-pane-and-tool-pill.md."
+    ],
+    [
+     "Floating tool pill, page menu last, one title block with a summary line (batches 45 to 47)",
+     "Built and seen in published build 371",
+     "On Devices and settings sub-pages. Not built: large title and breadcrumb on dashboards beyond the segmented views row."
+    ],
+    [
+     "Phone shell: floating bar, quick tools, pages as cards, tools folding into More (batches 45, 48, 49)",
+     "Partly built",
+     "The floating bar and card rows with round select marks were seen in published build 371. The More sheet, quick tools, touch picking and bottom sheets are not seen. Not built: the grid and edit icons at the top of phone pages, the three discovery browsers as one page. docs/features/interface/phone-shell.md."
+    ],
+    [
+     "24-hour time by default, 24-hour build stamp (batches 46, 50, 52)",
+     "Built and seen in build 401",
+     "The 24-hour default was live in build 368. The build stamp used the 12-hour clock in 371 and is in 24-hour form in 401. The session clock chip in 24-hour form (batch 52) is not seen."
+    ],
+    [
+     "Visibility conditions for views and dashboards (batch 46)",
+     "Built, not yet seen in a running build",
+     "Conditions are kept in dashboard_visibility, evaluated in the browser. docs/features/dashboards/visibility-roles-and-default-dashboards.md."
+    ],
+    [
+     "Presentation roles, \"Who can see this\", view-only level (batches 47, 48)",
+     "Built, not yet seen in a running build",
+     "Roles change what is shown and are not access control. Same article."
+    ],
+    [
+     "Default dashboards per kind of device (batch 47)",
+     "Built, not yet seen in a running build",
+     "default_panel_overrides in the shared frontend settings. Same article."
+    ],
+    [
+     "Automation tools: flow, trace, simulator, replay of a recorded day, conflicts, plain language, steps and locks, variables, blueprint maker, health, week ahead, entity swap, breakpoints, test cases with coverage (batches 44, 48)",
+     "Built, not yet seen in a running build",
+     "docs/features/automations/automation-tools.md."
+    ],
+    [
+     "Lock on automation steps (editor_locked)",
+     "Built, server call run for real on a throwaway instance",
+     "Steps carrying editor_locked validate. The pytest files could not run on this machine. core/homeassistant/helpers/config_validation.py."
+    ],
+    [
+     "Live states on automation rows (batch 47)",
+     "Built, not yet seen in a running build",
+     "Each trigger and condition shows its entity's state; a condition says whether it passes now, throttled."
+    ],
+    [
+     "Dashboard editor tools: screens, layout and resize, visibility, interactions and tap feedback, style, state simulator, entity inspector, accessibility scan, wall panel, card library and card files, performance, checkpoints and diff (batches 44, 48)",
+     "Built, not yet seen in a running build",
+     "docs/features/dashboards/dashboard-editor-tools.md. Not built: free pixel layout, per-gesture animation, share as an extension."
+    ],
+    [
+     "Pop-up cards, card styling tab, history compare (batches 47, 48)",
+     "Built, not yet seen in a running build",
+     "docs/features/dashboards/popups-styling-and-history-compare.md."
+    ],
+    [
+     "Scenes edited on paper with Preview; raw editor Go to line, status bar and Replace entity (batch 47)",
+     "Built, not yet seen in a running build",
+     "docs/features/interface/scenes-and-raw-editor.md."
+    ],
+    [
+     "Storage usage: measured size, growth, biggest entities, per-entity view (batch 48)",
+     "Built, server calls run for real; page seen in build 401",
+     "recorder/storage/overview and recorder/storage/entity returned real figures and refused a limit of 9999. The page said it could not be read in build 371; in build 401 (batch 50 fix) it draws its ring, facts and biggest entities. The per-entity view and the purge were not driven."
+    ],
+    [
+     "Recording rules per entity (batch 49)",
+     "Built, server call run for real on a throwaway instance",
+     "Switching an entity off and on, a minimum interval and the 3601 second refusal were driven with two test sensors. pytest has not run on this machine. docs/features/interface/storage-usage-and-recording-rules.md."
+    ],
+    [
+     "Motion editor under Personal settings (batch 48)",
+     "Built and seen in published build 371",
+     "docs/features/interface/motion-editor.md."
+    ],
+    [
+     "Help page and guidance notes (batch 48)",
+     "Built, not yet seen in a running build",
+     "docs/features/help-and-privacy/help-page-and-guidance-notes.md."
+    ],
+    [
+     "Progress with the failed step, Start again and Copy details for app jobs; Extensions page with recorded consent (batch 48)",
+     "Built, not yet seen in a running build",
+     "Not built: resuming an app job part way (the Supervisor cannot), enabling or disabling a resource. docs/features/interface/extensions-and-job-progress.md."
+    ],
+    [
+     "Select by rule in every settings list (batch 50)",
+     "Built, not yet seen in a running build",
+     "docs/features/interface/select-by-rule.md."
+    ],
+    [
+     "Add from a file (ZIP) in the Marketplace (batch 51)",
+     "Built, server endpoint run for real on a throwaway instance",
+     "An archive without .git was placed, a repeat replaced it, and a wrong path, a ../ entry, a built-in domain and a non-archive were each refused. Dialog not seen. docs/features/marketplace/add-from-a-file.md."
+    ],
+    [
+     "Scan a tag (batch 46)",
+     "Built, not yet seen in a running build",
+     "Not tried with a real tag; iPhone browsers have no reader. docs/features/interface/scan-a-tag.md."
+    ],
+    [
+     "\"Needs you\" card; lights, security, energy and climate page tops; number tiles on protocol pages (batches 46, 48)",
+     "\"Needs you\" seen in published build 371; the rest built, not yet seen",
+     "docs/features/interface/everyday-page-tops-and-needs-you.md. Analytics switches are not built (analytics is deliberately a no-op)."
+    ],
+    [
+     "Pattern workbench: step trace, Python and PCRE import, search in files, encodings (batches 46, 48)",
+     "Built, not yet seen in a running build",
+     "Searching the instance's own files is not built (needs a server call that reads files; the owner decides). docs/features/tools/pattern-workbench-additions.md."
+    ],
+    [
+     "A lock on one appearance value; several pages locked at once (batch 48)",
+     "Built, not yet seen in a running build",
+     "docs/features/access/appearance-value-lock.md."
+    ],
+    [
+     "Two-key confirmation with no typed word on any device (batch 52); titles of confirmation dialogs wrap",
+     "Built, unit tested, not seen in a browser",
+     "The owner decided that the confirmation is the two keys and the slider on every device and that nothing is typed; the typed-word form from batch 48 is out of use. docs/features/interface/scenes-and-raw-editor.md and storage-usage-and-recording-rules.md were corrected."
+    ],
+    [
+     "Release notes with the update time (batch 52)",
+     "Built, not seen",
+     "An \"Updated:\" line gives the Toronto time and UTC."
+    ],
+    [
+     "Automation editor fast mode, trigger groups, Relationships tool and \"From ...\" chips, Simple, Advanced and YAML levels (batch 52)",
+     "Built, unit tested; trigger group validation run for real on a throwaway instance",
+     "A collapsed branch no longer builds its children, long lists draw 40 rows at a time, and a synthetic 530-row configuration built 5 rows with its branches closed (a unit test). editor_group on triggers validates on the server. The interface is not seen. docs/features/automations/automation-tools.md."
+    ],
+    [
+     "\"Add a step here\" between steps; keys T, C and A (batch 54)",
+     "Built, unit tested, not seen in a browser",
+     "Inserts at that position in the root and nested lists, joins a trigger group when placed inside one, respects fast mode and folded groups. Keys apply in the visual editor only, not in fields or dialogs, and only when keyboard shortcuts are on. Ctrl Shift F was not rebound."
+    ],
+    [
+     "String builder for template text fields (batch 53)",
+     "Built, 14 model tests, not seen in a browser",
+     "\"Build text\" on action text fields and the template editor; live server preview; round trip. docs/features/interface/string-builder.md."
+    ],
+    [
+     "Performance diagnostics and offline cache health (batch 52)",
+     "Built, unit tested, not seen",
+     "Settings, System, Performance with real timings and a Fix where a stored dashboard can change; an offline cache page with counted stalls and a reset. docs/features/interface/performance-and-offline-cache.md."
+    ],
+    [
+     "Multi-select, shared clipboard, duplicate, Dashboards card, swiping between dashboards (batch 52)",
+     "Built, unit tested, not seen",
+     "Selecting many cards works in sections views. docs/features/dashboards/multi-select-clipboard-and-duplicate.md."
+    ],
+    [
+     "Light card sliders, energy colours per source and device, rainbow that opens the full colour picker (batch 52)",
+     "Built, unit tested; energy colours run for real on a throwaway instance",
+     "colors in the energy preferences saved, read back and cleared, and a value that is not a colour was refused. Cards not seen. docs/features/dashboards/light-sliders-energy-colours-and-colour-picker.md."
+    ],
+    [
+     "Wall tablet mode and the wall_tablet integration (batch 52)",
+     "Built; commands and services run for real on a throwaway instance; interface not seen",
+     "The instance started with the integration loaded and its four services; list, command and forget answered and a path starting with two slashes was refused. docs/features/interface/wall-tablets.md."
+    ],
+    [
+     "Setup forms in two columns with step chips; accessible entity picker (batch 52)",
+     "Built, unit tested, not seen",
+     "The picker had six defects fixed."
+    ],
+    [
+     "Notes on devices and entities (batch 52)",
+     "Built, unit tested, not seen",
+     "Kept in the shared frontend settings under registry_notes. docs/features/interface/device-and-entity-notes.md."
+    ],
+    [
+     "The list of an editor's own key bindings (batch 52)",
+     "Built, unit tested, not seen",
+     "A shortcut list inside the editor."
+    ],
+    [
+     "Sidebar names and default pages, outside link choice, quick bar pins and recents (batch 52)",
+     "Built, unit tested, not seen",
+     "docs/features/interface/sidebar-links-and-quick-bar.md."
+    ],
+    [
+     "Dark mode readability check (batch 52)",
+     "Built, unit tested, not seen",
+     "docs/features/help-and-privacy/dark-mode-readability-check.md."
+    ],
+    [
+     "Web app manifest shortcuts (batch 52)",
+     "Built; run for real on a throwaway instance",
+     "The manifest listed four shortcuts."
+    ],
+    [
+     "Phone home-screen widgets and car actions; a step total in setup forms; a per-field connection check in setup forms; lazy loading switches; the board's Ctrl Shift F row",
+     "Not built",
+     "Widgets and car actions need the native phone apps, which are not in this repository. The Ctrl Shift F row would not be true, because the key is not rebound. For the step total, the per-field connection check and the lazy loading switches, the record of the batch does not give a reason beyond the owner-side limits of what the setup flow and the card framework report; none was started."
+    ],
+    [
+     "Roles on tabs from a menu; the three discovery browsers as one page; resuming an app job; a pytest run for the new server code",
+     "Not built",
+     "Roles on tabs are not built. Discovery is still three addresses behind one tab strip. The Supervisor cannot resume a job. The Python on this machine lacks the product's packages, so the new server tests have not run here."
+    ],
+    [
+     "Local production builds",
+     "Not working",
+     "A local production build mounted into a container stays on the loading screen with no error (the application chunk loads and stops at an asynchronous locale data chunk), while published builds of the same source load. Not solved; local builds are not a usable preview."
+    ]
+   ]
+  },
   {
    "title": "Product",
    "head": [
@@ -1030,19 +1336,29 @@ window.SITE = {
    ],
    "rows": [
     [
+     "Release only when the whole run succeeded",
+     "Built, not yet seen in a running build",
+     "A final job creates the release, attaches every file, reads it back and then moves the update feed, only when every build job succeeded; runs are queued one at a time and a started run is not cancelled. Not run yet (.github/workflows/release.yml, scripts/ci/check-release.py). Operating system builds failed in builds 111, 114 and 115 on an outside Go module host; the build now asks the official mirror first, not proven."
+    ],
+    [
      "Upstream sources in one repository",
      "Built and seen in a running build",
      "The published images are made from it; the pinned releases are listed in UPSTREAM.md."
     ],
     [
-     "Release on every push with a unique tag",
+     "Release on every push that changes the product, with a unique tag",
      "Built and seen in a running build",
-     "Build 1 was verified through its container image; .github/workflows/release.yml."
+     "Build 1 was verified through its container image; .github/workflows/release.yml. A push that changes only documentation or design files now publishes no release (see the next row). Before that, every push published one, which left 37 releases with no files at all; they existed because a push that built nothing still created a release and its tag. They were removed."
+    ],
+    [
+     "Release workflow: attach Deploy Assistant, withdraw an empty release",
+     "Built and seen in a running build",
+     "Observed: every release now carries the Deploy Assistant installers (seen on v2026.11.1.88, .91 and .93), and runs replaced by a newer push are cancelled and leave no release. The installers are copied straight after the release is created, so a new release page is not empty while the long builds wait (commit 3ce9e087a records this; the message of b64779d75, which made the change, belongs to another project). A release is withdrawn when no build job of its own attached a file. 37 empty releases were removed by hand. Not observed yet: a documentation-only push publishing no release."
     ],
     [
      "Release workflow: documentation-only pushes and the comparison with the last published images",
-     "Built, not yet seen in a running build",
-     "Builds 64 and 65 were published without images because a push that changed many files was mistaken for a documentation-only push; the workflow now compares with the build that last published images (.github/workflows/release.yml, the version step), and no push since has shown the new comparison working. Build 66 is the first with images again."
+     "Built and seen in a running build",
+     "Observed on 11 November 2026: a documentation-only push (run 112, 11 November 2026) finished without publishing a release, as intended. Builds 64 and 65 were published without images because a push that changed many files was mistaken for a documentation-only push; the workflow now compares with the build that last published images (.github/workflows/release.yml, the version step), and no push since has shown the new comparison working. Build 66 is the first with images again."
     ],
     [
      "Container image for amd64 and arm64",
@@ -1065,6 +1381,21 @@ window.SITE = {
      "haos_ova-18.5.33.ova started on VMware Workstation on Windows 11: it took a network address, finished its first start and showed first-run setup on port 80, reached from a second device (ovftool needs --skipManifestCheck, see the README). It has not been booted in VirtualBox or on a Raspberry Pi."
     ],
     [
+     "Plain git clone on Windows",
+     "Built and seen in a running build",
+     "Two systemd mount units whose names contain a backslash are stored as __x2d__ and the operating system post-build script renames them back, so a clone checks out on Windows 11 (seen). The rename was seen in the operating system build of build 109 (generic virtual machine image and Raspberry Pi 3): the build log shows both mount units enabled under their real names. That image was booted in a virtual machine on 11 November 2026 (first start finished, the supervisor reported healthy, and the journal shows both mounts made) (operating-system/buildroot-external/scripts/post-build.sh, README.md)."
+    ],
+    [
+     "Local frontend build on a machine with many processors",
+     "Built and seen in a running build",
+     "The frontend container compile is held to four processors (two on a retry) and the minifier worker count follows it; the build context no longer carries the host's node_modules. On Windows 11 with 32 processors the build crashed before this and produced the wheel after it; the production container build completes. Seen on one computer only (build/frontend.Dockerfile, frontend/build-scripts/rspack.cjs)."
+    ],
+    [
+     "Hosted instance on the owner's network",
+     "Built and seen in a running build",
+     "On 18 November 2026 it runs build 2026.11.1.524 (see HANDOFF.md). On 13 November it ran build 2026.11.1.106. Builds 88 and 91 were skipped on purpose: they contained a defect where settings saved on the instance could cross between two accounts on one browser, fixed in batch 18 (see the row on appearance and wording saved on the instance). Builds 102 and 105 were skipped on purpose too: 102 lacked the media folder safety fix and 105 had the first version of the activity record."
+    ],
+    [
      "Operating system updates over the air",
      "Built, not yet seen in a running build",
      "Wired; the two signing secrets are set since 10 November 2026. No build has finished its operating system images since, and no update between two such builds has been watched."
@@ -1072,17 +1403,27 @@ window.SITE = {
     [
      "build.sh, build.bat, build-installer.bat, dependency installers",
      "Built, not yet seen in a running build",
-     "Written at the repository root; not run end to end."
+     "Written at the repository root; not run end to end. deploy-assistant\\build.bat (builds the Deploy Assistant installer on Windows) was added by another lane and has not been run."
     ],
     [
      "Deploy Assistant (deploy-assistant/, version 1.3.0)",
      "Partly built",
-     "Docker on this computer was run end to end in a test on 10 November 2026: two instances side by side, a backup, a restore and a removal; the card writer wrote and read back a test image through the packaged app. Versions 1.1 to 1.3 add the two-pane deploy wizard, extensions, offline project pages, QR scanning, an update self-test, ADHD modes, a narrator, schedule rules, two-key confirmation, logo upload, exports in eleven formats, record history and a live chart; they were checked in the browser demo and in Electron on Linux. Not seen on Windows or macOS hardware, auto-update has not been seen applying a real release, and SSH hosts, VirtualBox, VMware and a real card are not seen working. deploy-assistant/FEATURES.md lists every contract feature, including those not started (virtual disks, game servers, local models, drawing). Open review findings are in HANDOFF.md."
+     "Docker on this computer was run end to end in a test on 10 November 2026: two instances side by side, a backup, a restore and a removal; the card writer wrote and read back a test image through the packaged app. Versions 1.1 to 1.3 add the two-pane deploy wizard, extensions, offline project pages, QR scanning, an update self-test, ADHD modes, a narrator, schedule rules, two-key confirmation, logo upload, exports in eleven formats, record history and a live chart; they were checked in the browser demo and in Electron on Linux. Not seen on Windows or macOS hardware, auto-update has not been seen applying a real release, and SSH hosts, VirtualBox, VMware and a real card are not seen working. deploy-assistant/FEATURES.md lists every contract feature, including those not started (virtual disks, game servers, local models, drawing). Open review findings are in HANDOFF.md. Later commits by another lane (not run or seen by this work) add a Convert tab (PDF, images, ZIP, data and text), a Base64 toolkit, a QR maker, a ZIP of every export, a drawing tab, shared School mode with an unlock ladder, Windows Snap layouts and an extension manager."
+    ],
+    [
+     "Backup archive pointers",
+     "Partly built",
+     "Google Drive, OneDrive and container-registry uploads now use streamed readback and size/SHA-256 checks, and successful uploads schedule the pointer pass. Bring-back validates the downloaded temporary file before placement, refuses to replace an existing local archive, leaves the local path untouched on final mismatch, and preserves the pointer. Incoming local uploads also refuse occupied paths. The source repair is unverified: no tests, build, or live-provider upload/restore check has run. See core/homeassistant/components/backup/pointer.py, core/homeassistant/components/backup/backup.py, core/homeassistant/components/backup/manager.py, core/homeassistant/components/google_drive/backup.py, core/homeassistant/components/onedrive/backup.py and docs/features/backups/pointers.md."
     ],
     [
      "Dedicated build application",
      "Not started",
      "Nothing exists in the repository."
+    ],
+    [
+     "Visual web app builder",
+     "Not started",
+     "No builder surface, project exchange, deployment flow, or matching design board exists in the inspected source. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
     ],
     [
      "Project website",
@@ -1137,9 +1478,44 @@ window.SITE = {
    ],
    "rows": [
     [
+     "Settings saved on the instance for the account",
+     "Built and seen in a running build",
+     "Preferences, schedules, locks, table layouts, saved patterns, history, name and logo and tool drafts are saved in frontend user data (settings_bundle) and reach every device; tokens, caches, per-device switches and typed console text stay in the browser. Seen in a local build of the working tree: a fresh browser received them and a second account saw none. Two defects proved by a review (upload loop, upload after an account switch in another tab) are fixed with tests and were seen fixed in build 119 (frontend/src/common/instance-sync/, docs/features/instance-sync/README.md)."
+    ],
+    [
+     "Locks on a plain http page, and lock names",
+     "Built and seen in a local build",
+     "Hashing falls back to script when crypto.subtle is missing; a lock made on a non-secure address opened on a secure one. A lock is named by its card's label, heading or first line (frontend/src/common/locks/soft-crypto.ts, frontend/src/components/locks/lock-text.ts)."
+    ],
+    [
+     "Schedule rules that depend on an entity",
+     "Built and seen in a local build",
+     "A rule can require an entity to be, not be, be above or be below a value, alone or with a time window; it re-checks when that entity changes (frontend/src/common/preferences/preference-schedule.ts, frontend/src/panels/config/personal/ha-personal-schedules.ts)."
+    ],
+    [
+     "No plain browser form controls",
+     "Built and seen in a running build; last touch-target fixes not seen",
+     "Selects, sliders, checkboxes, radio buttons and colour inputs in 20 files use the product's own components, and a test fails on a new plain one (frontend/test/common/native-controls/). Fixes made after the browser review (message strings, info button names, notification selection, start cover, touch targets in the pattern workbench) were seen in build 119. Sliders, the compact text field, table filter chips and the colour marker were fixed after that and are not seen."
+    ],
+    [
+     "Phone layout: YAML tools, no top strip, tighter menu, Personal settings width",
+     "Built and seen in a running build (Personal settings in a local build)",
+     "Build 115 at 390 px: YAML tools in one column, no strip at the top, menu rows and header 48 px. Personal settings no longer pans sideways (local build)."
+    ],
+    [
      "Material Design 3 shell: rail, pane, pill tabs, tokens",
      "Partly built",
      "Colour scales, surfaces, typeface, navigation rail, floating pane, borderless cards and pill tabs are in the frontend and were seen in its demo build (docs/screenshots/). Not built: the dark theme check on every page, motion tokens. See Home greeting and Phone layout rows."
+    ],
+    [
+     "Activity: permanent record",
+     "Built, exercised on a running copy, page seen in a running build",
+     "A new integration writes everything the Activity page shows to a Git repository in the configuration folder, one folder of chunk files for each day (about 1 MB each, so a commit stores only the small active chunk), committed in batches (every ten minutes by default and at shutdown) and never purged, rewritten or squashed. It takes entries from the logbook's own live stream, so it records what the page shows and leaves out what the page leaves out. A write that fails goes back to the front of the queue and is retried; a bad entry becomes a line saying so; a drop is counted only on a real overflow and kept on disk; a deleted or edited day file is restored from the last commit with a copy of the edited file kept beside it; a key for a Git remote lives outside the repository; a second instance on the same folder is refused. The Permanent record page lists the days, shows a day, searches one day or all days and holds the Git remote settings; nothing leaves the instance unless an administrator sets a remote and pushes. It grows for ever by design and the folder is included in backups. Verified: 124 server tests pass in a Linux container; on a throwaway copy it kept its first-version day file, wrote the new chunk and committed at shutdown across two restarts; on the hosted instance (build 106) it created its repository and first day file; the page was seen in build 106 at 390 px wide (status Recording, counts, one day listed). Known limits: it can still lose entries (a power cut in the seconds before a flush, a real queue overflow, shutdown while the disk is failing); it does not import entries from before it started; searching, a long history and a push to a real remote have not been seen in a browser or against a real remote host. core/homeassistant/components/activity_record/, frontend/src/panels/config/activity-record/, docs/features/activity-record/README.md."
+    ],
+    [
+     "Smaller rows in the expanded menu",
+     "Built and seen in a running build",
+     "Seen in build 106 at 390 px wide, rows measured 48 px. Rows in the expanded menu are 48 px, down from 56 px, so the whole menu fits a phone screen; the collapsed rail keeps 56 px (frontend/src/components/ha-sidebar.ts)."
     ],
     [
      "Dark theme",
@@ -1165,6 +1541,21 @@ window.SITE = {
      "Setup wizards: guided setup, lock wizard, Google setup, backup setup",
      "Built, not yet seen in a running build",
      "Each has real controls, live validation, a review of what will be written and Back and Next (frontend/src/panels/config/guided-setup/, frontend/src/components/locks/ha-lock-wizard.ts, frontend/src/panels/config/google-setup/, frontend/src/panels/config/backup/dialogs/dialog-backup-onboarding.ts). Whether each wizard has save and resume, jump to a step and a test of the new value has not been confirmed."
+    ],
+    [
+     "First-run integrations step",
+     "Built, not yet seen in a running build",
+     "Cards with a switch, Set up button, status and result line; a pure state machine (frontend/src/onboarding/onboarding-integration-state.ts) that always ends a flow in a normal state. Checked by lint, types and unit tests only. docs/features/setup/first-run-integrations.md."
+    ],
+    [
+     "Guided setup: draft, jump rules, Save and close",
+     "Built, not yet seen in a running build",
+     "14-day draft, jump refused past invalid options, side step list on wide screens (frontend/src/panels/config/guided-setup/). Checked by unit tests only. docs/features/setup/guided-setup-resume.md."
+    ],
+    [
+     "Nest registration guidance in Google setup",
+     "Built, not yet seen in a running build",
+     "Six-step checklist, live project ID check, redirect address, client file held in memory only (frontend/src/panels/config/google-setup/nest-guidance.ts). docs/features/setup/google-nest-guidance.md."
     ],
     [
      "Language modes (English, Cantonese, both)",
@@ -1209,27 +1600,42 @@ window.SITE = {
     [
      "Private vocabulary file and drop to apply",
      "Built and seen in a running build",
-     "A card on Profile, Localization chooses, replaces or clears a JSON file (schema version 1, up to 256 KiB, UTF-8), or a file can be dropped anywhere in the window. The file is checked in full first and a refused file changes nothing; wording applies only where text is localized, so addresses, paths and identifiers stay literal; nothing is sent anywhere. Seen: an invalid file refused, a 324-entry file loaded, labels on Settings changed and still in place after a reload. frontend/src/common/vocabulary/, 31 unit tests. Changed since, not yet seen: a key in small letters also matches a capital-first word, the celebration and its sounds, and text that carries links keeps the wording on its plain parts. Not built: an entry in the command search."
+     "A card on Profile, Localization chooses, replaces or clears a JSON file (schema version 1, up to 256 KiB, UTF-8), or a file can be dropped anywhere in the window. The file is checked in full first and a refused file changes nothing; wording applies only where text is localized, so addresses, paths and identifiers stay literal; nothing is sent anywhere. Seen: an invalid file refused, a 324-entry file loaded, labels on Settings changed and still in place after a reload. frontend/src/common/vocabulary/, 31 unit tests. The file is now also saved on the instance for the signed-in account (see the row on appearance and wording saved on the instance; not seen). Changed since, not yet seen: a key in small letters also matches a capital-first word, the celebration and its sounds, and text that carries links keeps the wording on its plain parts. Not built: an entry in the command search."
     ],
     [
      "Scheduled and external settings sources",
-     "Designed",
-     "Board Schedule. (The Deploy Assistant has scheduled settings.)"
+     "Partly built",
+     "Built, not yet seen in a running build: time rules for personal settings and shared defaults for every signed-in person (frontend/src/common/preferences/preference-schedule.ts, preference-schedule-store.ts, shared-preference-defaults.ts, frontend/src/panels/config/personal/ha-personal-schedules.ts, ha-personal-shared-defaults.ts; unit tests). Not built: triggers from an entity or a web service. Board Schedule."
     ],
     [
      "Renaming the app and logo customization",
      "Built, not yet seen in a running build",
-     "Settings, name and logo, saved in this browser only (frontend/src/panels/config/identity/, frontend/src/common/identity/); About keeps the product name."
+     "Settings, name and logo (frontend/src/panels/config/identity/, frontend/src/common/identity/); About keeps the product name. Since the last batch the logo's pixel size is read from its header before it is used and the server caps the stored value (unit tests, not seen)."
+    ],
+    [
+     "Appearance and personal wording saved on the instance",
+     "Built, not yet seen in a running build",
+     "Appearance choices and the personal wording file are stored for the signed-in account on the instance, with the browser copy kept as a cache, and are included in backups (frontend/src/common/instance-sync/, frontend/src/common/appearance/appearance-sync.ts, frontend/src/common/vocabulary/wording-sync.ts, core/homeassistant/components/frontend/storage.py). Server storage tests (36) and frontend sync tests pass; a second computer picking the choices up, and a restore from a backup, have not been tried. Batch 18 ties the saved settings to the signed-in account: a browser cache that belongs to another account is cleared before anything is shown or uploaded, and a cache from before the feature is claimed once (unit test of the first frame; not seen with two accounts in one browser). A personal setting a person chose is kept even when it equals the default; picture layers may only be embedded images or paths on this instance; a hostile appearance value can no longer write onto shared prototypes (unit tests)."
     ],
     [
      "Dim sum surprise",
-     "Designed",
-     "Board DimSum; built only in the Deploy Assistant."
+     "Built and seen in a development build",
+     "About one start in ten a card with a real dish from the public photo catalogue drops by for six seconds, never in the way, and the Personal settings switch cannot turn it off (frontend/src/components/dim-sum/, frontend/src/common/dim-sum/, core/homeassistant/components/dim_sum/). Seen at 1440x900 and 390x800 in English, Cantonese and both, with the draw forced; not shown above 10 percent, in School mode or on the sign in page; the switch springs back. Not seen: dialog open, unsaved changes, connection down, update running, error screen (unit tests only), screen reader, sound. One outbound request kind, to the public catalogue (docs/features/language-and-voice/dim-sum-surprise.md). Board DimSum."
     ],
     [
      "Per-element appearance editor",
      "Built and seen in a running build",
-     "Any element can be picked by the menu, Ctrl+Shift+E or the pick tool; fill layers, text, corners, border, shadow, accent, size and opacity; saved in the browser (docs/screenshots/appearance-editor.png, appearance-pick.png; frontend/src/common/appearance/, components/appearance/; 16 unit tests). Not seen: inside a modal dialog, on a phone, with the keyboard only. Not built: masks, per-state layers, picture filters, export and import, sync. Added since and not seen: the editor's own colour picker (ha-appearance-color-picker.ts)."
+     "Any element can be picked by the menu, Ctrl+Shift+E or the pick tool; fill layers, text, corners, border, shadow, accent, size and opacity; saved in the browser, and now also on the instance for the signed-in account (see the row on appearance and wording saved on the instance; not seen) (docs/screenshots/appearance-editor.png, appearance-pick.png; frontend/src/common/appearance/, components/appearance/; 16 unit tests). Not seen: inside a modal dialog, on a phone, with the keyboard only. Not built: masks, per-state layers, picture filters, export and import. Added since and not seen: the editor's own colour picker (ha-appearance-color-picker.ts)."
+    ],
+    [
+     "Page tools cluster in the dashboard header",
+     "Built, not yet seen in a running build",
+     "frontend/src/panels/lovelace/dashboard-page-tools.ts and hui-root.ts. Search this page is not shown in edit mode; the shared overflow panel on a phone in edit mode may still list lock and read aloud. docs/features/dashboards/header-page-tools.md."
+    ],
+    [
+     "Command search keyboard operation",
+     "Built, not yet seen in a running build",
+     "Wrapping arrows, Space to toggle, Escape, active-row ring, polite status line, three new entries (frontend/src/dialogs/quick-bar/). docs/features/interface/command-search-keyboard.md."
     ],
     [
      "Colour picker and translator",
@@ -1248,8 +1654,68 @@ window.SITE = {
     ],
     [
      "Resizable panels, collapsible filters and statistics",
-     "Designed",
-     "Board Panels."
+     "Partly built",
+     "Built, not yet seen in a running build: split panes with a keyboard-usable divider, and a filter pane that can be resized on the shared list layout (frontend/src/components/layout/ha-split-panels.ts, ha-split-divider.ts, split-panels-logic.ts, frontend/src/layouts/hass-tabs-subpage-data-table.ts; unit tests of the sizing logic). Not built: collapsible statistics. Board Panels."
+    ],
+    [
+     "Stacked toasts",
+     "Built, not yet seen in a running build",
+     "Up to three at once, a queue with a waiting chip, per-toast timers, primary and secondary actions (frontend/src/common/toast/toast-stack.ts, frontend/src/components/ha-toast.ts). Covered by unit tests of the queue rules. The phone bottom-bar offset needs a layout to publish --ha-bottom-bar-height. See docs/features/interface/toast-stack.md."
+    ],
+    [
+     "Notification severity",
+     "Built, not yet seen in a running build",
+     "Level from an explicit id marker only, edge, icon and word, filter chips, sort by severity (frontend/src/panels/config/notifications/notification-insight.ts). The marker table is a project convention, not a field the instance reports. See docs/features/interface/notification-severity.md."
+    ],
+    [
+     "Collapsible statistics strip",
+     "Built, not yet seen in a running build",
+     "An optional statistics property on the shared list layout; no page sets it yet (frontend/src/components/layout/ha-collapsible-statistics.ts). See docs/features/interface/collapsible-statistics.md."
+    ],
+    [
+     "Draft recovery, template editor",
+     "Built, not yet seen in a running build",
+     "Saved after a pause, banner with Restore, Compare and Discard (frontend/src/common/drafts/, frontend/src/components/drafts/). Other editors are not covered. See docs/features/interface/draft-recovery.md."
+    ],
+    [
+     "Update installs in the activity tray",
+     "Built, not yet seen in a running build",
+     "Rows derived from the install tracker, with stage, progress, recovery card and Show update (frontend/src/components/update-progress/update-install-tracker.ts). See docs/features/interface/update-in-activity-tray.md."
+    ],
+    [
+     "Context menu entries for what was clicked",
+     "Built, not yet seen in a running build",
+     "Entity, device, area and link entries resolved from the clicked element (frontend/src/components/appearance/context-menu-entries.ts). See docs/features/interface/context-menu-entries.md."
+    ],
+    [
+     "Tab options: dock, groups, pins, locks, looks, overflow, four searches, tab menu",
+     "Built and seen in a local build; opened in published build 130",
+     "Batches 31 to 33 (6330c10d9, 875b30677, 8a37d4c04) closed the first pass's gaps, open settings pages and tools as tabs, and give section tabs and the phone Pages sheet their own menus; in build 130 the strip, a section tab menu, the catalog and the phone sheet were opened at 1440 and 390 px, their actions were not carried through there. Commit 447cde08f. Seen at all four edges, 390 and 320 px, dark, right to left, Cantonese. Not yet seen in a published build. Gaps listed in HANDOFF.md."
+    ],
+    [
+     "Settings section tabs and the phone Pages sheet actions",
+     "Built and seen in a local build",
+     "Overflow list, pin, hide, reorder, saved per section; per-page actions, pinned group and bulk close on the phone."
+    ],
+    [
+     "App install progress and log terminal",
+     "Built and seen in a local build",
+     "Seen on a throwaway full-mode instance. No layer list or Cancel (the Supervisor reports a percentage only). docs/features/apps/install-progress.md."
+    ],
+    [
+     "Drop anywhere upload, larger limits, automatic conversion, Add media on phones",
+     "Built and seen in a local build",
+     "Simulated drags and a scripted file chooser only. docs/features/media/drop-anywhere.md."
+    ],
+    [
+     "Image store folders; download, edit name and convert in Manage",
+     "Built and seen in a local build",
+     "Image addresses unchanged. docs/features/media/image-folders.md."
+    ],
+    [
+     "Search and entity filter in the automation and script editors",
+     "Built and seen in a local build",
+     "docs/features/automations/editor-search.md. Not seen in dark, Cantonese or right to left."
     ],
     [
      "Tabs open by default and the New tab catalog",
@@ -1298,18 +1764,18 @@ window.SITE = {
     ],
     [
      "A Git repository for each automation, and a master repository",
-     "Built and seen in a running build",
+     "Built and seen in a running build (changes since not seen: see the history row)",
      "See docs/automation-repositories.md: every save commits; Commit everything commits each changed automation, then the master, and pushes where a remote is set; 20 tests with real Git; seen in a running instance. Not checked: a push to a real remote host. Not built: the per-automation repository page, the repository strip, remote settings in the interface, pull, scripts and scenes."
     ],
     [
      "Backups carry the automation repositories",
-     "Not started",
-     "Only read so far: neither exclude list names automation_repos/. No backup has been made and restored to prove it (HANDOFF.md, item 1)."
+     "Partly built",
+     "Tests written with real Git commits that archive a throwaway configuration folder, extract it and compare files and commit ids, including a 96 MiB pack file; the tests have not been run because this machine has no securetar. No exclude pattern matches anything under automation_repos/ (core/tests/components/backup/test_automation_repos_backup.py, docs/features/automations/backups-and-repositories.md). Not proven: a real backup and restore."
     ],
     [
      "Automation history manager",
      "Built and seen in a running build",
-     "A History tab lists every version with test one, test many, run many with confirmations, compare and commit everything (docs/screenshots/automation-history-run.png, automation-history-compare.png). Not seen: make live, export, Stop during a long test, a narrow screen. Not built: named test cases, a simulated run. Automations now link to their history (not seen)."
+     "A History tab lists every version with test one, test many, run many with confirmations, compare and commit everything (docs/screenshots/automation-history-run.png, automation-history-compare.png). Not seen: make live, export, Stop during a long test, a narrow screen. Named test cases and a simulated run are built and not yet seen (see their row). Automations now link to their history (not seen). Changed in the last batch and not seen: a missing, empty or truncated automations file can no longer set aside every history, archived histories can be listed and brought back, unchanged automations start no Git process, and a push sends only the ticked repositories and asks first (automation and dashboard history server tests, 157 together, pass)."
     ],
     [
      "Context menus with working shortcuts",
@@ -1318,28 +1784,83 @@ window.SITE = {
     ],
     [
      "Guided forms and per-control information buttons",
-     "Designed",
-     "Board GuidedForm."
+     "Partly built",
+     "The information buttons are built and not seen (frontend/src/components/setting-info/ha-setting-info.ts). Not built: the board's worked example and the practise control. Board GuidedForm."
     ],
     [
      "Settings that explain themselves",
      "Partly built",
-     "Personal settings says what each control reaches and has a reset (not seen); the board for other pages is not built."
+     "Personal settings says what each control reaches and has a reset (not seen); information buttons beside settings are built as a shared component (frontend/src/components/setting-info/ha-setting-info.ts, not seen). The board for other pages is not built."
     ],
     [
      "Extension support",
-     "Designed",
-     "Board Extensions; built only in the Deploy Assistant."
+     "Partly built",
+     "Board Extensions. Built in batch 48 and not yet seen: an Extensions page for dashboard resources and custom panels with recorded consent (docs/features/interface/extensions-and-job-progress.md). Not built: enabling or disabling a resource, and a store of sandboxed extensions. Also built in the Deploy Assistant."
     ],
     [
      "Starting points for blank editors",
-     "Designed",
-     "Board BlankEditor."
+     "Partly built",
+     "Built, not yet seen in a running build: starting points offered in an empty template editor and in an empty dashboard sections view (frontend/src/components/starting-points/, frontend/src/panels/config/tools/template/tools-template.ts, frontend/src/panels/lovelace/views/hui-sections-view.ts; a unit test of the template list). Starting points for an empty automation and script are in their own row. Board BlankEditor."
+    ],
+    [
+     "Starting points for an empty automation and script",
+     "Built, not yet seen in a running build",
+     "Six starting points for each (for example at sunset notify, every day at a time, delay then notify, choose, repeat until), no entity named, every one checked against the editors' own structures by a unit test; shown only while the editor is empty (frontend/src/components/starting-points/automation-starting-points.ts, docs/features/interface/starting-points-automations.md)."
+    ],
+    [
+     "Named test cases and a simulated run",
+     "Built, not yet seen in a running build",
+     "A Test cases card in the history manager keeps named cases per automation in this browser (name, fake states, variables, expected outcome) and decides conditions against the fake states only, reporting unknown with a reason where it cannot decide; no service is called (frontend/src/panels/config/automation-history/test-cases.ts, simulated-run.ts, docs/features/automations/named-test-cases.md)."
+    ],
+    [
+     "Dry run of a whole automation and a bottom bar",
+     "Partly built",
+     "A sticky bar with Run now, Check, Dry run and Save lists every step as would run, would skip or cannot tell without calling a service (frontend/src/panels/config/automation/automation-dry-run.ts, ha-automation-bottom-bar.ts, docs/features/automations/dry-run-and-bottom-bar.md). Not built: the visual and blueprint editors still draw their own save bar and Check strip, so two bars show there. Not yet seen."
+    ],
+    [
+     "Repository strip and repository page push",
+     "Partly built",
+     "A strip in the automation editor shows the short commit id and time, whether the saved copy matches live, the number of versions and the remote host only; the repository page has a Push that asks first (frontend/src/panels/config/automation/ha-automation-repo-strip.ts, repo-strip-logic.ts, docs/features/automations/repository-strip.md). Not possible: pull and an unpushed count, because the server has no such data. Not yet seen."
+    ],
+    [
+     "Type scale",
+     "Built, not yet seen in a running build",
+     "A switch, ratio choice, custom ratio, base and per-step sliders and a live preview in the fonts dialog; the scale multiplies with Text size and is applied at startup (frontend/src/common/appearance/type-scale.ts, docs/features/interface/type-scale.md). Unit tests cover the math and sanitising. Not built: sync through appearance-sync and Cantonese strings."
+    ],
+    [
+     "Appearance editor for type",
+     "Built, not yet seen in a running build",
+     "Typeface, weight, italic, line height, letter spacing, capitals, alignment and maximum lines with a reset for each, and a warning under 12 px (frontend/src/components/appearance/appearance-type-fields.ts, docs/features/interface/appearance-editor-type.md)."
+    ],
+    [
+     "Named palette, gamut chips and rainbow in the colour tools",
+     "Built, not yet seen in a running build",
+     "48 named colours, nearest name, sRGB, Display P3 and outside chips and a keyboard-operable hue strip in the Colour tool and the editor picker (frontend/src/common/color/named-palette.ts, docs/features/interface/named-palette.md). Display P3 is an estimate; the code is duplicated in the two pickers."
+    ],
+    [
+     "Worked example and practise control in setting panels",
+     "Built, not yet seen in a running build",
+     "Optional example and practise properties on the setting information panel; the practise control validates live and saves and sends nothing (frontend/src/components/setting-info/practise-logic.ts, docs/features/interface/guided-form-example.md). No page supplies an example yet."
+    ],
+    [
+     "Separate search for each tab group",
+     "Built, not yet seen in a running build",
+     "Pinned, Pages, Settings and Tools in the New tab catalog each have their own search with a count; Pinned and Pages have Close matching with Undo (frontend/src/common/tabs/tab-group-search.ts, docs/features/interface/tab-group-search.md)."
+    ],
+    [
+     "General page settings that explain themselves",
+     "Built, not yet seen in a running build",
+     "An information button on each of the eight settings and a confirmed Reset for the seven that have a default (frontend/src/panels/config/core/general-setting-help.ts, docs/features/interface/settings-explain-general.md)."
+    ],
+    [
+     "Save bar behaviour in script and scene editors",
+     "Built, not yet seen in a running build",
+     "The save bar hides when nothing changed, has Discard (through the existing unsaved-changes question), and announces Saved or the failure message; Try it in the scene editor has its own row (frontend/src/components/editor/save-bar-logic.ts, ha-editor-save-bar.ts, docs/features/automations/save-bar.md)."
     ],
     [
      "Two-key confirmation",
      "Built and seen in a running build",
-     "104 destructive questions show two keys and a slider; seen deleting a throwaway automation (docs/screenshots/two-key-confirmation.png). Since then not seen: eleven more destructive actions use it, and fifteen of the browser's own blocking boxes are replaced by messages and dialogs."
+     "104 destructive questions show two keys and a slider, with nothing to type on any device (batch 52); seen deleting a throwaway automation (docs/screenshots/two-key-confirmation.png). Since then not seen: eleven more destructive actions use it, and fifteen of the browser's own blocking boxes are replaced by messages and dialogs."
     ],
     [
      "Page tools in every page header",
@@ -1424,12 +1945,12 @@ window.SITE = {
     [
      "Dashboards: export, import by drop, import summary",
      "Built, not yet seen in a running build",
-     "Export a dashboard; a dropped dashboard file shows outside addresses, custom cards and buttons that would call a service before anything is made; imports start hidden from the rail and visible to administrators only, with Undo (frontend/src/panels/lovelace/import-export/)."
+     "Export a dashboard; a dropped dashboard file shows outside addresses, custom cards and buttons that would call a service before anything is made; imports start hidden from the rail and visible to administrators only, with Undo (frontend/src/panels/lovelace/import-export/). Changed in the last batch and not seen: addresses are normalised the way a browser does before the host is shown, and toggles on locks and covers are listed (unit tests, including address forms and hostile files, pass)."
     ],
     [
      "Dashboards: history per dashboard and tab, remote and push",
      "Built, exercised on a running copy",
-     "Every dashboard and every tab has its own Git repository and history page; the server commands for two saves, history, restore and deleting an archived history were driven in a running copy; 41 tests with real Git. The page, set remote and push are not seen; no push to a real remote. core/homeassistant/components/dashboard_repos/, docs/features/dashboard-history/README.md."
+     "Every dashboard and every tab has its own Git repository and history page; the server commands for two saves, history, restore and deleting an archived history were driven in a running copy; 41 tests with real Git. The page, set remote and push are not seen; no push to a real remote. The archive list (list the histories of deleted dashboards, bring one back or remove it) is built on the history pages and not seen; a push sends only the ticked repositories and asks first (server tests pass, the page is not seen). core/homeassistant/components/dashboard_repos/, docs/features/dashboard-history/README.md."
     ],
     [
      "Backups: encryption off by default",
@@ -1472,14 +1993,14 @@ window.SITE = {
      "Analytics, crash reports, diagnostics and report buttons are removed. Started in a container from these files: it starts clean, first-run setup has three steps, and a forced error produced files and a commit in the problem log repository. The page that lists problems has not been seen. core/homeassistant/components/problem_log/, frontend/src/panels/config/problem-log/. The supervisor's own tests still expect the removed crash reporter and need rewriting."
     ],
     [
-     "Minecraft server manager: first slice",
+     "Minecraft server manager: second slice",
      "Partly built",
-     "Definitions only: minecraft_manager/targets, list, create, update and delete, a create wizard and a list at Settings, Minecraft servers. The integration loaded at start in a running copy without errors; its commands were not driven and the page was not seen. Not built in the committed code: version lookup, start, stop, logs, backups and the world generator. Work on version lookup and an SSH and Docker target was in progress in the working tree when this was written and is not recorded here until it is committed and checked. core/homeassistant/components/minecraft_manager/, frontend/src/panels/config/minecraft/, docs/features/minecraft-server/README.md."
+     "Definitions, SSH hosts with a key made for each host and trust on first use, version lookup on request, and the Docker over SSH target for Java servers: start, stop, log and a reachability check (core/homeassistant/components/minecraft_manager/, frontend/src/panels/config/minecraft/, docs/features/minecraft-server/README.md). 217 server tests pass in a Linux container, exercised earlier against a throwaway SSH server; on 11 November 2026 build 106 was run against a real SSH and Docker host in a throwaway container (host trust, a real image pull and start, logs, stop, restart, every refusal, a changed host key) and the pages were seen; that run found the Paper version list address retired, fixed in batch 24. On build 109 both version lists refreshed for real and 1.21.8 started, but vanilla 26.3 and Paper 26.3 could not start on the Java 21 image; the image now follows the game version, and in build 111 vanilla 26.3 and Paper 26.3 (Java 25), 1.21.8 (Java 21), 1.20.1 (Java 17) and 1.16.5 (Java 8) all started through the manager. Review findings fixed in the last batch (tests added): the SSH config file is never read, remote output is read in bounded chunks, containers and volumes are acted on only when they carry this manager's label, a changed host key type is reported as a changed key, and rename and delete are refused while a container exists. Not built: the other four targets, backups and the world generator. Batch 18 adds a server page with overview, logs, settings and removal tabs, and batch 19 stops the page piling up requests against an unreachable host (217 server tests pass; the manager has never been run against a real Docker host). The page's empty state, with no server, was seen in build 103 at 390 px wide; the server detail page with a real server has not been seen."
     ],
     [
-     "Local Ollama suite: first slice",
+     "Local Ollama suite: third slice",
      "Partly built",
-     "Read only: servers, models, running models and model details for servers already set up through the Ollama integration (core/homeassistant/components/ollama_suite/, frontend/src/panels/config/ollama/). The integration loaded at start in a running copy without errors; no Ollama server has been contacted and the page was not seen. Not built: model download, chat, helpers."
+     "Servers, models, running models and model details for servers set up through the Ollama integration, pulling a model with progress and Cancel, deleting a model, and, new in batch 18, unloading a model, a model detail panel that names the assistants using the model, and a test chat that cannot control the home (core/homeassistant/components/ollama_suite/, frontend/src/panels/config/ollama/). Batch 19: the test chat refuses a model the server does not list. 88 server tests pass in a Linux container with fake streams; on 11 November 2026 build 106 was run against a real Ollama 0.40.16 server in a throwaway container: listing, details, pull with progress, cancel, delete, unload, the test chat and its refusals all worked, and the pages were seen at 390 and 1280 px wide. Table cells broke inside words there; fixed in batch 24, not seen. Not built: helpers."
     ],
     [
      "Release notes page",
@@ -1489,7 +2010,52 @@ window.SITE = {
     [
      "File converter",
      "Partly built",
-     "Tools, Convert: JSON, YAML, CSV, TSV and Markdown tables; PNG, JPEG and WebP images; text transforms such as Base64, hex, URL encoding and line endings. Documents, audio, video and archives are listed as unavailable. Not seen in a running build (frontend/src/panels/config/tools/converter/, frontend/src/common/converter/)."
+     "Tools, Convert: JSON, YAML, CSV, TSV and Markdown tables; PNG, JPEG and WebP images; text transforms such as Base64, hex, URL encoding and line endings. Batch 19 adds archives (ZIP, TAR, GZIP), text, Markdown and pictures to PDF, Word documents to and from text, audio to WAV, and a still picture from a video (unit tests). Not offered: reading PDFs, MP3 output and video-to-video conversion. Batch 21 hardened it against hostile files (a TAR header with a negative size no longer loops for ever, a photo's rotation is read only from its Exif block, pictures in a PDF stay compressed and capped, audio conversion has time limits and can be cancelled, long odd text no longer freezes the page, names with direction overrides are refused or cleaned; unit tests, including the reviewer's files). Seen in build 103 at 390 px wide: the categories show Ready and none shows \"Unavailable\". The new conversions have not been run in a browser (frontend/src/panels/config/tools/converter/, frontend/src/common/converter/)."
+    ],
+    [
+     "Dashboard tools in the dashboard editor",
+     "Built, not yet seen in a running build",
+     "Edit mode has a Dashboard tools dialog: an outline of every view, section and card with a pattern-aware search and bulk duplicate, delete, move and copy as YAML; find and replace of an entity ID with a live count; a check for missing and unavailable entities, empty views and sections, duplicate view paths and cards without a type; card templates saved to the account; statistics and a phone, tablet or desktop preview width. Every change goes through the saved configuration, so undo and redo cover it. Unit tests of the editing functions only (frontend/src/panels/lovelace/editor/dashboard-tools.ts, hui-dialog-dashboard-tools.ts, docs/features/dashboards/dashboard-tools.md)."
+    ],
+    [
+     "Media folder management and the Add media button",
+     "Built and seen in a running build, not on a phone",
+     "Folders can be created, renamed, moved and deleted in the Manage dialog; the server refuses names that leave the media folder and never follows a link out of it (141 server tests pass). Batch 20 fixed a defect found in review: a request naming \".\" as the folder resolved to the media directory itself, so a recursive delete could remove it; \".\" and the source root are now refused (the tests failed 19 times against the old code), the counts a person confirmed are enforced, upload and single-file delete no longer act outside the folder through a linked directory, and the Manage dialog is for administrators only. Media sources were seen in build 103. In build 106, with a headless browser at 390 px wide, pressing \"Add media\" opened a file chooser, an uploaded picture was listed and on disk, and a new folder was created; rename, move and delete were not driven there. The \"Add media\" button was reported broken on an iPhone because its file field sat outside the open dialog; it now lives inside the button, uploads to the image upload folder, and every media folder shows its filter field. Fixed in source only, not seen on a phone (frontend/src/components/media-player/, core/homeassistant/components/media_source/local_source.py, docs/features/interface/media-folder-management.md)."
+    ],
+    [
+     "Update install progress and recovery card",
+     "Built, not yet seen in a running build",
+     "Update installs show real stages and a recovery card with actions; a slow restart is no longer reported as a failed update (frontend/src/components/update-progress/; unit tests of the stage logic and the entity state hub). Not built: the update dialog in the activity tray."
+    ],
+    [
+     "Support page and support bundle",
+     "Built, page seen in a running build",
+     "The page was seen in build 103 at 390 px wide; the bundle was not driven in a browser. A support page with a local bundle that is never sent anywhere; the bundle hides addresses in problem titles (frontend/src/panels/config/support/, docs/features/help-and-privacy/support.md; unit tests)."
+    ],
+    [
+     "Editor save bar",
+     "Built, not yet seen in a running build",
+     "One save bar in every automation, script and scene editor mode; a read-only automation no longer shows an enabled Save (frontend/src/components/editor/ha-editor-save-bar.ts). Batch 21 makes the bottom navigation bar publish its visible height so the save bar no longer reserves room for it while it is hidden (the earlier blank strip; fixed in source, not seen). The save bar itself has not been seen in a browser."
+    ],
+    [
+     "Embedded page panel",
+     "Built, not yet seen in a running build",
+     "Reload, and a notice when a page refuses framing (frontend/src/panels/iframe/; address unit test)."
+    ],
+    [
+     "Paid cloud service hidden in the interface",
+     "Built, seen in part in a running build",
+     "The cloud sign-in, its voice assistant steps and settings are removed from the interface; the server integration and anyone's configuration are unchanged, by the owner's instruction. Batch 20: a voice pipeline already set to a cloud engine keeps showing its engine, a configured cloud backup location is hidden, never offered for deletion and kept when settings are saved, and the network form no longer pre-fills or saves a cloud address as a custom external URL. Seen in build 103: the voice assistants page has no cloud promotion. Not seen: the pipeline, backup and network cases. Known limit: the service remains visible in a few places for someone who has it configured (an existing cloud-stored backup's location name, one entity filter)."
+    ],
+    [
+     "History search and version picker",
+     "Built and seen in a running build",
+     "Dashboard history and automation history have a search field, and Compare uses a searchable version picker; the history and recorded problems pages say \"Git remote\" in full. The dashboard history overview with its search field and plural forms was seen in build 103 at 390 px wide (a tab's version count wrapped onto two lines there; fixed, not seen). Batch 21: Enter on the buttons inside the field no longer picks a version, the sheet does not raise the keyboard by itself on a touch screen and sits above it, \"Show more\" survives updates and a slow compare answer cannot replace a newer one (unit tests). The picker was seen in build 106 at 390 px wide: it opened, listed the versions, and choosing one produced a compare (frontend/src/components/history/ha-version-picker.ts, frontend/test/panels/config/history-plurals.test.ts)."
+    ],
+    [
+     "Cantonese additions",
+     "Built, not yet seen in a running build",
+     "Eight more blocks, with a test that keeps them complete (frontend/src/translations/yue-own.json)."
     ],
     [
      "Drawing and annotation",
@@ -1558,13 +2124,13 @@ window.SITE = {
     ],
     [
      "Support Tickets",
-     "Designed",
-     "Board SupportTickets; a support desk component exists (frontend/src/components/support/) and is not wired to a page."
+     "Built, not yet seen in a running build",
+     "Tickets section on the Support page: create, list, status filter, search, read, notes, close and reopen; kept on this instance or in this browser, nothing sent outside (frontend/src/panels/config/support/). docs/features/help-and-privacy/support-tickets.md."
     ],
     [
      "Authenticator and QR pairing",
-     "Designed",
-     "Boards Authenticator, QrPairing; built only in the Deploy Assistant."
+     "Partly built",
+     "Authenticator: the app card on the profile page's Security tab (setup dialog, QR picture and key, a six-digit check, removal) is built on the server's existing one-time-code module; the profile security page with the card was seen in build 103 at 390 px wide, the setup dialog was not driven, and no real authenticator app has been used (frontend/src/panels/profile/ha-authenticator-card.ts, dialog-ha-authenticator-setup.ts). Not built: the board's code generator in Tools, because the browser has no credential vault to keep a secret in. QR pairing: the board is the lock wizard's QR step, which is already built and not seen (docs/features/access/qr-pairing.md)."
     ],
     [
      "Local version history",
@@ -1580,6 +2146,36 @@ window.SITE = {
      "Selection bar and bulk actions",
      "Built, not yet seen in a running build",
      "A bar at the bottom that counts only the rows shown, says when ticked rows are hidden by a filter and previews a destructive change; used on Notifications, Labels, Automations and Scripts (frontend/src/layouts/hass-tabs-subpage-data-table.ts). A header checkbox review finding is open (see HANDOFF.md). Bulk actions on every table are not built."
+    ],
+    [
+     "Bulk actions on the Tags table",
+     "Built, not yet seen in a running build",
+     "Delete with a preview, a warning for tags used by automation tag triggers, per-tag failure reporting (frontend/src/panels/config/tags/, docs/features/interface/bulk-tags.md)."
+    ],
+    [
+     "Bulk actions on the Dashboards table",
+     "Built, not yet seen in a running build",
+     "Show in sidebar, hide from sidebar and delete with previews; the default dashboard, built-in pages and YAML dashboards are skipped with a reason (frontend/src/panels/config/lovelace/dashboards/, docs/features/dashboards/bulk-dashboards.md)."
+    ],
+    [
+     "Bulk delete on the Resources table",
+     "Partly built",
+     "Delete with a preview of each address; the page does not load dashboard configs, so the preview says it cannot tell which dashboards use a resource (frontend/src/panels/config/lovelace/resources/, docs/features/dashboards/bulk-resources.md)."
+    ],
+    [
+     "Bulk actions on the Scenes page",
+     "Built, not yet seen in a running build",
+     "Move to category, add and remove label, move to area, apply and delete with previews; YAML scenes skipped on delete (frontend/src/panels/config/scene/, docs/features/interface/bulk-scenes.md)."
+    ],
+    [
+     "Bulk actions on the Blueprints table",
+     "Built, not yet seen in a running build",
+     "Re-import and delete with previews; blueprints still in use are not deleted (frontend/src/panels/config/blueprint/, docs/features/interface/bulk-blueprints.md)."
+    ],
+    [
+     "Bulk delete on the Backups table",
+     "Built, not yet seen in a running build",
+     "Delete with a preview showing name, date, size, newest-backup and only-copy lines; locked and unfinished backups skipped (frontend/src/panels/config/backup/, docs/features/interface/bulk-backups.md)."
     ],
     [
      "Changelog viewer",
@@ -1608,8 +2204,13 @@ window.SITE = {
     ],
     [
      "Progress and recovery",
-     "Designed",
-     "Board Progress."
+     "Partly built",
+     "Built, not yet seen in a running build: an activity tray of running and finished work and a recovery card that offers to retry (frontend/src/components/activity/, frontend/src/common/activity/; unit tests; details are stripped of private values). Not built: the update dialog is not wired into the tray, and draft recovery for editors is design only (docs/features/interface/draft-recovery.md). Board Progress."
+    ],
+    [
+     "Fixes for defects seen in build 80",
+     "Built, not yet seen in a running build",
+     "Language cards, plural forms, page titles, the converter's search label and the drawing board's height are fixed in source (frontend/src/panels/config/personal/, frontend/src/panels/config/tools/). Not looked at again in a browser."
     ],
     [
      "Version and updated-at on the first screen",
@@ -1650,6 +2251,721 @@ window.SITE = {
      "Frameless desktop title bar",
      "Not applicable",
      "Runs in a browser or companion app"
+    ]
+   ]
+  },
+  {
+   "title": "Universal feature crosswalk, December 2026",
+   "head": [
+    "Required capability",
+    "State",
+    "Evidence or next action"
+   ],
+   "rows": [
+    [
+     "Root build.bat and build-installer.bat",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One fresh Microsoft Windows build-and-run command",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One-command setup with an interactive TUI for every value",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One-click dependency or prerequisite fetcher",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Every application bundles its dependencies and prerequisites",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Genuine Squirrel.Windows installers",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Installing puts the application's command on PATH",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A local build-installer.bat publishes a GitHub release",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required-format self-signing only",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Chrome-style automatic updates",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Original logo and packaged icon",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Universal local file converter",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full local Base64 toolkit",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal quicktype type generator and GUI JSON editor",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full Microsoft Windows virtual disk manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Quick pack on a public GitHub Actions GitHub Actions runner",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal throwaway Windows 11 test virtual machine creator and manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal visual installer builder",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal Docker-hosted web app builder studio",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Full Minecraft server creator and manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Minecraft whitelist-player Docker-hosted web app",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Minecraft world generator in every server tab",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal local Ollama suite manager",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "External editor and VS Code hand-off",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Browser-extension download hand-off surfaces",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Publishing to a forge",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Progress where it started, recovery where it broke",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Drawing and annotation with Drawesome",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Per-surface completeness inventory and parity",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Front-screen version and updated-at provenance",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Real screenshots wherever a surface is described",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "committed screen recording",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Checked-in design-reference parity",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Design surfaces live in the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "layout clipping defect matrix for every built surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public screenshot gallery at usage limit reached",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A Material Design 3 GitHub Pages carrying every feature",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A mobile-friendly GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Verified installer download on Home",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One detailed article per feature on the GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Complete, scripted font vendoring",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A real picture when a link is pasted into Discord",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The GitHub Pages linked from the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "private vocabulary only after authentication",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Private GitHub Pages delivered as a packaged desktop application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "mobile PDF edition of every GitHub Pages",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Default wording for job-related documents",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Language modes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Funny-level sliders and the dialog emoji switch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Local personal-vocabulary JSON upload",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Drop a personal-vocabulary JSON onto the application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Universal School mode",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Spoken narrator and voice pickers",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Polished action sounds with a Settings switch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Scheduled and external settings sources",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Renaming the application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "ADHD modes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Dim sum surprise",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public dim-sum photo source",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Material Design 3 conformance",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Workflow navigation and window chrome",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Material Design 3 motion with a complete reduced-motion path",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Live charts in the Liveline style",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "\"Did you clean the mess yet?\" every 3 hours",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "\"Update coming soon\" with detailed progress",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Per-element appearance editor",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Infinite colour picker and translator",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "application logo customization",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Overlays and panels",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Collapsible filters and statistics",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Accessibility, sizing, and layout without layout clipping defect",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Functional UI and truthful empty states",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Practical in-app onboarding",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "application extension support",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Browser-style tabbed navigation",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Regex builder on every search surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Ctrl+Shift+F command palette",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A context menu on every element",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Context menus show working shortcuts",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Rich controls wherever a value is shown",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Guided forms",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Per-control info icon buttons",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Settings that explain themselves",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Quick add beside every Settings pointer",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Choose the profile folder and save folder; the profile folder is an repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "A drop helper beside every folder and file path box",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Presets for blank-slate editors",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Local version history",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Export everything, in every format",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Bulk actions everywhere",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Changelog viewer",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Offline documentation browser in every application",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Provider-authored text is rendered",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Non-blocking notifications and their centre",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Workspaces use dockview",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Every rich text box uses TinyMCE",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A real release on every push",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "End-to-end workflow timing in release notes",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Line counts counted by GitHub Actions",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Public dim-sum photo references in releases",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Dim sum release code names",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "GitHub Actions dependency or prerequisite bootstrap and safe outputs",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Live GitHub Actions runner selection",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Encrypted public builder for private repositories",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "A tabbed README, not a scroll",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "How long a human would have taken",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Sanitized instruction mirror",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Sanitized vocabulary-discipline block in AGENTS.md",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Vocabulary hash lock",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "ROADMAP.md checklist",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "One Markdown file per feature",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Postman collections for HTTP APIs",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Wiki and GitHub Pages source kept current",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "HANDOFF.md and the GitHub handoff section",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "pushed CLOSEOUT_PROMPT.md",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Discussions as the running record",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "GitHub Project linked to the repository",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "repository operational skill",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Two-key super confirmation",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Toy locks on every element",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Support Tickets recovery desk",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The unlock ladder",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Built-in authenticator",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "QR pairing for OTP registration",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Free by default, honest when paid, never nagging",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "The first account created becomes the owner",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Required capability",
+     "State",
+     "Evidence or next action"
+    ],
+    [
+     "Status Hub registration and status surface",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Discord status bridge",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Verified panic dispatch",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+    ],
+    [
+     "Tidbyt status frames",
+     "Crosswalk pending",
+     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
     ]
    ]
   }
@@ -2790,10 +4106,6 @@ window.SITE = {
     {
      "name": "DeployMinecraftRules",
      "title": "Deploy Assistant, game rules with their own controls"
-    },
-    {
-     "name": "DeployWorldGen",
-     "title": "Deploy Assistant, the world generator with a chunk grid"
     }
    ]
   },
@@ -2801,6 +4113,10 @@ window.SITE = {
    "id": "20-deploy-assistant-managers",
    "title": "Deploy Assistant: Minecraft servers, AI models and virtual disks",
    "boards": [
+    {
+     "name": "DeployWorldGen",
+     "title": "Deploy Assistant, the world generator with a chunk grid"
+    },
     {
      "name": "DeployModels",
      "title": "Deploy Assistant, local AI models"
@@ -2834,7 +4150,341 @@ window.SITE = {
      "title": "Deploy Assistant, a narrow window"
     }
    ]
+  },
+  {
+   "id": "21-dashboard-editor",
+   "title": "Dashboard editor: Dashboard tools",
+   "boards": []
+  },
+  {
+   "id": "22-live-app",
+   "title": "Home Assistant, drawn from a running copy",
+   "boards": []
+  },
+  {
+   "id": "23-modern-remake",
+   "title": "Home Assistant Material, modern remake",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Navigation pane, expanded, light"
+    }
+   ]
+  },
+  {
+   "id": "24-modern-everyday",
+   "title": "Home Assistant Material, modern: Everyday",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Home, light"
+    }
+   ]
+  },
+  {
+   "id": "25-modern-settings",
+   "title": "Home Assistant Material, modern: Settings",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Integrations"
+    }
+   ]
+  },
+  {
+   "id": "26-modern-system",
+   "title": "Home Assistant Material, modern: System and tools",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Voice assistants"
+    }
+   ]
+  },
+  {
+   "id": "27-modern-protocols",
+   "title": "Home Assistant Material, modern: Protocols and dialogs",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Zigbee network"
+    }
+   ]
+  },
+  {
+   "id": "28-modern-features",
+   "title": "Home Assistant Material, modern: Features",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Language modes and playfulness"
+    }
+   ]
+  },
+  {
+   "id": "29-modern-polish",
+   "title": "Home Assistant Material, modern: Polish, decisions and dashboard tools",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Pattern workbench on a phone"
+    }
+   ]
+  },
+  {
+   "id": "30-modern-editors",
+   "title": "Home Assistant Material, modern: Editors",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Flow view of an automation"
+    }
+   ]
+  },
+  {
+   "id": "31-modern-requests",
+   "title": "Home Assistant Material, modern: Community requests",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Non-destructive scene editing"
+    }
+   ]
+  },
+  {
+   "id": "32-modern-cameras",
+   "title": "Home Assistant Material, modern: Cameras",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Live camera with the event timeline"
+    }
+   ]
+  },
+  {
+   "id": "33-updates",
+   "title": "Updates: version comparison and build progress",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Updates page, wide, dark"
+    },
+    {
+     "name": "States",
+     "title": "Update coming soon: every state, light"
+    },
+    {
+     "name": "SuperConfirm",
+     "title": "Super confirmation: turn two keys, slide, dramatic"
+    }
+   ]
+  },
+  {
+   "id": "34-polish",
+   "title": "Home Assistant Material: full interface polish",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Front door of the app, wide, dark"
+    },
+    {
+     "name": "Settings",
+     "title": "Settings front, wide, light"
+    }
+   ]
+  },
+  {
+   "id": "35-features",
+   "title": "Home Assistant Material: new features",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Automation editor, redrawn"
+    },
+    {
+     "name": "Helpers",
+     "title": "Helpers made, changed and removed inside the automation editor"
+    },
+    {
+     "name": "Updates",
+     "title": "Update history, rollback, backup self-check, USB"
+    },
+    {
+     "name": "Cloud",
+     "title": "Cloud host through a Cloudflare tunnel, one click"
+    }
+   ]
+  },
+  {
+   "id": "36-rich-editors",
+   "title": "Home Assistant Material: rich editors for every entity",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Speak, made for speaking"
+    }
+   ]
+  },
+  {
+   "id": "37-integration-editors",
+   "title": "Home Assistant Material: rich editors for every one of the 1577",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Unique integrations get editors made for them"
+    }
+   ]
+  },
+  {
+   "id": "38-progress-drafts-entities",
+   "title": "Home Assistant Material: progress, drafts and every entity kind",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Updates: compact rows, coming soon, real progress"
+    },
+    {
+     "name": "Backups",
+     "title": "Backups: each stage and each place on its own row"
+    },
+    {
+     "name": "Entities",
+     "title": "Every entity kind: row, detail sheet, tile"
+    },
+    {
+     "name": "Cloud",
+     "title": "Recordings to a cloud drive, and media that lives at a web address"
+    },
+    {
+     "name": "Logs",
+     "title": "Send the problem log to a private repository"
+    }
+   ]
+  },
+  {
+   "id": "39-ac-defender",
+   "title": "Home Assistant Material: AC Defender as an integration",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "AC Defender as an integration: setup, the defender page, guards"
+    }
+   ]
+  },
+  {
+   "id": "40-search-top-bar",
+   "title": "Home Assistant Material: search from the top bar",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Search button in the top bar: one tap from anywhere on a long page"
+    }
+   ]
+  },
+  {
+   "id": "41-ttc-transit",
+   "title": "Home Assistant Material: TTC transit integration",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "TTC: setup, next departures, delays, lifts and escalators"
+    },
+    {
+     "name": "Dashboard",
+     "title": "TTC dashboard cards, automation triggers and entities"
+    }
+   ]
+  },
+  {
+   "id": "42-modern-polish-2",
+   "title": "HA Material: Modern polish 2",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Automations list"
+    }
+   ]
+  },
+  {
+   "id": "43-grow-light",
+   "title": "Grow light integration",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Grow light card"
+    }
+   ]
+  },
+  {
+   "id": "45-pickers-and-discovery",
+   "title": "Pickers, card editor and 3D printer discovery",
+   "boards": []
+  },
+  {
+   "id": "46-scroll-fixes-and-polish",
+   "title": "Scroll fixes and polish",
+   "boards": []
+  },
+  {
+   "id": "47-scroll-fixes-round-two",
+   "title": "Scroll fixes and polish, round two",
+   "boards": []
+  },
+  {
+   "id": "48-camera-list-and-search",
+   "title": "Camera recording: one folding row per camera, with search",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Camera list, phone"
+    }
+   ]
+  },
+  {
+   "id": "49-3d-printer-cards",
+   "title": "3D printer status and control cards",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "3D printer status card, phone"
+    }
+   ]
+  },
+  {
+   "id": "50-ssh-access",
+   "title": "SSH access with your own public key",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "SSH access page, phone"
+    }
+   ]
+  },
+  {
+   "id": "51-restore-while-preparing",
+   "title": "Restore a backup while the first start is preparing",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Preparing page with a backup, phone"
+    }
+   ]
+  },
+  {
+   "id": "52-tabbed-card-editor",
+   "title": "Tabbed card editor",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Editor and live preview"
+    }
+   ]
+  },
+  {
+   "id": "53-update-queue-and-recordings",
+   "title": "Queued updates and camera recordings in backups",
+   "boards": []
   }
  ],
- "deployVersion": "1.4.0"
+ "deployVersion": "1.6.0"
 };

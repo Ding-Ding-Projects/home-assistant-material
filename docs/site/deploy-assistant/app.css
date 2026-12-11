@@ -243,8 +243,63 @@ iframe.demo{width:100%;height:820px;border:0;border-radius:24px;box-shadow:0 0 0
 #scslide{width:100%;min-height:44px;accent-color:var(--err)}
 @media (max-width:560px){.sc-keys{grid-template-columns:1fr}}
 .moles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mole{aspect-ratio:1;border-radius:50%;border:0;background:var(--sl3);font-size:32px;cursor:pointer;min-height:64px}.mole.up{background:var(--tc)}
+/* A search field shows one focus ring, on its rounded edge, not a second square one around the text. */
+.focusring .find input:focus-visible{outline:none!important}
+.focusring .find:focus-within{outline:3px solid var(--p);outline-offset:2px}
+/* An empty result box says what will appear in it. */
+#cvout:empty::before{content:'Results show here.';color:var(--onv)}
+
+/* Modern polish: the same look, tidier. */
+/* The live build line at the top of the home page. */
+.status.live{background:var(--greenc);color:var(--green);font-size:13px;line-height:18px;padding:7px 14px 7px 12px;min-height:32px;height:auto;max-width:100%;text-align:left;white-space:normal}
+.status.live .dot{width:8px;height:8px;border-radius:4px;background:currentColor;flex:none}
+a.status.live:hover,button.status.live:hover{color:var(--green);filter:brightness(1.06)}
+/* The first-visit welcome: a slim band above the page, never a dialog over the headline. */
+#wband:empty{display:none}
+.wband{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 10px 10px 20px;border-radius:24px;background:var(--sl0);box-shadow:0 0 0 1px var(--outv)}
+.wband .seg{max-width:100%;flex-wrap:wrap}
+/* New in the latest builds: cards filled from the change list. */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.news{display:flex;flex-direction:column;gap:6px;min-width:0;padding:18px 18px 10px;border-radius:24px;background:var(--sl1)}
+.news h3{overflow-wrap:anywhere}
+.news .kick{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--onv)}
+.news .btn{align-self:flex-start;margin-left:-12px}
+/* A scrolling tab row fades at the edge that has more tabs. */
+.tabstrip.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.tabstrip.fade-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px);mask-image:linear-gradient(to right,transparent,#000 40px)}
+.tabstrip.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+/* Hover and press feedback. Colour changes only; movement is added below when motion is allowed. */
+.btn:hover,.chip:hover{filter:brightness(1.07)}
+.btn.text:hover,.btn.out:hover,.chip:hover{background:color-mix(in srgb,var(--p) 8%,transparent)}
+.hero{padding:20px 0 28px}
+.hero .chipline{gap:10px}
+.section+.section{padding-top:16px}
+/* Transitions only, and none at all when reduced motion is asked for by the system or in Settings. */
+@media (prefers-reduced-motion:no-preference){
+  .m3:not(.reduce) .btn,.m3:not(.reduce) .chip,.m3:not(.reduce) .status.live{transition:filter .15s,background-color .2s cubic-bezier(.2,0,0,1),transform .15s cubic-bezier(.2,0,0,1),border-radius .35s cubic-bezier(.34,1.56,.64,1)}
+  .m3:not(.reduce) .btn:active,.m3:not(.reduce) .chip:active{transform:scale(.97)}
+  .m3:not(.reduce) .entering>.hero,.m3:not(.reduce) .entering>.section,.m3:not(.reduce) .entering>div>.section{animation:rise .45s cubic-bezier(.2,.9,.3,1) both}
+  .m3:not(.reduce) .entering>:nth-child(2){animation-delay:.05s}
+  .m3:not(.reduce) .entering>:nth-child(3){animation-delay:.1s}
+  .m3:not(.reduce) .entering>:nth-child(n+4){animation-delay:.15s}
+  .m3:not(.reduce) .wband.first{animation:rise .35s cubic-bezier(.2,.9,.3,1) both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* On a phone the band's sentence takes its own line, so it is never squeezed beside the choices. */
+@media (max-width:600px){.wband{padding:12px 12px 12px 16px}.wband>:first-child{flex:1 1 100%}.status.live{font-size:12px}}
 
 /* Deploy Assistant only. */
+/* A real viewport boundary keeps scrolled content and fixed overlays out of
+   native caption controls. The measured caption geometry is set at runtime. */
+html.native-caption-viewport,html.native-caption-viewport body{height:100%;overflow:hidden}
+html.native-caption-viewport{background:var(--native-caption-surface)}
+html.native-caption-viewport::before{content:'';position:fixed;top:0;left:var(--native-caption-left);width:var(--native-caption-width);height:var(--native-caption-bottom);-webkit-app-region:drag}
+.native-caption-viewport #app{position:fixed;inset:var(--native-caption-bottom) 0 0;min-height:0;overflow:hidden;contain:layout paint}
+.native-caption-viewport #app>.shell{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+.native-caption-viewport .wcospace{display:none}
+.native-caption-viewport #app>.popover{max-height:calc(100% - 16px);max-width:min(360px,calc(100% - 16px));box-sizing:border-box}
+.native-caption-viewport #app>.overlay{box-sizing:border-box;padding:min(6vh,24px) 12px 12px}
+.native-caption-viewport #app>.overlay>.dialog{max-height:100%;box-sizing:border-box}
 .drag{-webkit-app-region:drag}.drag button,.drag input,.drag a,.nodrag{-webkit-app-region:no-drag}
 .winctl{display:flex;gap:2px;margin-left:8px}.winctl .ib{width:40px;height:40px}.winctl .wclose:hover{background:var(--err);color:var(--on-err,#fff)}
 .dhero{padding:8px 0 20px}
@@ -330,7 +385,7 @@ details.fold>summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 .celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:confetti 2.6s linear forwards}
 @keyframes confetti{to{top:110%;transform:rotate(720deg)}}@keyframes celepop{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.celebrate .celecard{animation:none}}
-.stepper{display:inline-flex;align-items:center;gap:4px}.stepper .ib{width:36px;height:36px}
+.numstep{display:inline-flex;align-items:center;gap:4px;padding:2px;border-radius:22px;background:var(--sl2)}.numstep .ib{width:36px;height:36px;border-radius:18px;background:var(--sl4,var(--sc));color:var(--on);font-size:18px;font-weight:600}.numstep .ib:hover{background:var(--sc)}.numstep .input{text-align:center}
 .setting.changed{box-shadow:inset 3px 0 0 var(--p)}
 .chatlog{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:8px;border-radius:20px;background:var(--sl1)}
 .msg{padding:10px 14px;border-radius:18px;max-width:85%}.msg.user{align-self:flex-end;background:var(--pc);color:var(--on-pc)}.msg.assistant{align-self:flex-start;background:var(--surf)}
@@ -363,3 +418,110 @@ details.fold>summary{cursor:pointer;min-height:40px;display:flex;align-items:cen
 .mcgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}@media (max-width:900px){.mcgrid{grid-template-columns:1fr}}
 .mchead{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;image-rendering:pixelated;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2)}
 .mcactions{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.mcact{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:0;border-radius:18px;background:var(--sl2);color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:center}.mcact:hover:not(:disabled){background:var(--sc);color:var(--on-sc)}.mcact:disabled{opacity:.45;cursor:default}
+
+/* Buttons that cannot be used right now look it, so Start on a running server does not invite a click. */
+.btn:disabled, .btn[aria-disabled="true"], .mcact:disabled, .chip:disabled, .ib:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: saturate(.4);
+}
+.btn:disabled:hover, .mcact:disabled:hover { background-image: none; }
+
+/* Polish pass, 1.5: page actions sit in the header, the AI model chat's folded prompt shows its state, the wizard steps never cut their names. */
+.pacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-inline-start:auto}
+details.fold>summary .chev{transition:transform .15s;display:inline-flex}details.fold[open]>summary .chev{transform:rotate(90deg)}
+.dialog .stepper li{padding:10px 12px;gap:8px}.dialog .stepper li:not(.cur) .ll{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dialog .stepper li.cur{flex:2.6}.dialog .stepper li:not(.cur){flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){details.fold>summary .chev{transition:none}}
+h2#history,h2#notifications,h2#records{margin:32px 0 8px}
+.plan>label:has(#vd-path),.plan>label:has(#vd-parent){grid-column:1/-1}
+
+/* Polish pass, 1.6 */
+/* Instance cards: the second line wraps to two lines instead of being cut; paths and links break only at their separators. */
+.wrap2{overflow-wrap:break-word;min-width:0}
+.kv dd{word-break:normal;overflow-wrap:break-word;min-width:0}
+.kv dd.brk{overflow-wrap:break-word;word-break:normal}
+/* A tab strip with more tabs than fit shows a soft fade at the edge that hides some. */
+.tabstrip.more-end{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.tabstrip.more-start{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent)}
+.tabstrip.more-start.more-end{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+/* The model list keeps its action buttons in fixed columns, so Details, Chat, Copy and Delete line up row to row. */
+.macts{display:grid;grid-template-columns:repeat(5,76px);gap:4px;justify-content:start}
+.macts .btn{justify-content:center;padding-inline:8px}
+/* Page header: the description uses the free width and wraps evenly, so no single word is left beside the tags. */
+.phead>.col.grow{flex:1 1 320px}
+.phead .bm.mu{text-wrap:balance}
+
+/* Backup hosting uses the same theme and remains fully reachable on narrow screens. */
+.backup-host-panel{padding:var(--sp,20px);display:grid;gap:12px;margin-block-end:20px}
+.backup-host-panel input,.backup-host-panel select{min-height:48px;min-width:0;width:100%;box-sizing:border-box}
+.backup-host-panel .btn,.backup-host-jobs .btn{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+.backup-host-jobs{display:grid;gap:12px}
+.backup-host-jobs .pcard{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.backup-host-panel .row{align-items:stretch}.backup-host-panel .row>.btn{flex:1 1 100%}}
+/* Polish pass, 1.7 */
+/* Plan fields line up: a field with a clear button no longer stretches to the height of a neighbour that has a hint line. */
+.plan label>.clrwrap{flex:0 0 auto}
+/* The wizard steps: the current step is a rounded pill inside the bar, and no divider runs beside it. */
+.stepper{padding:4px;gap:4px;border-radius:24px}
+.stepper li{border-radius:20px;padding:10px 14px;transition:background-color .2s}
+.stepper li+li::before{left:-2.5px}
+.stepper li.cur::before,.stepper li.cur+li::before{display:none}
+@media (prefers-reduced-motion:reduce){.stepper li{transition:none}}
+/* Drop-down lists match the text fields: same shape, one chevron drawn by the app instead of the system arrow. */
+.m3 select.select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;min-width:120px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2379747E' d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px}
+.m3 select.select:hover{background-color:var(--sl3)}
+/* Long status tags in the deploy panel wrap inside the card instead of running past its edge. */
+.wpanel .tag{white-space:normal;height:auto;min-height:24px;padding-block:3px;overflow-wrap:anywhere}
+@media (max-width:760px){
+  .stepper li.cur span.ll{display:inline}
+  .stepper li.cur{flex:3}.stepper li:not(.cur){flex:0 0 auto}
+}
+@media (max-width:640px){
+  /* On a phone the page actions sit under the title, left aligned, instead of floating at the right. */
+  .phead .pacts{margin-inline-start:0;width:100%}
+}
+/* The current step's number stands out from its pill. */
+.stepper li.cur .sq{background:var(--p);color:var(--on-p)}
+
+/* Path drop helper: dashed when idle, accent while dragging over, green or red
+   with words after a drop. It sits under its box so it never hides it. */
+.drop-help{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;padding:8px 12px;border:1.5px dashed var(--outv);border-radius:12px;color:var(--onv);min-height:40px}
+.drop-help.over{border-style:solid;border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--on);transform:translateY(-1px)}
+.drop-help.good{border-style:solid;border-color:var(--green);color:var(--on)}
+.drop-help.bad{border-style:solid;border-color:var(--err);color:var(--on)}
+.drop-help .drop-msg:empty{display:none}
+.drop-help .drop-msg{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.drop-help{transition:border-color .15s,background .15s,transform .15s}}
+.reduce .drop-help{transition:none;transform:none}
+
+/* Types and JSON: quicktype Studio fills the page. */
+.studio-frame{position:relative;height:calc(100vh - 140px);min-height:480px;border-radius:16px;overflow:hidden;background:#0b0b0f}
+.studio-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Docked workspaces: the dock reads the app's own colour tokens, so it follows the accent, light and dark. */
+.ws-slot{position:relative;height:calc(100dvh - 220px);min-height:420px;border-radius:24px;overflow:hidden}
+.ws-host{position:absolute;inset:0;--md-sys-color-surface:var(--sl0);--md-sys-color-surface-container:var(--sl2);--md-sys-color-surface-container-high:var(--sl3);--md-sys-color-on-surface:var(--on);--md-sys-color-on-surface-variant:var(--onv);--md-sys-color-primary:var(--p);--md-sys-color-secondary-container:var(--sc);--md-sys-color-on-secondary-container:var(--on-sc);--md-sys-color-outline-variant:var(--outv)}
+.ws-body{height:100%;overflow:auto;padding:14px;box-sizing:border-box;color:var(--on)}
+@media (max-width:700px){.ws-slot{height:auto;min-height:70dvh}}
+/* Installer studio */
+.ins-sec{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 12px;border-radius:20px;font:inherit;font-size:14px;color:var(--on);text-align:left}
+.ins-sec:hover{background:var(--sl3)}
+.ins-sec.on{background:var(--sc);color:var(--on-sc);font-weight:600}
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ins-grid .fld{display:flex;flex-direction:column;gap:4px}
+.ins-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ins-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--sl1)}
+.ins-script{max-height:none;white-space:pre;overflow:auto;font-size:12px}
+/* Web app builder */
+.wab-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.wab-pi{min-height:44px;padding:8px;border-radius:14px;background:var(--sl1);box-shadow:inset 0 0 0 1px var(--outv);font:inherit;font-size:13px;font-weight:600;color:var(--on);cursor:grab}
+.wab-pi:hover{background:var(--sl3)}
+.wab-stage{margin-top:10px;padding:16px;border-radius:16px;background:repeating-conic-gradient(var(--sl1) 0 25%,var(--sl0) 0 50%) 0 0/24px 24px;display:flex;justify-content:center;overflow:auto}
+.wab-stage .wb-canvas{max-width:100%;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.14);transition:width .3s cubic-bezier(.2,0,0,1)}
+.wb-node{position:relative;outline-offset:2px;border-radius:6px;cursor:pointer}
+.wb-node:hover{outline:1px dashed var(--p)}
+.wb-node:focus-visible,.wb-node.wb-sel{outline:2px solid var(--p)}
+.wb-node.wb-drop{outline:3px solid var(--p);background:color-mix(in srgb,var(--p) 8%,transparent)}
+.wb-empty{margin:0;padding:24px;border:2px dashed #0003;border-radius:10px;text-align:center;opacity:.7}
+@media (prefers-reduced-motion:reduce){.wab-stage .wb-canvas{transition:none}}

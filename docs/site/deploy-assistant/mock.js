@@ -46,7 +46,7 @@
     vdLog: async function () { return []; },
     history: async function () { var t = Date.now(); var recs = function (n) { return { instances: db.instances.slice(0, n).map(function (i) { return { id: i.id, name: i.name }; }), hosts: db.hosts, schedule: db.schedule }; }; return [{ rev: 1, at: iso(t - 864e5 * 9), action: 'started', text: 'The first record of this list', records: recs(1) }, { rev: 2, at: iso(t - 864e5 * 4), action: 'created', text: 'Instance Cottage added', records: recs(2) }, { rev: 3, at: iso(t - 864e5 * 2), action: 'created', text: 'Host Living room Pi added', records: recs(2) }, { rev: 4, at: iso(t - 864e5), action: 'created', text: 'Instance Test system added', records: recs(3) }, { rev: 5, at: iso(t - 36e5), action: 'settings changed', text: 'Backup schedule changed', records: recs(3) }]; },
     updateHistory: async function () { return { applied: [], tests: [] }; },
-    updateTest: async function () { var steps = [['reach', 'Reach the project releases', 'Newest release deploy-assistant-v1.1.4.'], ['compare', 'Compare with this copy', 'This is the newest version; the test checks the same release.'], ['feed', 'Read the update feed (RELEASES)', 'ham_deploy_assistant-1.1.4-full.nupkg, 113.7 MB.'], ['package', 'Download the package and check it', 'Size matches; SHA-1 matches RELEASES; SHA-256 matches SHA256SUMS.'], ['install', 'Let the installer stage it', 'Nothing newer to stage.', 'skipped'], ['applied', 'Seen applied after a restart', 'No update has been applied to this copy yet.', 'skipped']].map(function (x) { return { key: x[0], title: x[1], detail: x[2], state: x[3] || 'passed' }; }); return { steps: steps }; }, checkUpdates: async function () { return true; }, restartToUpdate: async function () { return true; }, editor: async function () { return 'Opened in VS Code'; },
+    updateTest: async function () { var steps = [['reach', 'Reach the project releases', 'Newest release deploy-assistant-v' + ((window.HAM_BUILD || {}).version || '1.5.0') + '.'], ['compare', 'Compare with this copy', 'This is the newest version; the test checks the same release.'], ['feed', 'Read the update feed (RELEASES)', 'ham_deploy_assistant-' + ((window.HAM_BUILD || {}).version || '1.5.0') + '-full.nupkg, 113.7 MB.'], ['package', 'Download the package and check it', 'Size matches; SHA-1 matches RELEASES; SHA-256 matches SHA256SUMS.'], ['install', 'Let the installer stage it', 'Nothing newer to stage.', 'skipped'], ['applied', 'Seen applied after a restart', 'No update has been applied to this copy yet.', 'skipped']].map(function (x) { return { key: x[0], title: x[1], detail: x[2], state: x[3] || 'passed' }; }); return { steps: steps }; }, checkUpdates: async function () { return true; }, restartToUpdate: async function () { return true; }, editor: async function () { return 'Opened in VS Code'; },
     defaults: async function (t) { return { target: t, name: 'Home ' + (db.instances.length + 1), port: t === 'vmware' ? 0 : free(t), tag: 'latest', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', memoryMb: 4096, cpus: 2, diskGb: 0, memoryLimit: '' }; },
     check: async function (t) { await new Promise(function (r) { setTimeout(r, 400); }); return t === 'vmware' ? { ok: false, detail: 'VMware Workstation is not installed.', fix: 'Install VMware Workstation Pro, which is free for personal use, then check again.', link: 'https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion' } : { ok: true, detail: { docker: 'Docker 28.1.1, Compose 2.36.0', ssh: 'Connected. Docker 28.0.4 on 192.168.1.40', virtualbox: 'VirtualBox 7.1.8' }[t] }; },
     deploy: async function (o) {
@@ -57,6 +57,17 @@
     },
     action: async function (id, a, arg) {
       var inst = db.instances.filter(function (i) { return i.id === id; })[0]; if (!inst) throw new Error('No such instance.');
+      if (inst.target === 'pi' && a === 'check') {
+        if (!inst.imagingVerified) throw new Error('The image has not been verified.');
+        if (arg && arg.url) { var checkedUrl = new URL(arg.url); if (!/^https?:$/.test(checkedUrl.protocol) || checkedUrl.username || checkedUrl.password) throw new Error('Use an HTTP or HTTPS address without credentials.'); }
+        inst.piPhase = 'wait'; emit('changed', snap());
+        later(900, function () {
+          if (arg && arg.url) { inst.url = arg.url; inst.piPhase = 'ready'; inst.state = 'running'; inst.piIdentity = 'address-selected'; inst.ownerSetup = 'required'; }
+          else { inst.piPhase = 'ambiguous'; inst.state = 'awaiting-device'; inst.piCandidateUrl = 'http://homeassistant.local'; inst.url = ''; }
+          emit('changed', snap()); emit('done', { id: id, action: 'check', ok: inst.piPhase === 'ready' });
+        });
+        return true;
+      }
       emit('busy', { id: id, action: a });
       later(900, function () {
         if (a === 'start' || a === 'restart' || a === 'update') { inst.state = 'running'; inst.stats = { cpu: 2.5, mem: '300MiB' }; }
@@ -81,10 +92,10 @@
     autoDownload: async function (on) { db.autoDownload = on; emit('changed', snap()); return on; },
     drives: async function () { await new Promise(function (r) { setTimeout(r, 500); }); return [{ id: '/dev/sdb', name: 'SanDisk Extreme microSD', size: 63864569856, bus: 'usb' }, { id: '/dev/sdc', name: 'Samsung USB Drive', size: 128043712512, bus: 'usb' }]; },
     writePi: async function (o) {
-      var inst = { id: 'i' + Date.now().toString(36), name: o.name || 'Raspberry Pi', slug: 'raspberry-pi', target: 'pi', model: o.model, port: 0, created: new Date().toISOString(), state: 'deploying', url: '', backups: [], dir: '' };
+      var inst = { id: 'i' + Date.now().toString(36), name: o.name || 'Raspberry Pi', slug: 'raspberry-pi', target: 'pi', model: o.model, imagingVerified: false, piPhase: 'image', ownerSetup: 'unknown', piIdentity: 'unverified', port: 0, created: new Date().toISOString(), state: 'deploying', url: '', backups: [], dir: '' };
       db.instances.push(inst); emit('changed', snap()); var t = 300;
-      [['image', 'Using the downloaded and checked image', 2], ['write', 'Writing to ' + o.drive.name, 12], ['verify', 'Checking what was written', 6], ['insert', 'Put the card in the Pi and power it on', 4]].forEach(function (s) { for (var i = 0; i <= s[2]; i++) (function (i) { later(t, function () { emit('step', { id: inst.id, key: s[0], text: s[1], fraction: s[2] > 4 ? i / s[2] : 0 }); }); t += 400; })(i); });
-      later(t + 200, function () { inst.state = 'running'; inst.url = 'http://homeassistant.local'; emit('done', { id: inst.id, action: 'deploy', ok: true }); emit('changed', snap()); });
+      [['image', 'Using the downloaded and checked image', 2], ['write', 'Writing to ' + o.drive.name, 12], ['verify', 'Checking what was written', 6], ['insert', 'Put the card in the Pi and power it on', 4]].forEach(function (s) { for (var i = 0; i <= s[2]; i++) (function (i) { later(t, function () { inst.piPhase = s[0]; if (s[0] === 'insert') { inst.imagingVerified = true; inst.state = 'awaiting-device'; emit('changed', snap()); } emit('step', { id: inst.id, key: s[0], text: s[1], fraction: s[2] > 4 ? i / s[2] : 0 }); }); t += 400; })(i); });
+      later(t + 200, function () { inst.state = 'awaiting-device'; inst.piPhase = 'insert'; inst.imagingVerified = true; inst.url = ''; emit('done', { id: inst.id, action: 'deploy', ok: true }); emit('changed', snap()); });
       return inst.id;
     },
     open: async function () {}, openFolder: async function () { throw new Error('The demo has no folder to open.'); }, pickKey: async function () { return ''; }, saveFile: async function () { return ''; }, win: async function () { return false; }

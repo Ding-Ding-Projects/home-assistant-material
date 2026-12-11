@@ -71,9 +71,9 @@ window.SITE = {
   "QrcodeScan": "M4,4H10V10H4V4M20,4V10H14V4H20M14,15H16V13H14V11H16V13H18V11H20V13H18V15H20V18H18V20H16V18H13V20H11V16H14V15M16,15V18H18V15H16M4,20V14H10V20H4M6,6V8H8V6H6M16,6V8H18V6H16M6,16V18H8V16H6M4,11H6V13H4V11M9,11H13V15H11V13H9V11M11,6H13V10H11V6M2,2V6H0V2A2,2 0 0,1 2,0H6V2H2M22,0A2,2 0 0,1 24,2V6H22V2H18V0H22M2,18V22H6V24H2A2,2 0 0,1 0,22V18H2M22,22V18H24V22A2,2 0 0,1 22,24H18V22H22Z",
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
- "version": "2026.12.0",
- "updated": "2026-12-09T23:24:24-05:00",
- "commit": "466e468f",
+ "version": "2026.12.2",
+ "updated": "2026-12-11T11:01:04-05:00",
+ "commit": "91d66e9f",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,266 +801,266 @@ window.SITE = {
  ],
  "changes": [
   {
-   "sha": "466e468f",
-   "date": "2026-12-09T23:24:24-05:00",
-   "title": "Sanitize wording in the public site",
-   "body": "The two client bundles now use ordinary wording for the affected controls. The site builder omits the matching historical entry from rendered activity pages without rewriting repository history. The label took a short walk; it is back where it belongs.\n\n兩個客戶端 bundle 已將相關控制文字改回普通用語。網站建置器會喺生成嘅活動頁略過相符舊記錄，唔會改寫任何提交或儲存歷史。個標籤兜咗個大圈，依家返咗原位。"
+   "sha": "91d66e9f",
+   "date": "2026-12-11T11:01:04-05:00",
+   "title": "Deploy Assistant: web app builder with local Docker deploys",
+   "body": "A Web app builder tab makes a small web app from pages of parts\n(sections, columns, navigation, headings, text, images, buttons, card\nlists, tables and forms), colour tokens and data tables, in docked\npanels: Add with layers, a canvas that shows the real page at wide,\ntablet and phone widths, an inspector, data and deploy. Parts can be\ndragged in or added by keyboard; every change can be undone.\n\nThe build has the pages, a dependency-free Node server (static pages,\na JSON-file-backed table API with size caps, schema-only fields, a\nstrict Content-Security-Policy and a health check), a Dockerfile that\nruns as the node user, and compose.yaml with a data volume. Deploys go\nto Docker here as numbered versions: a new version replaces the live\none only after its health check passes; otherwise it is removed and\nthe previous version keeps serving. Earlier versions can be restored.\n\nChecked with a real Docker daemon: two versions deployed, a row kept\nacross them in the volume, and a rollback restored the first page.\n\nAlso: an example address in the SSH host dialog now uses the\ndocumentation range 192.0.2.0/24.\n\nTests: 250 pass (15 new for the builder and deployer, including one\nthat runs the built server)."
   },
   {
-   "sha": "d6a5994b",
-   "date": "2026-12-07T13:55:17-05:00",
-   "title": "Let people choose how many times a busy update is retried",
-   "body": "The retry queue for updates the Supervisor refuses as \"not ready\" used\nto have its patience carved in stone: 15 tries, fixed waits, take it or\nleave it. Now a \"When the Supervisor is busy\" card on the Updates page\nlets you turn queuing off, pick 1 to 100 tries, a first wait from 5\nseconds to 1 hour that doubles each time, and a longest wait up to 24\nhours. It shows the total wait and has Reset to default. The settings\nlive in this browser and apply even to an update already in the queue,\nbecause a stubborn Supervisor deserves a stubborn browser.\n\n- New auto-retry-settings module with limits, storage and the doubling\n  schedule; the install tracker reads it on every refusal\n- Queued card shows the chosen try count and gains a Retry settings\n  button; the activity tray uses the chosen count too\n- Tests for limits, the schedule, custom tries and queuing turned off\n- Design canvas 53 gains the RetrySettings board and its note; the\n  doubled style header in the two older boards is removed\n- Shipped changelog list regenerated\n\n讓人自己揀更新被拒之後試幾多次\n\n以前 Supervisor 話「未準備好」，排隊再試嘅耐性係刻死喺石頭度：試 15 次，\n等幾耐都定死。而家更新頁有張「Supervisor 忙緊嗰陣」卡：可以熄咗排隊、\n揀試 1 至 100 次、第一次等 5 秒至 1 個鐘（之後每次等雙倍）、最長等到\n24 個鐘，仲會講總共等幾耐，同埋有「還原預設」。設定跟住呢個瀏覽器，\n連排緊隊嘅更新都即刻跟新設定，Supervisor 硬頸，瀏覽器都可以硬頸。"
-  },
-  {
-   "sha": "4c1f4da9",
-   "date": "2026-12-07T12:07:55-05:00",
-   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings",
-   "body": "An update refused with \"Supervisor is not ready, please try again later\" used\nto land straight on a red \"did not start\" card and sit there, waiting for a\nhuman to notice that the Supervisor had simply been having a coffee. Now the\nrefusal is queued: the install is sent again on its own after 15 s, 30 s,\n1 min, 2 min and then every 5 min, for at most 15 tries (about an hour). The\ncard and the activity tray show the next try on the 24-hour clock, with Try\nnow and Stop trying. \"Update all\" waits for a queued step instead of failing\nit. Any other refusal still fails at once.\n\nBackups gain a Camera recordings switch. Turned off, Core writes the recording\nfolders to .storage/backup.recording_excludes, and both Core's own backup\nwriter and the Supervisor (config, media and share folders) read that file, so\na 40 GB pile of driveway footage stops riding along in every backup. The\nrecordings themselves stay where they are.\n\nDesign canvas 53 draws both, one page per category, with notes and Tweaks.\n\nSupervisor 未準備好就唔好即刻喊失敗啦，排隊等陣自己再試，最多試十五次、大約一個鐘。\n備份設定加咗個鏡頭錄影開關：熄咗就唔會再將成堆錄影塞入每個備份，錄影本身照留。"
-  },
-  {
-   "sha": "9687546b",
-   "date": "2026-12-04T17:03:38-05:00",
-   "title": "Record update-note handoff",
-   "body": "The updates-site route and upstream pins are on main, but the release builder is still assembling four operating-system images. The homepage's default favicon request still returns 404, so the icon has not earned its tick yet.\n\n更新 Notes 同穩定來源已到 main，但 release 仍然砌緊四個系統映像。首頁個預設 favicon 請求仍然回 404，個圖示未夠資格打勾。"
-  },
-  {
-   "sha": "1587f2c4",
-   "date": "2026-12-04T16:11:43-05:00",
-   "title": "Make Pages artifacts unique per workflow attempt",
-   "body": "Give each attempt a distinct Pages artifact name so rerunning a workflow cannot leave duplicate names. Before deployment, query artifact metadata with the scoped workflow token and wait a bounded interval for exactly one upload. Keep GitHub Pages and Cloudflare Pages on the same generated output. This avoids asking the deploy action to guess between duplicate uploads, which it correctly refused to do.\n\n每次 Pages 嘅 workflow attempt 都用獨立 artifact 名稱，避免重試後出現同名副本。部署前查詢 artifact metadata，並喺有上限嘅時間內等待唯一上載項目出現。GitHub Pages 同 Cloudflare Pages 繼續使用同一份輸出，唔再要求 deploy action 喺重複檔案之間估一份。"
-  },
-  {
-   "sha": "c0d1913c",
-   "date": "2026-12-04T15:59:05-05:00",
-   "title": "Finish system update notes routing",
-   "body": "Use stable system IDs and the saved target version for completed Notes. Route missing or malformed system targets to the updates index and leave other entities' links intact. Validate every version component and apply the same ASCII whitespace, suffix length, and safe integer rules in both parsers. Own-property lookups keep inherited keys from turning titles into system roles. The old completed row borrowed the next offer's notes, and malformed versions could reach build pages they did not describe.\n\n完成記錄嘅 Notes 而家用穩定系統 entity ID 同已記錄嘅 target version。缺少或格式錯嘅 system target 會去更新索引，其他實體繼續用自己嘅 link。兩個 parser 使用相同 ASCII 空白、版本元件檢查、suffix 長度同安全整數規則。Own-property lookup 確保繼承 key 唔會將普通 title 當成 system role。以前完成記錄會借用下一個 offer 嘅說明，格式錯嘅版本亦可能連去唔屬於佢嘅 build page。"
-  },
-  {
-   "sha": "9fcd95e0",
-   "date": "2026-12-04T15:13:01-05:00",
-   "title": "Fix duplicate labels in upstream templates",
-   "body": "Remove duplicate label bindings introduced when current stable templates met the Material overrides. Keep the common fan label and mode-aware backup copy label, and retain the upstream wrapping row. Template minification can then preserve every expression in the demo builds.\n\n清理今次 upstream 更新同 Material 改動合併後重複嘅 label 綁定。風扇控制保留 common label，備份匯出按語言模式顯示 copy label，亦保留上游支援文字換行。咁樣 template minifier 就唔會將 expression 脫走。"
-  },
-  {
-   "sha": "47590fb3",
-   "date": "2026-12-04T14:52:09-05:00",
-   "title": "Route built-in release notes to the updates site",
-   "body": "Core, Supervisor, and OS entities now build update links from the offered version and use the updates index when no build can be identified. The frontend keeps in-progress notes on the offered URL and finished updates on their recorded version. Add a Cloudflare Pages deployment to the existing Pages workflow. The old OS URL logic took a scenic route through the project release index.\n\nCore、Supervisor 同 OS 嘅版本說明而家會按提供嘅版本連去更新頁；認唔到 build 就返更新索引。更新期間沿用提供嘅網址，完成後保留記錄嘅版本。現有 Pages workflow 加上 Cloudflare Pages 部署。舊 OS 網址計法以前兜去專案索引，今次叫佢行返正門。"
-  },
-  {
-   "sha": "eee9d409",
-   "date": "2026-12-04T13:25:03-05:00",
-   "title": "Port Home Assistant 2026.12 source updates",
-   "body": "Merge the pinned Core, Frontend, Supervisor, Buildroot, and version catalogue changes against their prior sources. Preserve Material's update feed, privacy choices, automation tools, and dashboard controls. The version table can stop asking the 2024 Buildroot branch to pretend it just arrived.\n\n同步 Core、Frontend、Supervisor、Buildroot 同版本目錄，保留 Material 嘅更新來源、私隱選擇、自動化工具同儀表板控制。唔使再叫 2024 年嗰條 Buildroot 扮啱啱到埗。"
-  },
-  {
-   "sha": "d39e2ea3",
-   "date": "2026-12-01T08:27:12-05:00",
-   "title": "Record the tabbed card editor as seen in build 2026.11.3.587",
-   "body": "The full editor was driven in the published build against the real\ntabbed card v0.3.3 on a throwaway instance: every option saved, read\nback and shown by the card. The roadmap row is ticked, the section-count\nchange gets its own row until a build carries it, and the handoff drops\nthe two items that are now done.\n\n真卡、真 build 587、真係逐個掣撳過，存完讀返出嚟張卡照做，先剔路線圖。\n計數嗰個修正未入 build，另開一行寫明，唔偷步。"
-  },
-  {
-   "sha": "7c1d5fde",
-   "date": "2026-12-01T08:06:47-05:00",
-   "title": "Count only real choices in folded form sections",
-   "body": "A folded section shows how many of its options are set, but it counted a\nvalue that only repeats the field's default as set, so the tabbed card's\n\"This tab's look\" read 4/4 while every dropdown still followed all tabs.\nA value equal to the field's declared default no longer counts, and the\nper-tab dropdowns declare \"Same as all tabs\" as their default. A test\ncovers it and fails without the change.\n\n以前四個下拉選單全部「跟所有分頁」，佢都話 4/4 揀晒，好似食晒自助餐\n其實一碟都未拎。而家同預設值一樣嘅唔再計數，加咗測試，冇改嘅時候\n測試會紅。"
-  },
-  {
-   "sha": "94c91c33",
-   "date": "2026-12-01T08:06:47-05:00",
-   "title": "Draw the tabbed card editor on design canvas 52",
-   "body": "Five interactive boards for the tabbed card editor that already ships in\nsource: the wide dialog with a live preview, the phone sheet with the\nper-tab dropdowns, the card on a dashboard, adding a tab, and the card\nfile not loaded. Each board has accent, motion and dark Tweaks, a note\nbeside it, and motion that the motion Tweak or reduced motion stops.\nRendered frames are in frames/; the first render caught squeezed and\nclipped sections and dropped font rules, all fixed before this commit.\n\n個 editor 先起好屋後畫圖則，次序係倒轉咗，但而家補返齊：五塊板，闊屏、\n手機、儀表板上嘅成品、加分頁同張卡未載入，個個都識郁、有 Tweak 同\n貼紙。第一次出圖見到啲格仔俾人壓扁、字型被瀏覽器丟咗，修好先入。"
-  },
-  {
-   "sha": "8fa5860e",
-   "date": "2026-12-01T02:12:07-05:00",
-   "title": "Point the handoff at the latest release dispatch, not a run number",
-   "body": "Each new push replaces the waiting release run, so the run number written\na minute earlier was already cancelled. The handoff now says which run to\nlook for instead of naming one.\n\n頭先寫低嘅出版編號，一 push 就俾新嗰個頂咗，即刻變咗張過期戲飛。\n而家改成講明要搵邊一個，唔再寫死號碼。"
-  },
-  {
-   "sha": "ab2434e5",
-   "date": "2026-12-01T02:11:34-05:00",
-   "title": "Update the continuation handoff for 1 December",
-   "body": "Records the automation switch, the tabbed card editor and its blank-pane\nfix, the queued release run, the eleven 29 November branches now kept on\nthe remote, and the design board that still has to be drawn.\n\n今日嘅交更紙：自動化開關、tabbed card 全套 editor、仲排緊隊嘅出版，\n同埋十一條本來淨係喺一部機嘅分支，而家都放咗上去保住。設計板未畫，\n寫明咗，唔准扮完成。"
-  },
-  {
-   "sha": "72cd0478",
-   "date": "2026-12-01T02:06:03-05:00",
-   "title": "Give the tabbed card a full visual editor",
-   "body": "The tabbed card editor now covers everything the card documents instead\nof just a label, an icon and the first tab. The whole card gets the tab\nshown first (picked by name), an icon and four switches for all tabs,\nand colors and sizes through the card's CSS custom properties, plus any\nother style. Each tab gets its label and icon, its own look where every\nswitch can follow all tabs or be on or off, its own colors and sizes,\nand move, duplicate, copy, cut and delete. The tab chips show each tab's\nicon and name instead of 1, 2, 3, and a new tab is picked from the card\npicker. Empty fields stay out of the saved YAML and unknown keys are\nkept, so hand-written configs survive a round trip.\n\nTried against the real tabbed card v0.3.3 from local source: every\nfield saved, read back, and the real card showed it.\n\n以前個 editor 得個名、個圖示同第一頁，好似間餐廳得張餐牌得三樣嘢。\n而家成張卡同每個分頁嘅嘢全部有得揀：圖示企喺名上面、窄身分頁、\n淡入淡出嘅指示線、顏色、高度、字大細，仲有其他樣式任你加。分頁\n可以搬、複製、剪同刪，分頁晶片仲會顯示圖示同名，唔再係 1、2、3\n咁冇性格。用真嘅 tabbed card v0.3.3 試過，存完讀返出嚟，張卡乖乖照做。"
-  },
-  {
-   "sha": "3f8da96e",
-   "date": "2026-12-01T01:35:40-05:00",
-   "title": "Use the built-in tabbed card editor even when the card ships one",
-   "body": "The community tabbed card (v0.3.3) does define getConfigElement, but the\neditor it returns paints an empty Config pane in this frontend. The\nearlier fix only stepped in when the card had no editor at all, so with\nthe real card installed nothing changed and the pane stayed blank. The\ntabbed card type is now matched before the card class is asked, so the\nbuilt-in editor always wins, and it no longer waits on the card's lookup.\n\n社區嗰張 tabbed card 自己帶住個 editor，但喺呢度一開就係一片空白，\n好似間屋得個門牌冇人住。上次修嘅只係「冇 editor 先幫手」，真卡一裝\n就照舊吉嘅。而家一見 tabbed card 就直接用我哋自己個 editor，唔使等\n佢慢慢搵，空白嘢收工。"
-  },
-  {
-   "sha": "ed3a4156",
-   "date": "2026-11-30T20:59:13-05:00",
-   "title": "Add the on/off switch to automation rows on phones",
-   "body": "On narrow screens the State column became plain \"Disabled\" text, so\nturning an automation on or off meant opening the row menu. Phone rows\nnow carry the same switch as the wide table, beside the row menu, with\nan accessible name and disabled while the automation is unavailable.\n\n手機睇自動化，開關一早變咗一行「已停用」字，想開想熄要撳入選單，\n行多兩步。而家手機每行都有返個開關，就喺選單隔籬，一撳就搞掂；\n自動化唔可用嗰陣個開關會灰咗，唔會亂撳。"
-  },
-  {
-   "sha": "e1dfe5c8",
-   "date": "2026-11-30T20:57:00-05:00",
-   "title": "Add a visual editor for the tabbed dashboard card",
-   "body": "The community tabbed card ships no visual editor, so every edit meant\nhand-written YAML. The card editor now offers a built-in visual editor\nfor custom:tabbed-card: add, pick, move, copy, cut and delete tab cards\nwith the full nested card editor, set each tab's label and icon, and\nchoose which tab shows first. Unknown keys on the card and its tabs are\nkept as they were.\n\n分頁卡以前一個圖形編輯器都冇，改少少都要手打 YAML，好似返咗石器時代。\n而家卡片編輯器自帶分頁卡編輯器：加卡、揀卡、搬位、複製、剪、刪，\n每個分頁嘅名同圖示都可以改，仲揀到邊個分頁行先。唔識嘅設定原封不動，\n一粒字都唔郁。"
-  },
-  {
-   "sha": "93c90922",
-   "date": "2026-11-30T03:57:00-05:00",
-   "title": "Record the verified build 576 release [skip ci]",
-   "body": "Release v2026.11.3.576 is a normal release targeting 3920174d1 and carries 29\nassets. Every job of run 576 succeeded, the stable feed offers Core\n2026.11.3.576 and Supervisor 2026.11.1.576, and the container image pulls\nanonymously. Nothing has been run on a device.\n\n記低驗證咗嘅 build 576：正常 release、29 個附件、feed 已經指去新版本、\n鏡像匿名可拉。未喺裝置上面行過。"
-  },
-  {
-   "sha": "7e67e8c0",
-   "date": "2026-11-30T00:16:45-05:00",
-   "title": "Record the refreshed issue sweep and release run 576 [skip ci]",
-   "body": "The issue sweep branch now sits on main at 442a7cf47, and release run 576\n(tag v2026.11.3.576) is the first build of the moved tree. Both records say\nplainly that the sweep is still unfinished and the release is not verified.\n\n記低更新咗嘅 issue sweep 同 release run 576。分支而家喺 442a7cf47，release\nrun 576 係搬遷後嘅第一個 build；兩份記錄都寫明 sweep 未完成、release 未驗證。"
-  },
-  {
-   "sha": "3920174d",
-   "date": "2026-11-30T00:14:58-05:00",
-   "title": "Move to upstream core 2026.11.3, frontend 20261028.8 and supervisor 2026.11.1",
+   "sha": "003ee0ca",
+   "date": "2026-12-11T10:51:28-05:00",
+   "title": "Rename a workflow variable for clarity",
    "body": ""
   },
   {
-   "sha": "a73ba86c",
-   "date": "2026-11-29T00:31:44-05:00",
-   "title": "Record the paused issue sweep and the build 574 release [skip ci]",
-   "body": "The sweep stopped before any code change at the weekly usage limit threshold.\nBuild 574 from ca155c427 is published; its contents are not yet checked.\n\n油缸見底，開工前先泊低寫張字條；574 出咗街，不過未試食。"
+   "sha": "40b710d1",
+   "date": "2026-12-11T10:49:31-05:00",
+   "title": "Installer studio: build every installer type from pinned toolchains",
+   "body": "Build every type fetches each toolchain the first time: Inno Setup\n6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1,\nand 7-Zip 24.09 (7zr, 7za and the 7zSD self-extractor module). Each is\npinned to one official download by size and SHA-256; a download that\ndoes not match is deleted before anything in it is unpacked or run.\nTools live in the app's own data folder. Outputs go into a chosen\nfolder, are never overwritten, and are listed in SHA256SUMS.txt.\n\nA new Windows job builds all six types from one project, checks each is\nunsigned, then installs, checks and uninstalls the Inno Setup, NSIS,\nMSI and Squirrel outputs for the current user and checks PATH ends\nexactly as it began. It does not gate the release.\n\nTests: 235 pass, 8 of them new for the toolchains."
   },
   {
-   "sha": "ca155c42",
-   "date": "2026-11-28T01:16:18-05:00",
-   "title": "Record the late merge and cleanup pass in the handoff [skip ci]",
-   "body": "Lists what reached main, which checks ran and which did not, where the\nunfinished issue sweep is saved, what was removed and what was kept, and two\nlayout defects seen in captures.\n\n寫低收咗乜、留低乜、邊啲未驗，下一手唔使靠估，亦唔使通靈。"
+   "sha": "d5a96da7",
+   "date": "2026-12-11T10:45:42-05:00",
+   "title": "Deploy Assistant: Installer studio in docked panels",
+   "body": "One project file (.isproj.json) describes an app's installer, and the\nstudio writes the script for each installer type from it: Inno Setup,\nNSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable\nzip. Per user without an administrator prompt by default; PATH entries\nare added once and removed on uninstall; problems such as two files\ngoing to the same place are listed. Nothing is signed. Building from\nthe studio comes later.\n\nThe studio's panels use dockview-core 8.9.1 from the project's public\nfork, pinned by commit with its MIT licence and SHA-256 hashes (core\nonly; the separately licensed enterprise package is not used). A\nshared workspace layer keeps each dock between renders, reads the\napp's colour tokens, saves the layout, and folds to one group on a\nnarrow window.\n\nTests: 227 pass, including 18 for the generators and 3 that keep the\nvendored files matching their recorded hashes."
   },
   {
-   "sha": "de762baa",
-   "date": "2026-11-27T22:40:47-05:00",
-   "title": "Merge the household experience work (#15) [skip ci]",
-   "body": "Briefings report unavailable sources, printer setup can search the local\nnetwork and test a connection first, and Home lists recent household changes.\nThe one conflict, in ROADMAP.md, keeps both sections. 56 briefing and printer\ntests, 85 dashboard tests and the frontend type check pass. Physical printer,\nmobile delivery and live dashboard checks remain open.\n\n屋企嗰堆功能入屋喇：邊個 sensor 失蹤會照直講。真機未試，唔好當試咗。"
+   "sha": "d208c9bc",
+   "date": "2026-12-11T10:36:24-05:00",
+   "title": "Design the installer studio, web app builder and docked panels",
+   "body": "Ten boards on a new canvas, one page per builder:\n- Installer studio: the project, files and the virtual disk, building\n  every installer type, install tests and conversion.\n- Web app builder: the studio, previews and history, deploying with a\n  cost confirmation and rollback, projects and HTML import.\n- Docked panels and tabs: the layout both builders use.\n\nEvery board has a stage Tweak for its states, plus accent, dark and\nmotion, and a note beside it. Sources are in design/source/builders."
   },
   {
-   "sha": "3b92283b",
-   "date": "2026-11-27T22:37:09-05:00",
-   "title": "Merge the integration documentation atlas links (#14) [skip ci]",
-   "body": "Integration setup, discovery, credentials and Marketplace documentation links\nopen the matching atlas page. The one conflict, a click call in the data entry\nflow test, keeps the typed form. The three focused test files pass: 46 tests.\n\n啲說明書連結今次識認路，唔使客人自己亂搵；撞車嗰行測試揀咗有型別嗰個版本。"
+   "sha": "06d198fa",
+   "date": "2026-12-11T10:23:55-05:00",
+   "title": "Make wider letter spacing reach all text",
+   "body": "The accessibility tools' wider letter spacing (for dyslexia) set\nletter-spacing on the page, which only reached text that inherits it:\nmeasured, 37 to 55% of the text on a page. Components that set their own\nspacing in a shadow root, and buttons, which the browser resets, kept theirs.\n\nEvery component letter-spacing now reads --ha-reading-letter-spacing first\n(111 declarations, plus the tile card and heading styles), which the option\nsets on the page and which inherits into every shadow root. Buttons and\nfields get a shared stylesheet, added to every shadow root as it is made and\nfilled only while the option is on; the page's own controls get the same rule\nfrom the reading options style. With the option off nothing changes.\n\nMeasured in a running build: 52 of 52 text items on Automations, 27 of 27 on\na dashboard, 209 of 213 on Personal settings; none with the option off. A\ntest fails if a literal letter-spacing comes back. The full frontend suite\npasses."
   },
   {
-   "sha": "11b5da68",
-   "date": "2026-11-27T21:08:27-05:00",
-   "title": "Correct the follow-up branch names in the handoff [skip ci]",
-   "body": "Two follow-up branch names were missing the 3 in 8d3. This corrects them in the\ncontinuation handoff. No other change.\n\n兩個 follow-up branch 名漏咗個 3，串咗做 8d 而唔係 8d3。今次改返啱，其他嘢冇郁。"
-  },
-  {
-   "sha": "c496a901",
-   "date": "2026-11-27T21:07:19-05:00",
-   "title": "Close out merged branches and refresh the handoff [skip ci]",
-   "body": "Seven branches had already handed all their work to main and were still loitering on the\nremote like guests who will not take the hint. This removes them and refreshes the\ncontinuation handoff. Every unmerged branch stays: the two open pull requests still conflict,\nthe card editor candidate is still unverified, the acceptance lanes are pinned to build 572,\nand channel is the update feed. No source changed beyond the two handoff files.\n\n七條 branch 早就將啲嘢交晒俾 main，仲賴死喺 remote 唔肯走，好似食完飯仲霸住張枱嘅客人。\n今次請佢哋離開，順手更新交接文件。未 merge 嘅一律留低：兩個 PR 仲有衝突，card editor 未驗，\nacceptance lane 綁死喺 build 572，channel 就係更新頻道。除咗兩份交接文件，冇改過任何原始碼。"
-  },
-  {
-   "sha": "ddc8aea3",
-   "date": "2026-11-26T21:36:21-05:00",
-   "title": "Preserve modified files before reinstall",
+   "sha": "89a739c0",
+   "date": "2026-12-11T09:46:37-05:00",
+   "title": "Regenerate the published guide pages from today's documentation",
    "body": ""
   },
   {
-   "sha": "30b46fad",
-   "date": "2026-11-27T01:43:08Z",
-   "title": "Ship the licensed first-start page typeface [skip ci]",
+   "sha": "c2f15b09",
+   "date": "2026-12-11T09:46:19-05:00",
+   "title": "Bring the site's wiki page up to date; record the GitHub wiki as stale",
+   "body": "The site's wiki page now links to every feature article, the phone PDF,\nfeature status, the changes, the Deploy Assistant and Types and JSON. The\nGitHub wiki was checked: three pages, last changed on 4 December, links\nstill working, the newer sections missing."
+  },
+  {
+   "sha": "0577a41b",
+   "date": "2026-12-11T09:44:53-05:00",
+   "title": "Say why the Windows test machine manager is not built here",
    "body": ""
   },
   {
-   "sha": "99830f13",
-   "date": "2026-11-27T01:43:08Z",
-   "title": "Register both printer cards under the dashboard factory tag",
+   "sha": "ad3f2529",
+   "date": "2026-12-11T09:44:19-05:00",
+   "title": "Add the repository's operational skill",
+   "body": "A plain-English skill for operating this repository: building the frontend\nagainst a real Core, driving the interface with Playwright through shadow\nroots, the frontend checks, the Deploy Assistant and its Windows checks, the\nrelease and update feed, the steps before a commit, and recovery. Every\nroute in it was run today; it passes the skill-creator validator."
+  },
+  {
+   "sha": "98906181",
+   "date": "2026-12-11T09:43:14-05:00",
+   "title": "Let the Cantonese source cover the Localization information text",
+   "body": "The previous change added Cantonese wording for the profile's Localization\ninformation buttons without listing those blocks, which the language-mode\ntest refuses. The full frontend test suite passes with them listed."
+  },
+  {
+   "sha": "2ebbd754",
+   "date": "2026-12-11T09:34:27-05:00",
+   "title": "Information buttons on the profile's Localization settings",
+   "body": "Language, time zone, number format, time format, date format and first day\nof the week each get the shared information button: what the setting does,\nits default as the code sets it, where it takes effect and what holds it,\nin English and Cantonese. Seen in a running build."
+  },
+  {
+   "sha": "68aa17b5",
+   "date": "2026-12-11T09:31:26-05:00",
+   "title": "Recent changes with Undo inside every dialog",
+   "body": "A dialog covers the page, so the page's History tool cannot be reached from\nit. Dialog tools gain Recent changes: the five newest local changes that can\nbe put back, each with Undo, refused while the dialog is locked. The restore\nmoves out of the page panel into restore-history.ts so both use one path;\nit still writes only the subjects whose values are kept, never locks.\n\nUnit tests cover the restore; Undo in the Create automation dialog put\npinned tabs back in a running build."
+  },
+  {
+   "sha": "5e0b4c3d",
+   "date": "2026-12-11T09:26:13-05:00",
+   "title": "Export page tables as an Excel workbook",
+   "body": "Page tools and the more-info dialog can now export an .xlsx workbook: one\nsheet per table, the header row frozen, plain numbers as numbers and values\nwith a leading zero kept as text. Every cell is a value, never a formula.\nThe workbook is a stored zip written by a small module without any added\ndependency; Copy and the preview give the chosen table as tab-separated text.\n\nUnit tests cover CRC-32, column letters, sheet names, the zip directory and\ncell types. A workbook exported from Automations in a running build opened in\nopenpyxl with its header and rows."
+  },
+  {
+   "sha": "8f3a8857",
+   "date": "2026-12-11T09:22:35-05:00",
+   "title": "Add the Material 3 motion tokens to the theme, with a reduced-motion path",
+   "body": "The theme now declares Material 3's sixteen durations (short1 to\nextra-long4), the standard and emphasized easings, and the six Expressive\nspring approximations as a curve and a duration each. With reduced motion,\nevery duration drops to 1 ms like the app's own duration variables. The\napp's existing motion variables keep their values.\n\nA unit test checks the set, the order of the durations and the reduced\npath; a running page read them back with and without reduced motion. The\nMotion editor's profiles were also seen writing their per-component values."
+  },
+  {
+   "sha": "6f80f386",
+   "date": "2026-12-11T09:18:26-05:00",
+   "title": "Guided form on Remind me every; the pick-up bar ignores in-page sticky columns",
+   "body": "Personal settings rows can now carry a worked example and a practice\ncontrol for their information panel. Remind me every (the clean-mess\nreminder) supplies three examples and a 3 to 24 hour number sandbox, in\nEnglish and Cantonese; seen working against a running Core.\n\nThe pick-up bar lifted itself above Personal settings' sticky side column,\nlanding over the information panel. A sticky element, like an absolute one,\nnow counts only when it sets its own stacking order; list action bars still\nlift it."
+  },
+  {
+   "sha": "2be26c5d",
+   "date": "2026-12-11T09:11:54-05:00",
+   "title": "Offer bar and clock settle after a resize; record the filter pane as seen",
+   "body": "After the window changes size, the pick-up bar and the clock are placed again\nonce the layout has settled (400 ms), so shrinking a window to phone width no\nlonger leaves either over the phone bar. The resizable filter pane on list\npages was seen working with the keyboard, a drag and a reload."
+  },
+  {
+   "sha": "ef82684c",
+   "date": "2026-12-11T09:06:54-05:00",
+   "title": "Locks: a lock can never shut its own unlock screen",
+   "body": "Lock this element was offered on the start cover's own Unlock button, and a\nlock stored there was applied and asked for by the cover, so the cover could\nnot be lifted. Elements inside a lock's own screens (ha-lock-start, the\nprompt, the wizard, the list) are now never offered, a stored lock on one is\nnot applied, and the start cover skips it; the list still shows it so it can\nbe removed. Unit tests cover the surface check and the start cover.\n\nSeen in a running build: the seven-step wizard with a PIN (Try it refusing a\nwrong PIN and accepting the right one), Locked on start, the element prompt\nrefusing a wrong PIN and opening on the right one, and the element working\nagain afterwards."
+  },
+  {
+   "sha": "aa43c442",
+   "date": "2026-12-11T08:48:42-05:00",
+   "title": "Record the notification centre and colour tool as seen working",
    "body": ""
   },
   {
-   "sha": "4bfd5671",
-   "date": "2026-11-27T01:37:57Z",
-   "title": "Exercise the current flow menu button in the dismissal test [skip ci]",
+   "sha": "4839e98d",
+   "date": "2026-12-11T08:45:58-05:00",
+   "title": "List statistics start folded everywhere and keep an active filter; offer bar avoids action bars",
+   "body": "The statistics strip above list pages only describes the list, so it now\nstarts folded on every width, not just on a phone; a person's own choice still\nwins. While a statistic filters the list, \"Showing N of M\" and Clear stay\nbeside the folded summary, so folding never hides a filter in use.\n\nThe \"Pick up where you left off\" bar sat over a list page's floating action\nbar and hid its buttons. After it appears, and again when the window changes,\nit looks under itself through shadow roots for a small fixed, sticky or\nstacked absolute layer and moves above it; with nothing there it stays put.\n\nSeen against a running Core: the not-found, error and connection-lost screens,\nthe folded strip on Automations and Entities, and the bar lifted on Entities\nand Helpers but not on the not-found page."
+  },
+  {
+   "sha": "7edcbf98",
+   "date": "2026-12-11T08:21:43-05:00",
+   "title": "Quick pack: pause and cancel a running copy; mark forge publishing not applicable",
+   "body": "robocopy now runs under a watcher that reads the control file: pause stops it\nwhere it is, resume runs it again (copying the interrupted file again), and\ncancel takes effect mid-copy. In add mode, an unfinished copy made by this\nrun is removed before resuming; files that were on the disk are never looked\nat. Progress reports bytes on the volume while the copy runs.\n\nThe forge publishing requirement applies where an app publishes a\nrepository; neither app does, so its crosswalk row is not applicable."
+  },
+  {
+   "sha": "9cd9f665",
+   "date": "2026-12-11T08:20:31-05:00",
+   "title": "Record Quick pack's add, permissions and fit proof on Windows",
    "body": ""
   },
   {
-   "sha": "376efb32",
-   "date": "2026-11-27T01:30:35Z",
-   "title": "Prepare first-start restore UI release [skip ci]",
+   "sha": "af2c27cc",
+   "date": "2026-12-11T08:06:05-05:00",
+   "title": "Quick pack test: start the fitted pack roomy so fitting has work to do",
    "body": ""
   },
   {
-   "sha": "ad709683",
-   "date": "2026-11-27T01:30:35Z",
-   "title": "Package the matching first-start restore UI in landing images",
+   "sha": "8cc0a47c",
+   "date": "2026-12-11T07:59:39-05:00",
+   "title": "Quick pack: reach an existing disk through a plain-named link, and count only new files",
+   "body": "DiskPart refused to grow an existing disk whose name has an apostrophe, so\nadding works through a hard link with a plain name beside the disk, removed\nat the end; the disk is never renamed. Only files that will really be copied\ncount towards the room needed, and files already on the disk are matched by\ntheir path inside the volume, so a changed drive letter after growing is fine."
+  },
+  {
+   "sha": "a7c608bf",
+   "date": "2026-12-11T07:42:16-05:00",
+   "title": "Quick pack: add to an existing disk, copy permissions, fit the disk afterwards",
+   "body": "Each detached VHD or VHDX in the library offers Add files: the disk is\nmounted, grows if it needs room, and files already on it are kept, never\nreplaced (robocopy skips them and they are listed as kept). Adding always\nshows its plan first, express or not, and a failed add never removes the disk.\n\nTwo new switches: copying permissions (robocopy /COPY:DATS), and fitting\ntightly afterwards, which shrinks the volume to its contents plus 64 MiB and\nthen resizes the disk to its smallest size with the Hyper-V module, or\ncompacts the file without it and says the virtual size stays.\n\nThe Windows round trip now also adds to the disk it made and checks the\nearlier files are unchanged, and packs with permissions and fitting on."
+  },
+  {
+   "sha": "5fd9e899",
+   "date": "2026-12-11T07:39:43-05:00",
+   "title": "Record the Windows Quick pack proof in the feature status",
    "body": ""
   },
   {
-   "sha": "592303d7",
-   "date": "2026-11-27T01:26:14Z",
-   "title": "Integrate verified camera fixes and phone editor checks [skip ci]",
+   "sha": "4beb2e3b",
+   "date": "2026-12-11T07:34:06-05:00",
+   "title": "Quick pack: give DiskPart the two lines it needs to grow a disk",
+   "body": "A comma binds tighter than + in PowerShell, so the select and expand lines\nwere run together. They are now built separately."
+  },
+  {
+   "sha": "f868c26d",
+   "date": "2026-12-11T07:18:27-05:00",
+   "title": "Quick pack: hash with .NET instead of Get-FileHash",
+   "body": "Windows PowerShell started from a PowerShell 7 session can fail to load the\nmodule that provides Get-FileHash, which left every file unchecked. SHA-256\nis now computed with System.Security.Cryptography directly."
+  },
+  {
+   "sha": "8c822f26",
+   "date": "2026-12-11T07:08:13-05:00",
+   "title": "Quick pack: match copied files to their sources from one resolved path",
+   "body": "A folder given by its short (8.3) path listed its files under their long\nnames, so the check could not find the copies. The folder is resolved once\nand both sides are built from it."
+  },
+  {
+   "sha": "a5488f9c",
+   "date": "2026-12-11T06:58:29-05:00",
+   "title": "Quick pack: read an empty control file safely, and make the disk under a working name",
+   "body": "DiskPart refuses some characters, such as an apostrophe, in a file name, so\nthe disk is made as a hidden working file in the same folder and renamed to\nits real name once it is detached. A name taken meanwhile is never overwritten."
+  },
+  {
+   "sha": "b21c4575",
+   "date": "2026-12-11T06:54:02-05:00",
+   "title": "Quick pack: name the DiskPart command in its error, and test a plain pack first",
    "body": ""
   },
   {
-   "sha": "875394ca",
-   "date": "2026-11-27T01:26:01Z",
-   "title": "Keep provider exception details out of camera refusal logs",
+   "sha": "68a09cab",
+   "date": "2026-12-11T06:46:12-05:00",
+   "title": "Add Quick pack to the Deploy Assistant's virtual disk manager",
+   "body": "Dropping or picking files and folders makes one new VHDX beside them: named\nafter the item or its folder (numbered when taken, never overwritten), GPT\nwith one NTFS, exFAT or ReFS volume, sized from the measured content and grown\nautomatically if the copy runs short. Trees, timestamps, attributes and\nalternate data streams are copied with robocopy, and every file is checked by\nSHA-256 against its source; anything skipped makes the result partial.\n\nExpress mode, on by default, starts at once; with it off the plan is shown\nfirst. Progress, pause, resume and cancel run through a control file, and a\ncancel removes only the disk that pack made. The work runs as one script\nthrough a single administrator prompt, or directly when already elevated.\n\nA new Windows CI job runs real packs: one that must grow, every file and the\nmark of the web compared inside the mounted disk, a numbered name for a taken\none, and a cancel during the check. Permissions, a tight fit afterwards,\nadding to an existing disk and pausing mid-copy are not built yet."
+  },
+  {
+   "sha": "454bf0f4",
+   "date": "2026-12-11T05:58:06-05:00",
+   "title": "Add quicktype Studio to the Deploy Assistant and the project site",
+   "body": "The Deploy Assistant gains a Types and JSON tab running quicktype Studio from\nDing-Ding-Projects/quicktype at a pinned commit. Studio's engine runs in a\nmodule worker, which a file:// page may not start, so the main process serves\nthe build at ham-studio://studio/ with a path guard and a no-network policy.\nThe frame is kept while other tabs show, so work in Studio is not lost.\n\nscripts/build-quicktype-studio.sh builds it for both the app and the site;\nCI builds it before packaging and, on Linux, opens the tab in the built app\nand checks that types are generated with no outside request. The project\nsite gets the same Studio at quicktype/ with a Home section."
+  },
+  {
+   "sha": "30a453cd",
+   "date": "2026-12-11T03:18:08-05:00",
+   "title": "Record the narrator, action sounds and attention modes as seen working",
+   "body": "Observed against a real Core: the narrator speaking a control's name\nwith a local voice and staying silent without one, Try a sound starting\nits tones, and the time awareness clock, the momentum offer and the\nfocus spotlight on screen."
+  },
+  {
+   "sha": "93ace2b0",
+   "date": "2026-12-11T03:14:31-05:00",
+   "title": "Record the authenticator, QR pairing and School mode as seen working",
+   "body": "Each was driven end to end against a real Core: the authenticator from\nsetup to a code-protected sign-in and its removal, the QR code's\notpauth address, and School mode from its PIN to its rules and back off."
+  },
+  {
+   "sha": "1dd6ba11",
+   "date": "2026-12-11T03:04:38-05:00",
+   "title": "Record the Windows hosting setup as checked",
    "body": ""
   },
   {
-   "sha": "b6b2134a",
-   "date": "2026-11-27T01:25:44Z",
-   "title": "Record camera, printer and phone editor verification",
+   "sha": "defaabfe",
+   "date": "2026-12-11T03:03:32-05:00",
+   "title": "Set up hosting interactively on Windows too",
+   "body": "hosting/setup.ps1 is the Windows counterpart of hosting/setup.sh: the\nsame questions with arrow keys in a console, line by line with piped\ninput and none with -Yes; a free port, the time zone converted to the\nname the container needs, a review before writing, and .env readable by\nthe current user only. host.bat runs it on its first run and with\n--setup, and applies the saved mode, port and cloud host. A Windows job\nchecks every route that runs without a console, and host.bat --setup\n--yes end to end."
+  },
+  {
+   "sha": "d5b83a29",
+   "date": "2026-12-11T03:01:01-05:00",
+   "title": "Set up hosting with an interactive menu on the first run of host.sh",
+   "body": "hosting/setup.sh asks for the hosting mode, port, time zone, image tag\nand optional cloud host tunnel token with an arrow-key menu that has\ndefaults, live checks and Back on every step, suggests a free port and\nthis computer's time zone, shows a review, and writes .env readable by\nits owner only, keeping other lines and saved values on a re-run. It\nasks line by line without a terminal and nothing with --setup --yes.\nhost.sh runs it on its first interactive run and with --setup, and\napplies the saved mode, port and cloud host. .env is now ignored by Git.\nA test drives all three routes, the arrow keys through a real terminal\nincluded, on Linux and macOS."
+  },
+  {
+   "sha": "d7afcfb8",
+   "date": "2026-12-11T02:57:34-05:00",
+   "title": "Record the local release publishing as checked on Windows",
    "body": ""
   },
   {
-   "sha": "c5d857fe",
-   "date": "2026-11-27T01:25:44Z",
-   "title": "Keep the camera filter clear when focus returns to the field",
-   "body": ""
-  },
-  {
-   "sha": "cbdb464a",
-   "date": "2026-11-27T01:24:52Z",
-   "title": "Record the verified phone card editor reproduction",
-   "body": ""
-  },
-  {
-   "sha": "1fe47b5d",
-   "date": "2026-11-27T01:19:57Z",
-   "title": "Integrate camera recording, printer cards, SSH access and first-start restore [skip ci]",
-   "body": ""
-  },
-  {
-   "sha": "a5f04a15",
-   "date": "2026-11-27T01:11:53Z",
-   "title": "Merge remote-tracking branch 'origin/main' into ai/finish-20261127",
+   "sha": "3658aa6f",
+   "date": "2026-12-11T02:55:59-05:00",
+   "title": "End each local release check step with its own verdict",
    "body": ""
   }
  ],
  "latest": [
   {
-   "sha": "466e468f",
-   "date": "2026-12-09T23:24:24-05:00",
-   "title": "Sanitize wording in the public site"
+   "sha": "91d66e9f",
+   "date": "2026-12-11T11:01:04-05:00",
+   "title": "Deploy Assistant: web app builder with local Docker deploys"
   },
   {
-   "sha": "d6a5994b",
-   "date": "2026-12-07T13:55:17-05:00",
-   "title": "Let people choose how many times a busy update is retried"
+   "sha": "003ee0ca",
+   "date": "2026-12-11T10:51:28-05:00",
+   "title": "Rename a workflow variable for clarity"
   },
   {
-   "sha": "4c1f4da9",
-   "date": "2026-12-07T12:07:55-05:00",
-   "title": "Queue updates while the Supervisor is busy; let backups skip camera recordings"
+   "sha": "40b710d1",
+   "date": "2026-12-11T10:49:31-05:00",
+   "title": "Installer studio: build every installer type from pinned toolchains"
   },
   {
-   "sha": "1587f2c4",
-   "date": "2026-12-04T16:11:43-05:00",
-   "title": "Make Pages artifacts unique per workflow attempt"
+   "sha": "d5a96da7",
+   "date": "2026-12-11T10:45:42-05:00",
+   "title": "Deploy Assistant: Installer studio in docked panels"
   }
  ],
  "hero": {},
@@ -1413,7 +1413,7 @@ window.SITE = {
     [
      "Backup archive pointers",
      "Partly built",
-     "Google Drive, OneDrive and container-registry uploads now use streamed readback and size/SHA-256 checks, and successful uploads schedule the pointer pass. Bring-back validates the downloaded temporary file before placement, refuses to replace an existing local archive, leaves the local path untouched on final mismatch, and preserves the pointer. Incoming local uploads also refuse occupied paths. The source repair is unverified: no tests, build, or live-provider upload/restore check has run. See core/homeassistant/components/backup/pointer.py, core/homeassistant/components/backup/backup.py, core/homeassistant/components/backup/manager.py, core/homeassistant/components/google_drive/backup.py, core/homeassistant/components/onedrive/backup.py and docs/features/backups/pointers.md."
+     "Google Drive, OneDrive and container-registry uploads use streamed readback and size/SHA-256 checks, and successful uploads schedule pointer conversion. Core uses locked no-replace placement for creation, uploads and bring-back; conditional deletion rechecks the expected size and SHA-256. Six focused cases pass on Linux. The full Core and interface suites, product build, browser evidence, and live provider upload or restore remain unverified. Supervisor-only local storage is excluded because its current API cannot accept the expected digest. See core/homeassistant/components/backup/pointer.py, core/homeassistant/components/backup/backup.py, core/homeassistant/components/backup/manager.py, core/homeassistant/components/google_drive/backup.py, core/homeassistant/components/onedrive/backup.py and docs/features/backups/pointers.md."
     ],
     [
      "Dedicated build application",
@@ -1422,8 +1422,8 @@ window.SITE = {
     ],
     [
      "Visual web app builder",
-     "Not started",
-     "No builder surface, project exchange, deployment flow, or matching design board exists in the inspected source. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
+     "Partly built",
+     "Deploy Assistant has a Web app builder tab (deploy-assistant/src/backend/webapp-builder.js, webapp-deploy.js, src/renderer/parts/webapp-builder.js): parts palette, layers, a canvas at three widths, inspector, data tables, undo and redo, and a .webapp.json project file. Designed on design/canvases/57-builders. Seen in the renderer with Playwright (add, drag, edit, undo, keyboard selection). Missing: HTML import, previews of several widths side by side, compare with a version, the project list, and the builder on the project site. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
     ],
     [
      "Project website",
@@ -2264,58 +2264,58 @@ window.SITE = {
    "rows": [
     [
      "Root build.bat and build-installer.bat",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built, not run on Windows",
+     "Both are at the root. build.bat builds the container image (--run starts it, --demo, --supervisor, --deploy-assistant); build-installer.bat builds the operating system image for a virtual machine or a Raspberry Pi into dist\\os with its SHA-256. Running both on Windows is open in ROADMAP.md (Foundation)."
     ],
     [
      "One fresh Microsoft Windows build-and-run command",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built, not run on Windows",
+     "build.bat --run installs Docker Desktop through download-dependencies.bat when it is missing, builds the image and starts it on port 8123. A run on a fresh Windows computer is open in ROADMAP.md (Foundation)."
     ],
     [
      "One-command setup with an interactive TUI for every value",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "On Linux and macOS, ./host.sh sets up on its first run (hosting/setup.sh): an arrow-key menu with defaults, live checks and Back on every step for the hosting mode, port, time zone, image tag and the optional cloud host tunnel token (typed without showing, never printed); it suggests a free port and this computer's time zone, shows a review before writing, and writes .env with permissions only its owner can read, keeping other lines and every saved value on a re-run. Without a terminal it asks line by line; --setup --yes takes the values from the environment. hosting/tests/test-setup.sh checks all three routes, the arrow keys through a real terminal included, and runs on Linux and macOS in the Hosting setup check workflow. On Windows, host.bat runs the same setup in Windows PowerShell (hosting/setup.ps1): arrow keys in a console, line by line with piped input, --setup --yes with none, the time zone converted to the name the container needs, and .env readable by the current user only. hosting/tests/test-setup.ps1 checked every route that runs without a console, and host.bat --setup --yes end to end, on a Windows runner (run 48741469536). Missing: the Windows arrow-key route seen in a real console, and the success animation."
     ],
     [
      "One-click dependency or prerequisite fetcher",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built, not run on Windows",
+     "download-dependencies.bat installs Docker Desktop with winget and returns a non-zero code when the administrator prompt is declined; download-dependencies.sh does the same on Linux. The Deploy Assistant's Settings, Setup installs Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code and OpenSSH through Chocolatey (deploy-assistant/FEATURES.md)."
     ],
     [
      "Every application bundles its dependencies and prerequisites",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The container and operating system images carry everything the product needs at run time. The Deploy Assistant bundles its own runtime and fonts, but its targets (Docker, VirtualBox, VMware) stay separate installs fetched by its setup step."
     ],
     [
      "Genuine Squirrel.Windows installers",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built, not run on Windows",
+     "The Deploy Assistant is packaged with the Squirrel maker (deploy-assistant/forge.config.js: HAM-Deploy-Assistant-Setup.exe, RELEASES, .nupkg) and every release carries its installers (ROADMAP.md, Release and process). The product itself ships as container and operating system images, not as a Windows installer. Installing on Windows is open."
     ],
     [
      "Installing puts the application's command on PATH",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "On install and every update the Deploy Assistant writes bin\\ham-deploy-assistant.cmd beside Squirrel's stub and adds that one folder to the user PATH, read unexpanded and written back with its own registry type, then tells running programs; uninstall removes only its own entry and launcher (deploy-assistant/src/backend/path-entry.js, deploy-assistant/src/squirrel-events.js). A failure is logged in path-setup.log and never stops the install. Eight tests against a stand-in registry cover a long PATH, a missing PATH, the kept type, no duplicate after an update, exact restoration, an unexpected type and a foreign launcher, and two deliberate breaks turned them red. Proven on 11 December 2026 by the Install, check the command on PATH, uninstall (Windows) job of the Deploy Assistant workflow (run 48734504600): the built HAM-Deploy-Assistant-Setup.exe installed silently on a clean Windows runner, its folder was on the user PATH once with the other entries unchanged, a new shell found ham-deploy-assistant by name, and uninstalling restored the user PATH exactly. That job found the trailing-separator fault before it shipped. Not yet tried on the owner's own computer or across an update between two versions."
     ],
     [
      "A local build-installer.bat publishes a GitHub release",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "build-installer.bat checks before building that the GitHub CLI is installed and signed in, and publishes its result when the build succeeds, the operating system image or, with --deploy-assistant, the Squirrel Setup.exe, RELEASES and packages, through scripts/publish-local-release.ps1. That script refuses, publishing nothing, when tracked files have changes, HEAD is not on the default branch of origin, the tag exists or a file is missing; makes a normal release on the HEAD commit with every file's SHA-256 and the line count in its notes; reads it back (not a draft or prerelease, every file with its size, the tag on that commit) and removes it again if anything is wrong. The Local release check workflow drove every refusal and the plan with Windows PowerShell on a Windows runner on 11 December 2026 (run 48740404525), and saw build-installer.bat stop with exit 6 before Docker when the CLI was signed out. Missing: a real local build published end to end, which creates a public release and is the owner's to run."
     ],
     [
      "Required-format self-signing only",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Operating system update bundles are signed with the project's own keys (secrets set 10 November 2026); an over-the-air update between two signed builds has not been observed. The Deploy Assistant is not code-signed and its update banner says so."
     ],
     [
      "Chrome-style automatic updates",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built, not run on Windows",
+     "The Deploy Assistant checks its feed in the background and offers a restart (deploy-assistant/src/backend/updates.js, autoUpdater); not yet seen updating on Windows. The product updates through its own update feed and the Updates page (docs/features/updates/)."
     ],
     [
      "Original logo and packaged icon",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "deploy-assistant/build/icon.ico, .icns and .png are packaged by Forge and Squirrel. Renaming the app and logo customization were seen in build 131 (ROADMAP.md, Language and voice)."
     ],
     [
      "Required capability",
@@ -2324,88 +2324,88 @@ window.SITE = {
     ],
     [
      "Universal local file converter",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant Convert tab and the product's converter (docs/features/tools/converter.md). Missing: audio, video, Office and HEIC adapters, a queue that survives a restart, conversion in a separate process (deploy-assistant/FEATURES.md)."
     ],
     [
      "Full local Base64 toolkit",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Deploy Assistant Base64 tab with every encoding mode, files with a SHA-256 round trip and a ZIP of results. Missing: pause and resume for one very large file (deploy-assistant/FEATURES.md)."
     ],
     [
      "Universal quicktype type generator and GUI JSON editor",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "quicktype Studio, built from Ding-Ding-Projects/quicktype at a pinned commit by scripts/build-quicktype-studio.sh, runs offline in the Deploy Assistant's Types and JSON tab (served at ham-studio://studio/) and on the project site at quicktype/. deploy-assistant/test/e2e/studio-tab.mjs opens the tab in the built app in CI and checks that types are generated with no outside request. The Home Assistant interface itself does not embed it."
     ],
     [
      "Full Microsoft Windows virtual disk manager",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant virtual disk library with create, attach, resize, compact, convert, merge and checkpoints (deploy-assistant/src/backend/vdisk.js). Quick pack (deploy-assistant/src/backend/quick-pack.js) makes one new VHDX beside dropped or picked items, sized automatically, grown by itself when short, every file checked by SHA-256, with express mode on by default, progress, pause and cancel between items and files; deploy-assistant/test/e2e/quick-pack-windows.js passed on a Windows runner in run 48783584216 on 11 December 2026: a pack that grew itself from 82 MiB to 223 MiB with all 340 files and the mark of the web matching inside the mounted disk, a numbered name for a taken one, and a cancel that removed only its own disk with the sources unchanged. The rest is not yet run on Windows. Missing: copying a physical disk, SDDL filters, a chain tree, change tracking; Quick pack's pause stops a running copy and resume copies the interrupted file again. Run 48788694005 also proved adding to an existing disk (3 new files checked, 340 kept unchanged), copying permissions, and fitting (volume 384 to 243 MiB, disk 400 to 259 MiB with the Hyper-V module; without it the file is compacted and the virtual size stays, which is said in the result)."
     ],
     [
      "Quick pack on a public GitHub Actions GitHub Actions runner",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not built",
+     "No quick pack route exists in either app or the workflows."
     ],
     [
      "Universal throwaway Windows 11 test virtual machine creator and manager",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not built",
+     "The Deploy Assistant deploys the product to VirtualBox and VMware; it does not create Windows test machines. Building it needs a Windows host with VirtualBox or VMware to run and prove each step (media download, unattended setup, domain controller, snapshots); hosted GitHub Actions Windows runners have no nested virtualization, so it cannot be proven from this repository's automation."
     ],
     [
      "Universal visual installer builder",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Unit-tested (26 tests); the Windows job installer-studio-check builds, installs and uninstalls every type but has not run yet. Missing: converting existing installers, install tests from the app, remote builds, signing (off by design), MSIX."
     ],
     [
      "Universal Docker-hosted web app builder studio",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The Deploy Assistant's Web app builder builds each project into a Dockerfile, compose.yaml and a dependency-free Node server, and deploys it to Docker on the same computer as numbered versions with a health check and rollback. Seen with a real Docker daemon: two versions deployed, data kept across them, and a rollback. Missing: deploy targets other than local Docker (SSH, Fly.io, a registry), the studio on the project site, git history per project."
     ],
     [
      "Full Minecraft server creator and manager",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant Minecraft servers on four targets with catalogues, settings, players, plugins, backups and a schedule (deploy-assistant/src/backend/minecraft.js, docs/features/minecraft-server/). Not run end to end; missing Bedrock history, Forge outside Docker, permission plugins, resource packs and proxies."
     ],
     [
      "Minecraft whitelist-player Docker-hosted web app",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not built",
+     "Allowlist editing exists inside the Deploy Assistant's server manager; no separate hosted web app for players exists."
     ],
     [
      "Minecraft world generator in every server tab",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "A world generator with a chunk grid is in the Minecraft overview (deploy-assistant/src/renderer/parts/managers.js); it is not repeated on every server tab."
     ],
     [
      "Universal local Ollama suite manager",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant AI models tab: install, owned process, the full library, fit verdicts, pulls, chat (docs/features/ollama/). Not run against a real Ollama here; missing harness profiles and resumable pulls."
     ],
     [
      "External editor and VS Code hand-off",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Deploy Assistant opens an instance's Compose file and every export in VS Code (deploy-assistant/FEATURES.md)."
     ],
     [
      "Browser-extension download hand-off surfaces",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "Belongs to the browser extension, not to this product (deploy-assistant/FEATURES.md)."
     ],
     [
      "Publishing to a forge",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "The requirement applies where an app publishes a repository (choosing the account and owner, multi-account sign-in, copy-and-push instead of forking). Neither the Home Assistant interface nor the Deploy Assistant creates or publishes repositories; releases are made by the workflows. It applies again if either app gains a publish-a-repository feature."
     ],
     [
      "Progress where it started, recovery where it broke",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Built and seen in the Deploy Assistant (deploys, Pi cards, downloads). In the product the activity tray, recovery card and update stages are built and not yet seen (ROADMAP.md, Shell and cross-cutting features)."
     ],
     [
      "Drawing and annotation with Drawesome",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Deploy Assistant Draw tab and the product's drawing board (docs/features/tools/drawing.md). Missing: drawing over every screenshot and preview in place, docking the toolbar."
     ],
     [
      "Required capability",
@@ -2414,43 +2414,43 @@ window.SITE = {
     ],
     [
      "Per-surface completeness inventory and parity",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "This file, ROADMAP.md and deploy-assistant/FEATURES.md list every surface; parity between them and the boards has not been checked surface by surface."
     ],
     [
      "Front-screen version and updated-at provenance",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen working: the version and update time are on the first screen and in every page footer (ROADMAP.md; the Settings footer reads the build and its time)."
     ],
     [
      "Real screenshots wherever a surface is described",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The public site and gallery use real captures; refreshing them from accepted captures is open (ROADMAP.md, Remaining required feature catalogue)."
     ],
     [
      "committed screen recording",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "docs/recordings/walkthrough.webm (36 seconds, 285 KB) and its poster are committed and shown near the top of README.md with the commit (5d196a8d1) and method beside them: a development build of the frontend served by a real Core with the demo integration, driven by scripts/record-walkthrough.mjs in headless Chromium, recording only the app's page. It searches everything, opens Settings and Automations, and creates and saves an automation from a starting point. It has to be recorded again when the interface changes; the Deploy Assistant has no recording of its own yet."
     ],
     [
      "Checked-in design-reference parity",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Many pages were redrawn to their boards (ROADMAP.md, Pages redrawn to their boards); several boards are not built."
     ],
     [
      "Design surfaces live in the repository",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "55 canvas folders under design/canvases/, each with a handoff note."
     ],
     [
      "layout clipping defect matrix for every built surface",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Clipping defects are logged per capture (ROADMAP.md, Layout defects seen in captures; canvases 46 and 47); no matrix covers every built surface."
     ],
     [
      "Public screenshot gallery at usage limit reached",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly mapped",
+     "The existing public gallery is live at https://ding-ding-projects.github.io/home-assistant-material-gallery/; its main source is 0923636e95e4275c72700339d44eee4b48851494. A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches an existing gallery asset by bytes, so no new image was published. The live home page and three sampled image URLs returned HTTP 200, which is not a full browser audit. Gallery issue 3 remains open for long-hash overflow at 360 pixels. Further publication requires source-bound receipts and privacy review."
     ],
     [
      "Required capability",
@@ -2459,53 +2459,53 @@ window.SITE = {
     ],
     [
      "A Material Design 3 GitHub Pages carrying every feature",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "docs/site uses the Material 3 styles in docs/site/m3.css and lists every feature with its state; deployed by .github/workflows/pages.yml."
     ],
     [
      "A mobile-friendly GitHub Pages",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Responsive viewport and layout rules in docs/site/app.css; checked at phone widths in earlier runs (ROADMAP.md)."
     ],
     [
      "Verified installer download on Home",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on the live site on 11 December 2026 at 1280 and 390 px; the downloaded HAM-Deploy-Assistant-Setup.exe of 1.5.22 matched the SHA-256 the page shows. Home has a Download for Windows card with the newest Deploy Assistant installer, its size and the SHA-256 GitHub recorded for it, with a copy button and the PowerShell check (docs/site/app.js); the Deploy Assistant page shows the SHA-256 on each card. Until 11 December the page lookup read only the newest 50 releases and found no Deploy Assistant release, so the live buttons were empty; .github/workflows/pages.yml now reads every page."
     ],
     [
      "One detailed article per feature on the GitHub Pages",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "docs/site/build-documentation.mjs renders all 170 files under docs/features/ to docs/site/guides/features/."
     ],
     [
      "Complete, scripted font vendoring",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "scripts/vendor-fonts.sh downloads Google Sans Flex with a SHA-256 manifest and its licence; the Deploy Assistant and the site carry their fonts."
     ],
     [
      "A real picture when a link is pasted into Discord",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "docs/site/index.html sets og:image to the 1280 by 640 social-preview-1.png."
     ],
     [
      "The GitHub Pages linked from the repository",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The repository's website field points to https://ding-ding-projects.github.io/home-assistant-material/."
     ],
     [
      "private vocabulary only after authentication",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The personal wording file applies only inside the signed-in interface and is saved per account (docs/features/language-and-voice/saved-on-the-instance.md); the public site never loads it."
     ],
     [
      "Private GitHub Pages delivered as a packaged desktop application",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The Deploy Assistant carries the site's articles offline in its Help and Articles tabs (deploy-assistant/src/renderer/site-data.js); there is no separate packaged copy of the whole site."
     ],
     [
      "mobile PDF edition of every GitHub Pages",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "docs/site/build-pdf.mjs builds one PDF of every article and the wiki from the guides the documentation build wrote: 100 by 178 mm pages, a contents page whose entries are links, links between articles rewritten to land inside the PDF, and a PDF outline. docs/site/check-pdf.py fails the build unless the page size, the outline, every internal link and the full article inventory are right; it turned red when one article was dropped from the contents. On 11 December 2026 it gave 922 pages, 175 articles and 866 internal links, all landing. The project-page workflow publishes it beside the site and the Articles page links it; the release workflow builds and checks it and attaches it to the release. Missing: a published release carrying it, which is made only when the release workflow is run by hand."
     ],
     [
      "Required capability",
@@ -2514,68 +2514,68 @@ window.SITE = {
     ],
     [
      "Default wording for job-related documents",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "The product has no job-related workflows."
     ],
     [
      "Language modes",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "English, Cantonese and both; seen in build 131 at three widths (docs/features/language-and-voice/language-modes.md). Cantonese for other pages is still partial."
     ],
     [
      "Funny-level sliders and the dialog emoji switch",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026 in Personal settings: playfulness 1 to 5 for English and for Cantonese, the emoji switch and a live preview of a real message."
     ],
     [
      "Local personal-vocabulary JSON upload",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Choose a file, checked in full, replace and clear; seen working (ROADMAP.md, Shell and cross-cutting features)."
     ],
     [
      "Drop a personal-vocabulary JSON onto the application",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Dropping the file works the same as choosing it; seen working. The celebration and sounds are built and not yet seen."
     ],
     [
      "Universal School mode",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Driven on 11 December 2026 in a development build against a real Core: turning it on asks for a 4 to 12 digit PIN, and while it is on its rules apply on every page (playfulness forced to 1, plain English, Low stimulation's styles on the whole page); a wrong PIN is refused (\"That PIN is not right. School mode stays on.\") and the right one turns it off (docs/features/language-and-voice/school-and-attention-modes.md)."
     ],
     [
      "Spoken narrator and voice pickers",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "On-device voices only (docs/features/language-and-voice/narrator-and-read-aloud.md). Seen on 11 December 2026 in a development build against a real Core: with no voice on the device it stays silent instead of using a network voice, and with a local English voice it spoke the name of the control that was activated (\"Sound\"). Observed through the page's own speech calls in a headless browser, not heard by a person; the voice pickers list only the voices a device has."
     ],
     [
      "Polished action sounds with a Settings switch",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026: Try a sound in Personal settings, Sound, started the sound's three tones in the page's audio, with the switch on. Observed through the page's own audio calls, not heard by a person."
     ],
     [
      "Scheduled and external settings sources",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Time rules and shared defaults are built and not yet seen (docs/features/language-and-voice/schedules-and-shared-defaults.md). Not built: triggers from an entity or a web service."
     ],
     [
      "Renaming the application",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen in build 131: sidebar, tab title, reset. In the Deploy Assistant, notifications, About and a history entry are missing."
     ],
     [
      "ADHD modes",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026 in a development build against a real Core: Time awareness shows the clock and how long the tab has been open (\"03:16 · 0m\"); Momentum, after the app started on another page, offered \"Pick up where you left off\" with Go back and Not now; Focus spotlight drew its layer when the keyboard focus moved; Low stimulation applied its page-wide styles. One thing at a time was switched but its effect on panels was not checked. Built and seen in the Deploy Assistant."
     ],
     [
      "Dim sum surprise",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen in a running build on 11 December 2026 at 1100 px: a card with a dish from the public catalogue (docs/features/language-and-voice/dim-sum-surprise.md)."
     ],
     [
      "Public dim-sum photo source",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Photos and names come from the public catalogue Ding-Ding-Projects/dim-sum-photos and are cached locally."
     ],
     [
      "Required capability",
@@ -2584,68 +2584,68 @@ window.SITE = {
     ],
     [
      "Material Design 3 conformance",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Colour, type and shape tokens are in, and since 11 December 2026 so are the Material 3 motion tokens (--md-sys-motion-duration-short1 to extra-long4, the standard and emphasized easings and the six Expressive spring approximations, in frontend/src/resources/theme/core.globals.ts, checked by test/resources/motion-tokens.test.ts and read back from a running page). Components still use the app's own motion variables, not these tokens."
     ],
     [
      "Workflow navigation and window chrome",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Rail, floating pane and pill tabs, seen working; the Deploy Assistant has its own frameless title bar (not yet seen on Windows)."
     ],
     [
      "Material Design 3 motion with a complete reduced-motion path",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Reduced motion is honoured by the accessibility tools, the boards and every motion token: with the browser asking for reduced motion, the Material 3 durations and spring durations read back as 1 ms in a running page. The Motion editor's Calm, Lively and Standard profiles were seen writing their per-component values and a running transition following them (200, 120 and 150 ms); a menu's own opening animation was not captured."
     ],
     [
      "Live charts in the Liveline style",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Built in the Deploy Assistant (smooth line, live dot, crosshair, reduced motion). The product's charts are the upstream ones."
     ],
     [
      "\"Did you clean the mess yet?\" every 3 hours",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Built and seen on 11 December 2026 in a development build against a real Core: one non-blocking toast per interval with the full reason sentence, Cleaned, Remind me in 3 hours and Turn off, focus left on the page, no second reminder from a second tab, a switch and a 3 to 24 hour interval in Personal settings and the search of everything ([clean-mess-reminder.md](features/interface/clean-mess-reminder.md)). Missing: the rice-grain animation, a household's own name in place of \"Your brother\", and checks on a phone, in Cantonese and under reduced motion."
     ],
     [
      "\"Update coming soon\" with detailed progress",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The card and its quiet state were seen working (docs/features/updates/update-coming-soon.md, ROADMAP.md)."
     ],
     [
      "Per-element appearance editor",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Fill layers, text, shape, accent and size for one element or every one of its kind; seen working. Type, layers and masks are built and not yet seen."
     ],
     [
      "Infinite colour picker and translator",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Seen in the Colour tool on 11 December 2026: the named palette (49 swatches; choosing one sets the colour), the nearest-name and colour-family lines, the gamut chips, and the rainbow strip moved with the arrow keys (hue 202 to 214 degrees, with the nearest name following). The appearance editor's own picker is not yet seen (ROADMAP.md, Appearance)."
     ],
     [
      "application logo customization",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen in build 131."
     ],
     [
      "Overlays and panels",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The resizable filter pane was seen working on 11 December 2026 (keyboard steps, Home and End, a drag held to its 50% maximum, the size kept across a reload; docs/features/interface/split-panes.md). The Ollama page's split was not seen; panel size and position are not kept per surface beyond the filter pane."
     ],
     [
      "Collapsible filters and statistics",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The statistics strip is fed by Automations, Helpers, Entities, Devices, application credentials and the discovery pages; seen on 11 December 2026 starting folded on a fresh browser at desktop width, opening by mouse and Enter, keeping the choice across a reload, and keeping \"Showing N of M\" with Clear on the folded line while a statistic filters the list (docs/features/interface/collapsible-statistics.md). Whether every filter row folds was not checked."
     ],
     [
      "Accessibility, sizing, and layout without layout clipping defect",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Accessibility tools are seen working, and on 11 December 2026 so were line spacing, wider letter spacing and the fonts dialog. Wider letter spacing reached only 37 to 55% of the text, because components set their own spacing inside their shadow roots and buttons reset it; every component now reads it through --ha-reading-letter-spacing, and a shared sheet given to every shadow root as it is made carries it to buttons and fields. Measured with the option on: 52 of 52 text items on Automations, 27 of 27 on a dashboard, 209 of 213 on Personal settings; with it off, none, so components keep their own design. A test fails if a component sets a literal letter spacing again. Clipping defects remain open in ROADMAP.md."
     ],
     [
      "Functional UI and truthful empty states",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Seen working on 11 December 2026 against a running Core: the not-found screen (/config/this-page-does-not-exist: what happened, the address, Go to Home and Search pages), the error screen (a device that does not exist: the reason and Back) and the connection-lost screen (the WebSocket refused: the reason, the retry countdown and Retry now). The separate loading screen was not seen, because a refused connection goes straight to the connection-lost screen."
     ],
     [
      "Required capability",
@@ -2654,78 +2654,78 @@ window.SITE = {
     ],
     [
      "Practical in-app onboarding",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "First-run setup with Back, Next, save and resume (docs/features/setup/); first-run setup was seen on the VMware image; not every wizard has all its steps."
     ],
     [
      "application extension support",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Built and seen in the Deploy Assistant (manifest per folder, permissions, own process). The product has the upstream resources and custom panels only."
     ],
     [
      "Browser-style tabbed navigation",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Every page open by default, New tab catalog, close and reopen; seen working (docs/features/interface/navigation-pane-and-tool-pill.md)."
     ],
     [
      "Regex builder on every search surface",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Pattern workbench on every search field; seen working. Full parity with the reference workbench is missing."
     ],
     [
      "Ctrl+Shift+F command palette",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026 in a development build against a real Core: Ctrl+Shift+F opens it on any page with Navigate, Commands, Settings, Entities, Devices and Areas, the pattern workbench and the keyboard help (move, open, switch a row, open in a new tab, pin). Searching \"dark\" or \"theme\" now finds Theme and dark mode."
     ],
     [
      "A context menu on every element",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. Seen on 11 December 2026 in a development build against a real Core at 1280 px: right-clicking a Settings tile opens the menu with its filter field, Open, Edit appearance, Read aloud, Copy, Lock this element, Export and History, each with its key."
     ],
     [
      "Context menus show working shortcuts",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Shown where a menu exists; not checked against every registered shortcut. Seen on 11 December 2026 in a development build against a real Core at 1280 px: every entry of the menu shows its key."
     ],
     [
      "Rich controls wherever a value is shown",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not checked",
+     "Not compared against the contract page by page."
     ],
     [
      "Guided forms",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The worked example and practise control are seen working on Personal settings (Remind me every: three examples and a 3 to 24 hour sandbox that pulls values into range and refuses text, saving nothing; docs/features/interface/guided-form-example.md). Other settings do not supply examples yet."
     ],
     [
      "Per-control info icon buttons",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026 beside every setting in Personal settings (docs/features/interface/information-buttons-and-starting-points.md)."
     ],
     [
      "Settings that explain themselves",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Personal settings, the General page and, since 11 December 2026, the profile's Localization page (language, time zone, number, time and date format, first day of the week; English and Cantonese; seen in a running build) explain their settings with what each does, its default, where it takes effect and what holds it. Other pages do not yet."
     ],
     [
      "Quick add beside every Settings pointer",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not checked",
+     "Not mapped page by page."
     ],
     [
      "Choose the profile folder and save folder; the profile folder is an repository",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "The product runs as a server with one configuration folder, kept as a Git repository for its records; there is no per-user profile folder to choose."
     ],
     [
      "A drop helper beside every folder and file path box",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Every path box of the Deploy Assistant (SSH key file, virtual disk file, parent and conversion target) has a drop helper built once as dropHelp (deploy-assistant/src/renderer/parts/path-drop.js): one item of the right kind, an extension check where the box has one, the real path from webUtils.getPathForFile, a main-process check that it exists and whether it is a folder, refusals in words with the box unchanged, and the window-wide drop target kept out. A test turns red when a path box has no helper. Seen on 11 December 2026 in the app's page in Chromium with a stand-in for the computer: two items, a folder, a missing path refused and a file accepted. Missing: a drag and drop in the built Electron app with real paths, and boards on the design canvas. The product's own pages run in a browser and type paths on the server, where a local drop cannot give the path."
     ],
     [
      "Presets for blank-slate editors",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Starting points for empty templates, dashboards, automations and scripts are built and not yet seen; other empty editors have none. Seen on 11 December 2026 in a development build against a real Core at 1280 px: six starting points in an empty automation."
     ],
     [
      "Required capability",
@@ -2734,48 +2734,48 @@ window.SITE = {
     ],
     [
      "Local version history",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Appearance, accessibility and open tabs have local history with undo from every page with page tools, and since 11 December 2026 from every dialog: Recent changes in the dialog's tools lists the five newest changes that can be put back, each with Undo (seen: Undo in the Create automation dialog put pinned tabs back and recorded the undo as a change). Undo and the page's History tool share one restore (frontend/src/common/history/restore-history.ts), which never writes a listed-only subject such as locks. Nothing is kept on the server beyond the synced settings."
     ],
     [
      "Export everything, in every format",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "CSV, tab separated, Excel workbook (.xlsx, every table of the page as a sheet, numbers as numbers, header frozen; frontend/src/common/page/xlsx.ts), JSON, Markdown, text, HTML and print from page tools. The workbook was exported from Automations in a running build on 11 December 2026 and opened with openpyxl. No PDF file is written; printing to PDF goes through the browser's print. The Deploy Assistant exports eleven formats and a ZIP."
     ],
     [
      "Bulk actions everywhere",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The selection bar is built on ten tables and not yet seen; other tables do not have it. Seen on 11 December 2026 in a development build against a real Core at 1280 px: the selection bar on Automations with Enable, Disable, Export, Move to category, Add label, Move to area and Delete."
     ],
     [
      "Changelog viewer",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The Release notes page in Settings reads frontend/src/data/changelog.json, generated from CHANGELOG.md with a link to each commit."
     ],
     [
      "Offline documentation browser in every application",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Help opens bundled articles inside the interface without other hosts; seen in build 131. The Deploy Assistant has Help and Articles tabs."
     ],
     [
      "Provider-authored text is rendered",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Markdown is rendered in tools; release notes and changelog entries do not use one shared isolated renderer yet."
     ],
     [
      "Non-blocking notifications and their centre",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Seen on 11 December 2026 with five test notifications: severity from the id marker shown as a coloured edge, icon and word, most urgent first; the Error chip filtering to one row; dismissing with an Undo toast that puts it back; and the empty Dismissed history. Stacked toasts and a history holding a dismissed item were not seen."
     ],
     [
      "Workspaces use dockview",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. Missing: the rest of the Deploy Assistant, the project site, and the frontend's tabs."
     ],
     [
      "Every rich text box uses TinyMCE",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not built",
+     "TinyMCE is not a dependency of either app."
     ],
     [
      "Required capability",
@@ -2784,43 +2784,43 @@ window.SITE = {
     ],
     [
      "A real release on every push",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Every push to main that touches the product builds the images, publishes the container image and moves the update feed (.github/workflows/release.yml). The GitHub release with its files is published only on a manual dispatch (the publish job's condition), so the newest release is v2026.11.3.591 of 1 December."
     ],
     [
      "End-to-end workflow timing in release notes",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The release step writes the workflow start, release time and seconds end to end (.github/workflows/release.yml)."
     ],
     [
      "Line counts counted by GitHub Actions",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The release workflow's Count lines step runs scripts/count-lines.py, a committed counter with one row per part and a catch-all row, and puts its table in the release notes. Until 11 December 2026 the step counted every line outside the upstream folders, fonts and generated pages included (584,148 against 257,497)."
     ],
     [
      "Public dim-sum photo references in releases",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The Deploy Assistant workflow picks a dish whose photo is published in the public catalogue and names it in the release."
     ],
     [
      "Dim sum release code names",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Chosen once per release from the public catalogue (.github/workflows/deploy-assistant.yml)."
     ],
     [
      "GitHub Actions dependency or prerequisite bootstrap and safe outputs",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The workflows install their own toolchains and write outputs through GITHUB_OUTPUT with set -euo pipefail."
     ],
     [
      "Live GitHub Actions runner selection",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Runners are chosen per architecture from a fixed matrix (x86 and ARM); there is no live selection."
     ],
     [
      "Encrypted public builder for private repositories",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "This repository is public and builds on its own runners."
     ],
     [
      "Required capability",
@@ -2829,73 +2829,73 @@ window.SITE = {
     ],
     [
      "A tabbed README, not a scroll",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "README.md opens with what the project is, a table of where to go and the recording; running the container stays open, and every long reference section (operating system images, cloning on Windows, building, what is in the repository, updates, releases, size, screenshots, design) is a collapsible section under a descriptive summary. CONTRIBUTING.md, LICENSE, SECURITY.md and CODE_OF_CONDUCT.md exist, so GitHub shows them as tabs."
     ],
     [
      "How long a human would have taken",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "scripts/count-lines.py counts the hand-written lines by part and gives a range for how long they would take by hand, labelled as an estimate with its rate (50 to 150 finished lines a working day, 230 days a year) and arithmetic; on 11 December 2026 it gave 257,497 lines and 7.5 to 22.4 person-years. The release workflow puts the table and estimate in every release's notes, and README.md explains the method. Missing: the figure in README.md, which may only be copied from a published release, and none has been published with this count yet."
     ],
     [
      "Sanitized instruction mirror",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "AGENTS.md and CLOSEOUT_PROMPT.md carry the public form of the working rules; no complete mirror is kept."
     ],
     [
      "Sanitized vocabulary-discipline block in AGENTS.md",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The opening section of AGENTS.md says the conversation vocabulary never appears in anything published and how to scan for it."
     ],
     [
      "Vocabulary hash lock",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not built",
+     "No hash of the vocabulary is recorded in this repository."
     ],
     [
      "ROADMAP.md checklist",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "ROADMAP.md marks [x] only for what was seen working."
     ],
     [
      "One Markdown file per feature",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "170 files under docs/features/."
     ],
     [
      "Postman collections for HTTP APIs",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly mapped",
+     "The backup HTTP collection, master collection, category guide and generated guide pages are present. Both JSON collections parse, source routes were reviewed, and the docs build produced 174 pages. Other API categories, live Postman import and live request behavior remain unverified. See docs/features/http-api/README.md, docs/features/backups/backup-api.postman_collection.json, and docs/postman/home-assistant-material.postman_collection.json."
     ],
     [
      "Wiki and GitHub Pages source kept current",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "The site source in docs/site is rebuilt on every push, and the site's wiki page (docs/wiki/README.md) now points to the articles, the PDF, feature status, changes, the Deploy Assistant and Types and JSON. Checked on 11 December 2026: the GitHub wiki itself has three pages last changed on 4 December and lacks those links; its existing links still resolve. An update for it is written but could not be pushed from this session, which has no access to the wiki repository."
     ],
     [
      "HANDOFF.md and the GitHub handoff section",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "HANDOFF.md, newest section first."
     ],
     [
      "pushed CLOSEOUT_PROMPT.md",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "CLOSEOUT_PROMPT.md is at the root."
     ],
     [
      "Discussions as the running record",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not checked",
+     "Discussions are enabled; whether they hold a running record could not be read from here."
     ],
     [
      "GitHub Project linked to the repository",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not checked",
+     "Projects could not be read from here."
     ],
     [
      "repository operational skill",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     ".agents/skills/home-assistant-material-operations/SKILL.md records the real routes run on 11 December 2026: the frontend against a real Core, driving the interface through shadow roots with Playwright, the frontend checks, the Deploy Assistant and its Windows checks, the release and feed, the commit steps and recovery. It passes the skill-creator validator. It is the public, plain-English copy; the private catalogue copy has not been made."
     ],
     [
      "Required capability",
@@ -2904,43 +2904,43 @@ window.SITE = {
     ],
     [
      "Two-key super confirmation",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Every destructive question asks for two keys and a slide; seen working."
     ],
     [
      "Toy locks on every element",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "A page, a dialog or one element can be locked. On 11 December 2026 an element lock with its own PIN was made through the seven-step wizard and opened with the PIN in a running build, with a wrong PIN refused and Locked on start covering the app until opened; a lock's own screens can no longer be locked (docs/features/access/locks.md). Not built: locks on tabs and appearance values, and the board's other unlock rungs."
     ],
     [
      "Support Tickets recovery desk",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "docs/features/help-and-privacy/support-tickets.md; built in the product and seen in the Deploy Assistant. Seen on 11 December 2026: the Support page with the ticket list, the form to open a ticket and the local support bundle."
     ],
     [
      "The unlock ladder",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Partly built",
+     "Hold and PIN with growing waits are built; the other rungs of the board's ladder are not (ROADMAP.md). The full ladder is built in the Deploy Assistant."
     ],
     [
      "Built-in authenticator",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Driven end to end on 11 December 2026 in a development build against a real Core: Set up on the profile's Security tab showed the QR code and the hidden key, a code computed from that key turned it on (\"On. Sign-in asks for a code from your app\"), a fresh browser's sign-in then stopped at \"One more step\" and let the account in with a code, and Remove, through the two-key confirmation, turned it off again with no codes left in the server's storage. The Deploy Assistant's authenticator is built and seen."
     ],
     [
      "QR pairing for OTP registration",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "Seen on 11 December 2026: the setup dialog's QR code encodes otpauth://totp/Home%20Assistant:<user>?secret=…&issuer=Home%20Assistant with the same key the dialog shows, and a code from that key completed the pairing (docs/features/access/qr-pairing.md)."
     ],
     [
      "Free by default, honest when paid, never nagging",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The About page says it is free and independent; the paid cloud service is hidden in the interface (ROADMAP.md)."
     ],
     [
      "The first account created becomes the owner",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Built",
+     "The first account made in first-run setup is the owner, as in upstream onboarding; seen on the VMware image."
     ],
     [
      "Required capability",
@@ -2949,23 +2949,23 @@ window.SITE = {
     ],
     [
      "Status Hub registration and status surface",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "A duty of the working sessions and the Status Hub, not of this product (deploy-assistant/FEATURES.md)."
     ],
     [
      "Discord status bridge",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "Belongs to the Status Hub (deploy-assistant/FEATURES.md)."
     ],
     [
      "Verified panic dispatch",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "Belongs to the Status Hub (deploy-assistant/FEATURES.md)."
     ],
     [
      "Tidbyt status frames",
-     "Crosswalk pending",
-     "Map existing source and documentation, then record the required built evidence or the exact incomplete state."
+     "Not applicable",
+     "Belongs to the Status Hub (deploy-assistant/FEATURES.md)."
     ]
    ]
   }
@@ -4088,6 +4088,10 @@ window.SITE = {
      "title": "Deploy Assistant, Minecraft servers"
     },
     {
+     "name": "DeployMinecraftConsole",
+     "title": "Deploy Assistant, a server console in the mini terminal"
+    },
+    {
      "name": "DeployMinecraftNew",
      "title": "Deploy Assistant, a new Minecraft server, step by step"
     },
@@ -4154,12 +4158,90 @@ window.SITE = {
   {
    "id": "21-dashboard-editor",
    "title": "Dashboard editor: Dashboard tools",
-   "boards": []
+   "boards": [
+    {
+     "name": "DashToolsOutline",
+     "title": "Dashboard tools: outline and bulk actions"
+    },
+    {
+     "name": "DashToolsReplaceCheck",
+     "title": "Dashboard tools: find and replace, and the check"
+    },
+    {
+     "name": "DashToolsTemplatesStats",
+     "title": "Dashboard tools: templates, statistics and the preview width"
+    },
+    {
+     "name": "DashToolsPhone",
+     "title": "Dashboard tools on a phone"
+    }
+   ]
   },
   {
    "id": "22-live-app",
    "title": "Home Assistant, drawn from a running copy",
-   "boards": []
+   "boards": [
+    {
+     "name": "LiveHome",
+     "title": "Overview: the home page"
+    },
+    {
+     "name": "LiveHomeDark",
+     "title": "Overview, dark"
+    },
+    {
+     "name": "LiveSettings",
+     "title": "Settings home"
+    },
+    {
+     "name": "LiveIntegrations",
+     "title": "Integrations"
+    },
+    {
+     "name": "LiveDevices",
+     "title": "Devices"
+    },
+    {
+     "name": "LiveAutomationEditor",
+     "title": "A new automation"
+    },
+    {
+     "name": "LiveAutomationHistory",
+     "title": "Automation history"
+    },
+    {
+     "name": "LiveScenes",
+     "title": "Scenes, empty"
+    },
+    {
+     "name": "LiveDashboards",
+     "title": "Dashboards"
+    },
+    {
+     "name": "LiveUpdates",
+     "title": "Updates"
+    },
+    {
+     "name": "LivePersonal",
+     "title": "Personal settings"
+    },
+    {
+     "name": "LiveIdentity",
+     "title": "Name and logo"
+    },
+    {
+     "name": "LiveTodo",
+     "title": "To-do lists"
+    },
+    {
+     "name": "LiveUsers",
+     "title": "Users"
+    },
+    {
+     "name": "LiveBlueprints",
+     "title": "Blueprints"
+    }
+   ]
   },
   {
    "id": "23-modern-remake",
@@ -4484,6 +4566,132 @@ window.SITE = {
    "id": "53-update-queue-and-recordings",
    "title": "Queued updates and camera recordings in backups",
    "boards": []
+  },
+  {
+   "id": "55-glass-surfaces-rejected",
+   "title": "Home Assistant Material: glass surfaces",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Overview dashboard on glass"
+    },
+    {
+     "name": "Settings",
+     "title": "Settings front on glass"
+    },
+    {
+     "name": "Phone",
+     "title": "Phone dashboard on glass"
+    }
+   ]
+  },
+  {
+   "id": "56-whole-app-polished",
+   "title": "Home Assistant Material: the whole app, polished",
+   "boards": [
+    {
+     "name": "Main",
+     "title": "Overview dashboard"
+    },
+    {
+     "name": "Energy",
+     "title": "Energy dashboard"
+    },
+    {
+     "name": "Map",
+     "title": "Map"
+    },
+    {
+     "name": "Activity",
+     "title": "Activity and history"
+    },
+    {
+     "name": "Media",
+     "title": "Media"
+    },
+    {
+     "name": "Settings",
+     "title": "Settings"
+    },
+    {
+     "name": "Devices",
+     "title": "Devices and services"
+    },
+    {
+     "name": "Entities",
+     "title": "Entities"
+    },
+    {
+     "name": "Automations",
+     "title": "Automations and scenes"
+    },
+    {
+     "name": "AutomationEditor",
+     "title": "Automation editor"
+    },
+    {
+     "name": "Updates",
+     "title": "Updates"
+    },
+    {
+     "name": "Backups",
+     "title": "Backups"
+    },
+    {
+     "name": "DeployHome",
+     "title": "Deploy Assistant: Deploy"
+    },
+    {
+     "name": "DeployInstances",
+     "title": "Deploy Assistant: Instances"
+    }
+   ]
+  },
+  {
+   "id": "57-builders",
+   "title": "Home Assistant Material: the builders",
+   "boards": [
+    {
+     "name": "InstallerProject",
+     "title": "Installer studio: the project"
+    },
+    {
+     "name": "InstallerFiles",
+     "title": "Installer studio: files and the virtual disk"
+    },
+    {
+     "name": "InstallerBuild",
+     "title": "Installer studio: building every target"
+    },
+    {
+     "name": "InstallerTest",
+     "title": "Installer studio: install test and conversion"
+    },
+    {
+     "name": "BuilderStudio",
+     "title": "Web app builder: the studio"
+    },
+    {
+     "name": "BuilderPreview",
+     "title": "Web app builder: preview, compare and history"
+    },
+    {
+     "name": "BuilderDeploy",
+     "title": "Web app builder: deploying"
+    },
+    {
+     "name": "BuilderProjects",
+     "title": "Web app builder: projects and HTML import"
+    },
+    {
+     "name": "WorkspaceDock",
+     "title": "Workspaces: docked panels"
+    },
+    {
+     "name": "WorkspaceTabs",
+     "title": "Workspaces: tabs"
+    }
+   ]
   }
  ],
  "deployVersion": "1.6.0"

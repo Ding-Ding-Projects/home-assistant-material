@@ -15,7 +15,7 @@
   function icon(n, cls) { var p = S.icons[n] || S.icons.InformationOutline; return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"></path></svg>'; }
 
   // ---------- Stored choices (this window only; instances live in the app's data folder) ----------
-  var TABS = ['deploy', 'instances', 'backups', 'downloads', 'hosts', 'activity', 'extensions', 'tools', 'convert', 'base64', 'draw', 'minecraft', 'models', 'disks', 'support', 'changes', 'run', 'features', 'articles', 'status', 'design', 'settings', 'help'];
+  var TABS = ['deploy', 'instances', 'backups', 'downloads', 'hosts', 'activity', 'extensions', 'tools', 'convert', 'base64', 'draw', 'types', 'minecraft', 'models', 'disks', 'stick', 'installer', 'webapp', 'support', 'changes', 'run', 'features', 'articles', 'status', 'design', 'settings', 'help'];
   var DEF = {
     lang: 'en', funEn: 5, funYue: 5, emoji: true, vocab: null, school: false, dimsum: true, tickets: [], otp: [], lowStim: false, spotlight: false,
     theme: 'system', seed: '#00639B', density: 'comfortable', textScale: 1, reduceMotion: false, contrast: false, focusRing: true, bigTargets: false,
@@ -40,7 +40,7 @@
 
   // ---------- Words ----------
   var W = {
-    deploy: ['Deploy', '部署'], instances: ['Instances', '實例'], backups: ['Backups', '備份'], hosts: ['SSH hosts', 'SSH 主機'], activity: ['Activity', '活動'], settings: ['Settings', '設定'], help: ['Help', '說明'], extensions: ['Extensions', '擴充'], tools: ['Tools', '工具'], support: ['Support', '支援'], changes: ['Changes', '更新紀錄'], run: ['Run it', '點樣行'], convert: ['Convert', '轉換'], base64: ['Base64', 'Base64'], draw: ['Draw', '畫畫'], minecraft: ['Minecraft', 'Minecraft'], models: ['AI models', 'AI 模型'], disks: ['Virtual disks', '虛擬磁碟'], setup: ['Setup', '安裝'], features: ['Features', '功能'], articles: ['Articles', '文章'], status: ['Status', '狀態'], design: ['Design', '設計'], modes: ['Modes', '模式'], sound: ['Sound and voice', '聲音同讀音'], schedule: ['Schedule', '時間表'], identity: ['Name and logo', '名同標誌'], updatesSet: ['Updates', '更新'], adhd: ['ADHD modes', 'ADHD 模式'],
+    installer: ['Installer studio', '安裝程式工作室'], webapp: ['Web app builder', '網頁程式工作室'], deploy: ['Deploy', '部署'], instances: ['Instances', '實例'], backups: ['Backups', '備份'], hosts: ['SSH hosts', 'SSH 主機'], activity: ['Activity', '活動'], settings: ['Settings', '設定'], help: ['Help', '說明'], extensions: ['Extensions', '擴充'], tools: ['Tools', '工具'], support: ['Support', '支援'], changes: ['Changes', '更新紀錄'], run: ['Run it', '點樣行'], convert: ['Convert', '轉換'], base64: ['Base64', 'Base64'], draw: ['Draw', '畫畫'], types: ['Types and JSON', '類型同 JSON'], minecraft: ['Minecraft', 'Minecraft'], models: ['AI models', 'AI 模型'], disks: ['Virtual disks', '虛擬磁碟'], stick: ['USB stick', 'USB 手指'], setup: ['Setup', '安裝'], features: ['Features', '功能'], articles: ['Articles', '文章'], status: ['Status', '狀態'], design: ['Design', '設計'], modes: ['Modes', '模式'], sound: ['Sound and voice', '聲音同讀音'], schedule: ['Schedule', '時間表'], identity: ['Name and logo', '名同標誌'], updatesSet: ['Updates', '更新'], adhd: ['ADHD modes', 'ADHD 模式'],
     search: ['Search', '搵嘢'], newtab: ['New tab', '新分頁'], openall: ['Open every tab', '打開晒所有分頁'], close: ['Close', '閂'], cancel: ['Cancel', '取消'], next: ['Next', '下一步'], back: ['Back', '返轉頭'],
     skip: ['Skip', '跳過'], done: ['Done', '搞掂'], reset: ['Reset', '還原'], copy: ['Copy', '複製'], export: ['Export', '匯出'], undo: ['Undo', '還原返'], clear: ['Clear', '清除'],
     notifications: ['Notifications', '通知'], access: ['Accessibility tools', '無障礙工具'], theme: ['Switch light and dark', '轉光暗'], palette: ['Search everything', '搵晒所有嘢'],
@@ -53,6 +53,14 @@
     searchFor: ['Search everything for this', '搵晒同呢樣有關嘢'], resetLook: ['Reset its appearance', '還原佢嘅外觀'], filterMenu: ['Search this menu', '搵呢個選單'],
     welcome: ['Welcome', '歡迎'], explain: ['About this setting', '關於呢個設定'], def: ['Default', '預設'], reaches: ['What it reaches', '影響範圍'],
     docker: ['Docker on this computer', '呢部電腦嘅 Docker'], pi: ['Raspberry Pi', 'Raspberry Pi'], downloads: ['Downloads', '下載'], ssh: ['SSH host', 'SSH 主機'], virtualbox: ['VirtualBox', 'VirtualBox'], vmware: ['VMware', 'VMware'],
+    piDescription: ['Write and verify the Raspberry Pi image, connect the Pi, then check its network address. Owner setup happens separately in the browser.', '寫入同核對 Raspberry Pi 映像，接駁 Pi，再檢查網絡地址。擁有者設定會另外喺瀏覽器進行。'], piModel: ['Raspberry Pi model', 'Raspberry Pi 型號'], piChooseWrite: ['Choose the card and write', '選擇記憶卡並寫入'], piEraseHint: ['Choose a drive and type ERASE to confirm before writing. Native administrator consent is still required.', '寫入之前要選擇磁碟，並輸入 ERASE 確認。仍然需要原生管理員授權。'],
+    piPrepare: ['Prepare installation media', '準備安裝媒體'],
+    piImaging: ['Preparing and verifying the image', '準備同核對緊映像'],
+    piImageStage: ['Download and check image', '下載同核對映像'], piWriteStage: ['Write the card', '寫入記憶卡'], piVerifyStage: ['Verify written image', '核對已寫入嘅映像'], piConnectStage: ['Connect and power on', '接駁網絡同電源'], piBootStage: ['Appliance boot and network readiness', '裝置開機同網絡就緒'], piOwnerStage: ['Owner account and sign-in', '擁有者帳戶同登入'],
+    piImageVerified: ['Written image verified', '已核對寫入嘅映像'], piConnectHelp: ['Safely remove the card, insert it into the Pi, connect Ethernet and power, then check readiness. The browser setup does not start the appliance.', '安全移除記憶卡，插入 Pi，接駁網絡線同電源，再檢查就緒狀態。瀏覽器設定唔係用嚟啟動裝置。'],
+    piOwnerHelp: ['The appliance starts before browser setup. Create the owner account, or sign in to an existing account, only after the address responds. This assistant does not create or store that account.', '裝置會喺瀏覽器設定之前啟動。地址有回應之後，先建立擁有者帳戶或者登入現有帳戶。呢個助手唔會建立或儲存嗰個帳戶。'],
+    'awaiting-device': ['Waiting for the appliance', '等候裝置'], piAmbiguous: ['A responder was found; confirm the address', '搵到有回應嘅裝置；請確認地址'], piIdentityNote: ['This checks the address, not the physical identity of the Pi. Confirm it is your intended device before owner setup.', '呢項檢查只核實地址，唔會核實 Pi 嘅實體身分。設定擁有者之前，請確認係你要用嘅裝置。'], piOwnerComplete: ['Owner setup is complete; sign in with the existing account.', '擁有者設定已完成；請用現有帳戶登入。'], piOwnerUnknown: ['Owner setup status is not verified. Open the checked address to continue.', '尚未核實擁有者設定狀態。打開已檢查嘅地址繼續。'], piManualAddress: ['Enter or confirm an address', '輸入或確認地址'], piWriteStopped: ['Writing or verification did not complete. Review the drive and start a new write only when intended.', '寫入或核對未完成。請檢查磁碟，確認需要重寫先開始新一次寫入。'],
+    piCheck: ['Check network readiness', '檢查網絡就緒狀態'], piRetry: ['Check again without rewriting', '再檢查，唔重寫記憶卡'], piAddress: ['Pi address', 'Pi 地址'], piAddressHelp: ['Enter the Pi hostname or LAN address. Checking it never rewrites the card.', '輸入 Pi 主機名稱或區域網絡地址。檢查地址唔會重寫記憶卡。'], piAddressMissing: ['Enter the Pi address first.', '請先輸入 Pi 地址。'], piChecking: ['Checking the appliance address', '檢查緊裝置地址'], piNotReady: ['Network readiness not yet verified', '尚未核實網絡就緒'], piNetworkReady: ['Appliance reachable', '已連接到裝置'], piOwnerPending: ['Owner setup is a separate step', '擁有者設定係獨立步驟'], piOpenSetup: ['Open owner setup or sign in', '打開擁有者設定或登入'], piNoRewrite: ['The verified image remains on the card. Retry only checks the network; it does not write the drive again.', '已核對嘅映像會保留喺記憶卡。重試只會檢查網絡，唔會再寫入磁碟。'], piDemo: ['Simulation only: no card was written and no appliance was contacted.', '只係示範：冇寫入記憶卡，亦冇連接任何裝置。'],
     running: ['Running', '運行緊'], stopped: ['Stopped', '停咗'], starting: ['Starting', '開緊'], deploying: ['Deploying', '部署緊'], failed: ['Failed', '失敗'], missing: ['Missing', '搵唔到'], unreachable: ['Unreachable', '連唔到']
   };
   function w(k) { var p = W[k] || [k, k]; return st.lang === 'yue' ? (p[1] || p[0]) : p[0]; }
@@ -76,7 +84,7 @@
     return st.lang === 'yue' ? yue : st.lang === 'both' ? en + ' ' + yue : en;
   }
 
-  var CHANGES = [{"version":"1.5","commit":"","items":["A small terminal shows every running job as it happens: deploys, Raspberry Pi cards, Minecraft consoles, the world generator and Chocolatey. Coloured lines, it follows new output unless you scroll up, and you can filter it, copy it, unwrap long lines or fill the window with it.","The Minecraft overview is a dashboard: who is playing (with message and kick), ticks per second, processor and memory, world size, backups, a live load chart, quick actions, the last console lines with a command line, and the address as a QR code.","Every tab has a header with an icon and its key facts."]},{"version":"1.4","commit":"915595cc9b3a2b10f6bb78c533e150568c029f31","items":["Minecraft servers: create Vanilla, Paper, Purpur, Fabric, Quilt, Forge, NeoForge or Bedrock servers from the official catalogues (every Mojang version, with channel filters), on Java or Docker, here or on an SSH host. Start, stop, restart, a live console with history, every server setting with its own control, game rules, operators, allowlist and bans, plugins and mods from Modrinth checked by SHA-512, backups and restore, version changes with a backup first, a daily schedule, and a world generator with a chunk grid you draw on, writing to a folder or a ZIP.","AI models: install Ollama from its official release (checked by SHA-256) or with Chocolatey, start and stop it, the full ollama.com library with every variant, a careful fit verdict for this computer, a pull list with progress and cancel, model details, copy, unload, delete, and a local chat.","Virtual disks (Windows): VHD, VHDX, VHD Set and ISO. A library with formats, sizes, partitions and attach state; create (with partitioning and formatting), attach and detach (also at every sign-in), grow and shrink, compact in every mode, convert, merge, child disks, online and read-only, and VHD Set checkpoints. Every operation shows its PowerShell and DiskPart script first and runs through one administrator prompt.","Chocolatey: anything missing (Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code) installs in one click, and Chocolatey itself is installed first when needed. build.bat does the same for building.","Convert, Base64 and Draw tabs, QR codes, ZIP exports, a shared School mode with a PIN, the unlock ladder, Windows Snap layouts, and a fuller extension manager."]},{"version":"1.3","commit":"847f8541063a05e978830f9cde8aa8ba79a73625","items":["ADHD modes, each off by default: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.","A narrator for what happens, off by default, in English, Cantonese or both, with a voice picker per language, speed and pitch.","Schedule rules: change the theme, language, density, motion or colour by days, times and dates, or while a Home Assistant switch is on; your own settings come back afterwards.","The dim sum surprise shows a photo from the public dim sum catalog, 1 time in 10 at start; its switch stays on. Each release has a dim sum code name.","Deleting now takes two keys and a slider, with an emergency exit.","The accessibility button gains read-aloud pause and stop, keyboard help, reset and a way to hide it.","Your own logo from a picture, export in eleven text formats with Open in VS Code, bulk actions on backups and hosts, a history of your records with restore, a clear button in every text box, a live processor chart, and changelog links to each commit.","FEATURES.md lists every feature the interface contract asks for and where the app stands."]},{"version":"1.2","commit":"1c3cc844825a106bbaa37f4497692e839b39309b","items":["New tabs that work offline: Run it, Features, Articles, Status, and Design, which shows every board of this app's design full size.","Tools, Authenticator: scan a one-time code's QR code from an image, a pasted screenshot or the camera.","Settings, Updates: an update self-test walks the releases, the feed, the package and its checksums, the installer, and whether an update was seen applied after a restart, and lets you copy the result.","After an update is applied, the app says so on its next start and keeps a record.","Only the camera and clipboard writing are allowed to the window; every other permission is refused."]},{"version":"1.1","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["The Deploy tab is a two-pane app: pick where it runs on the left, see and change everything it will do on the right, and deploy with one button or Ctrl Enter.","New tabs: Extensions, Tools, Support and Changes.","Extensions: add small helpers in their own folder. Each one says what it may see, asks before it starts and again when that changes, runs in its own process, and never receives passwords or keys. Health report and Link sheet come built in.","Updates: on Windows the app updates itself in the background and asks you to restart. The update is not code-signed, and the banner says so. On macOS and Linux it tells you a new version is out.","Settings: school mode, a reading voice, a dark theme on a schedule, your own name and logo, and the dim sum surprise (names only).","The version and build time show on the first screen and in About.","Open an instance's Compose file in VS Code, or its folder, from its menu.","The filters and totals on Instances fold away."]},{"version":"1.0","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["One-click deploys to Docker on this computer, an SSH host, VirtualBox and VMware, with a free port and name chosen for you and the link at the end.","Raspberry Pi card writer for the Pi 3, 4 and 5, with a read-back check.","Instance manager with start, stop, restart, update, logs, live processor use and backups on a schedule.","Every image downloaded and checked automatically, here and on your SSH hosts."]}];
+  var CHANGES = [{"version":"1.6","commit":"5d196a8d10f17b8482afc58580f0f45e13b734d1","items":["Quick pack, in Virtual disks: drop or pick files and folders to make one new VHDX beside them. It is sized for you, grows by itself if it runs short, and checks every file by SHA-256. Express mode starts at once; turn it off to see the plan first. Your files are only read, and nothing is overwritten.","Quick pack can also add files to a disk already in the library (files on it are kept), copy permissions, and fit the disk tightly afterwards.","A Types and JSON tab runs quicktype Studio: paste JSON, JSON Schema or GraphQL and get typed models in 27 languages with every option, or edit JSON in tree, code, split and table views with undo, find, JSONPath and schema validation. Everything stays on your computer.","Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.","Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.","An Installer studio tab: one project file (.isproj.json) describes an app's installer, and the studio writes the script for each installer type from it: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip. It installs per user without an administrator prompt by default, adds PATH entries once and removes them on uninstall, and finds problems such as two files going to the same place. Nothing is signed.","Build every type, in Installer studio, fetches each toolchain the first time (Inno Setup 6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1, and 7-Zip 24.09), each pinned to one official download and checked by SHA-256 before anything in it runs. The installers go into a folder you choose, are never overwritten, and are listed with their hashes in SHA256SUMS.txt.","A Web app builder tab: make a small web app from pages of parts (sections, columns, navigation, headings, text, images, buttons, card lists, tables and forms), colours and data tables, on a canvas that shows the real page at wide, tablet and phone widths, with undo and redo. Lists, tables and forms read and write the app's own tables.","The web app builder deploys to Docker on this computer: the build has the pages, a dependency-free Node server, a Dockerfile and compose.yaml. Each deploy is a numbered version that replaces the live one only after its health check passes; if it fails, the previous version keeps serving. Earlier versions can be restored, and data is kept across versions. Save the build to a folder to run it anywhere Docker runs.","Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes."]},{"version":"1.5","commit":"236ce3bb8cc6e1bc6fbfd418e65dc1981579080b","items":["With your wording file in use, a new deployment's container, Compose project or virtual machine is named with your file's word for that kind of deployment, in lower case with dashes. Without a file, and for deployments made earlier, the name is unchanged.","A small terminal shows every running job as it happens: deploys, Raspberry Pi cards, Minecraft consoles, the world generator and Chocolatey. Coloured lines, it follows new output unless you scroll up, and you can filter it, copy it, unwrap long lines or fill the window with it.","The Minecraft overview is a dashboard: who is playing (with message and kick), ticks per second, processor and memory, world size, backups, a live load chart, quick actions, the last console lines with a command line, and the address as a QR code.","Every tab has a header with an icon and its key facts.","A polish pass: the Name, Port and Image fields line up, the current wizard step is a rounded pill with its name kept on a phone, drop-down lists match the text fields, long status tags wrap inside their card, page actions sit under the title on a phone, and the live chart centres its waiting message."]},{"version":"1.4","commit":"915595cc9b3a2b10f6bb78c533e150568c029f31","items":["Minecraft servers: create Vanilla, Paper, Purpur, Fabric, Quilt, Forge, NeoForge or Bedrock servers from the official catalogues (every Mojang version, with channel filters), on Java or Docker, here or on an SSH host. Start, stop, restart, a live console with history, every server setting with its own control, game rules, operators, allowlist and bans, plugins and mods from Modrinth checked by SHA-512, backups and restore, version changes with a backup first, a daily schedule, and a world generator with a chunk grid you draw on, writing to a folder or a ZIP.","AI models: install Ollama from its official release (checked by SHA-256) or with Chocolatey, start and stop it, the full ollama.com library with every variant, a careful fit verdict for this computer, a pull list with progress and cancel, model details, copy, unload, delete, and a local chat.","Virtual disks (Windows): VHD, VHDX, VHD Set and ISO. A library with formats, sizes, partitions and attach state; create (with partitioning and formatting), attach and detach (also at every sign-in), grow and shrink, compact in every mode, convert, merge, child disks, online and read-only, and VHD Set checkpoints. Every operation shows its PowerShell and DiskPart script first and runs through one administrator prompt.","Chocolatey: anything missing (Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code) installs in one click, and Chocolatey itself is installed first when needed. build.bat does the same for building.","Convert, Base64 and Draw tabs, QR codes, ZIP exports, a shared School mode with a PIN, the unlock ladder, Windows Snap layouts, and a fuller extension manager."]},{"version":"1.3","commit":"847f8541063a05e978830f9cde8aa8ba79a73625","items":["ADHD modes, each off by default: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.","A narrator for what happens, off by default, in English, Cantonese or both, with a voice picker per language, speed and pitch.","Schedule rules: change the theme, language, density, motion or colour by days, times and dates, or while a Home Assistant switch is on; your own settings come back afterwards.","The dim sum surprise shows a photo from the public dim sum catalog, 1 time in 10 at start; its switch stays on. Each release has a dim sum code name.","Deleting now takes two keys and a slider, with an emergency exit.","The accessibility button gains read-aloud pause and stop, keyboard help, reset and a way to hide it.","Your own logo from a picture, export in eleven text formats with Open in VS Code, bulk actions on backups and hosts, a history of your records with restore, a clear button in every text box, a live processor chart, and changelog links to each commit.","FEATURES.md lists every feature the interface contract asks for and where the app stands."]},{"version":"1.2","commit":"1c3cc844825a106bbaa37f4497692e839b39309b","items":["New tabs that work offline: Run it, Features, Articles, Status, and Design, which shows every board of this app's design full size.","Tools, Authenticator: scan a one-time code's QR code from an image, a pasted screenshot or the camera.","Settings, Updates: an update self-test walks the releases, the feed, the package and its checksums, the installer, and whether an update was seen applied after a restart, and lets you copy the result.","After an update is applied, the app says so on its next start and keeps a record.","Only the camera and clipboard writing are allowed to the window; every other permission is refused."]},{"version":"1.1","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["The Deploy tab is a two-pane app: pick where it runs on the left, see and change everything it will do on the right, and deploy with one button or Ctrl Enter.","New tabs: Extensions, Tools, Support and Changes.","Extensions: add small helpers in their own folder. Each one says what it may see, asks before it starts and again when that changes, runs in its own process, and never receives passwords or keys. Health report and Link sheet come built in.","Updates: on Windows the app updates itself in the background and asks you to restart. The update is not code-signed, and the banner says so. On macOS and Linux it tells you a new version is out.","Settings: school mode, a reading voice, a dark theme on a schedule, your own name and logo, and the dim sum surprise (names only).","The version and build time show on the first screen and in About.","Open an instance's Compose file in VS Code, or its folder, from its menu.","The filters and totals on Instances fold away."]},{"version":"1.0","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["One-click deploys to Docker on this computer, an SSH host, VirtualBox and VMware, with a free port and name chosen for you and the link at the end.","Raspberry Pi card writer for the Pi 3, 4 and 5, with a read-back check.","Instance manager with start, stop, restart, update, logs, live processor use and backups on a schedule.","Every image downloaded and checked automatically, here and on your SSH hosts."]}];
   // ---------- Personal wording (same checks as the product) ----------
   var VL = { bytes: 262144, depth: 8, key: 160, value: 1000 };
   function parseVocab(text) {
@@ -567,7 +575,8 @@
   // ---------- What the computer reports ----------
   var D = { instances: [], hosts: [], schedule: { on: false, time: '03:00', keep: 7, consistent: true } };
   var checks = {}; // target -> result of its check
-  var progress = {}; // instance id -> { steps: [], fraction, log: [] , done, ok, error }
+  var progress = {};
+  var piChecks = {}; // instance id -> { steps: [], fraction, log: [] , done, ok, error }
   var activity = []; // every log line and action, newest last
   var stats = {}; // instance id -> recent CPU values
   var about = {};
@@ -585,7 +594,7 @@
   };
   var dls = [];
   var PIM = [['rpi5', 'Raspberry Pi 5'], ['rpi4', 'Raspberry Pi 4 and 400'], ['rpi3', 'Raspberry Pi 3']];
-  function stateTag(s) { var tone = { running: 'g', starting: 'p', deploying: 'p', stopped: '', failed: 'err', missing: 'a', unreachable: 'a' }[s] || ''; return '<span class="tag ' + tone + '"' + (tone === 'err' ? ' style="background:var(--errc);color:var(--on-errc)"' : '') + '>' + L(s || 'stopped') + '</span>'; }
+  function stateTag(s) { var tone = { running: 'g', starting: 'p', deploying: 'p', stopped: '', failed: 'err', missing: 'a', unreachable: 'a', 'awaiting-device': 'a' }[s] || ''; return '<span class="tag ' + tone + '"' + (tone === 'err' ? ' style="background:var(--errc);color:var(--on-errc)"' : '') + '>' + L(s || 'stopped') + '</span>'; }
   function addActivity(id, line, kind) { activity.push({ t: Date.now(), id: id, line: line, kind: kind || 'log' }); if (activity.length > 3000) activity.splice(0, 500); }
   function instName(id) { var i = D.instances.filter(function (x) { return x.id === id; })[0]; return i ? i.name : id; }
   function fmtSize(n) { return n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round((n || 0) / 1e3) + ' KB'; }
@@ -619,7 +628,8 @@
     var c = checks[t], ready = t === 'pi' || (c && c.ok);
     var stage = latest && latest.p.done && latest.p.ok ? 4 : latest && !latest.p.done ? 3 : ready ? 3 : 2;
     var names = ['Choose where', 'Check', 'Deploy', 'Open'];
-    var stepper = '<ol class="stepper" aria-label="Steps" data-k="stepper">' + names.map(function (n, i) { var k = i + 1, cls = k < stage || (k === 4 && stage === 4) ? 'ok' : k === stage ? 'cur' : ''; return '<li class="' + cls + '"' + (k === stage ? ' aria-current="step"' : '') + '><span class="sq ' + (cls === 'ok' ? 'ok' : cls === 'cur' ? 'now' : 'todo') + '">' + (cls === 'ok' ? icon('Check', 's') : k) + '</span><span class="ll ell">' + n + '</span></li>'; }).join('') + '</ol>';
+    if (t === 'pi') { var piLatest = latest ? latest.inst : D.instances.filter(function (item) { return item.target === 'pi'; }).slice(-1)[0]; names = ['piVerifyStage', 'piConnectStage', 'piBootStage', 'piOwnerStage']; stage = !piLatest || !piLatest.imagingVerified ? 1 : piReady(piLatest) ? 4 : piLatest.piPhase === 'insert' ? 2 : 3; }
+    var stepper = '<ol class="stepper" aria-label="Steps" data-k="stepper">' + names.map(function (n, i) { var k = i + 1, cls = k < stage || (k === 4 && stage === 4 && (t !== 'pi' || piLatest.ownerSetup === 'complete')) ? 'ok' : k === stage ? 'cur' : ''; return '<li class="' + cls + '"' + (k === stage ? ' aria-current="step"' : '') + '><span class="sq ' + (cls === 'ok' ? 'ok' : cls === 'cur' ? 'now' : 'todo') + '">' + (cls === 'ok' ? icon('Check', 's') : k) + '</span><span class="ll ell">' + (t === 'pi' ? L(n) : esc(n)) + '</span></li>'; }).join('') + '</ol>';
     var list = '<div class="tlist" role="listbox" aria-label="Where it runs" data-k="places">' + PLACES.map(function (p) {
       var cc = checks[p], dot = p === 'pi' ? 'g' : !cc ? '' : cc.ok ? 'g' : 'a', sub = p === 'pi' ? 'SD card or USB drive' : !cc ? 'Checking…' : cc.ok ? 'Ready' : 'Needs setup';
       var n = D.instances.filter(function (i) { return i.target === p; }).length;
@@ -627,9 +637,9 @@
     }).join('') + '</div>';
     var panel;
     if (t === 'pi') {
-      panel = '<p class="bm mu">' + esc(TDESC.pi) + '</p><div class="plan"><label><span class="ll">Model</span><select class="select" id="pimodel" aria-label="Raspberry Pi model">' + PIM.map(function (m) { return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select></label></div>' +
-        '<div class="flow" aria-label="What happens">' + STEPS.pi.map(function (k, i) { return '<span class="tag">' + (i + 1) + ' · ' + esc(STEPNAME[k]) + '</span>'; }).join('') + '</div>' +
-        '<div class="wfoot"><button class="btn fill lg" data-act="pi" id="wizgo">' + icon('Harddisk', 's') + 'Choose the card and write</button><span class="bs mu">Asks which drive, then asks you to type ERASE before anything is written.</span></div>';
+      panel = '<p class="bm mu">' + L('piDescription') + '</p><div class="plan"><label><span class="ll">Model</span><select class="select" id="pimodel" aria-label="Raspberry Pi model">' + PIM.map(function (m) { return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select></label></div>' +
+        '<div class="flow" aria-label="What happens">' + ['piImageStage', 'piWriteStage', 'piVerifyStage', 'piConnectStage', 'piBootStage', 'piOwnerStage'].map(function (k, i) { return '<span class="tag">' + (i + 1) + ' · ' + L(k) + '</span>'; }).join('') + '</div>' +
+        '<div class="wfoot"><button class="btn fill lg" data-act="pi" id="wizgo">' + icon('Harddisk', 's') + L('piChooseWrite') + '</button><span class="bs mu">' + L('piEraseHint') + '</span></div>';
     } else {
       var vm = t === 'virtualbox' || t === 'vmware', v = wiz.vals[t];
       var note = c && !c.ok ? '<div class="note"><span>' + icon('InformationOutline') + '</span><span class="bm">' + esc(c.detail) + ' ' + esc(c.fix || '') + (c.link ? ' <a href="' + esc(c.link) + '" data-ext="' + esc(c.link) + '">How to install</a>' : '') + (CHOCO_FOR[t] ? ' ' + chocoButton(CHOCO_FOR[t]) : '') + '</span></div>' : '';
@@ -644,15 +654,17 @@
         '<div class="flow" aria-label="What happens">' + STEPS[t].map(function (k, i) { return '<span class="tag">' + (i + 1) + ' · ' + esc(STEPNAME[k]) + '</span>'; }).join('') + '</div>' +
         '<div class="wfoot"><button class="btn fill lg" id="wizgo" data-act="wizgo"' + (v ? '' : ' disabled') + '>' + icon('RocketLaunch', 's') + L('deploy') + '</button><span class="kbd">Ctrl Enter</span><span class="grow"></span><button class="btn text sm" data-act="wizreset">' + icon('Restore', 's') + 'Fresh defaults</button></div>';
     }
-    var head = '<div class="row" style="gap:12px"><span class="sq big">' + icon(TICON[t]) + '</span><div class="col grow" style="gap:4px;min-width:0"><h2 class="tl">' + L(t) + '</h2>' + (t === 'pi' ? '<span class="tag g">' + icon('Check', 's') + ' Ready</span>' : !c ? '<span class="tag">Checking…</span>' : c.ok ? '<span class="tag g">' + icon('Check', 's') + ' ' + esc(c.detail) + '</span>' : '<span class="tag a">' + icon('Alert', 's') + ' Needs setup</span>') + '</div>' + (t === 'pi' ? '' : '<button class="ib" data-recheck="' + t + '" aria-label="Check ' + esc(w(t)) + ' again">' + icon('Refresh', 's') + '</button>') + '</div>';
+    if (t === 'pi' && piLatest && !progress[piLatest.id]) panel += piStatusPanel(piLatest);
+    var head = '<div class="row" style="gap:12px"><span class="sq big">' + icon(TICON[t]) + '</span><div class="col grow" style="gap:4px;min-width:0"><h2 class="tl">' + L(t) + '</h2>' + (t === 'pi' ? '<span class="tag">' + L('piPrepare') + '</span>' : !c ? '<span class="tag">Checking…</span>' : c.ok ? '<span class="tag g">' + icon('Check', 's') + ' ' + esc(c.detail) + '</span>' : '<span class="tag a">' + icon('Alert', 's') + ' Needs setup</span>') + '</div>' + (t === 'pi' ? '' : '<button class="ib" data-recheck="' + t + '" aria-label="Check ' + esc(w(t)) + ' again">' + icon('Refresh', 's') + '</button>') + '</div>';
     var running = Object.keys(progress).filter(function (id) { return D.instances.some(function (i) { return i.id === id; }) || !progress[id].done; });
     var recent = D.instances.slice().sort(function (a2, b2) { return String(b2.created).localeCompare(a2.created); }).slice(0, 5);
-    return '<div class="wizbar" id="top"><h1 class="hs grow" data-k="deploy-title">New instance</h1>' + provenance() + (DEMO ? '<span class="tag a">Demo: nothing is deployed</span>' : '') + '</div>' + stepper +
+    return pageHead('RocketLaunch', 'New instance', 'Choose where it runs on the left; the right side already holds a free name and port. Deploy is one click.', null, '<div class="pacts">' + provenance() + (DEMO ? '<span class="tag a">Demo: nothing is deployed</span>' : '') + '</div>').replace('data-k="phead"', 'data-k="deploy-title"') + stepper +
       '<div class="wizgrid">' + list + '<section class="wpanel" aria-labelledby="wiztitle" data-k="wizpanel" id="target-' + t + '">' + head.replace('<h2 class="tl">', '<h2 class="tl" id="wiztitle">') + panel + '</section></div>' +
       (running.length ? '<section class="section"><h2 class="tm">Deploying</h2>' + running.map(progressCard).join('') + '</section>' : '') +
       (recent.length ? '<section class="section" data-k="recent"><div class="row"><h2 class="tm grow">Recent</h2><button class="btn text sm" data-go="instances:top">Every instance (' + D.instances.length + ')</button></div><div class="recent">' + recent.map(function (i) { return '<div class="row-item"><span class="sq">' + icon(TICON[i.target] || 'Docker') + '</span><span class="col grow" style="min-width:0"><span class="ll ell">' + esc(i.name) + '</span><span class="bs mu mono ell">' + esc(i.url || '') + '</span></span>' + stateTag(i.state) + (i.url ? '<button class="btn text sm" data-ext="' + esc(i.url) + '">' + icon('OpenInNew', 's') + L('open') + '</button>' : '') + '</div>'; }).join('') + '</div></section>' : '') + foot();
   };
   function wizGo() {
+    if (backupHost.file) { void backupHostStart(); return; }
     var t = wizTarget(); if (t === 'pi') { piDialog(); return; }
     var v = wiz.vals[t]; if (!v) return;
     var port = Number(v.port);
@@ -663,8 +675,54 @@
     oneClick(t, o);
   }
 
+  function piReady(inst) { return inst.piPhase === 'ready' && !!inst.url; }
+  function piStatusPanel(inst) {
+    var verified = inst.imagingVerified === true, ready = piReady(inst), busy = !!piChecks[inst.id];
+    var heading = !verified && inst.state === 'deploying' ? 'piImaging' : ready ? 'piNetworkReady' : inst.piPhase === 'ambiguous' ? 'piAmbiguous' : busy || inst.piPhase === 'wait' ? 'piChecking' : verified ? 'piNotReady' : 'piWriteStopped';
+    var owner = inst.ownerSetup === 'complete' ? 'piOwnerComplete' : inst.ownerSetup === 'required' ? 'piOwnerHelp' : 'piOwnerUnknown';
+    return '<section class="col" style="gap:12px" aria-label="' + esc(w('piBootStage')) + '">' +
+      (DEMO ? '<p class="bs mu">' + L('piDemo') + '</p>' : '') +
+      '<p class="ll" role="status">' + L(heading) + '</p>' +
+      (verified ? '<p class="bm">' + icon('Check', 's') + ' ' + L('piImageVerified') + '</p><p class="bm mu">' + L('piConnectHelp') + '</p>' : '') +
+      (verified ? '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn tonal" data-pi-check="' + esc(inst.id) + '"' + (busy ? ' disabled' : '') + '>' + icon('Refresh', 's') + L('piRetry') + '</button><button class="btn tonal" data-pi-address="' + esc(inst.id) + '"' + (busy ? ' disabled' : '') + '>' + L('piManualAddress') + '</button></div><p class="bs mu">' + L('piNoRewrite') + '</p>' : '') +
+      (ready ? '<a class="mono bm brk" href="' + esc(inst.url) + '" data-ext="' + esc(inst.url) + '">' + esc(inst.url) + '</a>' : '') +
+      '<h4 class="tm">' + L('piOwnerStage') + '</h4><p class="bm mu">' + L(ready ? owner : 'piOwnerPending') + '</p>' +
+      '<p class="bs mu">' + L('piIdentityNote') + '</p>' +
+      (ready ? '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn fill" data-ext="' + esc(inst.url) + '">' + L('piOpenSetup') + '</button><button class="btn text" data-copy="' + esc(inst.url) + '">' + L('copy') + '</button></div>' : '') + '</section>';
+  }
+  function piProgressCard(inst, p) {
+    var keys = ['image', 'write', 'verify', 'insert', 'wait', 'owner'];
+    var labels = ['piImageStage', 'piWriteStage', 'piVerifyStage', 'piConnectStage', 'piBootStage', 'piOwnerStage'];
+    var current = keys.indexOf(inst.piPhase || p.step), verified = inst.imagingVerified === true, ready = piReady(inst);
+    var rows = keys.map(function (key, index) {
+      var done = index < 3 ? verified || index < current : index < 5 ? ready : ready && inst.ownerSetup === 'complete';
+      var active = !done && (index === current || (key === 'wait' && ['unreachable', 'ambiguous'].indexOf(inst.piPhase) >= 0));
+      var mark = done ? icon('Check', 's') : String(index + 1);
+      return '<li class="row" style="gap:12px"' + (active ? ' aria-current="step"' : '') + '><span class="sq ' + (done ? 'ok' : active ? 'now' : 'todo') + '">' + mark + '</span><span class="ll">' + L(labels[index]) + '</span></li>';
+    }).join('');
+    return '<article class="pcard" data-k="progress-' + esc(inst.id) + '"><h3 class="tm">' + esc(inst.name) + ' · ' + L('pi') + '</h3><ol class="col steps" style="gap:10px;padding:0;list-style:none">' + rows + '</ol>' + piStatusPanel(inst) +
+      (p.error ? '<p class="field-err" role="alert">' + esc(p.error) + '</p>' : '') + '<details><summary>' + L('logs') + '</summary>' + termHtml('deploy-' + inst.id, inst.name, p.log || [], { running: !p.done, prompt: 'ham ›' }) + '</details></article>';
+  }
+  async function piCheck(id, url) {
+    var inst = D.instances.filter(function (item) { return item.id === id && item.target === 'pi'; })[0];
+    if (!inst || !inst.imagingVerified || piChecks[id]) return;
+    piChecks[id] = true; render();
+    try { await API.action(id, 'check', url ? { url: url } : {}); await reload(); }
+    catch (error) { toast(error.message); }
+    finally { delete piChecks[id]; render(); }
+  }
+  function piAddressDialog(id) {
+    var inst = D.instances.filter(function (item) { return item.id === id && item.target === 'pi'; })[0];
+    if (!inst || !inst.imagingVerified) return;
+    dialog(w('piManualAddress'), '<p class="bm">' + L('piAddressHelp') + '</p><p class="bs mu">' + L('piIdentityNote') + '</p><label class="col" style="gap:4px"><span class="ll">' + L('piAddress') + '</span><input class="input mono" id="pi-address" autocomplete="off" spellcheck="false" value="' + esc(inst.url || inst.piCandidateUrl || '') + '" placeholder="http://homeassistant.local"></label><span id="pi-address-error" class="field-err" role="alert"></span><div class="row" style="gap:8px"><span class="grow"></span><button class="btn text" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="pi-address-check">' + L('piCheck') + '</button></div>');
+    $('#pi-address').focus();
+    function submit() { var value = $('#pi-address').value.trim(); if (!value) { $('#pi-address-error').textContent = w('piAddressMissing'); return; } closeDialog(); piCheck(id, value); }
+    $('#pi-address-check').onclick = submit;
+    $('#pi-address').addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); submit(); } });
+  }
   function progressCard(id) {
     var p = progress[id]; var inst = D.instances.filter(function (x) { return x.id === id; })[0] || { name: id, target: 'docker' };
+    if (inst.target === 'pi') return piProgressCard(inst, p);
     var list = STEPS[inst.target] || STEPS.docker; var idx = list.indexOf(p.step);
     var rows = list.map(function (k, i) {
       var state = p.done && p.ok ? 'done' : i < idx ? 'done' : i === idx ? (p.done && !p.ok ? 'bad' : 'now') : 'todo';
@@ -686,7 +744,7 @@
     var chip = function (k, v, label, cur) { return '<button class="chip' + (cur === v ? ' sel' : '') + '" aria-pressed="' + (cur === v) + '" data-' + k + '="' + v + '">' + label + '</button>'; };
     var counts = {}; D.instances.forEach(function (i) { counts[i.state] = (counts[i.state] || 0) + 1; });
     var nsel = Object.keys(view.sel).filter(function (k) { return view.sel[k]; }).length;
-    return '<div class="section">' + pageHead('Server', w('instances'), '', null) + '<div class="row" style="gap:12px;flex-wrap:wrap"><span class="grow"></span><button class="btn fill" data-go="deploy:top">' + icon('Plus', 's') + 'New instance</button></div>' +
+    return '<div class="section">' + pageHead('Server', w('instances'), 'Every instance you have deployed, on this computer, an SSH host or a virtual machine: start, stop, back up and open each one.', null, '<div class="pacts"><button class="btn fill" data-go="deploy:top">' + icon('Plus', 's') + 'New instance</button></div>') +
       fold('stats', 'Totals') + '<div class="stats">' + [['All', D.instances.length], [w('running'), counts.running || 0], [w('stopped'), counts.stopped || 0], [w('failed'), counts.failed || 0], ['Backups', D.instances.reduce(function (n, i) { return n + (i.backups || []).length; }, 0)]].map(function (s) { return '<div class="stat"><span class="hs">' + s[1] + '</span><span class="bs mu">' + esc(s[0]) + '</span></div>'; }).join('') + '</div></details>' +
       '<div class="toolbar">' + findField('isearch', 'Search instances', q.instances) + '<select class="select" data-isort aria-label="Sort">' + [['name', 'By name'], ['newest', 'Newest first'], ['state', 'By state']].map(function (o) { return '<option value="' + o[0] + '"' + (view.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       '<span class="grow"></span><button class="btn text sm" data-act="refresh">' + icon('Refresh', 's') + 'Refresh</button><button class="btn text sm" data-act="export-instances">' + icon('Export', 's') + L('export') + '</button></div>' +
@@ -703,16 +761,26 @@
     var max = Math.max(5, Math.max.apply(null, v)); var pts = v.map(function (x, i) { return (i * (120 / 29)).toFixed(1) + ',' + (30 - (x / max) * 28).toFixed(1); }).join(' ');
     return '<svg class="spark" viewBox="0 0 120 32" role="img" aria-label="Processor use, last ' + v.length + ' readings, now ' + v[v.length - 1].toFixed(1) + '%"><polyline points="' + pts + '" fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"></polyline></svg>';
   }
+  // A path or link with a break opportunity after each separator, so it wraps between its parts and never inside a word.
+  function brkPath(v) { return esc(v || '').replace(/([\/\\:])/g, '$1<wbr>'); }
+  // The SSH command for a full-mode instance, or '' when it has no SSH port (made before the port existed).
+  function sshCommand(i) {
+    if (!i.sshPort) return '';
+    var h = i.hostId ? (D.hosts.filter(function (x) { return x.id === i.hostId; })[0] || {}).address : '';
+    if (!h && i.lanUrl) { try { h = new URL(i.lanUrl).hostname; } catch (e) { h = ''; } }
+    return 'ssh root@' + (h || 'localhost') + ' -p ' + i.sshPort;
+  }
   function instCard(i) {
     var busy = progress[i.id] && !progress[i.id].done; var run = i.state === 'running';
     var host = i.hostId ? (D.hosts.filter(function (h) { return h.id === i.hostId; })[0] || {}).address : '';
-    return '<article class="icard" data-k="inst-' + i.id + '" id="inst-' + i.id + '"><div class="row" style="gap:10px"><input type="checkbox" aria-label="Select ' + esc(i.name) + '" data-isel="' + i.id + '"' + (view.sel[i.id] ? ' checked' : '') + '><span class="sq">' + icon(TICON[i.target]) + '</span><span class="col grow" style="min-width:0"><span class="tm ell">' + esc(i.name) + '</span><span class="bs mu ell">' + L(i.target) + (host ? ' · ' + esc(host) : '') + ' · ' + esc(i.tag || '') + '</span></span>' + stateTag(i.state) + '<button class="ib" data-imenu="' + i.id + '" aria-label="More for ' + esc(i.name) + '">' + icon('DotsVertical', 's') + '</button></div>' +
+    return '<article class="icard" data-k="inst-' + i.id + '" id="inst-' + i.id + '"><div class="row" style="gap:10px"><input type="checkbox" aria-label="Select ' + esc(i.name) + '" data-isel="' + i.id + '"' + (view.sel[i.id] ? ' checked' : '') + '><span class="sq">' + icon(TICON[i.target]) + '</span><span class="col grow" style="min-width:0"><span class="tm wrap2">' + esc(i.name) + '</span><span class="bs mu wrap2">' + [L(i.target), host ? esc(host) : '', i.tag ? esc(i.tag) : '', i.sshPort ? 'SSH ' + i.sshPort : ''].filter(Boolean).join(' · ') + '</span></span>' + stateTag(i.state) + '<button class="ib" data-imenu="' + i.id + '" aria-label="More for ' + esc(i.name) + '">' + icon('DotsVertical', 's') + '</button></div>' +
       (i.url ? '<div class="row" style="gap:6px"><a class="mono bm ell grow" href="' + esc(i.url) + '" data-ext="' + esc(i.url) + '">' + esc(i.url) + '</a><button class="ib" data-copy="' + esc(i.url) + '" aria-label="Copy the link of ' + esc(i.name) + '">' + icon('ContentCopy', 's') + '</button></div>' : '<span class="bs mu">' + (i.state === 'failed' ? esc(i.lastError || 'Deployment failed.') : 'No link yet.') + '</span>') +
       (run && i.stats ? '<div class="row" style="gap:12px"><span class="bs mu">CPU ' + i.stats.cpu.toFixed(1) + '% · memory ' + esc(i.stats.mem) + '</span><span class="grow"></span>' + spark(i.id) + '</div>' : '') +
       '<div class="row" style="gap:6px;flex-wrap:wrap">' + (i.target === 'pi' && i.state !== 'deploying' ? (i.url ? '<button class="btn fill sm" data-ext="' + esc(i.url) + '">' + icon('OpenInNew', 's') + L('open') + '</button>' : '') + '<span class="bs mu">Backups and updates: inside Home Assistant on the Pi, under Settings, System.</span>' : i.state === 'deploying' ? '<button class="btn tonal sm" data-go="deploy:top">' + icon('ProgressClock', 's') + 'Show the progress</button>' : run ? '<button class="btn fill sm" data-ext="' + esc(i.url) + '">' + icon('OpenInNew', 's') + L('open') + '</button><button class="btn tonal sm" data-a="stop" data-id="' + i.id + '"' + (busy ? ' disabled' : '') + '>' + L('stop') + '</button>' : i.state === 'failed' ? '<button class="btn fill sm" data-retry="' + i.id + '">Try again</button>' : '<button class="btn fill sm" data-a="start" data-id="' + i.id + '"' + (busy ? ' disabled' : '') + '>' + L('start') + '</button>') +
       (i.target === 'pi' ? '' : '<button class="btn tonal sm" data-a="backup" data-id="' + i.id + '"' + (busy ? ' disabled' : '') + '>' + icon('BackupRestore', 's') + L('backupNow') + '</button>') + '</div>' +
-      '<details' + (view.open[i.id] ? ' open' : '') + ' data-iopen="' + i.id + '"><summary class="ll" style="cursor:pointer;min-height:40px">' + (i.backups || []).length + ' backups · details</summary>' +
-      '<dl class="kv bs"><dt>Created</dt><dd>' + esc(when(i.created)) + '</dd><dt>Port</dt><dd>' + (i.port || 'set by VMware') + '</dd><dt>Data</dt><dd class="mono">' + esc(i.dir || '') + '</dd>' + (i.lanUrl ? '<dt>Other devices</dt><dd class="mono">' + esc(i.lanUrl) + '</dd>' : '') + '</dl>' +
+      (i.target === 'pi' ? piStatusPanel(i) : '') +
+      '<details' + (view.open[i.id] ? ' open' : '') + ' data-iopen="' + i.id + '"><summary class="ll" style="cursor:pointer;min-height:40px">' + (i.backups || []).length + ((i.backups || []).length === 1 ? ' backup' : ' backups') + ' · details</summary>' +
+      '<dl class="kv bs"><dt>Created</dt><dd>' + esc(when(i.created)) + '</dd><dt>Port</dt><dd>' + (i.port || 'set by VMware') + '</dd>' + (i.backupHostingFull ? '<dt>SSH</dt><dd>' + (i.sshPort ? '<span class="mono brk">' + esc(sshCommand(i)) + '</span> <button class="ib" data-copy="' + esc(sshCommand(i)) + '" aria-label="Copy the SSH command of ' + esc(i.name) + '">' + icon('ContentCopy', 's') + '</button>' : 'Off. This instance was made without an SSH port; deploy it again to get one.') + '</dd>' : '') + '<dt>Data</dt><dd class="mono brk">' + brkPath(i.dir) + '</dd>' + (i.lanUrl ? '<dt>Other devices</dt><dd class="mono brk">' + brkPath(i.lanUrl) + '</dd>' : '') + '</dl>' +
       ((i.backups || []).slice(0, 5).map(function (b) { return '<div class="row" style="gap:8px"><span class="bs grow">' + esc(when(b.at)) + (b.note ? ' · ' + esc(b.note) : '') + (b.size ? ' · ' + fmtSize(b.size) : b.kind === 'snapshot' ? ' · snapshot' : '') + '</span><button class="btn text sm" data-restore="' + i.id + ':' + b.id + '">' + L('restore') + '</button></div>'; }).join('') || '<p class="bs mu">No backups yet.</p>') + '</details></article>';
   }
   var bsel = {}, nsel = {};
@@ -738,7 +806,7 @@
     var m = matcher(q.downloads); var list = dls.filter(function (d) { return m.test(d.label + ' ' + (d.release || '') + ' ' + d.state); });
     var tone = { ready: 'g', downloading: 'p', checking: 'p', failed: 'err', none: 'a', skipped: 'a', waiting: '' };
     var word = { ready: 'Ready', downloading: 'Downloading', checking: 'Checking', failed: 'Failed', none: 'Not released yet', skipped: 'Skipped', waiting: 'Waiting' };
-    return '<div class="section">' + pageHead('Download', w('downloads'), '', null) + '<div class="row" style="gap:12px;flex-wrap:wrap"><span class="grow"></span><button class="btn fill" data-act="dlall">' + icon('CloudDownload', 's') + 'Download everything now</button></div>' +
+    return '<div class="section">' + pageHead('Download', w('downloads'), 'The operating system images and the container image, downloaded, checked and kept current.', null, '<div class="pacts"><button class="btn fill" data-act="dlall">' + icon('CloudDownload', 's') + 'Download everything now</button></div>') +
       '<p class="bl mu">Every operating system image and the container image are downloaded automatically, checked against their SHA-256 sums, and kept current, so deploying and writing a card start at once. Older versions are deleted when a newer one is ready.</p>' +
       '<div class="setting" id="s-auto" data-k="s-auto"><div class="col"><span class="ll">Download automatically</span><span class="bs mu">When the app starts and every six hours. SSH hosts pull the container image too.</span></div><div class="ctl"><button class="sw' + (D.autoDownload !== false ? ' on' : '') + '" role="switch" aria-checked="' + (D.autoDownload !== false) + '" aria-label="Download automatically" data-act="autodl"><i></i></button></div></div>' +
       findField('dsearch', 'Search downloads', q.downloads) +
@@ -857,7 +925,7 @@
   var exts = [], extRuns = [], schoolInfo = { name: 'School mode', locked: false };
   R.extensions = function () {
     var m = matcher(q.extensions); var list = exts.filter(function (x) { return m.test([x.name, x.description, x.id].join(' ')); });
-    return '<div class="section">' + pageHead('PuzzleOutline', w('extensions'), '', null) + '<div class="row" style="gap:12px;flex-wrap:wrap"><span class="grow"></span><button class="btn fill" data-act="extadd">' + icon('Plus', 's') + 'Add from a folder</button><button class="btn tonal" data-act="extfolder">' + icon('FolderOpen', 's') + 'Open the extensions folder</button><button class="btn text" data-go="help:h-extensions">' + icon('BookOpenVariant', 's') + 'How to write one</button></div>' +
+    return '<div class="section">' + pageHead('PuzzleOutline', w('extensions'), 'Small helpers that add commands to this app; each one asks before it runs.', null, '<div class="pacts"><button class="btn fill" data-act="extadd">' + icon('Plus', 's') + 'Add from a folder</button><button class="btn tonal" data-act="extfolder">' + icon('FolderOpen', 's') + 'Open the extensions folder</button><button class="btn text" data-go="help:h-extensions">' + icon('BookOpenVariant', 's') + 'How to write one</button></div>') +
       '<div class="setting" data-k="extmaster"><span class="col grow"><span class="ll">Extensions</span><span class="bs mu">Switching this off stops every extension at once; what each one was allowed stays recorded.</span></span><button class="sw' + (exts.length && exts[0].master === false ? '' : ' on') + '" role="switch" aria-checked="' + !(exts.length && exts[0].master === false) + '" aria-label="Every extension" data-extmaster><i></i></button></div>' + '<p class="bl mu">Small helpers that add commands to this app. Each says what it may see, asks before it runs and again when that changes, runs in its own process for at most 15 seconds, and never gets passwords or keys.</p>' + findField('xsearch', 'Search extensions', q.extensions) + (m.ok ? '' : '<p class="field-err" role="alert">' + L('badPattern') + esc(m.error) + '</p>') + '</div>' +
       '<div class="igrid">' + (list.length ? list.map(function (x) {
         if (x.error) return '<article class="extcard" data-k="ext-' + esc(x.id) + '"><h2 class="tm">' + esc(x.name) + '</h2><div class="note" style="background:var(--errc);color:var(--on-errc)"><span>' + icon('AlertCircle') + '</span><span class="bm">This extension cannot be loaded: ' + esc(x.error) + '</span></div></article>';
@@ -957,7 +1025,7 @@
   };
   R.design = function () {
     var m = matcher(q.design), total = 0;
-    var cvs = SITE.canvases.filter(function (c) { return /^1[678]-deploy/.test(c.id); });
+    var cvs = SITE.canvases.filter(function (c) { return /^(1[6-9]|20)-deploy/.test(c.id); });
     var out = cvs.map(function (c) {
       var list = c.boards.filter(function (b) { return m.test(c.title + ' ' + b.title + ' ' + b.name); }); total += list.length; if (!list.length) return '';
       return '<section class="section" id="cv-' + c.id + '" data-k="cv-' + c.id + '"><h2 class="tl">' + esc(c.title) + ' <span class="bs mu">' + c.boards.length + ' boards</span></h2><div class="thumbs">' + list.map(function (b) { return '<button class="thumb" data-board="' + esc(b.name) + '" data-btitle="' + esc(b.title) + '"><img src="boards/' + esc(b.name) + '.webp" alt="" loading="lazy"><span class="bs">' + esc(b.title) + '</span></button>'; }).join('') + '</div></section>';
@@ -966,7 +1034,7 @@
     return '<div class="section">' + pageHead('Palette', w('design'), '', null) + '<p class="bl mu">The design of this app: ' + n + ' boards, each drawn from the app itself in one state. Choose one to see it full size.</p>' + findField('dgsearch', 'Search the boards', q.design) + (m.ok ? '' : '<p class="field-err" role="alert">' + L('badPattern') + esc(m.error) + '</p>') + '<p class="bs mu" aria-live="polite">' + total + ' shown</p></div>' + (out || '<p class="bm mu">' + L('noMatch') + '</p>') + foot();
   };
   function boardDialog(name, title) {
-    var all = SITE.canvases.filter(function (c) { return /^1[678]-deploy/.test(c.id); }).reduce(function (a, c) { return a.concat(c.boards); }, []);
+    var all = SITE.canvases.filter(function (c) { return /^(1[6-9]|20)-deploy/.test(c.id); }).reduce(function (a, c) { return a.concat(c.boards); }, []);
     var i = all.map(function (b) { return b.name; }).indexOf(name);
     dialog(title, '<img src="boards/' + esc(name) + '.webp" alt="' + esc(title) + '" style="width:100%;height:auto;border-radius:16px;box-shadow:0 0 0 1px var(--outv)"><div class="row" style="gap:8px"><button class="btn text" id="bprev"' + (i > 0 ? '' : ' disabled') + '>' + icon('ChevronLeft', 's') + L('back') + '</button><span class="grow bs mu" style="text-align:center">' + (i + 1) + ' of ' + all.length + '</span><button class="btn text" id="bnext"' + (i < all.length - 1 ? '' : ' disabled') + '>' + L('next') + icon('ChevronRight', 's') + '</button></div>', { wide: true });
     var nav = function (d) { var b = all[i + d]; if (b) boardDialog(b.name, b.title); };
@@ -1000,7 +1068,7 @@
       '<button class="ib nodrag opt" data-act="theme" aria-label="' + esc(w('theme')) + '">' + icon('ThemeLightDark') + '</button>' + (st.axHidden ? '' : '<button class="ib nodrag" data-act="access" aria-label="' + esc(w('access')) + '">' + icon('HumanHandsup') + '</button>') + '' +
       '<button class="ib nodrag" data-act="bell" aria-label="' + esc(w('notifications')) + '" style="position:relative">' + icon('Bell') + '<span class="badge" id="bellcount" hidden>0</span></button>' + winBtns + '</header>' +
       '<div id="updslot"></div><nav class="tabstrip" role="tablist" aria-label="Pages" data-k="tabs"></nav><main class="main" id="main">' + TABS.map(function (t) { return '<section class="pane" role="tabpanel" id="p-' + t + '" aria-labelledby="t-' + t + '" hidden></section>'; }).join('') + '</main></div><div class="toasts" aria-live="polite"></div>';
-    tabstrip(); bell();
+    nativeViewportInit(); tabstrip(); bell();
   }
   function tabstrip() {
     var nav = $('.tabstrip'); var order = st.tabs.open.slice().sort(function (a, b) { return (st.tabs.pinned.indexOf(b) >= 0) - (st.tabs.pinned.indexOf(a) >= 0); });
@@ -1010,19 +1078,33 @@
       return '<button class="pt' + (sel ? ' sel' : '') + '" role="tab" id="t-' + t + '" aria-selected="' + sel + '" aria-controls="p-' + t + '" tabindex="' + (sel ? 0 : -1) + '" draggable="true" data-tab="' + t + '" data-k="tab-' + t + '">' + (pin ? icon('Pin', 'pin') : '') + L(t) + (badge[t] ? '<span class="count">' + badge[t] + '</span>' : '') +
         (pin ? '' : '<span class="x" role="button" tabindex="-1" data-closetab="' + t + '" aria-label="' + esc(w('close')) + ' ' + esc(w(t)) + '">' + icon('Close', 's') + '</span>') + '</button>';
     }).join('') + '<button class="ib" style="width:44px;height:44px;flex:none" data-act="newtab" aria-label="' + esc(w('newtab')) + '">' + icon('Plus') + '</button>';
+    if (!nav._fade) { nav._fade = true; nav.addEventListener('scroll', function () { stripFade(nav); }, { passive: true }); window.addEventListener('resize', function () { stripFade(nav); }); }
+    var cur = nav.querySelector('.pt.sel'); if (cur && nav.scrollWidth > nav.clientWidth && nav._last !== st.active) { nav._last = st.active; cur.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    stripFade(nav);
+  }
+  // Shows a soft fade at each edge of a horizontal tab strip that has more tabs hidden beyond it.
+  function stripFade(nav) {
+    var row = getComputedStyle(nav).flexDirection === 'row', over = row && nav.scrollWidth > nav.clientWidth + 1;
+    nav.classList.toggle('more-start', over && Math.abs(nav.scrollLeft) > 1);
+    nav.classList.toggle('more-end', over && Math.abs(nav.scrollLeft) + nav.clientWidth < nav.scrollWidth - 1);
   }
   var keepFocus = null;
   function render() {
     if (st.tabs.open.indexOf(st.active) < 0) st.active = st.tabs.open[0] || 'deploy';
     if (!st.tabs.open.length) { st.tabs.open = ['deploy']; st.active = 'deploy'; }
-    var a = document.activeElement, fid = a && a.id, pos = a && a.selectionStart, scroll = window.scrollY;
+    var a = document.activeElement, fid = a && a.id, pos = a && a.selectionStart, scroll = nativeContentScrollTop();
     var openDetails = $$('#p-' + st.active + ' details[open]').map(function (d) { return d.closest('[data-k]') ? d.closest('[data-k]').dataset.k : ''; });
     tabstrip(); var us = $('#updslot'); if (us) us.innerHTML = updBar() + adhdBar(); $('#app').classList.toggle('adhd-focus', adhd('focus'));
-    TABS.forEach(function (t) { var p = $('#p-' + t); p.hidden = t !== st.active; p.innerHTML = t === st.active ? R[t]() : ''; });
+    TABS.forEach(function (t) {
+      var p = $('#p-' + t); p.hidden = t !== st.active;
+      // quicktype Studio keeps working in its frame: never redrawn, kept while another tab shows.
+      if (t === 'types' && p.querySelector('iframe')) return;
+      p.innerHTML = t === st.active ? R[t]() : '';
+    });
     openDetails.forEach(function (k) { var d = $('[data-k="' + k + '"] details'); if (d) d.open = true; });
     decorate(); applyVocab($('#app'));
     if (fid && $('#' + fid)) { var n = $('#' + fid); n.focus({ preventScroll: true }); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) { /* not a text field */ } }
-    window.scrollTo(0, scroll);
+    nativeContentScrollTo(scroll);
     $$('.logbox').forEach(function (l) { l.scrollTop = l.scrollHeight; });
     if (st.active === 'tools') { otpDraw(); colour(); }
     if (st.active === 'instances') lcFrame();
@@ -1031,6 +1113,8 @@
     if (st.active === 'minecraft' && mcv.sub === 'generate') mgDraw();
     if (st.active === 'minecraft' && mcv.sub === 'console') { var mcb = $('#mccon'); if (mcb) mcb.scrollTop = mcb.scrollHeight; }
     if (API.overlay && API.platform === 'win32') API.overlay(isDark());
+    nativeViewportSync();
+    wsAfterRender();
     if (st.active === 'activity') historyPanel();
     document.title = st.name + ' · ' + w(st.active);
   }
@@ -1057,7 +1141,10 @@
     if (checks[target] && !checks[target].ok) { toast(w(target) + ': ' + checks[target].detail + ' ' + (checks[target].fix || '')); go('deploy:target-' + target); return; }
     var hostId = target === 'ssh' ? (($('#sshhost') || {}).value || (D.hosts[0] || {}).id) : '';
     try {
-      var id = await API.deploy(Object.assign({ target: target, hostId: hostId }, overrides || {}));
+      // With a wording file in use, the container or virtual machine is named with the file's
+      // own word for this kind of deployment, in place of the app's short name.
+      var kindWord = st.vocab ? st.vocab[target === 'docker' || target === 'ssh' ? 'Docker-hosted web app' : 'appliance OS image'] : '';
+      var id = await API.deploy(Object.assign({ target: target, hostId: hostId, namePrefix: typeof kindWord === 'string' ? kindWord : '' }, overrides || {}));
       progress[id] = { step: (STEPS[target] || [])[0], text: 'Starting', fraction: 0, log: [], done: false, t0: Date.now() };
       addActivity(id, 'Deploy started (' + w(target) + ')', 'action'); beep('on');
       st.active = 'deploy'; save(); await reload(); render();
@@ -1085,9 +1172,9 @@
   }
   function hostDialog(h, after) {
     h = h || {};
-    dialog(h.id ? 'Edit ' + h.name : 'Add an SSH host', '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Name</span><input class="input" id="h-name" value="' + esc(h.name || '') + '" placeholder="Living room Pi"></label><label class="col" style="gap:4px"><span class="ll">Address</span><input class="input mono" id="h-addr" value="' + esc(h.address || '') + '" placeholder="192.168.1.20"></label>' +
+    dialog(h.id ? 'Edit ' + h.name : 'Add an SSH host', '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Name</span><input class="input" id="h-name" value="' + esc(h.name || '') + '" placeholder="Living room Pi"></label><label class="col" style="gap:4px"><span class="ll">Address</span><input class="input mono" id="h-addr" value="' + esc(h.address || '') + '" placeholder="192.0.2.20"></label>' +
       '<label class="col" style="gap:4px"><span class="ll">User</span><input class="input mono" id="h-user" value="' + esc(h.user || '') + '" placeholder="pi"></label><label class="col" style="gap:4px"><span class="ll">SSH port</span><input class="input" id="h-port" type="number" value="' + (h.port || 22) + '"></label></div>' +
-      '<label class="col" style="gap:4px"><span class="ll">Private key file (best)</span><span class="row" style="gap:8px"><input class="input mono grow" id="h-key" value="' + esc(h.keyFile || '') + '" placeholder="Empty: use the SSH agent">' + (DEMO ? '' : '<button class="btn tonal sm" id="h-pick">Choose</button>') + '</span></label>' +
+      '<label class="col" style="gap:4px"><span class="ll">Private key file (best)</span><span class="row" style="gap:8px"><input class="input mono grow" id="h-key" value="' + esc(h.keyFile || '') + '" placeholder="Empty: use the SSH agent">' + (DEMO ? '' : '<button class="btn tonal sm" id="h-pick">Choose</button>') + '</span>' + dropHelp('h-key', 'file') + '</label>' +
       '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Key passphrase</span><input class="input" id="h-pass2" type="password" value="' + esc(h.passphrase || '') + '"></label><label class="col" style="gap:4px"><span class="ll">Or a password</span><input class="input" id="h-pass" type="password" value="' + esc(h.password || '') + '"></label></div>' +
       '<p class="bs mu">Passwords are encrypted with your system\'s keychain and never shown again. The host needs Docker Engine with Compose, and the user must be allowed to run docker.</p><div class="bm" id="h-res" role="status"></div>' +
       '<div class="row" style="gap:8px"><span class="grow"></span><button class="btn text" data-act="dlg-close">' + L('cancel') + '</button><button class="btn tonal" id="h-test">Save and test</button><button class="btn fill" id="h-save">Save</button></div>', { emoji: '🖥️' });
@@ -1130,7 +1217,7 @@
     items.push({ kind: 'Deploy', label: 'Write a Raspberry Pi card', act: 'pi' });
     exts.forEach(function (x) { (x.commands || []).forEach(function (c) { items.push({ kind: 'Extension', label: c.title, sub: x.name + (x.enabled ? '' : ' (off)'), go: 'extensions:ext-' + x.id }); }); });
     [['Add a schedule rule', 'ruleadd'], ['Change the logo', 'logo'], ['Home Assistant connection', 'haconn'], ['Choose your next step', 'nextset'], ['Export the activity', 'export-activity'], ['Export the backups', 'export-backups'], ['Export your settings', 'export-settings'], ['Show a dim sum', 'dimsum'], ['Check for a new version', 'checkupd'], ['Open the extensions folder', 'extfolder']].forEach(function (a2) { items.push({ kind: 'Action', label: a2[0], act: a2[1] }); });
-    [['Minecraft servers', 'minecraft:top'], ['AI models', 'models:top'], ['Virtual disks', 'disks:top'], ['Settings, Setup with Chocolatey', 'settings:setup'], ['Convert files', 'convert:top'], ['Convert, PDF tools', 'convert:cv-pdf'], ['Base64, files', 'base64:b64files'], ['Draw', 'draw:top'], ['Tools, Make a QR code', 'tools:qrmake'], ['Settings, ADHD modes', 'settings:adhd'], ['Activity, History of your records', 'activity:records'], ['Instances, Live chart', 'instances:top'], ['Tools, Base64', 'tools:base64'], ['Tools, Convert', 'tools:convert'], ['Tools, Colour', 'tools:colour'], ['Tools, Authenticator', 'tools:otp'], ['Support, New ticket', 'support:new'], ['Settings, Modes', 'settings:modes'], ['Settings, Sound and voice', 'settings:sound'], ['Settings, Schedule', 'settings:schedule'], ['Settings, Name and logo', 'settings:identity'], ['Settings, Updates', 'settings:updates']].forEach(function (a3) { items.push({ kind: 'Page', label: a3[0], go: a3[1] }); }); items.push({ kind: 'Action', label: 'Download everything now', act: 'dlall' });
+    [['Minecraft servers', 'minecraft:top'], ['AI models', 'models:top'], ['Virtual disks', 'disks:top'], ['Settings, Setup with Chocolatey', 'settings:setup'], ['Convert files', 'convert:top'], ['Convert, PDF tools', 'convert:cv-pdf'], ['Base64, files', 'base64:b64files'], ['Draw', 'draw:top'], ['Types and JSON, quicktype Studio', 'types:top'], ['Virtual disks, Quick pack', 'disks:quickpack'], ['Tools, Make a QR code', 'tools:qrmake'], ['Settings, ADHD modes', 'settings:adhd'], ['Activity, History of your records', 'activity:records'], ['Instances, Live chart', 'instances:top'], ['Tools, Base64', 'tools:base64'], ['Tools, Convert', 'tools:convert'], ['Tools, Colour', 'tools:colour'], ['Tools, Authenticator', 'tools:otp'], ['Support, New ticket', 'support:new'], ['Settings, Modes', 'settings:modes'], ['Settings, Sound and voice', 'settings:sound'], ['Settings, Schedule', 'settings:schedule'], ['Settings, Name and logo', 'settings:identity'], ['Settings, Updates', 'settings:updates']].forEach(function (a3) { items.push({ kind: 'Page', label: a3[0], go: a3[1] }); }); items.push({ kind: 'Action', label: 'Download everything now', act: 'dlall' });
     ['docker', 'ssh', 'virtualbox', 'vmware'].forEach(function (t) { items.push({ kind: 'Deploy', label: 'Deploy in one click: ' + w(t), act: 'deploy-' + t }); items.push({ kind: 'Deploy', label: 'Deploy with options: ' + w(t), act: 'options-' + t }); });
     D.instances.forEach(function (i) { items.push({ kind: 'Instance', label: i.name, sub: (i.url || '') + ' · ' + w(i.state), go: 'instances:inst-' + i.id }); if (i.url) items.push({ kind: 'Open', label: 'Open ' + i.name, act: 'open-' + i.id }); items.push({ kind: 'Backup', label: 'Back up ' + i.name, act: 'backup-' + i.id }); });
     D.hosts.forEach(function (h) { items.push({ kind: 'Host', label: h.name, sub: h.user + '@' + h.address, go: 'hosts:host-' + h.id }); });
@@ -1211,11 +1298,17 @@
   function wire() {
     var app = $('#app');
     API.on(function (ch, p) {
+      if (ch === 'quickpack') { qpProgress(p); return; }
+      if (ch === 'insbuild') { insLog(p); return; }
+      if (ch === 'wabstep') { wabStep(p); return; }
+      if (ch === 'wablog') { wabLog(p); return; }
       if (ch === 'changed') { D = p; p.instances.forEach(function (i) { if (i.stats) { (stats[i.id] = stats[i.id] || []).push(i.stats.cpu); if (stats[i.id].length > 60) stats[i.id].shift(); } }); if (!$('.popover') && !$('#ov') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') soon(); else tabstrip(); }
       if (ch === 'log') { addActivity(p.id, p.line); if (progress[p.id]) { progress[p.id].log.push(p.line); if (progress[p.id].log.length > 2000) progress[p.id].log.shift(); if (st.active === 'deploy' && termPush('deploy-' + p.id, p.line)) return; } if (st.active === 'deploy' || st.active === 'activity') soon(); }
       if (ch === 'step') { var g = progress[p.id] = progress[p.id] || { log: [], done: false }; if (p.key === 'done') return; if (g.step !== p.key) g.log.push('ham › ' + (STEPNAME[p.key] || p.key)); g.step = p.key; g.text = p.text; g.fraction = p.fraction || 0; soon(); }
       if (ch === 'busy') { addActivity(p.id, 'Working: ' + p.action, 'action'); }
       if (ch === 'done') {
+        var piInst = D.instances.filter(function (item) { return item.id === p.id && item.target === 'pi'; })[0];
+        if (piInst && (p.action === 'deploy' || p.action === 'check')) { var piProgress = progress[p.id] = progress[p.id] || { log: [] }; piProgress.done = true; piProgress.ok = p.ok; piProgress.error = p.error; piProgress.t1 = Date.now(); delete piChecks[p.id]; reload().then(function () { soon(); }); return; }
         var name = instName(p.id);
         addActivity(p.id, p.action + (p.ok ? ' finished' : ' failed: ' + p.error), 'action');
         if (p.action === 'deploy') { var pr = progress[p.id] = progress[p.id] || { log: [] }; pr.done = true; pr.ok = p.ok; pr.error = p.error; pr.t1 = Date.now(); if (p.ok) { finishedOne(); narrate('deploy', name + ' is ready to open.', name + ' 已經準備好，可以打開。'); } else narrate('deployfail', name + ' did not deploy: ' + p.error, name + ' 部署唔到：' + p.error, true); if (p.ok) { beep('on'); toast(name + ': ' + msg('deployed'), { emoji: '🎉' }); reload().then(function () { var i = D.instances.filter(function (x) { return x.id === p.id; })[0]; if (st.openAfter && i && i.url) openUrl(i.url); render(); }); } else { beep('bad'); toast(name + ': ' + msg('failedMsg') + ' ' + p.error); } }
@@ -1264,14 +1357,16 @@
       if ((b = t.closest('[data-axshow]'))) { setVal('axHidden', !st.axHidden, 'Accessibility button'); shell(); render(); return; }
       if ((b = t.closest('[data-fst]'))) { fview.state = b.dataset.fst; render(); return; }
       if ((b = t.closest('[data-fgr]'))) { fview.group = b.dataset.fgr; render(); return; }
-      if ((b = t.closest('[data-article]'))) { fview.article = b.dataset.article || null; if (st.active !== 'articles') go('articles:top'); else { render(); window.scrollTo(0, 0); } return; }
+      if ((b = t.closest('[data-article]'))) { fview.article = b.dataset.article || null; if (st.active !== 'articles') go('articles:top'); else { render(); nativeContentScrollTo(0); } return; }
       if ((b = t.closest('[data-board]'))) { boardDialog(b.dataset.board, b.dataset.btitle); return; }
       if ((b = t.closest('[data-pick]'))) { st.wizTarget = b.dataset.pick; save(); render(); var f = $('#place-' + st.wizTarget); if (f) f.focus(); return; }
       if ((b = t.closest('[data-oneclick]'))) { oneClick(b.dataset.oneclick); return; }
       if ((b = t.closest('[data-options]'))) { optionsDialog(b.dataset.options); return; }
       if ((b = t.closest('[data-recheck]'))) { var tg = b.dataset.recheck; checks[tg] = null; render(); API.check(tg, tg === 'ssh' ? ($('#sshhost') || {}).value : '').then(function (r) { checks[tg] = r; render(); }); return; }
       if ((b = t.closest('[data-dismiss]'))) { delete progress[b.dataset.dismiss]; render(); return; }
-      if ((b = t.closest('[data-retry]'))) { var ri = D.instances.filter(function (x) { return x.id === b.dataset.retry; })[0]; if (ri) { delete progress[ri.id]; API.action(ri.id, 'remove', true).then(function () { oneClick(ri.target, { name: ri.name, port: ri.port, tag: ri.tag, hostId: ri.hostId }); }); } return; }
+      if ((b = t.closest('[data-pi-check]'))) { piCheck(b.dataset.piCheck); return; }
+      if ((b = t.closest('[data-pi-address]'))) { piAddressDialog(b.dataset.piAddress); return; }
+      if ((b = t.closest('[data-retry]'))) { var ri = D.instances.filter(function (x) { return x.id === b.dataset.retry; })[0]; if (ri && ri.target === 'pi') { piCheck(ri.id); return; } if (ri) { delete progress[ri.id]; API.action(ri.id, 'remove', true).then(function () { oneClick(ri.target, { name: ri.name, port: ri.port, tag: ri.tag, hostId: ri.hostId }); }); } return; }
       if ((b = t.closest('[data-a]'))) { doAction(b.dataset.id, b.dataset.a, b.dataset.a === 'backup' ? 'Manual' : undefined); return; }
       if ((b = t.closest('[data-imenu]'))) { var r = b.getBoundingClientRect(); instMenu(b.dataset.imenu, r.left - 200, r.bottom); return; }
       if ((b = t.closest('[data-restore]'))) { var pr2 = b.dataset.restore.split(':'), inst = D.instances.filter(function (x) { return x.id === pr2[0]; })[0], bk = inst && inst.backups.filter(function (x) { return x.id === pr2[1]; })[0]; if (!bk) return; superConfirm('Restore ' + inst.name, ['It goes back to ' + when(bk.at) + '.', inst.target === 'docker' || inst.target === 'ssh' ? 'The current config is kept beside it as config.before-restore.' : 'The machine is powered off and returned to the snapshot; changes since then are lost.', 'It restarts afterwards.'], 'RESTORE', function () { doAction(inst.id, 'restore', bk.id); }); return; }
@@ -1415,7 +1510,7 @@
       if (e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) { e.preventDefault(); palette(); return; }
       if (e.ctrlKey && !e.shiftKey && e.key === 'Enter' && st.active === 'deploy' && !$('#ov')) { e.preventDefault(); wizGo(); return; }
       var lb = e.target.closest && e.target.closest('[data-pick]'); if (lb && /Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); var pi2 = PLACES.indexOf(lb.dataset.pick) + (e.key === 'ArrowDown' ? 1 : -1); st.wizTarget = PLACES[(pi2 + PLACES.length) % PLACES.length]; save(); render(); $('#place-' + st.wizTarget).focus(); return; }
-      if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); oneClick(st.defaultTarget); return; }
+      if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); if (backupHost.file) void backupHostStart(); else oneClick(st.defaultTarget); return; }
       if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') { var el = document.activeElement && document.activeElement.closest('[data-k]'); if (el) { e.preventDefault(); var r = el.getBoundingClientRect(); var card = el.closest('.icard'); if (card) instMenu(card.id.slice(5), r.left + 12, r.top + 12); else menuFor(el, r.left + 12, r.top + 12); } }
       if (e.key === 'Escape') { if ($('.popover')) closePop(); else if ($('#ov')) closeDialog(); else if ($('.panel')) $('.panel').remove(); }
     });
@@ -1776,7 +1871,13 @@
     var x = c.getContext('2d'), cs = getComputedStyle($('#app')), col = cs.getPropertyValue('--p').trim() || '#00639B';
     x.clearRect(0, 0, W2, H); var max = Math.max(5, Math.max.apply(null, pts.concat([0])) * 1.2), span = Math.max(1, Math.min(59, pts.length - 1)), step = W2 / span;
     x.strokeStyle = cs.getPropertyValue('--outv'); x.lineWidth = 1; for (var g = 1; g < 4; g++) { x.beginPath(); x.moveTo(0, H * g / 4); x.lineTo(W2, H * g / 4); x.stroke(); }
-    if (!pts.length) { x.fillStyle = cs.getPropertyValue('--onv'); x.font = 13 * dpr + 'px sans-serif'; x.fillText(lc.id ? 'Waiting for the first reading…' : 'Start an instance to see it here.', 12 * dpr, H / 2); lc.raf = requestAnimationFrame(lcFrame); return; }
+    if (!pts.length) {
+      // The label sits centred on a patch of the card colour, so no gridline runs through the words.
+      var msgText = lc.id ? 'Waiting for the first reading…' : 'Start an instance to see it here.'; x.font = 13 * dpr + 'px sans-serif';
+      var pad = 8 * dpr, tw = x.measureText(msgText).width, px = (W2 - tw) / 2 - pad, ph = 22 * dpr, py = H / 2 - ph / 2;
+      var patch = getComputedStyle(c.parentNode).backgroundColor; x.fillStyle = patch && patch !== 'rgba(0, 0, 0, 0)' ? patch : cs.getPropertyValue('--surf');
+      x.fillRect(px, py, tw + 2 * pad, ph);
+      x.fillStyle = cs.getPropertyValue('--onv'); x.textBaseline = 'middle'; x.fillText(msgText, (W2 - tw) / 2, H / 2); x.textBaseline = 'alphabetic'; lc.raf = requestAnimationFrame(lcFrame); return; }
     var X = function (i) { return W2 - (lc.shown.length - 1 - i) * step; }, Y = function (v) { return H - 8 * dpr - (v / max) * (H - 24 * dpr); };
     var grad = x.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, col + '55'); grad.addColorStop(1, col + '00');
     x.beginPath(); lc.shown.forEach(function (v, i) { if (i) x.lineTo(X(i), Y(v)); else x.moveTo(X(i), Y(v)); }); x.lineTo(X(lc.shown.length - 1), H); x.lineTo(X(0), H); x.closePath(); x.fillStyle = grad; x.fill();
@@ -2122,6 +2223,16 @@
   function drSvg() { var c = $('#drawc'), W2 = c ? c.clientWidth : 1000, H = c ? c.clientHeight : 700; return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W2 + '" height="' + H + '" viewBox="0 0 ' + W2 + ' ' + H + '">' + dr.strokes.map(function (s) { var p = drPath(s); if (s.pts.length === 1) return '<circle cx="' + s.pts[0][0] + '" cy="' + s.pts[0][1] + '" r="' + p.pen[3] * s.size / 2 + '" fill="' + s.color + '" opacity="' + p.pen[4] + '"/>'; if (p.pen[5] === 'const') return '<polyline points="' + s.pts.map(function (q2) { return q2[0].toFixed(1) + ',' + q2[1].toFixed(1); }).join(' ') + '" stroke="' + s.color + '" stroke-width="' + (p.segs[0] ? p.segs[0].w : 2) + '" opacity="' + p.pen[4] + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; return '<g stroke="' + s.color + '" opacity="' + p.pen[4] + '" stroke-linecap="round" fill="none">' + p.segs.map(function (g) { return '<line x1="' + g.a[0].toFixed(1) + '" y1="' + g.a[1].toFixed(1) + '" x2="' + g.b[0].toFixed(1) + '" y2="' + g.b[1].toFixed(1) + '" stroke-width="' + g.w.toFixed(2) + '"/>'; }).join('') + '</g>'; }).join('') + '</svg>'; }
   // The eraser removes only the points it covers, splitting a stroke in two where needed.
   function drErase(px, py, r) { var changed = false, out = []; dr.strokes.forEach(function (s) { var run = []; s.pts.forEach(function (p) { if (Math.hypot(p[0] - px, p[1] - py) <= r) { changed = true; if (run.length) out.push(Object.assign({}, s, { pts: run })); run = []; } else run.push(p); }); if (run.length) out.push(Object.assign({}, s, { pts: run })); }); if (changed) dr.strokes = out; return changed; }
+  // Types and JSON: quicktype Studio, served by the main process at ham-studio://studio/
+  // so its engine worker can start. It needs no network and keeps its own state.
+  R.types = function () {
+    if (DEMO) {
+      return '<div class="section">' + pageHead('CodeBraces', w('types'), '', null) +
+        '<p class="bl mu">In the app this tab is quicktype Studio: types in 27 languages from JSON, JSON Schema or GraphQL, and a full JSON editor, all on your computer. The project site has the same Studio on its Types and JSON page.</p></div>';
+    }
+    return '<div class="studio-frame"><iframe src="ham-studio://studio/index.html" title="quicktype Studio: types and the JSON editor" ' +
+      'sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-popups" referrerpolicy="no-referrer"></iframe></div>';
+  };
   R.draw = function () {
     drLoad(); var pen = PENS.filter(function (x) { return x[0] === dr.tool; })[0];
     var bar = dr.mode === 'min' ? '<button class="drawdisc" data-drmode="tools" aria-label="Open the drawing toolbar. Active: ' + (pen ? pen[1] : 'Eraser') + '"><span style="background:' + dr.color + '"></span>' + icon(dr.tool === 'eraser' ? 'Eraser' : 'Draw', 's') + '</button>' :
@@ -2147,11 +2258,18 @@
     window.addEventListener('resize', function () { if (st.active === 'draw') drPaint(); });
   })();
 
+  // Docker reports memory as text such as "2.1GiB / 4GiB"; show the used part in the same units as every other size.
+  function memText(v) {
+    var m = /([\d.]+)\s*(B|KiB|MiB|GiB|TiB|kB|MB|GB|TB)/i.exec(String(v).split('/')[0]);
+    if (!m) return String(v).split('/')[0].trim();
+    var mult = { b: 1, kib: 1024, mib: 1048576, gib: 1073741824, tib: 1099511627776, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12 }[m[2].toLowerCase()];
+    return fmtSize(parseFloat(m[1]) * mult);
+  }
   // ==========================================================================================
   // Minecraft servers, local AI models (Ollama), Windows virtual disks, and Chocolatey setup.
   // ==========================================================================================
   function seg2(name, val, opts, label) { return '<div class="seg" role="group" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<button data-' + name + '="' + esc(o[0]) + '" class="' + (String(val) === String(o[0]) ? 'sel' : '') + '" aria-pressed="' + (String(val) === String(o[0])) + '"' + (o[2] ? ' disabled title="' + esc(o[2]) + '"' : '') + '>' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
-  function stepper(id, val, min, max, step, label, unit) { return '<span class="stepper" role="group" aria-label="' + esc(label) + '"><button class="ib" data-step="' + id + '" data-d="-' + (step || 1) + '" aria-label="Less">−</button><input class="input" type="number" id="' + id + '" value="' + esc(val) + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" aria-label="' + esc(label) + '" style="width:110px">' + (unit ? '<span class="bs mu">' + esc(unit) + '</span>' : '') + '<button class="ib" data-step="' + id + '" data-d="' + (step || 1) + '" aria-label="More">+</button></span>'; }
+  function stepper(id, val, min, max, step, label, unit) { return '<span class="numstep" role="group" aria-label="' + esc(label) + '"><button class="ib" data-step="' + id + '" data-d="-' + (step || 1) + '" aria-label="Less">−</button><input class="input" type="number" id="' + id + '" value="' + esc(val) + '" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" aria-label="' + esc(label) + '" style="width:110px">' + (unit ? '<span class="bs mu">' + esc(unit) + '</span>' : '') + '<button class="ib" data-step="' + id + '" data-d="' + (step || 1) + '" aria-label="More">+</button></span>'; }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-step]'); if (!b) return; var i = document.getElementById(b.dataset.step); if (!i) return; var v = Math.max(+i.min, Math.min(+i.max, (+i.value || 0) + +b.dataset.d)); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
 
   // ---------- Chocolatey: one click installs what a part of the app needs ----------
@@ -2175,7 +2293,7 @@
   // ---------- Minecraft ----------
   var mcv = { sel: '', sub: 'overview', meta: null, cat: null, list: [], props: null, players: null, addons: null, results: null, q: '', consoleQ: '', hist: [], hi: -1, gen: null, chan: { release: true } };
   async function mcLoad(force) { if (DEMO) { mcv.console = mcv.console || { mc1: ['[Deploy Assistant] Starting with docker run itzg/minecraft-server:java21', '[init] Resolving type given PAPER', '[init] Downloading Paper 1.21.4 build 232', '[init] Copying any plugins from /plugins to /data/plugins', '[12:01:44 INFO]: Starting minecraft server version 1.21.4', '[12:01:44 INFO]: Loading properties', '[12:01:45 INFO]: Default game type: SURVIVAL', '[12:01:47 WARN]: Using 4 threads for Netty based IO', '[12:01:52 INFO]: Preparing level "world"', '[12:01:58 INFO]: Preparing spawn area: 100%', '[12:01:59 INFO]: Done (14.211s)! For help, type "help"', '[12:14:03 INFO]: Swift_Builder joined the game', '[12:16:40 INFO]: Cousin_Lee joined the game', '> list', 'There are 2 of a max of 20 players online: Swift_Builder, Cousin_Lee', '[12:40:12 INFO]: Grandpa_Wong joined the game', '[12:41:00 INFO]: <Grandpa_Wong> where are the cookies'] }; mcv.list = mcv.list.length ? mcv.list : MC_DEMO.slice(); mcv.meta = mcv.meta || MC_META; mcv.cat = mcv.cat || { at: new Date().toISOString(), demo: true, latest: { release: '1.21.4' }, java: [['1.21.5-pre1', 'snapshot', '2025-03-04'], ['1.21.4', 'release', '2024-12-03'], ['1.21.3', 'release', '2024-10-23'], ['1.21.1', 'release', '2024-08-08'], ['1.20.6', 'release', '2024-04-29'], ['1.20.4', 'release', '2023-12-07'], ['1.20.1', 'release', '2023-06-12'], ['1.19.4', 'release', '2023-03-14'], ['1.18.2', 'release', '2022-02-28'], ['1.16.5', 'release', '2021-01-15'], ['1.12.2', 'release', '2017-09-18'], ['1.8.9', 'release', '2015-12-09'], ['b1.7.3', 'old_beta', '2011-07-08'], ['a1.2.6', 'old_alpha', '2010-12-03']].map(function (v) { return { id: v[0], type: v[1], released: v[2] }; }), paper: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.8'], purpur: ['1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1'], fabric: ['1.21.5-pre1', '1.21.4', '1.21.3', '1.21.1', '1.20.6', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5'], bedrock: ['LATEST', 'PREVIEW'] }; return; } try { mcv.meta = mcv.meta || await API.mcMeta(); mcv.list = await API.mc('list'); if (force || !mcv.cat) mcv.cat = await API.mc('catalog', !!force); } catch (e) { toast(e.message); } }
-  var MC_META = { flavours: { vanilla: { name: 'Vanilla', edition: 'java', local: true }, paper: { name: 'Paper', edition: 'java', local: true, folder: 'plugins' }, purpur: { name: 'Purpur', edition: 'java', local: true, folder: 'plugins' }, fabric: { name: 'Fabric', edition: 'java', local: true, folder: 'mods' }, quilt: { name: 'Quilt', edition: 'java', local: false, folder: 'mods', why: 'Quilt needs its installer; use a Docker target.' }, forge: { name: 'Forge', edition: 'java', local: false, folder: 'mods', why: 'Forge needs its installer; use a Docker target.' }, neoforge: { name: 'NeoForge', edition: 'java', local: false, folder: 'mods', why: 'NeoForge needs its installer; use a Docker target.' }, bedrock: { name: 'Bedrock Dedicated Server', edition: 'bedrock', local: false, why: 'The Bedrock server runs here through Docker only.' } }, targets: { process: 'Java on this computer', docker: 'Docker on this computer', 'ssh-process': 'Java on an SSH host', 'ssh-docker': 'Docker on an SSH host' }, props: [], rules: [] };
+  var MC_META = { flavours: { vanilla: { name: 'Vanilla', edition: 'java', local: true }, paper: { name: 'Paper', edition: 'java', local: true, folder: 'plugins' }, purpur: { name: 'Purpur', edition: 'java', local: true, folder: 'plugins' }, fabric: { name: 'Fabric', edition: 'java', local: true, folder: 'mods' }, quilt: { name: 'Quilt', edition: 'java', local: false, folder: 'mods', why: 'Quilt needs its installer; use a Docker target.' }, forge: { name: 'Forge', edition: 'java', local: false, folder: 'mods', why: 'Forge needs its installer; use a Docker target.' }, neoforge: { name: 'NeoForge', edition: 'java', local: false, folder: 'mods', why: 'NeoForge needs its installer; use a Docker target.' }, bedrock: { name: 'Bedrock Dedicated Server', edition: 'bedrock', local: false, why: 'The Bedrock server runs here through Docker only.' } }, targets: { process: 'Java on this computer', docker: 'Docker on this computer', 'ssh-process': 'Java on an SSH host', 'ssh-docker': 'Docker on an SSH host' }, props: [], rules: [{ name: 'doDaylightCycle', type: 'bool', def: true }, { name: 'doWeatherCycle', type: 'bool', def: true }, { name: 'keepInventory', type: 'bool', def: false }, { name: 'mobGriefing', type: 'bool', def: true }, { name: 'doFireTick', type: 'bool', def: true }, { name: 'doMobSpawning', type: 'bool', def: true }, { name: 'doInsomnia', type: 'bool', def: true }, { name: 'pvp', type: 'bool', def: true }, { name: 'playersSleepingPercentage', type: 'int', def: 100, min: 0, max: 100 }, { name: 'randomTickSpeed', type: 'int', def: 3, min: 0, max: 4096 }, { name: 'spawnRadius', type: 'int', def: 10, min: 0, max: 32 }] };
   var MC_DEMO = [{ id: 'mc1', name: 'Family survival', slug: 'family-survival', edition: 'java', flavour: 'paper', version: '1.21.4', target: 'docker', port: 25565, memoryMb: 4096, lastState: 'running', backups: [{ id: 'b1', at: new Date(Date.now() - 864e5).toISOString(), size: 182e6, note: 'Scheduled' }], schedule: { restart: '05:00', backup: '04:30', keep: 7 }, java: 21 }, { id: 'mc2', name: 'Creative build', slug: 'creative-build', edition: 'java', flavour: 'fabric', version: '1.20.1', target: 'ssh-docker', hostId: 'h1', port: 25566, memoryMb: 3072, lastState: 'stopped', backups: [], schedule: {}, java: 17 }];
   function mcSel() { return mcv.list.filter(function (s) { return s.id === mcv.sel; })[0]; }
   R.minecraft = function () {
@@ -2196,7 +2314,7 @@
       var lv = (mcv.live || {})[s.id] || (DEMO ? { state: s.lastState, online: s.lastState === 'running' ? 3 : 0, max: 20, names: s.lastState === 'running' ? ['Swift_Builder', 'Cousin_Lee', 'Grandpa_Wong'] : [], tps: 19.97, cpu: 23.4, mem: '2.1GiB / 4GiB', worldBytes: 1.84e9, uptimeSince: new Date(Date.now() - 5.2 * 3600e3).toISOString() } : {});
       var hist = (mcv.hist2 || {})[s.id] || [];
       var up = lv.uptimeSince && s.lastState === 'running' ? Math.round((Date.now() - Date.parse(lv.uptimeSince)) / 60000) : 0;
-      var tiles = [['AccountGroup', (lv.online != null ? lv.online : '–') + ' / ' + (lv.max || '–'), 'Players online'], ['Speedometer', lv.tps != null ? lv.tps.toFixed(1) : '–', 'Ticks per second' + (lv.tps != null ? (lv.tps >= 19 ? ', smooth' : lv.tps >= 15 ? ', a little slow' : ', struggling') : '')], ['Chip', lv.cpu != null ? lv.cpu.toFixed(1) + '%' : '–', 'Processor'], ['Memory', lv.mem ? String(lv.mem).split('/')[0].trim() : '–', 'Memory of ' + s.memoryMb + ' MB'], ['Earth', lv.worldBytes != null ? fmtSize(lv.worldBytes) : '–', 'World on disk'], ['BackupRestore', String((s.backups || []).length), (s.backups || [])[0] ? 'Backups, newest ' + when(s.backups[0].at) : 'Backups']];
+      var tiles = [['AccountGroup', (lv.online != null ? lv.online : '–') + ' / ' + (lv.max || '–'), 'Players online'], ['Speedometer', lv.tps != null ? lv.tps.toFixed(1) : '–', 'Ticks per second' + (lv.tps != null ? (lv.tps >= 19 ? ', smooth' : lv.tps >= 15 ? ', a little slow' : ', struggling') : '')], ['Chip', lv.cpu != null ? lv.cpu.toFixed(1) + '%' : '–', 'Processor'], ['Memory', lv.mem ? memText(lv.mem) : '–', 'Memory of ' + s.memoryMb + ' MB'], ['Earth', lv.worldBytes != null ? fmtSize(lv.worldBytes) : '–', 'World on disk'], ['BackupRestore', String((s.backups || []).length), (s.backups || [])[0] ? 'Backups, newest ' + when(s.backups[0].at) : 'Backups']];
       return '<div class="mcbanner fl-' + esc(s.flavour) + '" data-k="mcbanner"><div class="col grow" style="gap:6px"><span class="bs">' + esc(mcv.meta.flavours[s.flavour].name) + ' · ' + esc(s.version) + ' · ' + esc(mcv.meta.targets[s.target]) + '</span><span class="hs">' + esc(s.name) + '</span><span class="row" style="gap:8px;flex-wrap:wrap"><span class="mcpill ' + esc(s.lastState) + '"><i></i>' + esc(s.lastState) + (up ? ' for ' + (up < 60 ? up + ' min' : Math.floor(up / 60) + ' h ' + (up % 60) + ' min') : '') + '</span><span class="mcaddr mono">' + esc(addr) + '</span><button class="ib" data-copy="' + esc(addr) + '" aria-label="Copy the address" style="color:inherit">' + icon('ContentCopy', 's') + '</button><button class="ib" data-mcqr="' + esc(addr) + '" aria-label="Show the address as a QR code" style="color:inherit">' + icon('Qrcode', 's') + '</button></span></div><span class="mcblock" aria-hidden="true">' + icon('Minecraft') + '</span></div>' +
         '<div class="mctiles" data-k="mctiles">' + tiles.map(function (t) { return '<div class="mctile"><span class="ptile sm">' + icon(t[0], 's') + '</span><b>' + esc(t[1]) + '</b><span class="bs mu">' + esc(t[2]) + '</span></div>'; }).join('') + '</div>' +
         '<div class="mcgrid"><section class="card" style="padding:16px" data-k="mcload"><div class="row"><h3 class="tm grow">Load over the last minutes</h3><span class="bs mu">' + hist.length + ' readings</span></div>' + mcSpark(hist) + '</section>' +
@@ -2325,12 +2443,11 @@
   R.models = function () {
     if (!olv.health) { olLoad().then(function () { if (st.active === 'models') render(); }); return '<div class="section" id="top"><h1 class="hl">Local AI models</h1><p class="bm mu" role="status">Looking for Ollama…</p></div>'; }
     var h = olv.health, hw = olv.hw || { ram: 0, gpus: [], free: 0 };
-    var head = pageHead('Robot', 'Local AI models', 'Run language models on this computer with Ollama. Nothing you type leaves it.', [[(olv.models || []).length, 'Installed'], [(olv.models || []).filter(function (x) { return x.running; }).length, 'In memory'], [fmtSize(hw.free), 'Free for models'], [olv.cart.length, 'To pull']]) + '<div class="wizbar"><span class="tag ' + (h.running ? 'g' : 'a') + '">' + (h.running ? 'Ollama ' + esc(h.version) + (h.owned ? ', run by this app' : '') : 'Ollama is not running') + '</span>' + (h.running ? (h.owned ? '<button class="btn tonal sm" data-act="olstop">Stop</button>' : '') : (h.install ? '<button class="btn fill sm" data-act="olstart">' + icon('Play', 's') + 'Start Ollama ' + esc(h.install.version) + '</button>' : '<button class="btn fill sm" data-act="olinstall">' + icon('Download', 's') + 'Install Ollama</button>' + chocoButton('ollama', 'Or with Chocolatey'))) + '</div>' +
-      '<div class="stats" data-k="olhw"><div class="stat"><b>' + fmtSize(hw.ram) + '</b><span>Memory</span></div><div class="stat"><b>' + (hw.gpus[0] ? fmtSize(hw.gpus[0].vram) : 'None found') + '</b><span>' + esc(hw.gpus[0] ? hw.gpus[0].name : 'Graphics memory') + '</span></div><div class="stat"><b>' + fmtSize(hw.free) + '</b><span>Free for models</span></div><div class="stat"><b>' + (olv.models || []).length + '</b><span>Installed</span></div></div>';
+    var head = pageHead('Robot', 'Local AI models', 'Run language models on this computer with Ollama. Nothing you type leaves it.', [[(olv.models || []).length, 'Installed'], [(olv.models || []).filter(function (x) { return x.running; }).length, 'In memory'], [fmtSize(hw.free), 'Free for models'], [fmtSize(hw.ram), 'Memory'], [hw.gpus[0] ? fmtSize(hw.gpus[0].vram) : 'None', hw.gpus[0] ? hw.gpus[0].name : 'Graphics memory'], [olv.cart.length, 'To pull']]) + '<div class="wizbar"><span class="tag ' + (h.running ? 'g' : 'a') + '">' + (h.running ? 'Ollama ' + esc(h.version) + (h.owned ? ', run by this app' : '') : 'Ollama is not running') + '</span>' + (h.running ? (h.owned ? '<button class="btn tonal sm" data-act="olstop">Stop</button>' : '') : (h.install ? '<button class="btn fill sm" data-act="olstart">' + icon('Play', 's') + 'Start Ollama ' + esc(h.install.version) + '</button>' : '<button class="btn fill sm" data-act="olinstall">' + icon('Download', 's') + 'Install Ollama</button>' + chocoButton('ollama', 'Or with Chocolatey'))) + '</div>';
     var subs = [['installed', 'Installed'], ['store', 'Model library'], ['cart', 'Pull list (' + olv.cart.length + ')'], ['chat', 'Chat']];
     var b = '';
     if (!h.running && olv.sub !== 'store') b = '<div class="empty"><p class="bl">Ollama is not running.</p><p class="bm mu">Install puts the official Ollama release, checked against its SHA-256, into this app\'s own folder. Start runs it on 127.0.0.1:11434 as a process this app owns and stops. An Ollama you installed yourself is used when it is running.</p></div>';
-    else if (olv.sub === 'installed') b = (olv.models.length ? '<table class="t"><thead><tr><th>Model</th><th>Size</th><th>Parameters</th><th>Quantisation</th><th>In memory</th><th></th></tr></thead><tbody>' + olv.models.map(function (m) { return '<tr><td class="ll mono">' + esc(m.name) + '</td><td>' + fmtSize(m.size) + '</td><td>' + esc(m.parameters || '') + '</td><td>' + esc(m.quantization || '') + '</td><td>' + (m.running ? '<span class="tag g">' + fmtSize(m.vram || 0) + ' on the graphics card</span>' : '') + '</td><td class="row" style="gap:4px"><button class="btn text sm" data-olshow="' + esc(m.name) + '">Details</button><button class="btn text sm" data-olchat="' + esc(m.name) + '">Chat</button>' + (m.running ? '<button class="btn text sm" data-olunload="' + esc(m.name) + '">Unload</button>' : '') + '<button class="btn text sm" data-olcopy="' + esc(m.name) + '">Copy</button><button class="btn text sm" data-oldel="' + esc(m.name) + '">Delete</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="bm mu">No models yet. Find one in the Model library.</p>');
+    else if (olv.sub === 'installed') b = (olv.models.length ? '<table class="t"><thead><tr><th>Model</th><th>Size</th><th>Parameters</th><th>Quantisation</th><th>In memory</th><th></th></tr></thead><tbody>' + olv.models.map(function (m) { return '<tr><td class="ll mono">' + esc(m.name) + '</td><td>' + fmtSize(m.size) + '</td><td>' + esc(m.parameters || '') + '</td><td>' + esc(m.quantization || '') + '</td><td>' + (m.running ? '<span class="tag g">' + fmtSize(m.vram || 0) + ' on the graphics card</span>' : '') + '</td><td><div class="macts"><button class="btn text sm" data-olshow="' + esc(m.name) + '">Details</button><button class="btn text sm" data-olchat="' + esc(m.name) + '">Chat</button>' + (m.running ? '<button class="btn text sm" data-olunload="' + esc(m.name) + '">Unload</button>' : '<span aria-hidden="true"></span>') + '<button class="btn text sm" data-olcopy="' + esc(m.name) + '">Copy</button><button class="btn text sm" data-oldel="' + esc(m.name) + '">Delete</button></div></td></tr>'; }).join('') + '</tbody></table>' : '<p class="bm mu">No models yet. Find one in the Model library.</p>');
     else if (olv.sub === 'store') {
       if (!olv.lib) { (DEMO ? Promise.resolve({ at: new Date().toISOString(), count: 3, complete: 'Demo', models: [{ name: 'llama3.2', description: 'Meta\'s small Llama 3.2 models.', capabilities: ['tools'], sizes: ['1b', '3b'], pulls: '30M', tagCount: 63, updated: '1 year ago' }, { name: 'qwen3', description: 'Alibaba\'s Qwen 3 family.', capabilities: ['tools', 'thinking'], sizes: ['0.6b', '4b', '8b', '32b'], pulls: '9M', tagCount: 58, updated: '3 months ago' }, { name: 'nomic-embed-text', description: 'Text embeddings.', capabilities: ['embedding'], sizes: [], pulls: '45M', tagCount: 3, updated: '1 year ago' }] }) : API.ol('library')).then(function (l) { olv.lib = l; render(); }, function (e) { olv.lib = { error: e.message, models: [] }; render(); }); return head + '<p class="bm mu" role="status">Reading the Ollama library…</p>'; }
       var m = matcher(olv.q), caps = {}; olv.lib.models.forEach(function (x) { x.capabilities.forEach(function (c) { caps[c] = (caps[c] || 0) + 1; }); });
@@ -2340,7 +2457,7 @@
           (open ? (t ? '<table class="t"><thead><tr><th>Tag</th><th>Download</th><th>Context</th><th>Input</th><th>On this computer</th><th></th></tr></thead><tbody>' + t.tags.map(function (g) { var f = fitOf(g.size); var inCart = olv.cart.indexOf(g.name) >= 0; var have = (olv.models || []).some(function (mm) { return mm.name === g.name; }); return '<tr><td class="mono">' + esc(g.tag) + '</td><td>' + (g.size ? fmtSize(g.size) : '?') + '</td><td>' + esc(g.context) + '</td><td>' + esc(g.input) + '</td><td>' + fitTag(f) + ' <span class="bs mu">' + esc(f.why) + '</span></td><td>' + (have ? '<span class="tag g">Installed</span>' : '<button class="btn ' + (inCart ? 'text' : 'tonal') + ' sm" data-olcart="' + esc(g.name) + '" data-olsize="' + g.size + '">' + (inCart ? 'In the list' : 'Add to the pull list') + '</button>') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="bs mu" role="status">Reading its variants…</p>') : '') + '</div>'; }).join('');
     }
     else if (olv.sub === 'cart') { var total = 0; olv.cart.forEach(function (n) { total += (olv.cartSize || {})[n] || 0; }); b = '<p class="bm mu">Pulling downloads from Ollama\'s registry; there is no price or account. Each pull can be cancelled.</p>' + (olv.cart.length ? olv.cart.map(function (n) { var p = olv.pulls[n]; return '<div class="row-item"><span class="col grow"><span class="ll mono">' + esc(n) + '</span><span class="bs mu">' + fmtSize((olv.cartSize || {})[n] || 0) + (p ? ' · ' + esc(p.status) + (p.total ? ' ' + Math.round(p.completed / p.total * 100) + '%' : '') + (p.error ? ': ' + esc(p.error) : '') : '') + '</span>' + (p && p.total && !p.done ? '<span class="pbar"><i style="width:' + Math.round(p.completed / p.total * 100) + '%"></i></span>' : '') + '</span>' + (p && !p.done ? '<button class="btn text sm" data-olcancel="' + esc(n) + '">' + L('cancel') + '</button>' : '<button class="btn text sm" data-oluncart="' + esc(n) + '">Remove</button>') + '</div>'; }).join('') + '<div class="row" style="gap:12px;flex-wrap:wrap"><span class="bm">Together ' + fmtSize(total) + ' of ' + fmtSize(olv.hw ? olv.hw.free : 0) + ' free.</span><label class="row bs" style="gap:6px">At once ' + stepper('olpar', olv.parallel, 1, 4, 1, 'Pulls at once') + '</label><span class="grow"></span><button class="btn fill" data-act="olpull"' + (total > (olv.hw ? olv.hw.free : Infinity) ? ' disabled title="Not enough free space"' : '') + '>' + icon('Download', 's') + 'Pull ' + olv.cart.length + '</button></div>' : '<p class="bm mu">Nothing in the list. Add variants from the Model library.</p>'); }
-    else if (olv.sub === 'chat') { var c = olv.chat; if (!c.model && olv.models[0]) c.model = olv.models[0].name; b = '<div class="row" style="gap:8px;flex-wrap:wrap"><select class="select" id="olcm" aria-label="Model">' + olv.models.map(function (mm) { return '<option' + (mm.name === c.model ? ' selected' : '') + '>' + esc(mm.name) + '</option>'; }).join('') + '</select><label class="row bs" style="gap:6px">Temperature <input type="range" min="0" max="2" step="0.1" value="' + c.temp + '" id="oltemp" aria-label="Temperature"> ' + c.temp + '</label><label class="row bs" style="gap:6px">Context ' + stepper('olctx', c.ctx, 512, 131072, 512, 'Context window', 'tokens') + '</label><button class="btn text sm" data-act="olclear">' + L('clear') + '</button><button class="btn text sm" data-act="olexport">' + icon('Export', 's') + L('export') + '</button></div><details class="fold"><summary class="ll">System prompt</summary><textarea class="input" id="olsys" rows="3">' + esc(c.system) + '</textarea></details><div class="chatlog" id="olchat" aria-live="polite">' + (c.msgs.length ? c.msgs.map(function (mm) { return '<div class="msg ' + mm.role + '"><span class="bs mu">' + (mm.role === 'user' ? 'You' : esc(c.model)) + (mm.stats ? ' · ' + mm.stats.tokens + ' tokens, ' + (mm.stats.tokens / Math.max(0.01, mm.stats.seconds)).toFixed(1) + ' per second' : '') + '</span><div class="bm" style="white-space:pre-wrap">' + esc(mm.content) + '</div></div>'; }).join('') : '<p class="bm mu">Everything stays on this computer.</p>') + '</div><div class="row" style="gap:8px"><textarea class="input grow" id="olin" rows="2" placeholder="Ask anything (Ctrl Enter sends)" aria-label="Message"></textarea>' + (c.busy ? '<button class="btn tonal" data-act="olstopchat">Stop</button>' : '<button class="btn fill" data-act="olsend"' + (olv.models.length ? '' : ' disabled') + '>Send</button>') + '</div>'; }
+    else if (olv.sub === 'chat') { var c = olv.chat; if (!c.model && olv.models[0]) c.model = olv.models[0].name; b = '<div class="row" style="gap:8px;flex-wrap:wrap"><select class="select" id="olcm" aria-label="Model">' + olv.models.map(function (mm) { return '<option' + (mm.name === c.model ? ' selected' : '') + '>' + esc(mm.name) + '</option>'; }).join('') + '</select><label class="row bs" style="gap:6px">Temperature <input type="range" min="0" max="2" step="0.1" value="' + c.temp + '" id="oltemp" aria-label="Temperature"> ' + c.temp + '</label><label class="row bs" style="gap:6px">Context ' + stepper('olctx', c.ctx, 512, 131072, 512, 'Context window', 'tokens') + '</label><button class="btn text sm" data-act="olclear">' + L('clear') + '</button><button class="btn text sm" data-act="olexport">' + icon('Export', 's') + L('export') + '</button></div><details class="fold"><summary class="ll"><span class="chev" aria-hidden="true">' + icon('ChevronRight', 's') + '</span>System prompt <span class="bs mu">' + (c.system ? 'set' : 'none') + '</span></summary><textarea class="input" id="olsys" rows="3">' + esc(c.system) + '</textarea></details><div class="chatlog" id="olchat" aria-live="polite">' + (c.msgs.length ? c.msgs.map(function (mm) { return '<div class="msg ' + mm.role + '"><span class="bs mu">' + (mm.role === 'user' ? 'You' : esc(c.model)) + (mm.stats ? ' · ' + mm.stats.tokens + ' tokens, ' + (mm.stats.tokens / Math.max(0.01, mm.stats.seconds)).toFixed(1) + ' per second' : '') + '</span><div class="bm" style="white-space:pre-wrap">' + esc(mm.content) + '</div></div>'; }).join('') : '<p class="bm mu">Everything stays on this computer.</p>') + '</div><div class="row" style="gap:8px"><textarea class="input grow" id="olin" rows="2" placeholder="Ask anything (Ctrl Enter sends)" aria-label="Message"></textarea>' + (c.busy ? '<button class="btn tonal" data-act="olstopchat">Stop</button>' : '<button class="btn fill" data-act="olsend"' + (olv.models.length ? '' : ' disabled') + '>Send</button>') + '</div>'; }
     return head + '<div class="chipline" role="tablist">' + subs.map(function (x) { return '<button class="chip' + (olv.sub === x[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (olv.sub === x[0]) + '" data-olsub="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><section class="section" data-k="olbody">' + b + '</section>' + foot();
   };
   function olSend() {
@@ -2359,21 +2476,21 @@
     var routes = '<div class="chipline" aria-label="Routes on this computer">' + [['storage', 'Storage module'], ['diskpart', 'DiskPart'], ['hyperv', 'Hyper-V module']].map(function (x) { return '<span class="tag ' + (r[x[0]] ? 'g' : '') + '">' + x[1] + (r[x[0]] ? '' : ': not on this computer') + '</span>'; }).join('') + '</div>' + (r.windows ? '' : '<div class="note"><span>' + icon('InformationOutline') + '</span><span class="bm">' + (DEMO ? 'Demo. ' : '') + 'Running operations needs Windows. Here you can still plan any operation and copy its PowerShell and DiskPart scripts to run there.</span></div>') + (r.windows && !r.hyperv ? '<p class="bs mu">Without the Hyper-V module, converting, shrinking, VHD Sets and block or sector sizes are unavailable; everything else works through the Storage module and DiskPart. The app never turns Hyper-V on for you.</p>' : '');
     var disks = (vdv.lib.disks || []).filter(function (d) { return m.test(d.path + ' ' + d.format + ' ' + (d.type || '')); }).sort(function (a, b) { return vdv.sort === 'size' ? (b.size || 0) - (a.size || 0) : String(a[vdv.sort] || '').localeCompare(String(b[vdv.sort] || '')); });
     var table = '<div class="toolbar">' + findField('vdq', 'Search virtual disks', vdv.q) + '<select class="select" data-vdsort aria-label="Sort">' + [['path', 'By path'], ['format', 'By format'], ['size', 'By size']].map(function (o) { return '<option value="' + o[0] + '"' + (vdv.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><button class="btn fill sm" data-act="vdcreate">' + icon('Plus', 's') + 'Create</button><button class="btn tonal sm" data-act="vdadd">Add files</button><button class="btn text sm" data-act="vdscan">Scan a folder</button><button class="btn text sm" data-act="vdrefresh">' + icon('Refresh', 's') + 'Refresh</button></div>' +
-      (disks.length ? disks.map(function (d) { return '<div class="card" style="padding:14px" data-k="vd-' + esc(d.path) + '"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="sq">' + icon(d.format === 'ISO' ? 'Disc' : 'Harddisk', 's') + '</span><span class="col grow" style="min-width:0"><span class="ll mono ell">' + esc(d.path) + '</span><span class="bs mu">' + esc(d.format) + (d.type ? ', ' + esc(d.type) : '') + ' · ' + fmtSize(d.size || 0) + ' virtual, ' + fmtSize(d.fileSize || 0) + ' on disk' + (d.minSize ? ' · smallest safe ' + fmtSize(d.minSize) : '') + (d.block ? ' · block ' + fmtSize(d.block) : '') + (d.logical ? ' · sectors ' + d.logical + '/' + d.physical : '') + (d.fragmentation != null ? ' · ' + d.fragmentation + '% fragmented' : '') + (d.parent ? ' · parent ' + esc(d.parent) : '') + '</span>' + ((d.partitions || []).length ? '<span class="bs">' + d.partitions.map(function (p) { return (p.letter ? p.letter + ': ' : '') + (p.label || 'Partition ' + p.number) + ', ' + (p.fs || '?') + ', ' + fmtSize(p.free || 0) + ' free of ' + fmtSize(p.size || 0); }).join(' · ') + '</span>' : '') + '</span><span class="tag ' + (d.attached ? 'g' : '') + '">' + (d.attached ? 'Attached as disk ' + d.number : 'Not attached') + '</span></div><div class="chipline">' + (d.attached ? '<button class="btn tonal sm" data-vdop="detach" data-vdp="' + esc(d.path) + '">Detach</button>' : '<button class="btn tonal sm" data-vdop="attach" data-vdp="' + esc(d.path) + '">Attach…</button>') + (d.format === 'ISO' ? '' : ['resize|Resize…', 'compact|Compact…', 'convert|Convert…', 'merge|Merge into parent…', 'child|New child disk…'].map(function (x) { var p = x.split('|'); return '<button class="btn text sm" data-vdop="' + p[0] + '" data-vdp="' + esc(d.path) + '">' + p[1] + '</button>'; }).join('')) + (d.attached && d.number != null ? '<button class="btn text sm" data-vdop="online" data-vdp="' + esc(d.path) + '" data-vdn="' + d.number + '">Online and read-only…</button>' : '') + (d.format === 'VHDS' ? '<button class="btn text sm" data-vdop="snapshot" data-vdp="' + esc(d.path) + '">Checkpoints…</button>' : '') + '<button class="btn text sm" data-vdforget="' + esc(d.path) + '">Forget</button></div></div>'; }).join('') : '<div class="empty"><p class="bm mu">No virtual disks yet. Create one, add files, scan a folder, or drop .vhd, .vhdx, .vhds, .avhdx or .iso files on the window.</p></div>');
+      (disks.length ? disks.map(function (d) { return '<div class="card" style="padding:14px" data-k="vd-' + esc(d.path) + '"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="sq">' + icon(d.format === 'ISO' ? 'Disc' : 'Harddisk', 's') + '</span><span class="col grow" style="min-width:0"><span class="ll mono ell">' + esc(d.path) + '</span><span class="bs mu">' + esc(d.format) + (d.type ? ', ' + esc(d.type) : '') + ' · ' + fmtSize(d.size || 0) + ' virtual, ' + fmtSize(d.fileSize || 0) + ' on disk' + (d.minSize ? ' · smallest safe ' + fmtSize(d.minSize) : '') + (d.block ? ' · block ' + fmtSize(d.block) : '') + (d.logical ? ' · sectors ' + d.logical + '/' + d.physical : '') + (d.fragmentation != null ? ' · ' + d.fragmentation + '% fragmented' : '') + (d.parent ? ' · parent ' + esc(d.parent) : '') + '</span>' + ((d.partitions || []).length ? '<span class="bs">' + d.partitions.map(function (p) { return (p.letter ? p.letter + ': ' : '') + (p.label || 'Partition ' + p.number) + ', ' + (p.fs || '?') + ', ' + fmtSize(p.free || 0) + ' free of ' + fmtSize(p.size || 0); }).join(' · ') + '</span>' : '') + '</span><span class="tag ' + (d.attached ? 'g' : '') + '">' + (d.attached ? 'Attached as disk ' + d.number : 'Not attached') + '</span></div><div class="chipline">' + (d.attached ? '<button class="btn tonal sm" data-vdop="detach" data-vdp="' + esc(d.path) + '">Detach</button>' : '<button class="btn tonal sm" data-vdop="attach" data-vdp="' + esc(d.path) + '">Attach…</button>' + (/\.vhdx?$/i.test(d.path) ? '<button class="btn text sm" data-act="qpinto" data-qpinto="' + esc(d.path) + '">Add files…</button>' : '')) + (d.format === 'ISO' ? '' : ['resize|Resize…', 'compact|Compact…', 'convert|Convert…', 'merge|Merge into parent…', 'child|New child disk…'].map(function (x) { var p = x.split('|'); return '<button class="btn text sm" data-vdop="' + p[0] + '" data-vdp="' + esc(d.path) + '">' + p[1] + '</button>'; }).join('')) + (d.attached && d.number != null ? '<button class="btn text sm" data-vdop="online" data-vdp="' + esc(d.path) + '" data-vdn="' + d.number + '">Online and read-only…</button>' : '') + (d.format === 'VHDS' ? '<button class="btn text sm" data-vdop="snapshot" data-vdp="' + esc(d.path) + '">Checkpoints…</button>' : '') + '<button class="btn text sm" data-vdforget="' + esc(d.path) + '">Forget</button></div></div>'; }).join('') : '<div class="empty"><p class="bm mu">No virtual disks yet. Create one, add files, scan a folder, or drop .vhd, .vhdx, .vhds, .avhdx or .iso files on the window.</p></div>');
     var log = (vdv.log || []).slice(0, 30);
-    var dd = vdv.lib.disks || []; return pageHead('Harddisk', 'Virtual disks', 'VHD, VHDX, VHD Set and ISO files on Windows. Every operation shows its PowerShell and DiskPart script first; administrator steps ask once.', [[dd.length, 'In the library'], [dd.filter(function (d) { return d.attached; }).length, 'Attached'], [fmtSize(dd.reduce(function (a2, d) { return a2 + (d.size || 0); }, 0)), 'Virtual size'], [fmtSize(dd.reduce(function (a2, d) { return a2 + (d.fileSize || 0); }, 0)), 'On disk']]) + '<div class="section">' + routes + '</div><section class="section" data-k="vdlib">' + table + '</section><section class="section" data-k="vdlog"><h2 class="tl">What was done</h2>' + (log.length ? log.map(function (e) { return '<div class="row-item"><span class="tag ' + (e.ok ? 'g' : 'a') + '">' + (e.ok ? 'Done' : 'Failed') + '</span><span class="col grow"><span class="ll">' + esc(e.title) + '</span><span class="bs mu">' + esc(when(e.at)) + ' · route ' + esc(e.route) + ' · ' + esc(String(e.detail || '').slice(0, 200)) + '</span></span></div>'; }).join('') : '<p class="bm mu">Nothing yet.</p>') + '</section>' + foot();
+    var dd = vdv.lib.disks || []; return pageHead('Harddisk', 'Virtual disks', 'VHD, VHDX, VHD Set and ISO files on Windows. Every operation shows its PowerShell and DiskPart script first; administrator steps ask once.', [[dd.length, 'In the library'], [dd.filter(function (d) { return d.attached; }).length, 'Attached'], [fmtSize(dd.reduce(function (a2, d) { return a2 + (d.size || 0); }, 0)), 'Virtual size'], [fmtSize(dd.reduce(function (a2, d) { return a2 + (d.fileSize || 0); }, 0)), 'On disk']]) + '<div class="section">' + routes + '</div>' + qpSection() + '<section class="section" data-k="vdlib">' + table + '</section><section class="section" data-k="vdlog"><h2 class="tl">What was done</h2>' + (log.length ? log.map(function (e) { return '<div class="row-item"><span class="tag ' + (e.ok ? 'g' : 'a') + '">' + (e.ok ? 'Done' : 'Failed') + '</span><span class="col grow"><span class="ll">' + esc(e.title) + '</span><span class="bs mu">' + esc(when(e.at)) + ' · route ' + esc(e.route) + ' · ' + esc(String(e.detail || '').slice(0, 200)) + '</span></span></div>'; }).join('') : '<p class="bm mu">Nothing yet.</p>') + '</section>' + foot();
   };
   // One dialog per operation: typed options, then the scripts, then Run as administrator.
   function vdDialog(op, p, extra) {
     var o = Object.assign({ path: p }, extra || {}), titles = { create: 'Create a virtual disk', child: 'New child (differencing) disk', attach: 'Attach', detach: 'Detach', resize: 'Resize', compact: 'Compact', convert: 'Convert', merge: 'Merge into the parent', online: 'Online and read-only', snapshot: 'VHD Set checkpoints' };
     if (op === 'child') { o = { parent: p, path: p.replace(/(\.\w+)$/, '-child$1'), type: 'differencing' }; op = 'create'; }
     function form() {
-      if (op === 'create') return '<div class="plan"><label><span class="ll">File</span><span class="row" style="gap:6px"><input class="input mono grow" id="vd-path" value="' + esc(o.path || 'C:\\VirtualDisks\\new.vhdx') + '"><button class="btn text sm" data-act="vdsaveas">Browse…</button></span></label>' + (o.type === 'differencing' ? '<label><span class="ll">Parent</span><input class="input mono" id="vd-parent" value="' + esc(o.parent) + '"></label>' : '<label><span class="ll">Size</span><span class="row" style="gap:6px"><input class="input" type="number" id="vd-size" min="1" value="' + esc(o.size || 64) + '" style="width:110px">' + seg2('vdunit', o.unit || 'GB', [['MB', 'MB'], ['GB', 'GB'], ['TB', 'TB']], 'Unit') + '</span></label>') + '</div>' + (o.type === 'differencing' ? '' : '<div class="setting"><span class="ll grow">Type</span>' + seg2('vdtype', o.type || 'dynamic', [['dynamic', 'Dynamically expanding'], ['fixed', 'Fixed size']], 'Type') + '</div><details class="fold"><summary class="ll">VHDX options</summary><div class="plan"><label><span class="ll">Block size</span><select class="select" id="vd-block"><option value="">Default</option>' + [1, 2, 4, 8, 16, 32, 64, 128, 256].map(function (b) { return '<option value="' + b + '">' + b + ' MB</option>'; }).join('') + '</select></label><label><span class="ll">Logical sectors</span><select class="select" id="vd-log"><option value="">Default</option><option>512</option><option>4096</option></select></label><label><span class="ll">Physical sectors</span><select class="select" id="vd-phy"><option value="">Default</option><option>512</option><option>4096</option></select></label></div></details><div class="setting"><span class="ll grow">Prepare it for use (partition and format)</span><button class="sw' + (o.init ? ' on' : '') + '" role="switch" aria-checked="' + !!o.init + '" aria-label="Prepare it" data-vdinit><i></i></button></div>' + (o.init ? '<div class="plan"><label><span class="ll">Partition style</span><select class="select" id="vd-style"><option>GPT</option><option>MBR</option></select></label><label><span class="ll">File system</span><select class="select" id="vd-fs"><option>NTFS</option><option>ReFS</option><option>exFAT</option><option>FAT32</option></select></label><label><span class="ll">Label</span><input class="input" id="vd-label" value="Virtual disk" maxlength="32"></label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-letter" checked> Give it a drive letter</label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-keep"> Leave it attached</label></div>' : ''));
+      if (op === 'create') return '<div class="plan"><label><span class="ll">File</span><span class="row" style="gap:6px"><input class="input mono grow" id="vd-path" value="' + esc(o.path || 'C:\\VirtualDisks\\new.vhdx') + '"><button class="btn text sm" data-act="vdsaveas">Browse…</button></span>' + dropHelp('vd-path', 'newfile') + '</label>' + (o.type === 'differencing' ? '<label><span class="ll">Parent</span><input class="input mono" id="vd-parent" value="' + esc(o.parent) + '">' + dropHelp('vd-parent', 'file', 'vhdx,vhd') + '</label>' : '<label><span class="ll">Size</span><span class="row" style="gap:6px"><input class="input" type="number" id="vd-size" min="1" value="' + esc(o.size || 64) + '" style="width:110px">' + seg2('vdunit', o.unit || 'GB', [['MB', 'MB'], ['GB', 'GB'], ['TB', 'TB']], 'Unit') + '</span></label>') + '</div>' + (o.type === 'differencing' ? '' : '<div class="setting"><span class="ll grow">Type</span>' + seg2('vdtype', o.type || 'dynamic', [['dynamic', 'Dynamically expanding'], ['fixed', 'Fixed size']], 'Type') + '</div><details class="fold"><summary class="ll">VHDX options</summary><div class="plan"><label><span class="ll">Block size</span><select class="select" id="vd-block"><option value="">Default</option>' + [1, 2, 4, 8, 16, 32, 64, 128, 256].map(function (b) { return '<option value="' + b + '">' + b + ' MB</option>'; }).join('') + '</select></label><label><span class="ll">Logical sectors</span><select class="select" id="vd-log"><option value="">Default</option><option>512</option><option>4096</option></select></label><label><span class="ll">Physical sectors</span><select class="select" id="vd-phy"><option value="">Default</option><option>512</option><option>4096</option></select></label></div></details><div class="setting"><span class="ll grow">Prepare it for use (partition and format)</span><button class="sw' + (o.init ? ' on' : '') + '" role="switch" aria-checked="' + !!o.init + '" aria-label="Prepare it" data-vdinit><i></i></button></div>' + (o.init ? '<div class="plan"><label><span class="ll">Partition style</span><select class="select" id="vd-style"><option>GPT</option><option>MBR</option></select></label><label><span class="ll">File system</span><select class="select" id="vd-fs"><option>NTFS</option><option>ReFS</option><option>exFAT</option><option>FAT32</option></select></label><label><span class="ll">Label</span><input class="input" id="vd-label" value="Virtual disk" maxlength="32"></label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-letter" checked> Give it a drive letter</label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-keep"> Leave it attached</label></div>' : ''));
       if (op === 'attach') return '<label class="row bm" style="gap:8px"><input type="checkbox" id="vd-ro"' + (/\.iso$/i.test(p) ? ' checked disabled' : '') + '> Read-only' + (/\.iso$/i.test(p) ? ' (ISO files always are)' : '') + '</label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-nl"> No drive letter</label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-signin"> Attach again at every sign-in (a scheduled task you can remove)</label>';
       if (op === 'detach') return '<p class="bm">Programs using it are named first, and nothing is forced unless you choose.</p><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-force"> Detach even if files are open</label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-untask"> Also remove its sign-in task</label>';
       if (op === 'resize') return '<div class="setting"><span class="ll grow">Direction</span>' + seg2('vddir', o.direction || 'grow', [['grow', 'Grow'], ['shrink', 'Shrink (VHDX)', /\.vhdx$/i.test(p) ? '' : 'Only a VHDX can shrink']], 'Direction') + '</div><label class="col"><span class="ll">New size</span><span class="row" style="gap:6px"><input class="input" type="number" id="vd-size" value="' + esc(o.size || 128) + '" style="width:110px">' + seg2('vdunit', o.unit || 'GB', [['MB', 'MB'], ['GB', 'GB'], ['TB', 'TB']], 'Unit') + '</span></label><label class="row bm" style="gap:8px"><input type="checkbox" id="vd-extend" checked> Extend the last partition into the new space</label>';
       if (op === 'compact') return '<div class="col" style="gap:6px">' + [['Quick', 'Reclaims unused blocks; the disk is attached read-only while it runs'], ['Full', 'Scans the whole disk; it must be detached'], ['Retrim', 'Sends trims for space already freed'], ['Pretrimmed', 'Like Quick, using trims the disk already received'], ['Prezeroed', 'Like Quick, for space already filled with zeros']].map(function (x) { return '<label class="row-item"><input type="radio" name="vdmode" value="' + x[0] + '"' + ((o.mode || 'Quick') === x[0] ? ' checked' : '') + '><span class="col"><span class="ll">' + x[0] + '</span><span class="bs mu">' + x[1] + '</span></span></label>'; }).join('') + '</div><p class="bs mu">Dynamic and differencing disks only. The disk is put in the state the mode needs and put back afterwards.</p>';
-      if (op === 'convert') return '<label class="col"><span class="ll">New file</span><input class="input mono" id="vd-dest" value="' + esc(p.replace(/\.vhdx?$/i, function (x) { return x.toLowerCase() === '.vhd' ? '.vhdx' : '.vhd'; })) + '"></label><div class="setting"><span class="ll grow">Type</span>' + seg2('vdtype', o.type || 'dynamic', [['dynamic', 'Dynamic'], ['fixed', 'Fixed']], 'Type') + '</div><p class="bs mu">The original stays until you delete it yourself after checking the new one.</p>';
+      if (op === 'convert') return '<label class="col"><span class="ll">New file</span><input class="input mono" id="vd-dest" value="' + esc(p.replace(/\.vhdx?$/i, function (x) { return x.toLowerCase() === '.vhd' ? '.vhdx' : '.vhd'; })) + '">' + dropHelp('vd-dest', 'newfile') + '</label><div class="setting"><span class="ll grow">Type</span>' + seg2('vdtype', o.type || 'dynamic', [['dynamic', 'Dynamic'], ['fixed', 'Fixed']], 'Type') + '</div><p class="bs mu">The original stays until you delete it yourself after checking the new one.</p>';
       if (op === 'merge') return '<p class="bm">This child disk is merged into its parent. Other children of that parent stop working afterwards; check none exist.</p>';
       if (op === 'online') return '<div class="setting"><span class="ll grow">Online</span>' + seg2('vdon', o.offline ? 'off' : 'on', [['on', 'Online'], ['off', 'Offline']], 'Online') + '</div><div class="setting"><span class="ll grow">Read-only</span>' + seg2('vdro', o.readOnly ? 'yes' : 'no', [['no', 'Writable'], ['yes', 'Read-only']], 'Read-only') + '</div>';
       if (op === 'snapshot') return '<div class="setting"><span class="ll grow">Action</span>' + seg2('vdsa', o.action || 'list', [['list', 'List'], ['take', 'Take one'], ['remove', 'Delete one']], 'Checkpoint action') + '</div>' + (o.action === 'take' ? '<input class="input" id="vd-sname" placeholder="Name">' : o.action === 'remove' ? '<input class="input mono" id="vd-sid" placeholder="Checkpoint ID">' : '');
@@ -2489,11 +2606,995 @@
     if (ch === 'ol-install') toast(p.text + (p.fraction ? ' ' + Math.round(p.fraction * 100) + '%' : ''));
     if (ch === 'ol-state') olLoad().then(function () { if (st.active === 'models') render(); });
   });
+  // ---------- Host an uploaded backup ----------
+  // Only native-issued opaque handles enter the renderer. Archive bytes and
+  // local paths never pass through this view or the settings/history store.
+  var backupHost = { file: null, jobs: [], busy: false, requestId: '', error: '', bridge: null, drives: [], drive: '', submittedTarget: '', submittedOptions: null, piAddresses: '', piAddressByJob: {} };
+  Object.assign(W, {
+    bhTitle: ['Host a backup', '託管備份'],
+    bhPick: ['Choose ZIP or native backup archive', '選擇 ZIP 或原生備份封存檔'],
+    bhOriginal: ['Keep original active automations. The source instance is unchanged; restored automations may run in this new instance.', '保留原本已啟用嘅自動化。來源實例維持不變；還原後嘅自動化可能喺新實例執行。'],
+    bhKey: ['Encryption key, if protected', '如有加密，請輸入加密金鑰'],
+    bhStart: ['Host and restore this backup', '託管並還原呢個備份'],
+    bhFresh: ['Return to a new empty instance', '返回建立空白實例'],
+    bhPending: ['Waiting for verified startup, restore, and LAN reachability.', '等候驗證啟動、還原同區域網絡連線。'],
+    bhUnavailable: ['Backup hosting is unavailable in this build or demonstration.', '呢個版本或示範未有備份託管功能。'],
+    bhError: ['The operation could not be confirmed. Refresh jobs before retrying.', '未能確認操作，請重新整理工作狀態後再試。'],
+    bhRefresh: ['Refresh hosting jobs', '重新整理託管工作'],
+    bhResume: ['Resume or check this existing job', '繼續或檢查現有工作'],
+    bhResumeOrigin: ['Resume or check this job from the interface that created it.', '請返回建立呢個工作嘅介面繼續或檢查。'],
+    bhResumeHelp: ['Continue this same instance using its saved image and port. If restore was already submitted, only its status is checked.', '沿用已儲存映像同連接埠繼續同一實例。如果已經提交還原，只會檢查狀態。'],
+    bhOnboardingWait: ['Waiting for first-run services to become ready', '等候首次啟動服務準備好'],
+    bhCancel: ['Cancel job', '取消工作'],
+    bhSetup: ['Pair this computer with a Home Assistant backup page', '將呢部電腦同 Home Assistant 備份頁配對'],
+    bhSetupHelp: ['Enable on a private LAN address, then enter the HTTPS address and certificate fingerprint on the backup page. Approve the matching client in the native confirmation.', '喺私人區域網絡地址啟用，再喺備份頁輸入 HTTPS 地址同憑證指紋，並喺原生確認視窗批准相符用戶端。'],
+    bhEnable: ['Enable backup hosting', '啟用備份託管'],
+    bhAddress: ['Private LAN address', '私人區域網絡地址'],
+    bhFingerprint: ['Certificate fingerprint', '憑證指紋'],
+    bhPiAddresses: ['Local addresses for the newly written Raspberry Pi (optional)', '新寫入 Raspberry Pi 嘅區域網絡地址（可選）'],
+    bhPiAddressHelp: ['Enter up to 16 private IPv4 addresses, separated by commas or spaces. Only the supplied addresses are tried; a blank field permits a bounded local-name lookup. No network scan is performed. The device must present this job’s exact certificate.', '最多輸入 16 個私人 IPv4 地址，以逗號或空格分隔。只會嘗試指定地址；留空就只會進行有限嘅本機名稱查詢，唔會掃描網絡。裝置必須出示呢個工作指定嘅憑證。'],
+    bhPiRetry: ['Try these addresses for this device', '用呢啲地址尋找呢部裝置'],
+    bhPiInvalid: ['Enter at most 16 private IPv4 addresses. Ranges, public addresses, URLs, and host names are not accepted.', '請輸入最多 16 個私人 IPv4 地址，唔接受地址範圍、公網地址、網址或主機名稱。'],
+    bhDrive: ['SD card or USB drive, erased only after native confirmation', 'SD 卡或 USB 儲存裝置，原生確認後先會清除'],
+    bhDrives: ['Find removable drives', '尋找可移除儲存裝置'],
+    bhNoDrive: ['Select a removable drive', '選擇可移除儲存裝置'],
+    bhQueued: ['Queued', '已排程'], bhRunning: ['Hosting in progress', '正在託管'],
+    bhReady: ['Restored and reachable', '已還原並可連接'], bhFailed: ['Hosting failed', '託管失敗'],
+    bhCancelled: ['Cancelled', '已取消'], bhNeedsKey: ['Encryption key required', '需要加密金鑰'],
+    bhSetupRequired: ['Setup required', '需要設定'], bhNative: ['Waiting for native approval', '等候原生視窗批准'],
+    bhHardware: ['Waiting for hardware', '等候硬件'], bhRestart: ['Waiting for restart', '等候重新啟動'],
+    bhRestore: ['Restoring the backup', '正在還原備份'], bhVerify: ['Verifying reachability', '正在驗證連線'],
+    bhAccepted: ['Restore accepted; verification pending', '已接受還原，等候驗證'],
+    bhSelected: ['Selected backup', '已選備份'],
+    bhCancelling: ['Cancelling: waiting for the current operation to settle', '取消中：等候目前操作安全完成'],
+    bhHostKey: ['Review SSH host key and resume', '核對 SSH 主機金鑰並繼續'],
+    bhHostKeyPending: ['Review the exact host and fingerprint in the native confirmation. Nothing is approved automatically.', '請喺原生確認視窗核對指定主機同指紋，程式唔會自動批准。'],
+    bhHostKeyUnavailable: ['Reopen this job in an updated Deploy Assistant to retrieve its saved host and retry handle.', '請喺更新後嘅 Deploy Assistant 重新開啟工作，以取得已儲存主機同重試憑證。'],
+    bhAuth: ['Sign-in required to verify the restored instance', '需要登入以驗證已還原實例'],
+    bhSignIn: ['Open sign-in to verify', '開啟登入頁以進行驗證'],
+    bhSignInPending: ['The LAN address answered. Sign in to continue verification; this job is not complete.', '區域網絡地址已有回應。請登入以繼續驗證，呢個工作尚未完成。']
+  });
+  function backupHostPiAddresses(value) {
+    if (typeof value !== 'string' || value.length > 512) throw new Error('bhPiInvalid');
+    var values = value.trim() ? value.trim().split(/[\s,;]+/) : [];
+    if (values.length > 16) throw new Error('bhPiInvalid');
+    values.forEach(function (address) {
+      if (!/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(address)) throw new Error('bhPiInvalid');
+      var octets = address.split('.').map(Number);
+      if (octets.some(function (n) { return n > 255; }) || !(octets[0] === 10 || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) || (octets[0] === 192 && octets[1] === 168))) throw new Error('bhPiInvalid');
+    });
+    return Array.from(new Set(values));
+  }
+  function backupHostNeedsKey(j) { return j.state === 'needs_attention' && j.error_code === 'incorrect_password'; }
+  function backupHostNeedsSshApproval(j) { return j.target === 'ssh' && ['needs_attention', 'needs_resume'].indexOf(j.state) >= 0 && ['host_key_approval_required', 'host_key_changed'].indexOf(j.error_code) >= 0; }
+  function backupHostCanApproveSsh(j) { return backupHostNeedsSshApproval(j) && typeof j.host_id === 'string' && !!j.host_id && typeof j.upload_handle === 'string' && !!j.upload_handle; }
+  function backupHostCanResume(j) { return j.can_resume === true && ['needs_resume', 'needs_attention'].indexOf(j.state) >= 0 && ['docker', 'ssh', 'virtualbox', 'vmware', 'pi'].indexOf(j.target) >= 0 && typeof j.request_id === 'string' && !!j.request_id && typeof j.upload_handle === 'string' && !!j.upload_handle && !backupHostNeedsSshApproval(j) && j.error_code !== 'target_already_configured'; }
+  function backupHostBlocksStart(j) { return backupHostActive(j) && !(backupHostNeedsKey(j) && j.request_id === backupHost.requestId); }
+  function backupHostActive(j) { return ['ready', 'failed', 'cancelled'].indexOf(j.state) < 0; }
+  function backupHostUrl(j) {
+    if (j.state !== 'ready' || !j.lan_url) return '';
+    try { var u = new URL(j.lan_url); return /^(https?:)$/.test(u.protocol) && !u.username && !u.password ? u.href : ''; } catch (_) { return ''; }
+  }
+  function backupHostSignInUrl(j) {
+    if (j.state !== 'authentication_needed' || j.lan_url_verified !== true || typeof j.lan_url_verified_at !== 'string' || j.lan_url_verified_at.length > 64 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(j.lan_url_verified_at) || !Number.isFinite(Date.parse(j.lan_url_verified_at))) return '';
+    try { var u = new URL(j.lan_url); return /^(https?:)$/.test(u.protocol) && !u.username && !u.password ? u.href : ''; } catch (_) { return ''; }
+  }
+  function backupHostState(j) {
+    return L(({ queued: 'bhQueued', running: 'bhRunning', ready: 'bhReady', failed: 'bhFailed', cancelled: 'bhCancelled', cancelling: 'bhCancelling', needs_key: 'bhNeedsKey', setup_required: 'bhSetupRequired', pending_native_approval: 'bhNative', waiting_hardware: 'bhHardware', waiting_restart: 'bhRestart', waiting_for_restart: 'bhRestart', restoring: 'bhRestore', needs_resume: 'bhSetupRequired', needs_attention: 'bhSetupRequired', waiting_for_hardware: 'bhHardware', writing_card: 'bhHardware', waiting_for_boot: 'bhHardware', authentication_needed: 'bhAuth', restore_accepted: 'bhAccepted' })[j.state] || 'bhRunning');
+  }
+  function backupHostCards() {
+    return '<section class="section backup-host-jobs" aria-live="polite">' + (backupHost.error ? '<p role="alert">' + L(backupHost.error) + '</p>' : '') + backupHost.jobs.map(function (j) {
+      var url = backupHostUrl(j), signInUrl = backupHostSignInUrl(j);
+      return '<article class="pcard"><h3 class="tm">' + L(j.target) + ': ' + backupHostState(j) + '</h3><p class="bm">' +
+        L(({ waiting_for_onboarding: 'bhOnboardingWait', restore: 'bhRestore', verify: 'bhVerify', restore_accepted: 'bhAccepted', restore_submitted: 'bhRestore', restore_rejected: 'bhNeedsKey', restart: 'bhRestart', waiting_for_boot: 'bhHardware' })[j.phase] || (j.state === 'ready' ? 'bhReady' : 'bhPending')) + '</p>' +
+        (j.error_code ? '<p role="alert"><code>' + esc(j.error_code) + '</code></p>' : '') +
+        (j.target === 'pi' && j.state === 'waiting_for_boot' && j.upload_handle ? '<label class="col"><span class="ll">' + L('bhPiAddresses') + '</span><textarea class="input" rows="3" maxlength="512" autocomplete="off" data-bh-pi-address="' + esc(j.id) + '" id="bh-pi-address-' + esc(j.id) + '">' + esc(backupHost.piAddressByJob[j.id] || '') + '</textarea><span class="bs mu">' + L('bhPiAddressHelp') + '</span></label><button class="btn tonal" data-bh-pi-retry="' + esc(j.id) + '"' + (backupHost.busy ? ' disabled' : '') + '>' + L('bhPiRetry') + '</button>' : '') +
+        (['needs_resume', 'needs_attention'].indexOf(j.state) >= 0 && j.can_resume !== true ? '<p class="bm">' + L('bhResumeOrigin') + '</p>' : '') +
+        (backupHostCanResume(j) ? '<p class="bm">' + L('bhResumeHelp') + '</p><label class="col"><span class="ll">' + L('bhKey') + '</span><input class="input" type="password" autocomplete="off" data-bh-resume-key id="bh-resume-key-' + esc(j.id) + '"></label><button class="btn tonal" data-bh-resume="' + esc(j.id) + '"' + (backupHost.busy ? ' disabled' : '') + '>' + L('bhResume') + '</button>' : '') +
+        (backupHostNeedsSshApproval(j) ? '<p class="bm">' + L(backupHostCanApproveSsh(j) ? 'bhHostKeyPending' : 'bhHostKeyUnavailable') + '</p>' + (backupHostCanApproveSsh(j) ? '<button class="btn tonal" data-bh-ssh-approve="' + esc(j.id) + '"' + (backupHost.busy ? ' disabled' : '') + '>' + L('bhHostKey') + '</button>' : '') : '') +
+        (signInUrl ? '<p class="bm">' + L('bhSignInPending') + '</p><a class="btn tonal" href="' + esc(signInUrl) + '" data-ext="' + esc(signInUrl) + '">' + L('bhSignIn') + '</a>' : '') +
+        (url ? '<a class="btn tonal" href="' + esc(url) + '" data-ext="' + esc(url) + '">' + esc(url) + '</a>' : '') +
+        (backupHostActive(j) && j.state !== 'cancelling' ? '<button class="btn text" data-bh-cancel="' + esc(j.id) + '">' + L('bhCancel') + '</button>' : '') + '</article>';
+    }).join('') + '</section>';
+  }
+  function backupHostPanel() {
+    var file = backupHost.file;
+    return '<section class="card backup-host-panel" aria-labelledby="backup-host-title"><h2 class="tl" id="backup-host-title">' + L('bhTitle') + '</h2>' +
+      '<p class="bm">' + L('bhOriginal') + '</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn tonal" data-act="bh-pick"' + (backupHost.busy || backupHost.jobs.some(backupHostActive) ? ' disabled' : '') + '>' + L('bhPick') + '</button>' +
+      '<button class="btn text" data-act="bh-refresh">' + L('bhRefresh') + '</button><button class="btn text" data-act="bh-setup">' + L('bhSetup') + '</button></div>' +
+      (file ? '<p class="bm">' + L('bhSelected') + ': <b>' + esc(file.name) + '</b> · ' + fmtSize(file.size) + '</p><label class="col"><span class="ll">' + L('bhKey') + '</span><input class="input" type="password" id="bh-password" autocomplete="off"></label><button class="btn text" data-act="bh-clear">' + L('bhFresh') + '</button>' : '') +
+      '</section>';
+  }
+  var renderDeployWithoutBackup = R.deploy;
+  R.deploy = function () {
+    var body = renderDeployWithoutBackup();
+    if (backupHost.file) {
+      body = body.replace(/data-act="wizgo"/g, 'data-act="bh-start"').replace(/data-act="pi" id="wizgo"/g, 'data-act="bh-start" id="wizgo"');
+      // The target configuration remains the existing rich form. Only its action
+      // goes through the backup coordinator rather than the empty-instance path.
+      body = body.replace(/(<button[^>]*data-act="bh-start"[^>]*>)[\s\S]*?(<\/button>)/g, '$1' + L('bhStart') + '$2');
+      body = body.replace(/(<button[^>]*data-act="bh-start")/g, '$1' + (backupHost.busy || backupHost.jobs.some(backupHostBlocksStart) ? ' disabled' : ''));
+      if (wizTarget() === 'pi') body = body.replace('<div class="wfoot">', '<div class="plan"><label><span class="ll">' + L('bhDrive') + '</span><select class="select" id="bh-drive"><option value="">' + L('bhNoDrive') + '</option>' + backupHost.drives.map(function (d) { return '<option value="' + esc(d.drive_handle) + '"' + (d.drive_handle === backupHost.drive ? ' selected' : '') + '>' + esc(d.name) + ' · ' + fmtSize(d.size) + '</option>'; }).join('') + '</select></label><button class="btn tonal" data-act="bh-drives">' + L('bhDrives') + '</button><label><span class="ll">' + L('bhPiAddresses') + '</span><textarea class="input" id="bh-pi-addresses" rows="3" maxlength="512" autocomplete="off" aria-describedby="bh-pi-address-help">' + esc(backupHost.piAddresses) + '</textarea><span class="bs mu" id="bh-pi-address-help">' + L('bhPiAddressHelp') + '</span></label></div><div class="wfoot">');
+    }
+    return backupHostPanel() + backupHostCards() + body;
+  };
+  var renderBackupsWithoutHosting = R.backups;
+  R.backups = function () { return '<div class="row"><button class="btn fill" data-act="bh-pick">' + L('bhTitle') + '</button><button class="btn tonal" data-act="bh-setup">' + L('bhSetup') + '</button></div>' + backupHostCards() + renderBackupsWithoutHosting(); };
+  // Preserve a currently typed key across synchronous view redraws without
+  // putting it in HTML attributes, persistent settings, or job/history records.
+  var renderWithoutBackupKey = render;
+  render = function () {
+    var field = $('#bh-password'), key = field ? field.value : '';
+    var resumeKeys = $$('[data-bh-resume-key]').map(function (input) { return { id: input.id, value: input.value }; });
+    renderWithoutBackupKey();
+    var next = $('#bh-password');
+    if (next && backupHost.file && !backupHost.busy) next.value = key;
+    key = '';
+    resumeKeys.forEach(function (item) { var input = document.getElementById(item.id); if (input && !backupHost.busy) input.value = item.value; item.value = ''; });
+  };
+  var backupHostTimer;
+  async function backupHostRefresh() {
+    clearTimeout(backupHostTimer);
+    if (DEMO || !API.backupHostJobs) return;
+    try { backupHost.jobs = (await API.backupHostJobs()).jobs; backupHost.error = ''; if (backupHost.jobs.some(function (j) { return j.request_id === backupHost.requestId && (j.state === 'ready' || j.state === 'cancelled'); })) backupHost.file = null; }
+    catch (_) { backupHost.error = 'bhError'; }
+    if (st.active === 'deploy' || st.active === 'backups') soon();
+    if (backupHost.jobs.some(backupHostActive)) backupHostTimer = setTimeout(backupHostRefresh, 3000);
+  }
+  async function backupHostStart() {
+    if (backupHost.busy || !backupHost.file || backupHost.jobs.some(backupHostBlocksStart)) return;
+    var retry = backupHost.jobs.some(function (j) { return j.request_id === backupHost.requestId && backupHostNeedsKey(j); });
+    var target = retry ? backupHost.submittedTarget : wizTarget(), v = wiz.vals[target] || {}, input = $('#bh-password'), password = input ? input.value : '';
+    if (input) input.value = '';
+    var options = {};
+    ['name', 'hostId'].forEach(function (key) { if (v[key]) options[key] = v[key]; });
+    if (!retry && (target === 'docker' || target === 'ssh') && typeof v.tag === 'string' && v.tag.trim()) options.tag = v.tag.trim();
+    if (!retry && ['docker', 'ssh', 'virtualbox'].indexOf(target) >= 0 && v.port != null && String(v.port).trim() !== '') {
+      var port = Number(v.port);
+      if (!Number.isInteger(port) || port < 1 || port > 65535) { backupHost.error = 'bhError'; soon(); return; }
+      options.port = port;
+    }
+    ['memoryMb', 'cpus', 'diskGb'].forEach(function (key) { if (v[key] !== '' && v[key] != null) options[key] = Number(v[key]); });
+    if (target === 'pi' && !retry) {
+      try { options.pi_addresses = backupHostPiAddresses(backupHost.piAddresses); } catch (_) { backupHost.error = 'bhPiInvalid'; soon(); return; }
+      options.model = ($('#pimodel') || {}).value || 'rpi5';
+      options.drive_handle = ($('#bh-drive') || {}).value || '';
+      if (!options.drive_handle) { backupHost.error = 'bhNoDrive'; soon(); return; }
+    }
+    if (retry) options = backupHost.submittedOptions;
+    else { backupHost.submittedTarget = target; backupHost.submittedOptions = options; }
+    backupHost.busy = true; backupHost.error = ''; soon();
+    try {
+      var j = await API.backupHostStart({ request_id: backupHost.requestId, upload_handle: backupHost.file.upload_handle, target: target, options: options, ...(password ? { password: password } : {}) });
+      backupHost.jobs = backupHost.jobs.filter(function (old) { return old.id !== j.id; }).concat([j]);
+      await backupHostRefresh();
+    } catch (_) { backupHost.error = 'bhError'; }
+    finally { password = ''; backupHost.busy = false; soon(); }
+  }
+  async function backupHostResume(jobId) {
+    if (backupHost.busy || DEMO) return;
+    var job = backupHost.jobs.find(function (item) { return item.id === jobId; });
+    if (!job || !backupHostCanResume(job)) return;
+    var field = document.getElementById('bh-resume-key-' + job.id);
+    var password = field ? field.value : '';
+    if (field) field.value = '';
+    backupHost.busy = true; backupHost.error = ''; soon();
+    try {
+      // Omit options so the coordinator retains the original fixed image and
+      // port. It owns phase reconciliation and never replays an uncertain restore.
+      await API.backupHostStart({ request_id: job.request_id, upload_handle: job.upload_handle, target: job.target, ...(password ? { password: password } : {}) });
+      await backupHostRefresh();
+    } catch (_) { backupHost.error = 'bhError'; }
+    finally { password = ''; backupHost.busy = false; soon(); }
+  }
+  async function backupHostRetryPi(jobId) {
+    if (backupHost.busy || DEMO) return;
+    var job = backupHost.jobs.find(function (item) { return item.id === jobId; });
+    if (!job || job.target !== 'pi' || job.state !== 'waiting_for_boot' || !job.upload_handle) return;
+    var addresses;
+    try { addresses = backupHostPiAddresses(backupHost.piAddressByJob[jobId] || ''); }
+    catch (_) { backupHost.error = 'bhPiInvalid'; soon(); return; }
+    backupHost.busy = true; backupHost.error = ''; soon();
+    try {
+      await API.backupHostStart({ request_id: job.request_id, upload_handle: job.upload_handle, target: 'pi', options: { pi_addresses: addresses } });
+      await backupHostRefresh();
+    } catch (_) { backupHost.error = 'bhError'; }
+    finally { backupHost.busy = false; soon(); }
+  }
+  async function backupHostApproveSsh(jobId) {
+    if (backupHost.busy || DEMO || typeof API.sshHostKeyApprove !== 'function') return;
+    var job = backupHost.jobs.find(function (item) { return item.id === jobId; });
+    if (!job || !backupHostCanApproveSsh(job)) return;
+    backupHost.busy = true; backupHost.error = ''; soon();
+    try {
+      // The native dialog owns consent. Never send an approval flag or derive
+      // the host from whichever target happens to be selected in the form.
+      var result = await API.sshHostKeyApprove(job.host_id);
+      if (result && result.approved === true && result.host_id === job.host_id) {
+        await API.backupHostStart({ request_id: job.request_id, upload_handle: job.upload_handle, target: job.target });
+        await backupHostRefresh();
+      }
+    } catch (_) { backupHost.error = 'bhError'; }
+    finally { backupHost.busy = false; soon(); }
+  }
+  async function backupHostSetup() {
+    if (DEMO || !API.hostBridgeStatus) { toast(w('bhUnavailable')); return; }
+    try {
+      var bridge = await API.hostBridgeStatus(); backupHost.bridge = bridge;
+      dialog(w('bhSetup'), '<p class="bm">' + L('bhSetupHelp') + '</p><label class="col"><span class="ll">' + L('bhAddress') + '</span><select class="select" id="bh-address">' + (bridge.bind_addresses || []).map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('') + '</select></label><button class="btn fill" id="bh-enable"' + ((bridge.bind_addresses || []).length ? '' : ' disabled') + '>' + L('bhEnable') + '</button><div id="bh-bridge-result" aria-live="polite"></div>', { focus: '#bh-address' });
+      $('#bh-enable').onclick = async function () {
+        this.disabled = true;
+        try {
+          var result = await API.hostBridgeEnable({ address: $('#bh-address').value });
+          var out = $('#bh-bridge-result');
+          if (out) out.innerHTML = '<p class="bm">' + esc(result.address || '') + '</p><p class="bm">' + L('bhFingerprint') + '</p><code style="overflow-wrap:anywhere">' + esc(result.certificate_fingerprint || '') + '</code><p>' + L('bhSetupHelp') + '</p>';
+        } catch (_) { var out = $('#bh-bridge-result'); if (out) out.textContent = w('bhError'); }
+        finally { var button = $('#bh-enable'); if (button) button.disabled = false; }
+      };
+    } catch (_) { toast(w('bhError')); }
+  }
+  document.addEventListener('click', async function (event) {
+    var button = event.target.closest('[data-act^="bh-"], [data-bh-cancel], [data-bh-ssh-approve], [data-bh-pi-retry], [data-bh-resume]');
+    if (!button || button.disabled) return;
+    if (DEMO || !API.backupPick) { toast(w('bhUnavailable')); return; }
+    try {
+      var action = button.dataset.act;
+      if (action === 'bh-pick') {
+        if (backupHost.busy || backupHost.jobs.some(backupHostActive)) return;
+        backupHost.busy = true;
+        try { var file = await API.backupPick(); if (file) { backupHost.file = file; backupHost.requestId = crypto.randomUUID(); backupHost.error = ''; go('deploy:top'); } }
+        finally { backupHost.busy = false; soon(); }
+      } else if (action === 'bh-start') await backupHostStart();
+      else if (action === 'bh-refresh') await backupHostRefresh();
+      else if (action === 'bh-clear') { if (backupHost.jobs.some(backupHostActive)) return; backupHost.file = null; backupHost.requestId = ''; backupHost.piAddresses = ''; soon(); }
+      else if (action === 'bh-setup') await backupHostSetup();
+      else if (action === 'bh-drives') { backupHost.drives = await API.backupPiDrives(); soon(); }
+      else if (button.dataset.bhResume) await backupHostResume(button.dataset.bhResume);
+      else if (button.dataset.bhPiRetry) await backupHostRetryPi(button.dataset.bhPiRetry);
+      else if (button.dataset.bhSshApprove) await backupHostApproveSsh(button.dataset.bhSshApprove);
+      else if (button.dataset.bhCancel) { await API.backupHostCancel(button.dataset.bhCancel); await backupHostRefresh(); }
+    } catch (_) { backupHost.error = 'bhError'; soon(); }
+  });
+  document.addEventListener('input', function (event) { if (event.target.id === 'bh-pi-addresses') backupHost.piAddresses = event.target.value; if (event.target.dataset.bhPiAddress) backupHost.piAddressByJob[event.target.dataset.bhPiAddress] = event.target.value; });
+  document.addEventListener('change', function (event) { if (event.target.id === 'bh-drive') backupHost.drive = event.target.value; });
+  window.addEventListener('beforeunload', function () { clearTimeout(backupHostTimer); backupHost.piAddresses = ''; backupHost.piAddressByJob = {}; var input = $('#bh-password'); if (input) input.value = ''; $$('[data-bh-resume-key]').forEach(function (field) { field.value = ''; }); });
+  // The native caption is outside the scrollable application viewport. Padding
+  // on the document cannot enforce this boundary after scrollIntoView or focus.
+  var nativeViewportActive = false;
+  var nativeViewportWatching = false;
+
+  function nativeCaptionBounds(rect, visible, width, height) {
+    if (!visible) return { bottom: 0, left: 0, width: 0 };
+    var y = rect && Number.isFinite(rect.y) ? rect.y : 0;
+    var h = rect && Number.isFinite(rect.height) ? rect.height : 48;
+    var x = rect && Number.isFinite(rect.x) ? rect.x : 0;
+    var w = rect && Number.isFinite(rect.width) ? rect.width : Math.max(0, width - 140);
+    return { bottom: Math.max(0, Math.min(height, y + h)), left: Math.max(0, x), width: Math.max(0, Math.min(width - x, w)) };
+  }
+
+  function nativePopoverPosition(frame, popup, requested) {
+    var left = Math.max(frame.left + 8, Math.min(requested.left, frame.right - popup.width - 8));
+    var top = Math.max(frame.top + 8, Math.min(requested.top, frame.bottom - popup.height - 8));
+    return { left: left - frame.left, top: top - frame.top };
+  }
+
+  function nativeClampPopovers() {
+    if (!nativeViewportActive) return;
+    var app = $('#app'), frame = app.getBoundingClientRect();
+    $$('.popover', app).forEach(function (popup) {
+      var rect = popup.getBoundingClientRect();
+      // Existing producers supply viewport coordinates. Once normalized, use
+      // the actual rectangle during resize instead of subtracting twice.
+      var requested = popup.dataset.nativePositioned ? rect : {
+        left: Number.parseFloat(popup.style.left) || frame.left,
+        top: Number.parseFloat(popup.style.top) || frame.top,
+      };
+      var position = nativePopoverPosition(frame, rect, requested);
+      popup.style.left = position.left + 'px';
+      popup.style.top = position.top + 'px';
+      popup.dataset.nativePositioned = 'true';
+    });
+  }
+
+  function nativeViewportSync() {
+    var overlay = navigator.windowControlsOverlay;
+    var enabled = !DEMO && API.platform === 'win32' && (!overlay || overlay.visible);
+    var bounds = nativeCaptionBounds(overlay && overlay.getTitlebarAreaRect(), enabled, innerWidth, innerHeight);
+    nativeViewportActive = enabled && bounds.bottom > 0;
+    var root = document.documentElement;
+    root.classList.toggle('native-caption-viewport', nativeViewportActive);
+    root.style.setProperty('--native-caption-bottom', bounds.bottom + 'px');
+    root.style.setProperty('--native-caption-left', bounds.left + 'px');
+    root.style.setProperty('--native-caption-width', bounds.width + 'px');
+    if (nativeViewportActive) root.style.setProperty('--native-caption-surface', getComputedStyle($('#app')).getPropertyValue('--surf'));
+    nativeClampPopovers();
+  }
+
+  function nativeViewportInit() {
+    nativeViewportSync();
+    if (nativeViewportWatching || DEMO || API.platform !== 'win32') return;
+    nativeViewportWatching = true;
+    window.addEventListener('resize', nativeViewportSync);
+    if (navigator.windowControlsOverlay) navigator.windowControlsOverlay.addEventListener('geometrychange', nativeViewportSync);
+    // All menu producers append to this root. Observe insertion, not the whole
+    // document's changing attributes, and clamp before the next paint.
+    new MutationObserver(function (records) {
+      if (records.some(function (record) { return Array.from(record.addedNodes).some(function (node) { return node.nodeType === 1 && node.classList.contains('popover'); }); })) nativeClampPopovers();
+    }).observe($('#app'), { childList: true });
+  }
+
+  function nativeContentScrollTop() {
+    var shell = nativeViewportActive && $('.shell');
+    return shell ? shell.scrollTop : window.scrollY;
+  }
+  function nativeContentScrollTo(top) {
+    var shell = nativeViewportActive && $('.shell');
+    if (shell) shell.scrollTo(0, top); else window.scrollTo(0, top);
+  }
+  // ---------- USB stick maker ----------
+  // Three steps: what the stick is for, which stick, then write and check. The page holds only
+  // opaque handles the app issued; drives are listed read only, and nothing is formatted or deleted.
+  var stk = { step: 1, purpose: 'update', action: 'reset-apps', vols: null, vol: '', pack: null, bundle: null, plan: null, armed: false, busy: false, progress: null, result: null, error: '' };
+  Object.assign(W, {
+    stkTitle: ['USB stick maker', 'USB 手指製作'],
+    stkSub: ['Put an offline update pack or a recovery request on a USB stick. Files are added to what the stick already holds; nothing is formatted or deleted.', '將離線更新包或復原要求放入 USB 手指。只會加入檔案，唔會格式化或刪除任何嘢。'],
+    stkStep1: ['What is the stick for?', '呢支手指用嚟做乜？'],
+    stkStep2: ['Choose the stick', '揀手指'],
+    stkStep3: ['Write and check', '寫入同核對'],
+    stkUpdate: ['Offline updates', '離線更新'],
+    stkUpdateHelp: ['Update a device that has no internet. Each part of the pack is checked against its manifest before it is written, and read back from the stick afterwards.', '更新冇網絡嘅裝置。每個部分寫入前會對照清單核對，寫完再由手指讀返核對。'],
+    stkRecovery: ['Recovery', '復原'],
+    stkRecoveryHelp: ['A one-shot request for a device that misbehaves. The stick must already be labelled HA-RECOVERY; this app does not relabel or format drives.', '一次性要求，用嚟修復有問題嘅裝置。手指標籤必須已經係 HA-RECOVERY；呢個程式唔會改標籤或格式化。'],
+    stkOnlyRemovable: ['Only removable drives are listed, with their size and label. System drives are never shown.', '只會列出可移除磁碟同其大細同標籤，唔會顯示系統磁碟。'],
+    stkRefresh: ['Refresh the list', '重新整理'],
+    stkNone: ['No removable drive with a mounted volume was found. Plug one in and refresh.', '搵唔到已掛載嘅可移除磁碟。插入後請重新整理。'],
+    stkPickPack: ['Choose the pack (ZIP or folder)', '揀更新包（ZIP 或資料夾）'],
+    stkPickBundle: ['Choose the update file (.raucb)', '揀更新檔（.raucb）'],
+    stkArm: ['I have checked the drive and its name above, and want to add these files to it', '我已核對上面嘅磁碟同名稱，同意將呢啲檔案加入'],
+    stkWrite: ['Write to the stick', '寫入手指'],
+    stkNext: ['Next', '下一步'],
+    stkBack: ['Back', '返轉頭'],
+    stkPlan: ['Check the plan', '檢查計劃'],
+    stkDone: ['Written and read back correctly. Eject the stick before unplugging it.', '已寫入並讀返核對無誤。拔出前請先彈出。'],
+    stkDemo: ['Writing a stick works in the desktop app. This page shows the steps only.', '寫入手指要喺桌面程式入面做。呢頁只係示範步驟。']
+  });
+  var STK_ACTIONS = [['reset-apps', 'Reset apps', 'Resets the apps container storage. Settings and the Home Assistant configuration are kept.'], ['reinstall-os', 'Reinstall the operating system', 'Reinstalls from the update file you choose. Needs the file for your board.'], ['factory-reset', 'Factory reset', 'Erases everything on the device when it next starts.']];
+  async function stkLoad() { if (DEMO) { stk.vols = []; return; } try { stk.vols = await API.stickVolumes(); } catch (e) { stk.vols = []; stk.error = e.message; } }
+  function stkVol() { return (stk.vols || []).filter(function (v) { return v.handle === stk.vol; })[0]; }
+  function stkSteps() {
+    return '<ol class="chipline" aria-label="Steps">' + [1, 2, 3].map(function (n) { return '<li class="tag ' + (stk.step === n ? 'g' : '') + '" ' + (stk.step === n ? 'aria-current="step"' : '') + '>' + n + '. ' + esc(w('stkStep' + n)) + '</li>'; }).join('') + '</ol>';
+  }
+  function stkBody() {
+    if (stk.step === 1) {
+      var card = function (id, title, help) { return '<button class="card" style="padding:16px;text-align:start" data-stk="purpose" data-v="' + id + '" aria-pressed="' + (stk.purpose === id) + '"><b>' + esc(w(title)) + '</b><span class="bm mu">' + esc(w(help)) + '</span></button>'; };
+      var more = stk.purpose === 'recovery' ? '<fieldset class="col" style="gap:8px;border:0;padding:0"><legend class="ll">Recovery action</legend>' + STK_ACTIONS.map(function (a) { return '<button class="btn ' + (stk.action === a[0] ? 'fill' : 'tonal') + ' sm" data-stk="action" data-v="' + a[0] + '" aria-pressed="' + (stk.action === a[0]) + '">' + esc(a[1]) + '</button><span class="bs mu">' + esc(a[2]) + '</span>'; }).join('') + '</fieldset>' : '';
+      return '<div class="col" style="gap:12px">' + card('update', 'stkUpdate', 'stkUpdateHelp') + card('recovery', 'stkRecovery', 'stkRecoveryHelp') + more + '<div class="row" style="gap:8px"><button class="btn fill" data-stk="to2">' + esc(w('stkNext')) + '</button></div></div>';
+    }
+    if (stk.step === 2) {
+      if (stk.vols == null) { stkLoad().then(function () { if (st.active === 'stick') render(); }); return '<p class="bm mu" role="status">Looking for removable drives…</p>'; }
+      var list = stk.vols.length ? stk.vols.map(function (v) { return '<label class="card row" style="padding:12px;gap:10px;align-items:center"><input type="radio" name="stkvol" data-stk="vol" value="' + esc(v.handle) + '" ' + (stk.vol === v.handle ? 'checked' : '') + '><span class="col grow" style="gap:2px"><b>' + esc(v.label || '(no label)') + '</b><span class="bs mu">' + esc(v.mount) + ' · ' + esc(v.fs || 'unknown') + ' · ' + esc(fmtSize(v.size)) + ', ' + esc(fmtSize(v.free)) + ' free · ' + esc(v.bus) + '</span></span></label>'; }).join('') : '<p class="bm mu" role="status">' + esc(w('stkNone')) + '</p>';
+      var source = stk.purpose === 'update'
+        ? '<div class="row" style="gap:8px;align-items:center"><button class="btn tonal" data-stk="pickpack">' + esc(w('stkPickPack')) + '</button><span class="bm">' + (stk.pack ? esc(stk.pack.name) + ' · board ' + esc(stk.pack.board) + ' · ' + esc(fmtSize(stk.pack.bytes)) + ' · checked' : 'No pack chosen') + '</span></div>' + (stk.pack ? '<ul class="bs">' + stk.pack.parts.map(function (p) { return '<li>' + esc(p.kind) + (p.version ? ' ' + esc(p.version) : '') + ': ' + (p.available ? esc(fmtSize(p.size)) + ' in the pack' : 'not in this pack') + '</li>'; }).join('') + '</ul><p class="bs mu">Only the operating system part installs without internet. The Supervisor and Core parts are carried and checked, then update over the network.</p>' : '')
+        : (stk.action === 'reinstall-os' ? '<div class="row" style="gap:8px;align-items:center"><button class="btn tonal" data-stk="pickbundle">' + esc(w('stkPickBundle')) + '</button><span class="bm">' + (stk.bundle ? esc(stk.bundle.name) : 'No file chosen') + '</span></div>' : '');
+      var ready = stk.vol && (stk.purpose === 'recovery' ? (stk.action !== 'reinstall-os' || stk.bundle) : stk.pack);
+      return '<div class="col" style="gap:12px"><p class="bm mu">' + esc(w('stkOnlyRemovable')) + '</p>' + list + '<div class="row" style="gap:8px"><button class="btn text" data-stk="refresh">' + esc(w('stkRefresh')) + '</button></div>' + source + (stk.error ? '<p class="bm" role="alert">' + esc(stk.error) + '</p>' : '') + '<div class="row" style="gap:8px"><button class="btn text" data-stk="to1">' + esc(w('stkBack')) + '</button><button class="btn fill" data-stk="plan" ' + (ready ? '' : 'disabled') + '>' + esc(w('stkPlan')) + '</button></div></div>';
+    }
+    var p = stk.plan; if (!p) return '<p class="bm mu">Go back and choose the stick.</p>';
+    var blocked = p.blocked.length ? '<div class="note"><span>' + icon('InformationOutline') + '</span><span class="bm" role="alert">' + p.blocked.map(esc).join('<br>') + '</span></div>' : '';
+    var files = '<ul class="bs">' + p.files.map(function (f) { return '<li class="mono">' + esc(f.name) + ' · ' + esc(fmtSize(f.size)) + '</li>'; }).join('') + '</ul>';
+    var res = stk.result ? '<div class="note"><span>' + icon('InformationOutline') + '</span><span class="bm" role="status">' + (stk.result.ok ? esc(w('stkDone')) : esc(stk.result.error)) + '</span></div>' + '<ul class="bs">' + stk.result.results.map(function (r) { return '<li class="mono">' + (r.ok ? 'OK ' : 'FAILED ') + esc(r.name) + ' · ' + esc(r.sha256.slice(0, 16)) + '…</li>'; }).join('') + '</ul>' : '';
+    var prog = stk.busy ? '<progress id="stkprog" class="prog" max="100" value="' + Math.round(((stk.progress || {}).fraction || 0) * 100) + '" aria-label="Progress"></progress><p class="bs mu" id="stkphase" role="status">' + esc((stk.progress || {}).phase || 'starting') + '</p>' : '';
+    var controls = p.blocked.length || stk.result ? '' : '<div class="col" style="gap:10px"><button class="btn tonal" role="switch" aria-checked="' + stk.armed + '" data-stk="arm">' + (stk.armed ? 'Armed: ' : 'Not armed: ') + esc(w('stkArm')) + '</button><button class="btn fill" data-stk="write" ' + (stk.armed && !stk.busy ? '' : 'disabled') + '>' + esc(w('stkWrite')) + '</button></div>';
+    return '<div class="col" style="gap:12px"><p class="bm"><b>' + esc(p.target) + '</b></p><p class="bm">' + esc(p.summary) + '</p>' + files + blocked + controls + prog + res + '<div class="row" style="gap:8px"><button class="btn text" data-stk="to2" ' + (stk.busy ? 'disabled' : '') + '>' + esc(w('stkBack')) + '</button></div></div>';
+  }
+  R.stick = function () {
+    return pageHead('Harddisk', w('stkTitle'), esc(w('stkSub')), null, '') + '<div class="section col" style="gap:14px">' + (DEMO ? '<p class="bm mu" role="status">' + esc(w('stkDemo')) + '</p>' : '') + stkSteps() + stkBody() + '</div>';
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-stk]') : null; if (!b || b.disabled) return;
+    var a = b.dataset.stk, v = b.dataset.v;
+    if (a === 'purpose') { stk.purpose = v; stk.pack = stk.bundle = stk.plan = null; stk.result = null; render(); }
+    else if (a === 'action') { stk.action = v; stk.plan = null; render(); }
+    else if (a === 'to1') { stk.step = 1; render(); }
+    else if (a === 'to2') { stk.step = 2; stk.armed = false; stk.result = null; stk.plan = null; stk.error = ''; render(); }
+    else if (a === 'refresh') { stk.vols = null; stk.vol = ''; stk.plan = null; render(); }
+    else if (a === 'vol') { stk.vol = b.value; stk.plan = null; }
+    else if (a === 'pickpack') { if (DEMO) { toast(w('stkDemo')); return; } stk.error = ''; API.stickPickPack().then(function (p) { if (p) { stk.pack = p; stk.plan = null; } render(); }, function (er) { stk.error = er.message; render(); }); }
+    else if (a === 'pickbundle') { if (DEMO) { toast(w('stkDemo')); return; } API.stickPickBundle().then(function (p) { if (p) { stk.bundle = p; stk.plan = null; } render(); }, function (er) { stk.error = er.message; render(); }); }
+    else if (a === 'plan') {
+      if (DEMO) { toast(w('stkDemo')); return; }
+      var radio = document.querySelector('input[name="stkvol"]:checked'); if (radio) stk.vol = radio.value;
+      API.stickPlan({ purpose: stk.purpose === 'recovery' ? 'recovery' : 'update', volume: stk.vol, pack: stk.pack && stk.pack.handle, bundle: stk.bundle && stk.bundle.handle, action: stk.action }).then(function (p) { stk.plan = p; stk.step = 3; stk.armed = false; stk.result = null; stk.error = ''; render(); }, function (er) { stk.error = er.message; render(); });
+    }
+    else if (a === 'arm') { stk.armed = !stk.armed; render(); }
+    else if (a === 'write') {
+      if (!stk.armed || stk.busy || !stk.plan) return;
+      stk.busy = true; stk.progress = { phase: 'starting', fraction: 0 }; render();
+      API.stickWrite({ plan: stk.plan.handle, armed: stk.armed, confirmed: true }).then(function (r) { stk.busy = false; stk.result = r; stk.armed = false; render(); toast(r.ok ? w('stkDone') : r.error); }, function (er) { stk.busy = false; stk.armed = false; stk.result = { ok: false, error: er.message, results: [] }; render(); });
+    }
+  });
+  if (!DEMO && API.on) API.on(function (ch, p) {
+    if (ch !== 'stick-progress') return;
+    stk.progress = p; var bar = $('#stkprog'), phase = $('#stkphase');
+    if (bar) bar.value = Math.round(p.fraction * 100);
+    if (phase) phase.textContent = p.phase === 'writing' ? 'Writing to the stick' : p.phase === 'checking' ? 'Reading every file back to check it' : 'Checking the pack';
+  });
+  // ---------- Path drop helper ----------
+  // A drop target beside every folder or file path box. The box stays typeable
+  // and keeps its Browse button, which remains the keyboard route. kind is
+  // 'file' (an existing file, optionally with one of exts), 'folder', or
+  // 'newfile' (a file still to be made: dropping a folder keeps the box's file
+  // name and moves it into that folder). The real path comes from the preload
+  // bridge (webUtils.getPathForFile), and the main process checks it exists and
+  // whether it is a folder before the box changes. A refused drop leaves the
+  // box as it was and says why.
+  function dropHelp(boxId, kind, exts) {
+    var what = kind === 'file' ? 'Drop a file' : 'Drop a folder';
+    var extText = exts ? ' (' + exts.split(',').map(function (x) { return '.' + x; }).join(', ') + ')' : '';
+    return '<div class="drop-help" data-drop-for="' + boxId + '" data-kind="' + kind + '" data-ext="' + (exts || '') + '">' +
+      '<span class="drop-text bs">' + what + extText + '</span><span class="drop-msg bs" role="status" aria-live="polite"></span></div>';
+  }
+  function dropHelperState(el, state, message) {
+    el.classList.remove('over', 'good', 'bad');
+    if (state) el.classList.add(state);
+    el.querySelector('.drop-msg').textContent = message || '';
+  }
+  function joinPath(folder, name) {
+    var sep = folder.indexOf('\\') >= 0 || /^[A-Za-z]:/.test(folder) ? '\\' : '/';
+    return folder.replace(/[\\/]+$/, '') + sep + name;
+  }
+  function dropOnHelper(el, files) {
+    if (el.dataset.kind === 'pack') { qpDrop(el, files); return; }
+    var box = document.getElementById(el.dataset.dropFor);
+    var bad = function (reason) { dropHelperState(el, 'bad', reason + ' The box was not changed.'); };
+    if (!box) return;
+    if (!files || files.length !== 1) { bad(files && files.length > 1 ? 'Drop one item only; ' + files.length + ' were dropped.' : 'Nothing was dropped.'); return; }
+    if (DEMO) { bad('In the app this fills the box with the dropped path.'); return; }
+    var p = API.pathOf ? API.pathOf(files[0]) : '';
+    if (!p) { bad('That item has no path on this computer.'); return; }
+    var kind = el.dataset.kind;
+    var exts = el.dataset.ext ? el.dataset.ext.split(',') : [];
+    API.pathKind(p).then(function (info) {
+      if (!info.exists) { bad('Nothing exists at ' + p + '.'); return; }
+      var value = p;
+      if (kind === 'file') {
+        if (info.dir) { bad('That is a folder; this box takes a file.'); return; }
+        if (exts.length && !exts.some(function (x) { return p.toLowerCase().endsWith('.' + x); })) {
+          bad('This box takes ' + exts.map(function (x) { return '.' + x; }).join(' or ') + ' files.'); return;
+        }
+      } else {
+        if (!info.dir) { bad('That is a file; this box takes a folder.'); return; }
+        if (kind === 'newfile') {
+          var name = (box.value || '').split(/[\\/]/).pop();
+          if (!name) { bad('Type a file name in the box first.'); return; }
+          value = joinPath(p, name);
+        }
+      }
+      box.value = value;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      dropHelperState(el, 'good', 'Set to ' + value);
+    }).catch(function (e) { bad(e.message || String(e)); });
+  }
+  // Capture phase: a drop on a helper is handled here and never reaches the
+  // window-wide drop target, whose overlay steps aside over a helper.
+  (function () {
+    var helperAt = function (e) { return e.target && e.target.closest ? e.target.closest('.drop-help') : null; };
+    var hasFiles = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0; };
+    document.addEventListener('dragover', function (e) {
+      var h = helperAt(e); if (!h || !hasFiles(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      Array.prototype.forEach.call(document.querySelectorAll('.dropzone'), function (z) { z.style.display = 'none'; });
+      if (!h.classList.contains('over')) dropHelperState(h, 'over', '');
+    }, true);
+    document.addEventListener('dragleave', function (e) {
+      var h = helperAt(e); if (!h || h.contains(e.relatedTarget)) return;
+      h.classList.remove('over');
+      Array.prototype.forEach.call(document.querySelectorAll('.dropzone'), function (z) { z.style.display = ''; });
+    }, true);
+    document.addEventListener('drop', function (e) {
+      var h = helperAt(e); if (!h) return;
+      e.preventDefault(); e.stopPropagation();
+      Array.prototype.forEach.call(document.querySelectorAll('.dropzone'), function (z) { z.remove(); });
+      dropOnHelper(h, e.dataTransfer && e.dataTransfer.files);
+    }, true);
+  })();
+
+  // ---------- Quick pack ----------
+  // Drop or pick files and folders: one new VHDX is made beside them, sized
+  // automatically, and every file is checked by SHA-256. Express (on by default)
+  // starts at once; with it off, the plan is shown first and waits for Pack.
+  var qpv = { settings: null, plan: null, items: null, prog: null, result: null, busy: false };
+  function qpLoad() {
+    if (qpv.settings) return Promise.resolve();
+    if (DEMO) { qpv.settings = { express: true, fs: 'NTFS', type: 'expandable' }; return Promise.resolve(); }
+    return API.qp('settings').then(function (s) { qpv.settings = s; }, function () { qpv.settings = { express: true, fs: 'NTFS', type: 'expandable' }; });
+  }
+  var QP_STAGES = { fit: 'Fitting the disk', make: 'Making the disk', copy: 'Copying', verify: 'Checking every file (SHA-256)', detach: 'Detaching', done: 'Done', stopped: 'Stopped' };
+  function qpSection() {
+    if (!qpv.settings) { qpLoad().then(function () { if (st.active === 'disks') render(); }); }
+    var s = qpv.settings || { express: true, fs: 'NTFS', type: 'expandable' };
+    var body = '';
+    if (qpv.prog && !qpv.prog.final) {
+      var g = qpv.prog, verify = g.stage === 'verify';
+      var done = verify ? g.bytesDone : g.bytesDone, total = g.bytesTotal || 1, pct = Math.min(100, Math.round(done / total * 100));
+      body = '<div class="card" style="padding:14px" role="status" aria-live="polite"><p class="ll">' + esc(QP_STAGES[g.stage] || g.stage) + (g.paused ? ' (paused)' : '') + '</p>' +
+        '<span class="pbar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Quick pack progress"><i style="width:' + pct + '%"></i></span>' +
+        '<p class="bs mu">' + fmtSize(done) + ' of ' + fmtSize(g.bytesTotal || 0) + (verify ? ' · ' + (g.filesDone || 0) + ' of ' + (g.filesTotal || 0) + ' files checked' : '') + (g.current ? ' · <span class="mono">' + esc(g.current) + '</span>' : '') + '</p>' +
+        '<div class="chipline">' + (g.paused ? '<button class="btn tonal sm" data-act="qpresume">Resume</button>' : '<button class="btn tonal sm" data-act="qppause">Pause</button>') + '<button class="btn text sm" data-act="qpcancel">Cancel</button></div>' +
+        '<p class="bs mu">Pause stops the copy where it is; Resume carries on, copying the interrupted file again. Cancel removes only the disk this pack made; your files are never touched.</p></div>';
+    } else if (qpv.plan) {
+      var p = qpv.plan;
+      body = '<div class="card" style="padding:14px"><p class="ll">' + (p.into ? 'Adding to an existing disk' : 'The plan') + '</p><p class="bm mono">' + esc(p.file) + '</p><p class="bs mu">' + p.measured.files + ' files in ' + p.measured.folders + ' folders, ' + fmtSize(p.measured.raw) + ' · a ' + (p.type === 'fixed' ? 'fixed' : 'dynamically expanding') + ' VHDX of ' + fmtSize(p.size) + ', GPT, one ' + esc(p.fs) + ' volume labelled ' + esc(p.label) + '. It grows by itself if the copy runs short.</p>' +
+        (p.notes.length ? '<ul class="bs">' + p.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div class="chipline"><button class="btn fill sm" data-act="qpgo">' + icon('Harddisk', 's') + 'Pack</button><button class="btn text sm" data-act="qpclear">Clear</button></div><p class="bs mu">Making the disk asks once for administrator rights.</p></div>';
+    } else if (qpv.result) {
+      var r = qpv.result;
+      var extra = (r.kept && r.kept.length ? ' · ' + r.kept.length + ' already on the disk, kept' : '') + (r.fitVolume ? ' · volume fitted ' + fmtSize(r.fitVolume.from) + ' → ' + fmtSize(r.fitVolume.to) : '') + (r.fitDisk ? ' · disk ' + esc(r.fitDisk) : '');
+      body = '<div class="card" style="padding:14px" role="status"><p class="ll">' + (r.ok ? (r.complete ? 'Packed and checked' : 'Packed, but partial') : r.cancelled ? 'Cancelled' : 'Not packed') + '</p><p class="bm mono">' + esc(r.file) + '</p>' +
+        (r.ok ? '<p class="bs mu">' + fmtSize(r.virtualSize || 0) + ' virtual, ' + fmtSize(r.fileBytes || 0) + ' on disk · ' + (r.filesDone || 0) + ' files match their source by SHA-256' + extra + ((r.growth || []).length ? ' · grown ' + r.growth.map(function (x) { return fmtSize(x.from) + ' → ' + fmtSize(x.to); }).join(', ') : '') + '</p>' : '<p class="bs">' + esc(r.error || '') + (r.cancelled || r.removed ? ' The new disk was removed; your files were not touched.' : '') + '</p>') +
+        ((r.skipped || []).length ? '<p class="bs">Skipped:</p><ul class="bs">' + r.skipped.slice(0, 20).map(function (x) { return '<li><span class="mono">' + esc(x.path) + '</span>: ' + esc(x.reason) + '</li>'; }).join('') + '</ul>' : '') +
+        ((r.mismatched || []).length ? '<p class="bs">Did not match their source: ' + r.mismatched.slice(0, 20).map(esc).join(', ') + '</p>' : '') +
+        (r.ok ? '<div class="chipline"><button class="btn tonal sm" data-act="qpshow">Show in its folder</button><button class="btn text sm" data-act="qpattach">Attach it now</button></div>' : '') + '</div>';
+    }
+    return '<section class="section" id="quickpack" data-k="quickpack"><h2 class="hs">Quick pack</h2><p class="bm mu">Drop files or folders here, or pick them, to make one new VHDX beside them. It is sized for you and every file is checked by SHA-256. Your files are only read; nothing is overwritten.</p>' +
+      '<div class="setting"><span class="col grow"><span class="ll">Express</span><span class="bs mu">Start packing as soon as items are dropped. Off: show the plan first.</span></span><button class="sw' + (s.express ? ' on' : '') + '" role="switch" aria-checked="' + !!s.express + '" aria-label="Express" data-qpexpress><i></i></button></div>' +
+      '<div class="setting"><span class="ll grow">File system</span>' + seg2('qpfs', s.fs, [['NTFS', 'NTFS'], ['exFAT', 'exFAT'], ['ReFS', 'ReFS']], 'File system') + '</div>' +
+      qpSwitch('permissions', 'Copy permissions', 'Also copy who may open each file and folder (NTFS and ReFS).', s.permissions) +
+      qpSwitch('fit', 'Fit tightly afterwards', 'Shrink the volume to its contents plus a little room, then compact the file.', s.fit) +
+      '<div class="setting"><span class="ll grow">Disk type</span>' + seg2('qptype', s.type, [['expandable', 'Dynamically expanding'], ['fixed', 'Fixed']], 'Disk type') + '</div>' +
+      '<div class="drop-help qp-drop" data-drop-for="quickpack" data-kind="pack"><span class="drop-text bs">Drop files and folders to pack</span><span class="drop-msg bs" role="status" aria-live="polite"></span></div>' +
+      '<div class="chipline"><button class="btn tonal sm" data-act="qppickfiles">Pick files…</button><button class="btn tonal sm" data-act="qppickfolders">Pick folders…</button></div>' + body + '</section>';
+  }
+  function qpSwitch(key, title, help, on) { return '<div class="setting"><span class="col grow"><span class="ll">' + title + '</span><span class="bs mu">' + help + '</span></span><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '" aria-label="' + title + '" data-qpsw="' + key + '"><i></i></button></div>'; }
+  function qpBegin(items, into) {
+    if (!items.length) return;
+    if (DEMO) { toast('In the app this makes a VHDX beside the dropped items.'); return; }
+    qpv.result = null; qpv.items = items; qpv.into = into || null;
+    API.qp('plan', items, into ? { into: into } : {}).then(function (p) {
+      qpv.plan = p;
+      // Express never applies to adding onto an existing disk: that keeps its review step.
+      if (!into && qpv.settings && qpv.settings.express && !p.measured.unreadable.length) qpGo(); else { render(); go('disks:quickpack'); }
+    }, function (e) { toast(e.message); });
+  }
+  function qpGo() {
+    var items = qpv.items; qpv.plan = null; qpv.prog = { stage: 'make', bytesDone: 0, bytesTotal: 0 }; render();
+    API.qp('start', items, qpv.into ? { into: qpv.into } : {}).then(function (r) { qpv.prog = null; qpv.result = r; render(); narrate('quickpack', r.ok ? 'The pack is ready.' : 'The pack stopped.', r.ok ? '打包好喇。' : '打包停咗。'); },
+      function (e) { qpv.prog = null; qpv.result = { ok: false, file: '', error: e.message }; render(); });
+  }
+  function qpDrop(el, files) {
+    if (!files || !files.length) { dropHelperState(el, 'bad', 'Nothing was dropped.'); return; }
+    if (DEMO) { dropHelperState(el, 'bad', 'In the app this packs the dropped items.'); return; }
+    var paths = Array.prototype.map.call(files, function (f) { return API.pathOf(f); }).filter(Boolean);
+    if (paths.length !== files.length) { dropHelperState(el, 'bad', (files.length - paths.length) + ' of the dropped items have no path on this computer. Nothing was started.'); return; }
+    dropHelperState(el, 'good', paths.length + ' item' + (paths.length === 1 ? '' : 's') + ' dropped');
+    qpBegin(paths);
+  }
+  function qpProgress(p) { if (p.final) return; qpv.prog = p; if (st.active === 'disks') { var sec = $('#quickpack'); if (sec) sec.outerHTML = qpSection(); } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act^="qp"], [data-qpfs], [data-qptype], [data-qpexpress], [data-qpsw]'); if (!b) return;
+    var a = b.dataset.act;
+    if ('qpexpress' in b.dataset) { qpv.settings.express = !qpv.settings.express; if (!DEMO) API.qp('setSettings', { express: qpv.settings.express }); render(); return; }
+    if (b.dataset.qpsw) { var k = b.dataset.qpsw, o = {}; qpv.settings[k] = !qpv.settings[k]; o[k] = qpv.settings[k]; if (!DEMO) API.qp('setSettings', o); render(); return; }
+    if (b.dataset.qpfs || b.dataset.qptype) { if (b.dataset.qpfs) qpv.settings.fs = b.dataset.qpfs; else qpv.settings.type = b.dataset.qptype; if (!DEMO) API.qp('setSettings', qpv.settings); render(); return; }
+    if (a === 'qppickfiles') { if (DEMO) { toast('In the app this opens a file picker.'); return; } API.pickFiles('Files to pack').then(qpBegin); }
+    else if (a === 'qppickfolders') { if (DEMO) { toast('In the app this opens a folder picker.'); return; } API.pickFolders('Folders to pack').then(qpBegin); }
+    else if (a === 'qpinto') { if (DEMO) { toast('In the app this adds files to the disk.'); return; } var target = b.dataset.qpinto; API.pickFiles('Files to add to ' + target).then(function (f) { if (f.length) qpBegin(f, target); }); }
+    else if (a === 'qpgo') qpGo();
+    else if (a === 'qpclear') { qpv.plan = null; render(); }
+    else if (a === 'qppause' || a === 'qpresume' || a === 'qpcancel') API.qp('control', a.slice(2));
+    else if (a === 'qpshow') API.showFile(qpv.result.file);
+    else if (a === 'qpattach') vdDialog('attach', qpv.result.file);
+  });
+  // ---------- Docked workspaces ----------
+  // Panels that dock, split, float and come back where they were, from dockview-core
+  // (vendor/dockview-core.min.js, pinned by commit in vendor/dockview-core.provenance.json).
+  // Pages draw strings, so each workspace lives in a host element that is made once and
+  // moved into its slot after every render; panel contents are redrawn from strings
+  // while the dock itself (its splits, tabs and floating panels) stays put.
+  var wsHosts = {}, wsSpecs = {};
+  // spec: { label, panels: { id: { title, html: function () { return '...'; } } }, layout: function (api) {} }
+  function wsDefine(key, spec) { wsSpecs[key] = spec; }
+  function wsSlot(key) {
+    var s = wsSpecs[key];
+    return '<div class="ws-slot" data-ws-slot="' + esc(key) + '" role="region" aria-label="' + esc(s ? s.label : key) + '"></div>';
+  }
+  function wsLib() { return window['dockview-core']; }
+  // The host goes into its slot before the dock is made, so the first layout is worked
+  // out against the real width rather than zero.
+  function wsCreate(key, slot) {
+    var spec = wsSpecs[key], lib = wsLib();
+    if (!spec || !lib) return null;
+    var el = document.createElement('div');
+    el.className = 'ws-host';
+    slot.appendChild(el);
+    var host = { el: el, bodies: {}, dock: null };
+    host.dock = lib.createMaterialDockview(el, {
+      personId: 'deploy-assistant-' + key,
+      compactBreakpoint: 700,
+      locale: st.lang === 'yue' ? 'yue' : st.lang === 'both' ? 'en-yue' : 'en',
+      dockview: {
+        createComponent: function (o) {
+          var body = document.createElement('div');
+          body.className = 'ws-body';
+          return {
+            element: body,
+            init: function (p) { var id = p.params && p.params.id || o.id; body.dataset.wsPanel = id; host.bodies[id] = body; wsFill(key, id); },
+            dispose: function () { var id = body.dataset.wsPanel; if (host.bodies[id] === body) delete host.bodies[id]; }
+          };
+        }
+      },
+      createDefaultLayout: function (api) { spec.layout(api); }
+    });
+    return host;
+  }
+  function wsFill(key, id) {
+    var host = wsHosts[key], panel = wsSpecs[key] && wsSpecs[key].panels[id];
+    if (!host || !panel || !host.bodies[id]) return;
+    host.bodies[id].innerHTML = panel.html();
+  }
+  // Adds a panel the default layout names, as a tab beside or a split of another.
+  function wsAdd(api, key, id, position) {
+    var p = wsSpecs[key].panels[id];
+    var o = { id: id, component: 'ws', title: p.title, params: { id: id } };
+    if (position) o.position = position;
+    return api.addPanel(o);
+  }
+  function wsAfterRender() {
+    $$('[data-ws-slot]').forEach(function (slot) {
+      var key = slot.dataset.wsSlot;
+      if (!wsHosts[key]) { wsHosts[key] = wsCreate(key, slot); if (!wsHosts[key]) { slot.innerHTML = '<p class="bs mu" role="status">Docked panels could not start.</p>'; return; } }
+      var host = wsHosts[key];
+      host.el.dataset.theme = isDark() ? 'dark' : 'light';
+      if (host.el.parentNode !== slot) slot.appendChild(host.el);
+      Object.keys(host.bodies).forEach(function (id) { wsFill(key, id); });
+      host.dock.api.layout(slot.clientWidth, slot.clientHeight);
+    });
+  }
+  function wsReset(key) { if (wsHosts[key]) { wsHosts[key].dock.resetLayout(); soon(); } }
+  function wsFocusPanel(key, id) {
+    var host = wsHosts[key]; if (!host) return;
+    var p = host.dock.api.getPanel(id);
+    if (p) p.api.setActive(); else { wsAdd(host.dock.api, key, id); }
+  }
+  window.addEventListener('resize', function () { Object.keys(wsHosts).forEach(function (k) { var h = wsHosts[k], s = h && h.el.parentNode; if (s && s.isConnected) h.dock.api.layout(s.clientWidth, s.clientHeight); }); });
+  // ---------- Installer studio ----------
+  // One project file (.isproj.json) builds every installer type. This app's own studio:
+  // the project, its files and targets, the scripts each toolchain reads, and problems,
+  // in docked panels. Nothing is signed unless a certificate is chosen.
+  var ins = { p: null, file: '', sec: 'product', target: 'inno', scripts: null, problems: [], dirty: false, busy: false, tools: null, results: null, log: [] };
+  var INS_SECTIONS = [
+    ['Product', [['product', 'Product and identity'], ['install', 'Where it installs']]],
+    ['Contents', [['files', 'Files and folders'], ['shortcuts', 'Shortcuts'], ['path', 'PATH entries'], ['registry', 'Registry values']]],
+    ['Build', [['signing', 'Signing'], ['targets', 'Installer types']]]
+  ];
+  var INS_TARGETS = [['inno', 'Inno Setup', 'install.iss'], ['nsis', 'NSIS', 'install.nsi'], ['wix', 'WiX MSI', 'Product.wxs'], ['squirrel', 'Squirrel.Windows', '.nuspec'], ['sfx', '7-Zip self-extractor', 'sfx-config.txt'], ['zip', 'Portable zip', 'zip-entries.json']];
+  function insDemoProject() {
+    return { format: 1, product: { name: 'Weather Board', version: '2.4.0', publisher: 'Example Co', supportUrl: '', productCode: '{3F2A8C41-7B0E-4D2A-9C61-5E0B7D19A2F4}', upgradeCode: '{B19D4E77-0C55-41F8-8A3E-2D6C90F1E3B8}', mainProgram: '{app}\\WeatherBoard.exe', icon: '' },
+      install: { scope: 'user', folder: '{programs}\\Weather Board' }, files: [{ source: 'C:\\src\\publish\\WeatherBoard.exe' }, { source: 'C:\\src\\publish\\WeatherBoard.dll' }],
+      shortcuts: [{ name: 'Weather Board', target: '', where: 'startmenu' }], path: [], registry: [], associations: [], languages: ['en'], license: '', signing: { mode: 'unsigned' },
+      targets: { inno: true, nsis: true, wix: true, squirrel: true, sfx: true, zip: true } };
+  }
+  function insCall(fn) {
+    var args = [].slice.call(arguments, 1);
+    if (DEMO) return Promise.reject(new Error('In the app this ' + ({ open: 'opens a project', save: 'saves the project', addFolder: 'adds a folder', writeScripts: 'writes the scripts' }[fn] || 'runs') + '.'));
+    return API.ins.apply(null, [fn].concat(args));
+  }
+  function insRefresh() {
+    if (!ins.p) return;
+    if (DEMO) { ins.problems = []; ins.scripts = null; wsRefill('installer', ['problems', 'scripts', 'sections']); return; }
+    Promise.all([insCall('validate', ins.p), insCall('generate', ins.p, ins.file)]).then(function (r) { ins.problems = r[0]; ins.scripts = r[1]; wsRefill('installer', ['problems', 'scripts', 'sections']); }, function (e) { toast(e.message); });
+  }
+  var insTimer = null;
+  function insChanged() { ins.dirty = true; clearTimeout(insTimer); insTimer = setTimeout(insRefresh, 250); }
+  function wsRefill(key, ids) { ids.forEach(function (id) { wsFill(key, id); }); }
+  function insGet(pathStr) { return pathStr.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, ins.p); }
+  function insSet(pathStr, v) { var ks = pathStr.split('.'), o = ins.p; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
+  function insField(label, key, help, mono) {
+    var id = 'insf-' + key.replace(/\W/g, '-');
+    return '<label class="fld" for="' + id + '"><span class="ll">' + esc(label) + '</span><input id="' + id + '" class="field' + (mono ? ' mono' : '') + '" data-ins-field="' + esc(key) + '" value="' + esc(insGet(key) || '') + '">' + (help ? '<span class="bs mu">' + esc(help) + '</span>' : '') + '</label>';
+  }
+  function insPanelSections() {
+    if (!ins.p) return '<p class="bs mu">Open or start a project.</p>';
+    var count = { files: ins.p.files.length, shortcuts: ins.p.shortcuts.length, path: ins.p.path.length, registry: ins.p.registry.length, signing: ins.p.signing.mode === 'unsigned' ? 'Off' : 'On', targets: INS_TARGETS.filter(function (t) { return ins.p.targets[t[0]]; }).length };
+    return '<nav aria-label="Project sections">' + INS_SECTIONS.map(function (g) {
+      return '<p class="ll" style="margin:10px 0 4px">' + esc(g[0]) + '</p>' + g[1].map(function (s) {
+        var on = ins.sec === s[0], bad = ins.problems.some(function (x) { return x.where.split('.')[0] === s[0] || (s[0] === 'product' && x.where.indexOf('product') === 0); });
+        return '<button class="ins-sec' + (on ? ' on' : '') + '" data-ins-sec="' + s[0] + '" aria-current="' + (on ? 'page' : 'false') + '">' + esc(s[1]) + (bad ? '<span class="tag e" style="margin-left:auto">Fix</span>' : count[s[0]] != null ? '<span class="count" style="margin-left:auto">' + esc(String(count[s[0]])) + '</span>' : '') + '</button>';
+      }).join('');
+    }).join('') + '</nav>';
+  }
+  function insPanelEditor() {
+    if (!ins.p) return insStart();
+    var s = ins.sec, h = '';
+    if (s === 'product') h = '<div class="ins-grid">' + insField('Product name', 'product.name', 'Shown in Apps and Features and on every setup page.') + insField('Version', 'product.version', 'Numbers and dots, such as 2.4.0.') + insField('Publisher', 'product.publisher') + insField('Support link', 'product.supportUrl') + insField('Main program', 'product.mainProgram', 'Where it is installed, such as {app}\\MyApp.exe.', true) + insField('Icon file', 'product.icon', '', true) + insField('Product code', 'product.productCode', 'Made once for this project.', true) + insField('Upgrade code', 'product.upgradeCode', 'Never changes between versions; it is how an upgrade finds the old one.', true) + '</div>';
+    else if (s === 'install') h = '<p class="ll">Install for</p>' + seg2('insscope', ins.p.install.scope, [['user', 'This user, no administrator prompt'], ['machine', 'Everyone on this computer'], ['choose', 'Let the person choose']], 'Install for') + insField('Install folder', 'install.folder', 'Folder constants: {programs}, {localappdata}, {userappdata}, {desktop}. Each installer type spells them its own way.', true);
+    else if (s === 'files') h = '<div class="chipline"><button class="btn tonal sm" data-act="insaddfiles">Add files…</button><button class="btn tonal sm" data-act="insaddfolder">Add a folder…</button></div>' +
+      (ins.p.files.length ? '<ul class="ins-list">' + ins.p.files.map(function (f, i) { var main = ins.p.product.mainProgram && ins.p.product.mainProgram.split('\\').pop() === f.source.split('\\').pop(); return '<li><span class="grow mono" style="overflow-wrap:anywhere">' + esc(f.source) + '</span><span class="tag">' + esc(f.to || '{app}') + '</span>' + (main ? '<span class="tag g">Main program</span>' : /\.exe$/i.test(f.source) ? '<button class="btn text sm" data-ins-main="' + i + '">Mark as main</button>' : '') + '<button class="btn text sm" data-ins-rmfile="' + i + '" aria-label="Remove ' + esc(f.source) + '">Remove</button></li>'; }).join('') + '</ul>' : '<p class="bs mu">No files yet. Add the folder your app was published to.</p>');
+    else if (s === 'shortcuts') h = insRows('shortcuts', ['name'], 'Shortcut name') + '<p class="bs mu">Each shortcut opens the main program from the Start menu.</p>';
+    else if (s === 'path') h = insRows('path', null, 'Folder, such as {app}\\bin') + '<p class="bs mu">Each folder is added to PATH once and taken out again on uninstall; the rest of PATH is left as it was.</p>';
+    else if (s === 'registry') h = insRows('registry', ['key', 'name', 'value'], 'Key') + '<p class="bs mu">Values are written under the current user for a per-user install, and removed on uninstall.</p>';
+    else if (s === 'signing') h = '<div class="note"><span><b>Unsigned</b> is the default. Every installer type builds and installs unsigned; each output says whether it is signed from a real check, never from this setting.</span></div><p class="bs mu">Choosing a certificate is not offered in this version.</p>';
+    else if (s === 'targets') h = INS_TARGETS.map(function (t) { return '<div class="setting"><span class="col grow"><span class="ll">' + esc(t[1]) + '</span><span class="bs mu mono">' + esc(t[2]) + '</span></span><button class="sw' + (ins.p.targets[t[0]] ? ' on' : '') + '" role="switch" aria-checked="' + !!ins.p.targets[t[0]] + '" aria-label="Build ' + esc(t[1]) + '" data-ins-target="' + t[0] + '"><i></i></button></div>'; }).join('');
+    var title = INS_SECTIONS.reduce(function (a, g) { return a.concat(g[1]); }, []).filter(function (x) { return x[0] === s; })[0][1];
+    return '<h2 class="tl" style="margin:0 0 12px">' + esc(title) + '</h2>' + h;
+  }
+  function insRows(key, fields, placeholder) {
+    var rows = ins.p[key];
+    return '<ul class="ins-list">' + rows.map(function (r, i) {
+      var cells = fields ? fields.map(function (f) { return '<input class="field" aria-label="' + esc(f) + '" placeholder="' + esc(f) + '" data-ins-field="' + key + '.' + i + '.' + f + '" value="' + esc(r[f] || '') + '">'; }).join('') : '<input class="field mono grow" aria-label="' + esc(placeholder) + '" data-ins-field="' + key + '.' + i + '" value="' + esc(r) + '">';
+      return '<li>' + cells + '<button class="btn text sm" data-ins-rmrow="' + key + '.' + i + '">Remove</button></li>';
+    }).join('') + '</ul><button class="btn tonal sm" data-ins-addrow="' + key + '">Add</button>';
+  }
+  function insStart() {
+    return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start an installer project</h2><p class="bm mu">One project builds every installer type. Nothing is signed unless you choose a certificate.</p>' +
+      '<div class="chipline"><button class="btn fill sm" data-act="insnew">New project</button><button class="btn tonal sm" data-act="insopen">Open a project…</button></div></div>';
+  }
+  var INS_TOOLS_FOR = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'] };
+  function insPanelTargets() {
+    if (!ins.p) return '';
+    if (!ins.tools && !DEMO) { ins.tools = []; API.insTools().then(function (t) { ins.tools = t; wsFill('installer', 'targets'); }, function () {}); }
+    var byId = {}; (ins.tools || []).forEach(function (t) { byId[t.id] = t; });
+    return INS_TARGETS.map(function (t) {
+      var on = ins.p.targets[t[0]], r = (ins.results || []).filter(function (x) { return x.target === t[0]; })[0];
+      var tools = INS_TOOLS_FOR[t[0]].map(function (id) { return byId[id]; }).filter(Boolean);
+      var toolText = tools.length ? tools.map(function (x) { return x.name + ' ' + x.version; }).join(', ') + (tools.every(function (x) { return x.ready; }) ? ' · ready' : ' · fetched and checked by SHA-256 on first build') : '';
+      var state = !on ? '<span class="tag">Off</span>' : r ? (r.ok ? '<span class="tag g">Built, unsigned</span>' : '<span class="tag e">Did not build</span>') : '';
+      return '<div class="setting"><span class="col grow"><span class="ll">' + esc(t[1]) + '</span><span class="bs mu">' + esc(toolText) + '</span>' +
+        (r && r.ok ? '<span class="bs mono" style="overflow-wrap:anywhere">' + esc(r.file.split(/[\\/]/).pop()) + ' · ' + fmtSize(r.size) + ' · SHA-256 ' + esc(r.sha256.slice(0, 12)) + '…</span>' : r ? '<span class="bs" style="color:var(--err)">' + esc(r.error) + '</span>' : '') +
+        '</span>' + state + '<button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Script</button></div>';
+    }).join('') +
+      '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="insbuild"' + (ins.busy ? ' disabled' : '') + '>' + (ins.busy ? 'Building…' : 'Build every type…') + '</button></div>' +
+      '<p class="bs mu">Each toolchain is pinned to one official download and checked by SHA-256 before anything in it runs. Outputs go into the folder you choose and are never overwritten. Nothing is signed.</p>' +
+      (ins.log.length ? '<pre class="logbox mono" aria-live="polite" style="max-height:220px">' + esc(ins.log.slice(-200).join('\n')) + '</pre>' : '');
+  }
+  function insLog(line) { ins.log.push(String(line)); if (ins.log.length > 2000) ins.log.splice(0, 500); wsFill('installer', 'targets'); }
+  function insPanelScripts() {
+    if (!ins.p) return '';
+    var t = INS_TARGETS.filter(function (x) { return x[0] === ins.target; })[0];
+    var name = ins.scripts && Object.keys(ins.scripts).filter(function (k) { return k === t[2] || (t[0] === 'squirrel' && /\.nuspec$/.test(k)); })[0];
+    return '<div class="chipline">' + seg2('insshow', ins.target, INS_TARGETS.map(function (x) { return [x[0], x[1]]; }), 'Script') + '<button class="btn tonal sm" data-act="inswrite">Save all scripts…</button></div>' +
+      (DEMO ? '<p class="bs mu">In the app the script for ' + esc(t[1]) + ' is shown here as it is written.</p>' : name ? '<pre class="logbox mono ins-script" tabindex="0" aria-label="' + esc(name) + '">' + esc(ins.scripts[name]) + '</pre>' : '<p class="bs mu">' + esc(t[1]) + ' is off.</p>');
+  }
+  function insPanelProblems() {
+    if (!ins.p) return '';
+    if (!ins.problems.length) return '<p class="bs" role="status">No problems found.</p>';
+    return '<ul class="ins-list" role="status">' + ins.problems.map(function (x) { return '<li><span class="tag e">' + esc(x.where) + '</span><span class="grow">' + esc(x.text) + '</span></li>'; }).join('') + '</ul>';
+  }
+  wsDefine('installer', {
+    label: 'Installer studio panels',
+    panels: {
+      sections: { title: 'Project', html: insPanelSections },
+      editor: { title: 'Editor', html: insPanelEditor },
+      targets: { title: 'Installer types', html: insPanelTargets },
+      scripts: { title: 'Scripts', html: insPanelScripts },
+      problems: { title: 'Problems', html: insPanelProblems }
+    },
+    layout: function (api) {
+      wsAdd(api, 'installer', 'editor');
+      wsAdd(api, 'installer', 'sections', { referencePanel: 'editor', direction: 'left' });
+      wsAdd(api, 'installer', 'targets', { referencePanel: 'editor', direction: 'right' });
+      wsAdd(api, 'installer', 'scripts', { referencePanel: 'editor', direction: 'within' });
+      wsAdd(api, 'installer', 'problems', { referencePanel: 'editor', direction: 'below' });
+      var e = api.getPanel('editor'); if (e) e.api.setActive();
+    }
+  });
+  R.installer = function () {
+    return '<section class="section" data-k="installer"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="col grow"><h1 class="hl" style="margin:0">Installer studio</h1><p class="bs mu" style="margin:0">' +
+      (ins.p ? esc(ins.p.product.name) + (ins.file ? ' · <span class="mono">' + esc(ins.file.split(/[\\/]/).pop()) + '</span>' : ' · not saved yet') + (ins.dirty ? ' · changed' : '') : 'No project open') + '</p></div>' +
+      '<button class="btn tonal sm" data-act="insnew">New</button><button class="btn tonal sm" data-act="insopen">Open…</button><button class="btn fill sm" data-act="inssave"' + (ins.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="insreset">Reset layout</button></div>' +
+      wsSlot('installer') + '</section>';
+  };
+  function insPickSave() { return API.saveAs ? API.saveAs('Save the installer project', (ins.p.product.name.replace(/[^A-Za-z0-9._-]+/g, '') || 'installer') + '.isproj.json') : Promise.resolve(''); }
+  document.addEventListener('input', function (e) {
+    var f = e.target.closest && e.target.closest('[data-ins-field]'); if (!f || !ins.p) return;
+    insSet(f.dataset.insField, f.value); insChanged();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act^="ins"], [data-ins-sec], [data-ins-target], [data-ins-show], [data-ins-main], [data-ins-rmfile], [data-ins-addrow], [data-ins-rmrow], [data-insscope], [data-insshow]'); if (!b) return;
+    var a = b.dataset.act, d = b.dataset;
+    if (d.insSec) { ins.sec = d.insSec; wsRefill('installer', ['sections', 'editor']); wsFocusPanel('installer', 'editor'); return; }
+    if (d.insscope) { ins.p.install.scope = d.insscope; insChanged(); wsFill('installer', 'editor'); return; }
+    if (d.insshow || d.insShow) { ins.target = d.insshow || d.insShow; wsFill('installer', 'scripts'); wsFocusPanel('installer', 'scripts'); return; }
+    if (d.insTarget) { ins.p.targets[d.insTarget] = !ins.p.targets[d.insTarget]; insChanged(); wsRefill('installer', ['editor', 'targets']); return; }
+    if (d.insMain != null) { ins.p.product.mainProgram = '{app}\\' + ins.p.files[+d.insMain].source.split('\\').pop(); insChanged(); wsFill('installer', 'editor'); return; }
+    if (d.insRmfile != null) { ins.p.files.splice(+d.insRmfile, 1); insChanged(); wsFill('installer', 'editor'); return; }
+    if (d.insAddrow) { var k = d.insAddrow; ins.p[k].push(k === 'path' ? '{app}' : k === 'registry' ? { key: 'Software\\' + ins.p.product.name, name: '', value: '' } : { name: ins.p.product.name, target: '', where: 'startmenu' }); insChanged(); wsFill('installer', 'editor'); return; }
+    if (d.insRmrow) { var pr = d.insRmrow.split('.'); ins.p[pr[0]].splice(+pr[1], 1); insChanged(); wsFill('installer', 'editor'); return; }
+    if (a === 'insnew') { if (DEMO) { ins.p = insDemoProject(); ins.file = ''; ins.dirty = false; render(); insRefresh(); return; } insCall('create', 'My app').then(function (p) { ins.p = p; ins.file = ''; ins.dirty = false; ins.sec = 'product'; render(); insRefresh(); }, function (er) { toast(er.message); }); }
+    else if (a === 'insopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open an installer project').then(function (f) { if (!f.length) return; return insCall('open', f[0]).then(function (p) { ins.p = p; ins.file = f[0]; ins.dirty = false; render(); insRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'inssave') { if (DEMO) { toast('In the app this saves the project.'); return; } (ins.file ? Promise.resolve(ins.file) : insPickSave()).then(function (file) { if (!file) return; return insCall('save', file, ins.p).then(function () { ins.file = file; ins.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'insreset') wsReset('installer');
+    else if (a === 'insbuild') {
+      if (DEMO) { toast('In the app this builds every installer type into a folder you choose.'); return; }
+      if (ins.problems.length) { toast('Fix the problems first.'); wsFocusPanel('installer', 'problems'); return; }
+      API.pickFolders('Where the installers go').then(function (dirs) {
+        if (!dirs.length) return;
+        ins.busy = true; ins.results = null; ins.log = []; wsFill('installer', 'targets');
+        return API.insBuild(ins.p, dirs[0], ins.file).then(function (r) { ins.results = r; ins.tools = null; var n = r.filter(function (x) { return x.ok; }).length; toast(n + ' of ' + r.length + ' installers built.'); narrate('installer', n + ' installers built.', '整好 ' + n + ' 個安裝程式。'); });
+      }).catch(function (er) { toast(er.message); }).then(function () { ins.busy = false; wsFill('installer', 'targets'); });
+    }
+    else if (a === 'insaddfiles') { if (DEMO) { toast('In the app this opens a file picker.'); return; } API.pickFiles('Files to install').then(function (f) { f.forEach(function (x) { ins.p.files.push({ source: x }); }); if (f.length) { insChanged(); wsFill('installer', 'editor'); } }); }
+    else if (a === 'insaddfolder') { if (DEMO) { toast('In the app this adds every file in a folder.'); return; } API.pickFolders('A folder to install').then(function (dirs) { return Promise.all(dirs.map(function (dir) { return insCall('addFolder', dir); })); }).then(function (lists) { (lists || []).forEach(function (l) { ins.p.files = ins.p.files.concat(l); }); insChanged(); wsFill('installer', 'editor'); }, function (er) { toast(er.message); }); }
+    else if (a === 'inswrite') { if (DEMO) { toast('In the app this writes every script to a folder.'); return; } API.pickFolders('Where to save the scripts').then(function (dirs) { if (!dirs.length) return; return insCall('writeScripts', ins.p, dirs[0], ins.file).then(function (r) { toast(r.written.length + ' scripts saved. Files already there were kept as .previous.'); }); }).catch(function (er) { toast(er.message); }); }
+  });
+  // ---------- Web app builder ----------
+  // Pages of parts, design tokens and data tables in one project file (.webapp.json). The
+  // canvas shows the real page; the deploy builds one container image and runs it in
+  // Docker here, each deploy a numbered version that can be rolled back.
+  var wab = { p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
+  var WAB_PARTS = [['Layout', [['section', 'Section'], ['columns', 'Columns'], ['nav', 'Navigation']]], ['Content', [['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button']]], ['Data', [['cardlist', 'Card list'], ['table', 'Table'], ['form', 'Form']]]];
+  var WAB_LABEL = {}; WAB_PARTS.forEach(function (g) { g[1].forEach(function (x) { WAB_LABEL[x[0]] = x[1]; }); });
+  var WAB_WIDTHS = [['wide', 'Wide', '100%'], ['tablet', 'Tablet', '834px'], ['phone', 'Phone', '390px']];
+  function wabCall(fn) { var a = [].slice.call(arguments, 1); if (DEMO) return Promise.reject(new Error('In the app the web app builder edits real projects.')); return API.wab.apply(null, [fn].concat(a)); }
+  function wabNode(id, n) { n = n || (wab.p && (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root); if (!n) return null; if (n.id === id) return n; for (var i = 0; n.children && i < n.children.length; i++) { var f = wabNode(id, n.children[i]); if (f) return f; } return null; }
+  function wabParent(id, n) { n = n || (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root; for (var i = 0; n.children && i < n.children.length; i++) { if (n.children[i].id === id) return { node: n, index: i }; var f = wabParent(id, n.children[i]); if (f) return f; } return null; }
+  // Every change goes through here: the old project is kept for undo, then the canvas and checks refresh.
+  function wabApply(promise, keepSel) {
+    var before = wab.p;
+    return promise.then(function (p) { wab.undo.push(before); if (wab.undo.length > 200) wab.undo.shift(); wab.redo = []; wab.p = p; if (!keepSel && wab.sel && !wabNode(wab.sel)) wab.sel = ''; wab.dirty = true; wabRefresh(); }, function (e) { toast(e.message); });
+  }
+  function wabRefresh() {
+    if (!wab.p) return;
+    Promise.all([wabCall('canvas', wab.p, wab.page, wab.sel), wabCall('validate', wab.p)]).then(function (r) { wab.canvas = r[0]; wab.problems = r[1]; wsRefill('webapp', ['add', 'canvas', 'inspector', 'data']); }, function (e) { toast(e.message); });
+  }
+  function wabPanelAdd() {
+    if (!wab.p) return '<p class="bs mu">Open or start a project.</p>';
+    var page = wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0];
+    function layer(n, depth) { return '<li><button class="ins-sec' + (wab.sel === n.id ? ' on' : '') + '" style="padding-left:' + (12 + depth * 16) + 'px" data-wab-sel="' + esc(n.id) + '">' + esc(WAB_LABEL[n.type] || n.type) + (n.props.text ? '<span class="bs mu" style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(n.props.text).slice(0, 30)) + '</span>' : '') + '</button></li>' + (n.children || []).map(function (c) { return layer(c, depth + 1); }).join(''); }
+    return '<p class="bs mu">Drag a part onto the canvas, or select a part and press Add to put the new one after it.</p>' +
+      WAB_PARTS.map(function (g) { return '<p class="ll" style="margin:10px 0 6px">' + esc(g[0]) + '</p><div class="wab-pal">' + g[1].map(function (x) { return '<button class="wab-pi" draggable="true" data-wab-add="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }).join('') +
+      '<p class="ll" style="margin:14px 0 6px">Layers</p><ul class="ins-list" style="gap:2px" aria-label="Layers">' + layer(page.root, 0) + '</ul>';
+  }
+  function wabPanelCanvas() {
+    if (!wab.p) return wabStart();
+    var w = WAB_WIDTHS.filter(function (x) { return x[0] === wab.width; })[0];
+    return '<div class="chipline">' + seg2('wabpage', wab.page, wab.p.pages.map(function (x) { return [x.id, x.title]; }), 'Page') + '<button class="btn text sm" data-act="wabaddpage">Add a page</button><span class="grow"></span>' + seg2('wabwidth', wab.width, WAB_WIDTHS.map(function (x) { return [x[0], x[1]]; }), 'Canvas width') + '</div>' +
+      (wab.canvas ? '<style>' + wab.canvas.css + '</style><div class="wab-stage"><div class="wb-canvas" style="width:' + w[2] + '" data-wab-canvas>' + wab.canvas.html + '</div></div>' : '<p class="bs mu" role="status">Drawing the page…</p>');
+  }
+  function wabStart() {
+    return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start a web app</h2><p class="bm mu">Pages of parts, colours and data tables in one project file. Deploy builds one container image and runs it in Docker on this computer.</p><div class="chipline"><button class="btn fill sm" data-act="wabnew">New web app</button><button class="btn tonal sm" data-act="wabopen">Open a project…</button></div></div>';
+  }
+  function wabPropField(n, k, v) {
+    var id = 'wabp-' + k, opts = null;
+    if (k === 'background') opts = [['surface', 'Surface'], ['container', 'Container'], ['primary', 'Primary']];
+    if (k === 'table') opts = [['', 'Choose a table']].concat(wab.p.tables.map(function (t) { return [t.name, t.name]; }));
+    if (['title', 'subtitle', 'image'].indexOf(k) >= 0 && ['cardlist'].indexOf(n.type) >= 0) { var t = wab.p.tables.filter(function (x) { return x.name === n.props.table; })[0]; opts = [['', 'Nothing']].concat((t ? t.fields : []).map(function (f) { return [f.name, f.name]; })); }
+    if (k === 'links') return '<label class="fld"><span class="ll">Links</span><input id="' + id + '" class="field" data-wab-links value="' + esc((v || []).map(function (l) { return l.text + ' = ' + l.href; }).join('; ')) + '"><span class="bs mu">Text = address; separated by semicolons.</span></label>';
+    if (opts) return '<label class="fld"><span class="ll">' + esc(k) + '</span><select id="' + id + '" class="select field" data-wab-prop="' + esc(k) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+    var num = typeof v === 'number';
+    return '<label class="fld"><span class="ll">' + esc(k) + '</span><input id="' + id + '" class="field" data-wab-prop="' + esc(k) + '"' + (num ? ' type="number" data-num' : '') + ' value="' + esc(v == null ? '' : v) + '"></label>';
+  }
+  function wabPanelInspector() {
+    if (!wab.p) return '';
+    var n = wab.sel && wabNode(wab.sel);
+    var probs = wab.problems.length ? '<p class="ll" style="margin-top:14px">Problems</p><ul class="ins-list" role="status">' + wab.problems.map(function (x) { return '<li><span class="grow">' + esc(x.text) + '</span>' + (/^n[0-9a-f]{10}$/.test(x.where) ? '<button class="btn text sm" data-wab-sel="' + esc(x.where) + '">Show</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="bs" role="status" style="margin-top:14px">No problems found.</p>';
+    if (!n) {
+      var t = wab.p.tokens;
+      return '<h2 class="tl" style="margin:0 0 10px">' + esc(wab.p.name) + '</h2><p class="bs mu">Select a part on the canvas or in Layers to change it. These colours are used on every page.</p><div class="ins-grid">' +
+        ['primary', 'onPrimary', 'surface', 'onSurface', 'container'].map(function (k) { return '<label class="fld"><span class="ll">' + esc(k) + '</span><input class="field mono" data-wab-token="' + k + '" value="' + esc(t[k]) + '"></label>'; }).join('') +
+        '<label class="fld"><span class="ll">Corner radius</span><input class="field" type="number" min="0" max="48" data-wab-token="radius" value="' + esc(t.radius) + '"></label></div>' + probs;
+    }
+    return '<h2 class="tl" style="margin:0 0 10px">' + esc(WAB_LABEL[n.type] || n.type) + '</h2><div class="ins-grid">' + Object.keys(n.props).map(function (k) { return wabPropField(n, k, n.props[k]); }).join('') + '</div>' +
+      '<div class="chipline" style="margin-top:12px"><button class="btn tonal sm" data-act="wabup">Move up</button><button class="btn tonal sm" data-act="wabdown">Move down</button><button class="btn text sm" data-act="wabdeselect">Done</button><button class="btn text sm" data-act="wabdelete">Remove</button></div>' + probs;
+  }
+  function wabPanelData() {
+    if (!wab.p) return '';
+    return '<p class="bs mu">Tables hold what lists, tables and forms show. The deployed app keeps them in its data volume; the rows here are where they start.</p>' +
+      wab.p.tables.map(function (t, ti) {
+        return '<div class="card" style="padding:12px;margin:8px 0"><p class="ll mono">' + esc(t.name) + '</p><ul class="ins-list">' + t.fields.map(function (f, fi) { return '<li><input class="field" aria-label="Field name" data-wab-field="' + ti + '.' + fi + '" value="' + esc(f.name) + '">' + seg2('wabftype', ti + '.' + fi + '.' + f.type, [['text', 'Text'], ['number', 'Number'], ['image', 'Image'], ['date', 'Date'], ['yesno', 'Yes or no']].map(function (o) { return [ti + '.' + fi + '.' + o[0], o[1]]; }), 'Type of ' + f.name) + '<button class="btn text sm" data-wab-rmfield="' + ti + '.' + fi + '">Remove</button></li>'; }).join('') + '</ul><div class="chipline"><button class="btn tonal sm" data-wab-addfield="' + ti + '">Add a field</button><span class="bs mu">' + (t.rows || []).length + ' starting rows</span></div></div>';
+      }).join('') + '<div class="chipline"><input class="field" id="wab-newtable" aria-label="New table name" placeholder="table_name"><button class="btn tonal sm" data-act="wabaddtable">Add a table</button></div>';
+  }
+  function wabPanelDeploy() {
+    if (!wab.p) return '';
+    if (wab.docker == null && !DEMO) { wab.docker = ''; API.wabDocker().then(function (v) { wab.docker = v; wsFill('webapp', 'deploy'); }, function (e) { wab.docker = { error: e.message }; wsFill('webapp', 'deploy'); }); }
+    if (wab.versions == null && !DEMO) { wab.versions = { live: 0, versions: [] }; API.wabVersions(wab.p.slug).then(function (r) { wab.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
+    var dk = wab.docker, ready = typeof dk === 'string' && dk;
+    return '<div class="setting"><span class="col grow"><span class="ll">This computer (Docker)</span><span class="bs mu">' + (DEMO ? 'In the app this shows the Docker version found.' : ready ? 'Docker ' + esc(dk) + ' is running · http://localhost:' + wab.p.deploy.port : dk && dk.error ? esc(dk.error) + ' Start Docker Desktop, then check again.' : 'Looking for Docker…') + '</span></span>' + (dk && dk.error ? '<button class="btn text sm" data-act="wabdockeragain">Check again</button>' : '') + '</div>' +
+      '<div class="chipline"><button class="btn fill sm" data-act="wabdeploy"' + (wab.busy || !ready ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy version ' + (((wab.versions && wab.versions.versions) || []).reduce(function (m, v) { return Math.max(m, v.n); }, 0) + 1)) + '</button><button class="btn tonal sm" data-act="wabwrite">Save the build to a folder…</button></div>' +
+      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. Other targets (a server over SSH, Fly.io, a registry) are not offered yet.</p>' +
+      (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
+      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
+      (wab.log.length ? '<details><summary class="ll">Docker output</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '') +
+      (wab.versions && wab.versions.versions.length ? '<p class="ll" style="margin-top:12px">Versions</p><ul class="ins-list">' + wab.versions.versions.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-rollback="' + v.n + '">Restore</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabstop">Stop</button>' : '') + '</li>'; }).join('') + '</ul>' : '');
+  }
+  wsDefine('webapp', {
+    label: 'Web app builder panels',
+    panels: { add: { title: 'Add', html: wabPanelAdd }, canvas: { title: 'Canvas', html: wabPanelCanvas }, inspector: { title: 'Inspector', html: wabPanelInspector }, data: { title: 'Data', html: wabPanelData }, deploy: { title: 'Deploy', html: wabPanelDeploy } },
+    layout: function (api) {
+      wsAdd(api, 'webapp', 'canvas');
+      wsAdd(api, 'webapp', 'add', { referencePanel: 'canvas', direction: 'left' });
+      wsAdd(api, 'webapp', 'inspector', { referencePanel: 'canvas', direction: 'right' });
+      wsAdd(api, 'webapp', 'data', { referencePanel: 'inspector', direction: 'within' });
+      wsAdd(api, 'webapp', 'deploy', { referencePanel: 'inspector', direction: 'within' });
+      var i = api.getPanel('inspector'); if (i) i.api.setActive();
+      var c = api.getPanel('canvas'); if (c) c.api.setActive();
+    }
+  });
+  R.webapp = function () {
+    return '<section class="section" data-k="webapp"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="col grow"><h1 class="hl" style="margin:0">Web app builder</h1><p class="bs mu" style="margin:0">' +
+      (wab.p ? esc(wab.p.name) + (wab.file ? ' · <span class="mono">' + esc(wab.file.split(/[\\/]/).pop()) + '</span>' : ' · not saved yet') + (wab.dirty ? ' · changed' : '') : 'No project open') + '</p></div>' +
+      '<button class="btn tonal sm" data-act="wabundo"' + (wab.undo.length ? '' : ' disabled') + ' aria-label="Undo">' + icon('Undo', 's') + '</button><button class="btn tonal sm" data-act="wabredo"' + (wab.redo.length ? '' : ' disabled') + ' aria-label="Redo">' + icon('Redo', 's') + '</button>' +
+      '<button class="btn tonal sm" data-act="wabnew">New</button><button class="btn tonal sm" data-act="wabopen">Open…</button><button class="btn fill sm" data-act="wabsave"' + (wab.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="wabreset">Reset layout</button></div>' +
+      wsSlot('webapp') + '</section>';
+  };
+  function wabSelect(id) { wab.sel = id || ''; wabRefresh(); if (id) wsFocusPanel('webapp', 'inspector'); }
+  function wabAddPart(type, parentId, index) {
+    return wabCall('part', type).then(function (node) {
+      if (type === 'cardlist' || type === 'table' || type === 'form') node.props.table = (wab.p.tables[0] || {}).name || '';
+      wab.sel = node.id;
+      return wabApply(wabCall('insert', wab.p, parentId, index, node), true);
+    }, function (e) { toast(e.message); });
+  }
+  // Where a new part goes: into the selected section, after any other selected part, or at the end of the page.
+  function wabTarget(nodeId) {
+    var page = (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root, n = nodeId && wabNode(nodeId);
+    if (!n) return { parent: page.id, index: null };
+    if (n.children) return { parent: n.id, index: null };
+    var at = wabParent(n.id); return { parent: at.node.id, index: at.index + 1 };
+  }
+  document.addEventListener('dragstart', function (e) { var b = e.target.closest && e.target.closest('[data-wab-add]'); if (b) { e.dataTransfer.setData('text/x-wab-part', b.dataset.wabAdd); e.dataTransfer.effectAllowed = 'copy'; } });
+  document.addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('[data-wab-canvas]') && [].indexOf.call(e.dataTransfer.types, 'text/x-wab-part') >= 0) { e.preventDefault(); $$('.wb-drop').forEach(function (x) { x.classList.remove('wb-drop'); }); var n = e.target.closest('[data-node]'); if (n) n.classList.add('wb-drop'); } });
+  document.addEventListener('drop', function (e) {
+    if (!(e.target.closest && e.target.closest('[data-wab-canvas]'))) return;
+    var type = e.dataTransfer.getData('text/x-wab-part'); if (!type) return;
+    e.preventDefault(); var n = e.target.closest('[data-node]'), t = wabTarget(n && n.dataset.node); wabAddPart(type, t.parent, t.index);
+  });
+  document.addEventListener('keydown', function (e) {
+    var n = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
+    if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); wabSelect(n.dataset.node); return; }
+    if (n && e.key === 'Delete' && wab.sel) { e.preventDefault(); wabApply(wabCall('remove', wab.p, wab.sel)); }
+  });
+  document.addEventListener('change', function (e) {
+    var f = e.target.closest && e.target.closest('[data-wab-prop], [data-wab-token], [data-wab-links], [data-wab-field]'); if (!f || !wab.p) return;
+    var d = f.dataset;
+    if (d.wabProp) { var v = 'num' in d ? +f.value : f.value, o = {}; o[d.wabProp] = v; wabApply(wabCall('update', wab.p, wab.sel, o), true); }
+    else if (d.wabLinks != null) { var links = f.value.split(';').map(function (x) { var q = x.split('='); return { text: (q[0] || '').trim(), href: (q[1] || '').trim() || '#' }; }).filter(function (l) { return l.text; }); wabApply(wabCall('update', wab.p, wab.sel, { links: links }), true); }
+    else if (d.wabToken) { var p = JSON.parse(JSON.stringify(wab.p)); p.tokens[d.wabToken] = d.wabToken === 'radius' ? +f.value : f.value.trim(); wabApply(Promise.resolve(p), true); }
+    else if (d.wabField) { var p2 = JSON.parse(JSON.stringify(wab.p)), ix = d.wabField.split('.'); p2.tables[+ix[0]].fields[+ix[1]].name = f.value.trim(); wabApply(Promise.resolve(p2), true); }
+  });
+  document.addEventListener('click', function (e) {
+    var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
+    if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype]'); if (!b) return;
+    var a = b.dataset.act, d = b.dataset;
+    if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
+    if (d.wabSel) { wabSelect(d.wabSel); return; }
+    if (d.wabpage) { wab.page = d.wabpage; wab.sel = ''; wabRefresh(); return; }
+    if (d.wabwidth) { wab.width = d.wabwidth; wsFill('webapp', 'canvas'); return; }
+    if (d.wabRollback) { API.wabRollback(wab.p.slug, +d.wabRollback).then(function () { wab.versions = null; toast('Version ' + d.wabRollback + ' is live again.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); }); return; }
+    if (d.wabAddfield) { var p3 = JSON.parse(JSON.stringify(wab.p)); p3.tables[+d.wabAddfield].fields.push({ name: 'field_' + (p3.tables[+d.wabAddfield].fields.length + 1), type: 'text' }); wabApply(Promise.resolve(p3), true); return; }
+    if (d.wabRmfield) { var p4 = JSON.parse(JSON.stringify(wab.p)), r = d.wabRmfield.split('.'); p4.tables[+r[0]].fields.splice(+r[1], 1); wabApply(Promise.resolve(p4), true); return; }
+    if (d.wabftype) { var p5 = JSON.parse(JSON.stringify(wab.p)), q = d.wabftype.split('.'); p5.tables[+q[0]].fields[+q[1]].type = q[2]; wabApply(Promise.resolve(p5), true); return; }
+    if (a === 'wabnew') { if (DEMO) { toast('In the app this starts a new web app.'); return; } wabCall('create', 'My web app').then(function (p) { wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
+    else if (a === 'wabopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabundo' && wab.undo.length) { wab.redo.push(wab.p); wab.p = wab.undo.pop(); if (wab.sel && !wabNode(wab.sel)) wab.sel = ''; render(); wabRefresh(); }
+    else if (a === 'wabredo' && wab.redo.length) { wab.undo.push(wab.p); wab.p = wab.redo.pop(); render(); wabRefresh(); }
+    else if (a === 'wabreset') wsReset('webapp');
+    else if (a === 'wabdeselect') wabSelect('');
+    else if (a === 'wabdelete' && wab.sel) wabApply(wabCall('remove', wab.p, wab.sel));
+    else if ((a === 'wabup' || a === 'wabdown') && wab.sel) { var at = wabParent(wab.sel); if (!at) return; var to = at.index + (a === 'wabup' ? -1 : 1); if (to < 0 || to >= at.node.children.length) return; wabApply(wabCall('move', wab.p, wab.sel, at.node.id, to), true); }
+    else if (a === 'wabaddpage') { var p6 = JSON.parse(JSON.stringify(wab.p)), k = p6.pages.length + 1; wabCall('part', 'section').then(function (root) { p6.pages.push({ id: 'page' + k, title: 'Page ' + k, path: '/page-' + k, root: root }); wab.page = 'page' + k; wab.sel = ''; wabApply(Promise.resolve(p6)); }); }
+    else if (a === 'wabaddtable') { var nm = ($('#wab-newtable') || {}).value || ''; nm = nm.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (!nm) { toast('Name the table first.'); return; } var p7 = JSON.parse(JSON.stringify(wab.p)); if (p7.tables.some(function (t) { return t.name === nm; })) { toast('There is already a table called ' + nm + '.'); return; } p7.tables.push({ name: nm, fields: [{ name: 'title', type: 'text' }], rows: [] }); wabApply(Promise.resolve(p7), true); }
+    else if (a === 'wabdockeragain') { wab.docker = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabstop') API.wabStop(wab.p.slug).then(function () { wab.versions = null; wab.result = null; toast('Stopped.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
+    else if (a === 'wabwrite') { API.pickFolders('An empty folder for the build').then(function (dirs) { if (!dirs.length) return; return wabCall('writeBuild', wab.p, dirs[0]).then(function (r) { toast(r.written.length + ' files saved, with a Dockerfile and compose.yaml.'); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabdeploy') {
+      if (wab.problems.length) { toast('Fix the problems first.'); wsFocusPanel('webapp', 'inspector'); return; }
+      wab.busy = true; wab.steps = []; wab.log = []; wab.result = null; wsFill('webapp', 'deploy');
+      API.wabDeploy(wab.p).then(function (r) { wab.result = r; wab.versions = null; narrate('webapp', r.state === 'live' ? 'Version ' + r.version + ' is live.' : 'The deploy stopped.', r.state === 'live' ? '第 ' + r.version + ' 版上咗線。' : '部署停咗。'); }, function (er) { wab.result = { state: 'failed', error: er.message }; })
+        .then(function () { wab.busy = false; wsFill('webapp', 'deploy'); });
+    }
+  });
+  function wabStep(s) { wab.steps.push(s); wsFill('webapp', 'deploy'); }
+  function wabLog(l) { wab.log.push(String(l)); if (wab.log.length > 2000) wab.log.splice(0, 500); }
   // ---------- Start ----------
   (async function () {
     try { about = await API.about(); } catch (e) { about = {}; }
     try { dls = await API.downloads(); } catch (e) { dls = []; }
     await reload(); apply(); shell(); render(); wire();
+    if (!DEMO && API.backupHostJobs) void backupHostRefresh();
     try { exts = await API.extensions(); } catch (e) { exts = []; }
     try { extRuns = API.extRuns ? await API.extRuns() : []; } catch (e) { extRuns = []; }
     try { if (API.school) schoolApply(await API.school()); } catch (e) { /* the shared folder may be unreadable */ }

@@ -1,0 +1,16 @@
+{
+  "package": "dockview-core",
+  "version": "8.9.1",
+  "licence": "MIT",
+  "source": "https://github.com/Ding-Ding-Projects/dockview-material",
+  "branch": "material",
+  "commit": "020974734536782fcd1b5cf2d4b1d5200360e303",
+  "upstream": "https://github.com/dockview/dockview",
+  "built": "yarn install --frozen-lockfile --ignore-scripts; npm run build and rolldown -c rolldown.config.mjs in packages/dockview-core; dist/dockview-core.min.js (styles included)",
+  "checked": "jest --selectProjects dockview-core: 113 suites, 2601 tests passed at this commit",
+  "files": {
+    "dockview-core.min.js": "3f53e95d46639cc5bd3184759fc3c207e8902682a87778ed2c5bf86f07506d62",
+    "dockview-core-LICENCE.md": "1d56757fdc06c9b33c0f80821efe4f4b11960dd7fb6544232cff61752101f513"
+  },
+  "notInUse": "dockview-enterprise has its own licence and is not vendored"
+}
