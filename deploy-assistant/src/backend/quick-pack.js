@@ -113,7 +113,7 @@ function Grow([int64]$need) {
   $img = Get-DiskImage -ImagePath $job.file; $from = $img.Size; $to = [int64]([math]::Ceiling(($from + ($need - $v.SizeRemaining) * 1.1 + 64MB) / 1MB) * 1MB)
   $host_ = (Get-Item -LiteralPath (Split-Path -LiteralPath $job.file)).PSDrive; if ($host_.Free -lt ($to - $from)) { throw ('There is not enough free space beside the disk to grow it: ' + [math]::Round(($to - $from - $host_.Free) / 1MB) + ' MB short.') }
   Dismount-DiskImage -ImagePath $job.file | Out-Null
-  $dp = Join-Path $env:TEMP ('qp-grow-' + [guid]::NewGuid() + '.txt'); Set-Content -LiteralPath $dp -Encoding ASCII -Value ('select vdisk file="' + $job.file + '"', ('expand vdisk maximum=' + [int64]($to / 1MB)))
+  $dp = Join-Path $env:TEMP ('qp-grow-' + [guid]::NewGuid() + '.txt'); $l1 = 'select vdisk file="' + $job.file + '"'; $l2 = 'expand vdisk maximum=' + [int64]($to / 1MB); Set-Content -LiteralPath $dp -Encoding ASCII -Value @($l1, $l2)
   $o = & diskpart.exe /s $dp; Remove-Item -LiteralPath $dp -Force; if ($LASTEXITCODE -ne 0) { throw ('DiskPart could not grow the disk: ' + ($o -join ' ')) }
   Mount-DiskImage -ImagePath $job.file | Out-Null; Start-Sleep -Milliseconds 800
   $p = Volume; $max = (Get-PartitionSupportedSize -DiskNumber $p.DiskNumber -PartitionNumber $p.PartitionNumber).SizeMax; Resize-Partition -DiskNumber $p.DiskNumber -PartitionNumber $p.PartitionNumber -Size $max
