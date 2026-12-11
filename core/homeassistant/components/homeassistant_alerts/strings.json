@@ -1,8 +1,63 @@
 {
+  "exceptions": {
+    "urgent_id_missing": {
+      "message": "Give the urgent notification an ID, or a title that contains letters or numbers."
+    }
+  },
   "issues": {
     "alert": {
       "description": "{description}",
       "title": "{title}"
+    },
+    "urgent": {
+      "description": "{description}",
+      "title": "{title}"
+    },
+    "urgent_update": {
+      "description": "{description}",
+      "title": "Urgent: {title}"
+    }
+  },
+  "services": {
+    "check_now": {
+      "description": "Checks the published Home Assistant alerts now instead of waiting for the next check, which runs every three hours.",
+      "name": "Check for alerts now"
+    },
+    "clear_urgent": {
+      "description": "Removes an urgent notification shown with Show urgent notification. Without an ID, removes all of them.",
+      "fields": {
+        "urgent_id": {
+          "description": "The ID used when it was shown. Leave empty to remove every urgent notification.",
+          "name": "Urgent notification ID"
+        }
+      },
+      "name": "Clear urgent notification"
+    },
+    "show_urgent": {
+      "description": "Shows an urgent notification at the top of Settings and the notification centre until it is cleared, for example when a security update must be installed.",
+      "fields": {
+        "also_notify": {
+          "description": "Also adds it to the notification centre, ranked as an error.",
+          "name": "Also notify"
+        },
+        "learn_more_url": {
+          "description": "A page with more details, shown as Learn more.",
+          "name": "Learn more link"
+        },
+        "message": {
+          "description": "What happened and what to do.",
+          "name": "Message"
+        },
+        "title": {
+          "description": "A short headline.",
+          "name": "Title"
+        },
+        "urgent_id": {
+          "description": "An ID to update or clear this notification later. Made from the title when empty.",
+          "name": "Urgent notification ID"
+        }
+      },
+      "name": "Show urgent notification"
     }
   }
 }

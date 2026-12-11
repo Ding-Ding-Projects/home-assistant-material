@@ -16,8 +16,9 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.setup import EventComponentLoaded
 
-from .const import COMPONENT_LOADED_COOLDOWN, DOMAIN, REQUEST_TIMEOUT
+from .const import COMPONENT_LOADED_COOLDOWN, DOMAIN, REQUEST_TIMEOUT, URGENT_PREFIX
 from .coordinator import AlertUpdateCoordinator
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,7 +36,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
         # All issues of the domain are alerts, including inactive ones from before
         # a restart which are not in last_alerts
-        with async_refresh_issues(hass, DOMAIN) as refresh:
+        with async_refresh_issues(
+            hass, DOMAIN, issue_id_pattern=f"(?!{URGENT_PREFIX})"
+        ) as refresh:
             for issue_id, alert in coordinator.data.items():
                 # Skip creation if already created and not updated since then
                 if (
@@ -64,8 +67,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                     issue_id,
                     is_fixable=False,
                     issue_domain=alert.integration,
-                    severity=IssueSeverity.WARNING,
-                    translation_key="alert",
+                    severity=(
+                        IssueSeverity.CRITICAL
+                        if alert.urgent
+                        else IssueSeverity.WARNING
+                    ),
+                    translation_key="urgent_update" if alert.urgent else "alert",
                     translation_placeholders={
                         "title": alert_content["title"],
                         "description": alert_content["content"],
@@ -86,6 +93,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     coordinator = AlertUpdateCoordinator(hass)
     coordinator.async_add_listener(async_schedule_update_alerts)
+    async_setup_services(hass, coordinator)
 
     async def initial_refresh(hass: HomeAssistant) -> None:
         refresh_debouncer = Debouncer(

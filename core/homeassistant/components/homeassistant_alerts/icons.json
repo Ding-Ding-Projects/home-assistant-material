@@ -1,0 +1,7 @@
+{
+  "services": {
+    "check_now": { "service": "mdi:refresh" },
+    "clear_urgent": { "service": "mdi:alert-remove-outline" },
+    "show_urgent": { "service": "mdi:alert-octagon" }
+  }
+}

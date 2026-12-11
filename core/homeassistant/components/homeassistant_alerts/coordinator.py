@@ -26,6 +26,9 @@ class IntegrationAlert:
     integration: str
     filename: str
     date_updated: str | None
+    # An alert about Home Assistant itself that a newer release resolves: an
+    # urgent update, shown as a critical repair instead of a warning.
+    urgent: bool = False
 
     @property
     def issue_id(self) -> str:
@@ -110,6 +113,8 @@ class AlertUpdateCoordinator(DataUpdateCoordinator[dict[str, IntegrationAlert]])
                     integration=integration["package"],
                     filename=alert["filename"],
                     date_updated=alert.get("updated"),
+                    urgent=integration["package"] == "homeassistant"
+                    and "resolved_in_version" in alert.get("homeassistant", {}),
                 )
 
                 result[integration_alert.issue_id] = integration_alert

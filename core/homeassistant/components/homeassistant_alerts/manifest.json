@@ -4,6 +4,7 @@
   "after_dependencies": ["hassio"],
   "codeowners": ["@home-assistant/core"],
   "config_flow": false,
+  "dependencies": ["persistent_notification"],
   "documentation": "https://www.home-assistant.io/integrations/homeassistant_alerts",
   "integration_type": "system",
   "quality_scale": "internal"

@@ -68,6 +68,28 @@ export const SYSTEM_EDITORS: Record<string, DomainEditor> = {
         ]),
     },
   },
+  homeassistant_alerts: {
+    siblings: ["show_urgent", "clear_urgent", "check_now"],
+    cautions: { clear_urgent: L("caution_clear_urgent") },
+    controls: {
+      show_urgent: (ctx) =>
+        compact([
+          textBox(ctx, "title", L("title")),
+          textBox(ctx, "message", L("message"), {
+            multiline: true,
+            showCount: true,
+            chips: NOTIFY_CHIPS,
+          }),
+          textBox(ctx, "learn_more_url", L("learn_more_url")),
+          textBox(ctx, "urgent_id", L("urgent_id")),
+          toggle(ctx, "also_notify", L("also_notify")),
+          notice("show_urgent", L("note_show_urgent")),
+        ]),
+      clear_urgent: (ctx) =>
+        compact([textBox(ctx, "urgent_id", L("urgent_id"))]),
+      check_now: note("check_now"),
+    },
+  },
   persistent_notification: {
     siblings: ["create", "dismiss", "dismiss_all"],
     cautions: { dismiss_all: L("caution_dismiss_all") },

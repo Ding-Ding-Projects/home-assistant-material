@@ -1,6 +1,23 @@
 {
   "days": [
     {
+      "date": "2026-12-10",
+      "items": [
+        {
+          "text": "Security: Core moves to 2026.12.2 and the Supervisor to 2026.12.3. Core 2026.12.2 replaces orjson, which has critical vulnerabilities, with the patched meteorjson. Install this update as soon as possible."
+        },
+        {
+          "text": "Added: Show urgent notification, Clear urgent notification and Check for alerts now actions under Home Assistant Alerts. An urgent notification sits at the top of Settings and the notification centre until it is cleared."
+        },
+        {
+          "text": "Changed: a published alert about Home Assistant itself that a newer release fixes now shows as critical instead of a warning."
+        },
+        {
+          "text": "Fixed: the Settings tip now names Ctrl+Shift+F instead of Ctrl+K, which opens nothing here."
+        }
+      ]
+    },
+    {
       "date": "2026-12-09",
       "items": [
         {

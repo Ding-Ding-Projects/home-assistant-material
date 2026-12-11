@@ -6,6 +6,20 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-10
+
+- Security: Core moves to 2026.12.2 and the Supervisor to 2026.12.3. Core 2026.12.2 replaces
+  orjson, which has critical vulnerabilities, with the patched meteorjson. Install this update
+  as soon as possible. The interface is unchanged.
+- Added: three actions under Home Assistant Alerts. Show urgent notification puts a critical
+  notice at the top of Settings and the notification centre until it is cleared, with an
+  optional Learn more link; Clear urgent notification removes one or all of them; Check for
+  alerts now fetches the published alerts at once. Only administrators can run the first two.
+  Each has a form in the action editor.
+- Changed: a published alert about Home Assistant itself that a newer release fixes, like the
+  2026.12.2 security alert, now shows as critical ("Urgent: …") instead of a warning.
+- Fixed: the Settings tip named Ctrl+K, which opens nothing here; it now names Ctrl+Shift+F.
+
 ## 2026-12-09
 
 - Added full remote readback support for Google Drive and OneDrive backup locations. When the

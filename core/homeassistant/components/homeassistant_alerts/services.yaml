@@ -1,0 +1,33 @@
+show_urgent:
+  fields:
+    title:
+      required: true
+      example: "Update Home Assistant to 2026.12.2 now"
+      selector:
+        text:
+    message:
+      required: true
+      example: "A security update fixes a critical problem. Install it from Settings, Updates."
+      selector:
+        text:
+          multiline: true
+    urgent_id:
+      example: "security_update"
+      selector:
+        text:
+    learn_more_url:
+      example: "https://alerts.home-assistant.io/alerts/orjson/"
+      selector:
+        text:
+          type: url
+    also_notify:
+      default: true
+      selector:
+        boolean:
+clear_urgent:
+  fields:
+    urgent_id:
+      example: "security_update"
+      selector:
+        text:
+check_now:
