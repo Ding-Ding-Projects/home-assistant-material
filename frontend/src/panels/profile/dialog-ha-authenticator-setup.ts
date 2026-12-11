@@ -488,7 +488,7 @@ class HaAuthenticatorSetupDialog extends LitElement {
         .secret {
           flex: 1 1 100%;
           font-family: var(--ha-font-family-code, monospace);
-          letter-spacing: 0.08em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
           overflow-wrap: anywhere;
           min-height: 44px;
           display: flex;

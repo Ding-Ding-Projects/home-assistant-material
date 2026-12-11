@@ -143,7 +143,10 @@ export class HaTileInfo extends LitElement {
       font-size: var(--tile-info-primary-font-size);
       font-weight: var(--tile-info-primary-font-weight);
       line-height: var(--tile-info-primary-line-height);
-      letter-spacing: var(--tile-info-primary-letter-spacing);
+      letter-spacing: var(
+        --ha-reading-letter-spacing,
+        var(--tile-info-primary-letter-spacing)
+      );
       color: var(--tile-info-primary-color);
       min-height: var(--tile-info-primary-min-height);
     }
@@ -154,7 +157,10 @@ export class HaTileInfo extends LitElement {
       font-size: var(--tile-info-secondary-font-size);
       font-weight: var(--tile-info-secondary-font-weight);
       line-height: var(--tile-info-secondary-line-height);
-      letter-spacing: var(--tile-info-secondary-letter-spacing);
+      letter-spacing: var(
+        --ha-reading-letter-spacing,
+        var(--tile-info-secondary-letter-spacing)
+      );
       color: var(--tile-info-secondary-color);
     }
   `;

@@ -2541,7 +2541,7 @@ export class HaTabsSubpageDataTable extends KeyboardShortcutMixin(LitElement) {
       font: inherit;
       font-size: clamp(16px, 5.6vw, 22px);
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
       line-height: var(--ha-line-height-condensed);
       color: var(--primary-text-color);
       white-space: normal;
@@ -2812,7 +2812,7 @@ export class HaTabsSubpageDataTable extends KeyboardShortcutMixin(LitElement) {
     ha-dropdown-item.menu-heading {
       font-size: var(--ha-font-size-xs, 11px);
       font-weight: var(--ha-font-weight-bold, 700);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       text-transform: uppercase;
     }
 

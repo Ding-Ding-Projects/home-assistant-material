@@ -234,7 +234,7 @@ export class HaAutomationToolLanguage extends LitElement {
           min-width: 72px;
           font-size: var(--ha-font-size-xs);
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
           color: var(--secondary-text-color);
         }
       `,

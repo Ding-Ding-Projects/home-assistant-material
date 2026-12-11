@@ -1312,7 +1312,7 @@ export class HaLockWizard extends LitElement {
         background: var(--secondary-background-color);
         overflow-wrap: anywhere;
         font-size: var(--ha-font-size-l, 1.1rem);
-        letter-spacing: 0.08em;
+        letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       }
       .totp-actions {
         display: flex;

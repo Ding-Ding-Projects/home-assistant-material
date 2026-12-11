@@ -200,7 +200,7 @@ export class RadioFrequencyConfigDashboard extends LitElement {
           font-size: var(--ha-font-size-m);
           font-weight: var(--ha-font-weight-normal);
           line-height: var(--ha-line-height-condensed);
-          letter-spacing: 0.25px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.25px);
           color: var(--secondary-text-color);
         }
       `,

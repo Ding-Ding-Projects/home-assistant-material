@@ -940,7 +940,7 @@ export class HuiDialogDashboardTools extends LitElement {
           color: var(--secondary-text-color);
           font-size: var(--ha-font-size-s);
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
         }
         .card {
           display: flex;

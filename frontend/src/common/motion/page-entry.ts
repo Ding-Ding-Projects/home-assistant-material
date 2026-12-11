@@ -198,7 +198,7 @@ export const pageHeaderStyles = css`
     font-size: var(--ha-font-size-2xl);
     font-weight: 800;
     font-stretch: 116%;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
     line-height: var(--ha-line-height-condensed);
     color: var(--primary-text-color);
     overflow: visible;

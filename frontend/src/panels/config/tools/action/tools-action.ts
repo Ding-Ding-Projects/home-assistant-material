@@ -924,7 +924,7 @@ class HaPanelDevAction extends MatchMinHeightMixin(
           font-size: var(--ha-font-size-m);
           font-weight: var(--ha-font-weight-normal);
           line-height: normal;
-          letter-spacing: normal;
+          letter-spacing: var(--ha-reading-letter-spacing, normal);
           color: var(--secondary-text-color);
         }
         .card-content {

@@ -81,7 +81,7 @@ class HaLabel extends LitElement {
           font-size: var(--ha-font-size-s);
           font-weight: var(--ha-font-weight-medium);
           line-height: var(--ha-line-height-condensed);
-          letter-spacing: 0.1px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
           height: 32px;
           --ha-label-border-radius: var(--ha-border-radius-xl);
           border-radius: var(--ha-label-border-radius);

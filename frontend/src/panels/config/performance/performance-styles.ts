@@ -55,7 +55,7 @@ export const performanceStyles = css`
     font-size: var(--ha-font-size-s);
     font-weight: var(--ha-font-weight-semibold);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
   }
   .stat .value {
     font-size: var(--ha-font-size-3xl);

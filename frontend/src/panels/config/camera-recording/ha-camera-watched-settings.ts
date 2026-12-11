@@ -198,7 +198,7 @@ export class HaCameraWatchedSettings extends LitElement {
       margin: 0;
       font-size: var(--ha-font-size-s);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
       text-transform: uppercase;
       color: var(--secondary-text-color);
     }

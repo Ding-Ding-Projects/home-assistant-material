@@ -763,7 +763,7 @@ export class HuiCardPicker extends LitElement {
           font-family: var(--ha-card-header-font-family, inherit);
           font-size: var(--ha-font-size-l);
           font-weight: var(--ha-font-weight-bold);
-          letter-spacing: -0.012em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.012em);
           line-height: var(--ha-line-height-condensed);
           padding: var(--ha-space-3) var(--ha-space-11);
           display: block;

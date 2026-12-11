@@ -127,7 +127,7 @@ class HaConfigSectionNetwork extends LitElement {
       font-family: var(--ha-font-family-heading, inherit);
       font-size: calc(34px * var(--ha-font-size-scale, 1));
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
       line-height: 1.15;
     }
     .intro p {

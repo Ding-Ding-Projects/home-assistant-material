@@ -379,7 +379,7 @@ export class HaFilterChipMenu extends LitElement {
       padding: var(--ha-space-3) var(--ha-space-3) var(--ha-space-1);
       font-size: var(--ha-font-size-s);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.4px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.4px);
       color: var(--secondary-text-color);
     }
     .chip-option {

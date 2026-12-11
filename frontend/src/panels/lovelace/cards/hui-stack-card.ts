@@ -121,7 +121,7 @@ export abstract class HuiStackCard<T extends StackCardConfig = StackCardConfig>
         font-weight: var(--ha-font-weight-normal);
         margin-block-start: 0px;
         margin-block-end: 0px;
-        letter-spacing: -0.012em;
+        letter-spacing: var(--ha-reading-letter-spacing, -0.012em);
         line-height: var(--ha-line-height-condensed);
         display: block;
         padding: 24px 16px 16px;

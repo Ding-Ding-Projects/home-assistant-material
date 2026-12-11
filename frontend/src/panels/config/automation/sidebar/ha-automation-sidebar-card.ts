@@ -180,7 +180,7 @@ export default class HaAutomationSidebarCard extends ScrollableFadeMixin(
           display: block;
           font-size: 12px;
           line-height: 16px;
-          letter-spacing: 0.06em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
           text-transform: uppercase;
           color: var(--secondary-text-color);
           overflow: hidden;

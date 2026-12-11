@@ -919,7 +919,7 @@ class HaConfigSshAccess extends LitElement {
           color: var(--secondary-text-color);
           font-size: var(--ha-font-size-s);
           font-weight: 600;
-          letter-spacing: 0.4px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.4px);
         }
         .lead {
           flex: none;

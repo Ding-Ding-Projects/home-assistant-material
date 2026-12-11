@@ -1224,7 +1224,7 @@ export class HaProblemLogSend extends LitElement {
     }
     .overline {
       font-size: var(--ha-font-size-xs, 11px);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       text-transform: uppercase;
       color: var(--secondary-text-color);
       font-weight: var(--ha-font-weight-medium);
@@ -1258,7 +1258,7 @@ export class HaProblemLogSend extends LitElement {
     }
     .code {
       font-size: var(--ha-font-size-xl, 22px);
-      letter-spacing: 0.12em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.12em);
       padding: var(--ha-space-2) var(--ha-space-3);
       border-radius: var(--ha-border-radius-md, 8px);
       background: var(--secondary-background-color);

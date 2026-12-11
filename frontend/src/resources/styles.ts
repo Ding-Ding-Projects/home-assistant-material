@@ -54,7 +54,10 @@ export const haStyle = css`
     -moz-osx-font-smoothing: var(--ha-moz-osx-font-smoothing);
     font-size: var(--ha-font-size-2xl);
     font-weight: var(--ha-font-weight-title);
-    letter-spacing: var(--ha-letter-spacing-heading, 0);
+    letter-spacing: var(
+      --ha-reading-letter-spacing,
+      var(--ha-letter-spacing-heading, 0)
+    );
     line-height: var(--ha-line-height-condensed);
   }
 
@@ -67,7 +70,10 @@ export const haStyle = css`
     text-overflow: ellipsis;
     font-size: var(--ha-font-size-xl);
     font-weight: var(--ha-font-weight-title);
-    letter-spacing: var(--ha-letter-spacing-heading, 0);
+    letter-spacing: var(
+      --ha-reading-letter-spacing,
+      var(--ha-letter-spacing-heading, 0)
+    );
     line-height: var(--ha-line-height-normal);
   }
 

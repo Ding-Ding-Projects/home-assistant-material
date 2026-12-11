@@ -512,7 +512,7 @@ export class HaConfigSectionSidebar extends LitElement {
         font-size: var(--ha-font-size-s);
         font-weight: var(--ha-font-weight-semibold, 600);
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
         padding-top: var(--ha-space-2);
       }
       .row {

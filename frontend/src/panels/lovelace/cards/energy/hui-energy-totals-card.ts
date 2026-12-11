@@ -201,7 +201,7 @@ class HuiEnergyTotalsCard extends LitElement implements LovelaceCard {
       gap: var(--ha-space-2);
       font-size: var(--ha-font-size-s);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.06em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
       text-transform: uppercase;
       --mdc-icon-size: 18px;
     }

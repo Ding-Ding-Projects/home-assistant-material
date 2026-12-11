@@ -1007,7 +1007,7 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
         font-size: 44px;
         line-height: 44px;
         font-weight: var(--ha-font-weight-bold, 600);
-        letter-spacing: -1px;
+        letter-spacing: var(--ha-reading-letter-spacing, -1px);
         font-variant-numeric: tabular-nums;
       }
       .percent-unit {

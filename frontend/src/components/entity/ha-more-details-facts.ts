@@ -70,7 +70,7 @@ export const detailsStyles = css`
     margin: var(--ha-space-3) 0 var(--ha-space-1);
     font-size: var(--ha-font-size-s, 12px);
     font-weight: var(--ha-font-weight-bold, 700);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
     text-transform: uppercase;
     color: var(--secondary-text-color);
   }

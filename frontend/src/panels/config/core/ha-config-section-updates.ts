@@ -1109,7 +1109,9 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
   ): string | undefined {
     const kind = view.kind;
     if (kind === "core" || kind === "supervisor" || kind === "os") {
-      return notesPageUrlForVersion(view.record.toVersion, kind) ?? notesIndexUrl();
+      return (
+        notesPageUrlForVersion(view.record.toVersion, kind) ?? notesIndexUrl()
+      );
     }
     return entity.attributes.release_url || undefined;
   }
@@ -2100,7 +2102,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         font-size: clamp(20px, 3vw, 28px);
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -0.02em;
+        letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
       }
       .check {
         --ha-button-height: 56px;
@@ -2158,7 +2160,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         font-size: clamp(28px, 4.4vw, 44px);
         font-weight: var(--ha-font-weight-bold);
         line-height: 1.05;
-        letter-spacing: -0.01em;
+        letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
       }
       .ready p {
         margin: 0;

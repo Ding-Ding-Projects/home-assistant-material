@@ -49,7 +49,7 @@ export class HaCard extends LitElement {
         --ha-card-header-font-size,
         calc(26px * var(--ha-font-size-scale, 1))
       );
-      letter-spacing: -0.02em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
       line-height: 1.2;
       padding: var(--ha-space-6) var(--ha-space-5) var(--ha-space-5);
       display: block;

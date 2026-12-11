@@ -920,7 +920,7 @@ export class HaAppearanceColorPicker extends LitElement {
       width: 56px;
       font-size: var(--ha-font-size-xs);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.06em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
       color: var(--secondary-text-color);
     }
     code {

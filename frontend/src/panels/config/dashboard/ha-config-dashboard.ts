@@ -723,7 +723,7 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
           font-size: clamp(40px, 7vw, 72px);
           font-weight: 800;
           font-stretch: 125%;
-          letter-spacing: -0.03em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.03em);
           line-height: 1;
           color: var(--primary-text-color);
           unicode-bidi: plaintext;
@@ -750,7 +750,7 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
           font-weight: 800;
           font-stretch: 125%;
           line-height: 1;
-          letter-spacing: -0.03em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.03em);
           font-variant-numeric: tabular-nums;
         }
         .attention-body {
@@ -848,7 +848,7 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
           font-size: 22px;
           font-weight: 700;
           font-stretch: 100%;
-          letter-spacing: -0.01em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
           line-height: 1.2;
         }
         :host([narrow]) .attention {

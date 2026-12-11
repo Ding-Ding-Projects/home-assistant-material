@@ -643,7 +643,7 @@ http:
           font-size: var(--ha-font-size-3xl);
           font-weight: 800;
           font-stretch: 116%;
-          letter-spacing: -0.02em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
           line-height: var(--ha-line-height-condensed);
           overflow-wrap: anywhere;
         }

@@ -196,7 +196,7 @@ export class HaControlSelectMenu extends LitElement {
         font-family: var(--ha-font-family-body, inherit);
         font-style: normal;
         font-weight: var(--ha-font-weight-normal);
-        letter-spacing: 0.25px;
+        letter-spacing: var(--ha-reading-letter-spacing, 0.25px);
       }
       .select-anchor:hover {
         --control-select-menu-background-color: var(
@@ -224,7 +224,7 @@ export class HaControlSelectMenu extends LitElement {
 
       .label {
         font-size: var(--ha-font-size-s);
-        letter-spacing: 0.4px;
+        letter-spacing: var(--ha-reading-letter-spacing, 0.4px);
       }
       .select-no-value .label {
         font-size: inherit;

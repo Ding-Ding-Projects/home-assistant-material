@@ -1408,7 +1408,9 @@ export class HaDataTable extends LitElement {
         ? this._modeLocalize?.("ui.components.data-table.select_row", {
             name,
           })
-        : this._modeLocalize?.("ui.components.data-table.select_row_generic")) ?? ""
+        : this._modeLocalize?.(
+            "ui.components.data-table.select_row_generic"
+          )) ?? ""
     );
   }
 
@@ -2313,7 +2315,7 @@ export class HaDataTable extends LitElement {
           font-size: 0.875rem;
           line-height: var(--ha-line-height-condensed);
           font-weight: var(--ha-font-weight-normal);
-          letter-spacing: 0.0178571429em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.0178571429em);
           text-decoration: inherit;
           text-transform: inherit;
         }
@@ -2477,7 +2479,7 @@ export class HaDataTable extends LitElement {
           font-size: 0.875rem;
           line-height: var(--ha-line-height-condensed);
           font-weight: var(--ha-font-weight-normal);
-          letter-spacing: 0.0178571429em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.0178571429em);
           text-decoration: inherit;
           text-transform: inherit;
           flex-grow: 0;
@@ -2650,7 +2652,7 @@ export class HaDataTable extends LitElement {
           font-size: var(--ha-font-size-s);
           line-height: var(--ha-line-height-normal);
           font-weight: var(--ha-font-weight-medium);
-          letter-spacing: 0.0071428571em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.0071428571em);
           text-decoration: inherit;
           text-transform: inherit;
           text-align: var(--float-start);
@@ -3113,7 +3115,7 @@ export class HaDataTable extends LitElement {
           color: var(--secondary-text-color);
           font-size: var(--ha-font-size-xs, 11px);
           font-weight: var(--ha-font-weight-bold, 700);
-          letter-spacing: 0.08em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
           text-transform: uppercase;
         }
         :host([row-cards]) {

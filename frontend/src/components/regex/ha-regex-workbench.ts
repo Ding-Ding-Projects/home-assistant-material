@@ -3381,7 +3381,7 @@ export class HaRegexWorkbench extends LitElement {
         word-break: break-all;
         box-sizing: border-box;
         width: 100%;
-        letter-spacing: 0;
+        letter-spacing: var(--ha-reading-letter-spacing, 0);
         tab-size: 4;
       }
       .editor pre {

@@ -857,34 +857,34 @@ class HaConfigIntegrationPage extends SubscribeMixin(LitElement) {
                         </div>
                       </ha-alert>
                     </div>`
-              : this._debugLogReady
-                ? html`<div class="section">
-                    <ha-alert
-                      alert-type="info"
-                      dismissable
-                      .title=${this._modeLocalize(
-                        "ui.panel.config.integrations.config_entry.debug_log_ready"
-                      )}
-                      @alert-dismissed-clicked=${this._resetDebugLogReady}
-                    >
-                      ${this._modeLocalize(
-                        "ui.panel.config.integrations.config_entry.debug_log_ready_description"
-                      )}
-                      <br /><br />
-                      <ha-button
-                        size="s"
-                        appearance="filled"
-                        @click=${this._downloadDebugLog}
-                      >
-                        <ha-svg-icon
-                          slot="start"
-                          .path=${mdiDownload}
-                        ></ha-svg-icon>
-                        ${this._modeLocalize("ui.common.download")}
-                      </ha-button>
-                    </ha-alert>
-                  </div>`
-                : nothing
+                  : this._debugLogReady
+                    ? html`<div class="section">
+                        <ha-alert
+                          alert-type="info"
+                          dismissable
+                          .title=${this._modeLocalize(
+                            "ui.panel.config.integrations.config_entry.debug_log_ready"
+                          )}
+                          @alert-dismissed-clicked=${this._resetDebugLogReady}
+                        >
+                          ${this._modeLocalize(
+                            "ui.panel.config.integrations.config_entry.debug_log_ready_description"
+                          )}
+                          <br /><br />
+                          <ha-button
+                            size="s"
+                            appearance="filled"
+                            @click=${this._downloadDebugLog}
+                          >
+                            <ha-svg-icon
+                              slot="start"
+                              .path=${mdiDownload}
+                            ></ha-svg-icon>
+                            ${this._modeLocalize("ui.common.download")}
+                          </ha-button>
+                        </ha-alert>
+                      </div>`
+                    : nothing
               }
               ${
                 filteredDiscoveryData.length
@@ -982,7 +982,6 @@ class HaConfigIntegrationPage extends SubscribeMixin(LitElement) {
                     `
                   : nothing
               }
-
               ${
                 showDependents
                   ? html`<div class="section">
@@ -994,58 +993,61 @@ class HaConfigIntegrationPage extends SubscribeMixin(LitElement) {
                   : nothing
               }
               ${
-                showDependents || dependentsLoading ||
+                showDependents ||
+                dependentsLoading ||
                 (setUpInPanel && normalEntries.length === 0)
                   ? nothing
                   : html`<div class="section">
-                <h3 class="section-header">
-                  ${
-                    this._manifest?.integration_type
-                      ? this._modeLocalize(
-                          `ui.panel.config.integrations.integration_page.entries_${this._manifest.integration_type}`
-                        )
-                      : this._modeLocalize(
-                          `ui.panel.config.integrations.integration_page.entries`
-                        )
-                  }
-                </h3>
-                ${
-                  filteredNormalData.length === 0
-                    ? html`<div class="card-content no-entries">
+                      <h3 class="section-header">
                         ${
-                          this._filter
+                          this._manifest?.integration_type
                             ? this._modeLocalize(
-                                "ui.panel.config.integrations.none_found"
+                                `ui.panel.config.integrations.integration_page.entries_${this._manifest.integration_type}`
                               )
-                            : this._manifest &&
-                                !this._manifest.config_flow &&
-                                this.hass.config.components.find(
-                                  (comp) => comp.split(".")[0] === this.domain
-                                )
-                              ? this._modeLocalize(
-                                  "ui.panel.config.integrations.integration_page.yaml_entry"
-                                )
-                              : this._modeLocalize(
-                                  "ui.panel.config.integrations.integration_page.no_entries"
-                                )
+                            : this._modeLocalize(
+                                `ui.panel.config.integrations.integration_page.entries`
+                              )
                         }
-                      </div>`
-                    : html`
-                        ${filteredNormalData.map(
-                          (data) =>
-                            html`<ha-config-entry-row
-                              .hass=${this.hass}
-                              .narrow=${this.narrow}
-                              .manifest=${this._manifest}
-                              .diagnosticHandler=${this._diagnosticHandler}
-                              .entities=${this._entities}
-                              .data=${data}
-                              data-entry-id=${data.entry.entry_id}
-                            ></ha-config-entry-row>`
-                        )}
-                      `
-                }
-              </div>`}
+                      </h3>
+                      ${
+                        filteredNormalData.length === 0
+                          ? html`<div class="card-content no-entries">
+                              ${
+                                this._filter
+                                  ? this._modeLocalize(
+                                      "ui.panel.config.integrations.none_found"
+                                    )
+                                  : this._manifest &&
+                                      !this._manifest.config_flow &&
+                                      this.hass.config.components.find(
+                                        (comp) =>
+                                          comp.split(".")[0] === this.domain
+                                      )
+                                    ? this._modeLocalize(
+                                        "ui.panel.config.integrations.integration_page.yaml_entry"
+                                      )
+                                    : this._modeLocalize(
+                                        "ui.panel.config.integrations.integration_page.no_entries"
+                                      )
+                              }
+                            </div>`
+                          : html`
+                              ${filteredNormalData.map(
+                                (data) =>
+                                  html`<ha-config-entry-row
+                                    .hass=${this.hass}
+                                    .narrow=${this.narrow}
+                                    .manifest=${this._manifest}
+                                    .diagnosticHandler=${this._diagnosticHandler}
+                                    .entities=${this._entities}
+                                    .data=${data}
+                                    data-entry-id=${data.entry.entry_id}
+                                  ></ha-config-entry-row>`
+                              )}
+                            `
+                      }
+                    </div>`
+              }
             </div>
             ${this._renderSide(documentationLink)}
           </div>
@@ -1224,8 +1226,8 @@ class HaConfigIntegrationPage extends SubscribeMixin(LitElement) {
   }
 
   private _onImageLoad(ev) {
-  ev.target.style.display = "inline-block";
-}
+    ev.target.style.display = "inline-block";
+  }
 
   private _onImageError(ev) {
     ev.target.style.display = "none";
@@ -1941,7 +1943,10 @@ class HaConfigIntegrationPage extends SubscribeMixin(LitElement) {
           font-size: 14px;
           font-weight: 500;
           line-height: 20px;
-          letter-spacing: 0.10000000149011612px;
+          letter-spacing: var(
+            --ha-reading-letter-spacing,
+            0.10000000149011612px
+          );
           text-align: left;
           text-underline-position: from-font;
           text-decoration-skip-ink: none;

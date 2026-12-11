@@ -1089,7 +1089,7 @@ export class HuiEnergySourcesTableCard
       font-size: var(--ha-font-size-m);
       line-height: var(--ha-line-height-normal);
       font-weight: var(--ha-font-weight-normal);
-      letter-spacing: 0.0178571429em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.0178571429em);
       text-decoration: inherit;
       text-transform: inherit;
     }
@@ -1149,7 +1149,7 @@ export class HuiEnergySourcesTableCard
       font-size: var(--ha-font-size-m);
       line-height: var(--ha-line-height-normal);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.0071428571em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.0071428571em);
       text-decoration: inherit;
       text-transform: inherit;
     }

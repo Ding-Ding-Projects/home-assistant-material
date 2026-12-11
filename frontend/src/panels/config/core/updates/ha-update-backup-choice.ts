@@ -500,7 +500,7 @@ export class HaUpdateBackupChoice extends LitElement {
           font-size: var(--ha-font-size-s);
           color: var(--secondary-text-color);
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
           margin-top: var(--ha-space-3);
         }
         .choice {

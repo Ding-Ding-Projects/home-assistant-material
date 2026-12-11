@@ -119,7 +119,7 @@ export class HaProtocolStatTiles extends LitElement {
       font-size: var(--ha-font-size-s);
       font-weight: var(--ha-font-weight-medium);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
     }
     .label ha-svg-icon {
       --mdc-icon-size: 18px;

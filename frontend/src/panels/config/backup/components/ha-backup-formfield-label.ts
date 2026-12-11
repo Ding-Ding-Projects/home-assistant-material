@@ -58,7 +58,7 @@ class SupervisorFormfieldLabel extends LitElement {
       margin-inline-start: initial;
       font-weight: var(--ha-font-weight-normal);
       line-height: var(--ha-line-height-normal);
-      letter-spacing: 0.5px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.5px);
     }
     .version {
       color: var(--secondary-text-color);

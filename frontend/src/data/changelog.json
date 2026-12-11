@@ -4,7 +4,11 @@
       "date": "2026-12-11",
       "items": [
         {
-          "text": "Every setting on the profile's Localization page has an information button saying what it does, its default and where it takes effect."
+          "text": "Wider letter spacing, in the accessibility tools, now reaches all text, including buttons, tabs, tables, chips and tile cards; before, it reached about half."
+        },
+        {
+          "text": "Every setting on the profile's Localization page has an information button saying what it does, its default and where it takes effect.",
+          "commit": "2ebbd754a09e"
         },
         {
           "text": "Every dialog's tools have Recent changes: the newest changes made in this browser that can be put back, each with Undo, without leaving the dialog.",

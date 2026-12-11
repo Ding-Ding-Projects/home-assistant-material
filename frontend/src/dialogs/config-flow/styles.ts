@@ -11,7 +11,7 @@ export const configFlowContentStyles = css`
     font-size: var(--ha-font-size-l);
     line-height: 2rem;
     font-weight: var(--ha-font-weight-medium);
-    letter-spacing: 0.0125em;
+    letter-spacing: var(--ha-reading-letter-spacing, 0.0125em);
     text-decoration: inherit;
     text-transform: inherit;
     box-sizing: border-box;

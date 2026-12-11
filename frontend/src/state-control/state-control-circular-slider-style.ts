@@ -25,7 +25,7 @@ export const stateControlCircularSliderStyle = css`
     pointer-events: none;
     font-size: var(--ha-font-size-l);
     line-height: var(--ha-line-height-normal);
-    letter-spacing: 0.1px;
+    letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
     gap: var(--ha-space-2);
     --mdc-icon-size: 16px;
   }

@@ -230,6 +230,16 @@ const stackFor = (list: FontChoice[], key: string): string =>
   (list.find((choice) => choice.key === key) ?? list[0]).stack;
 
 /** The stylesheet for a set of options. Only catalogue values are written. */
+/**
+ * The browser's own stylesheet resets buttons, inputs and lists of choices
+ * to normal spacing inside every shadow root, where no page style reaches,
+ * and components often reset their buttons again with a class. While wider
+ * spacing is on, this sheet gives them the reading spacing over both; while
+ * it is off the sheet is empty, so buttons keep their own design.
+ */
+const FORM_CONTROL_RULE =
+  "button, input, select, textarea, optgroup { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }";
+
 export const readingOptionsToCss = (options: ReadingOptions): string => {
   const rules: string[] = [];
   const fontsChanged =
@@ -261,14 +271,120 @@ export const readingOptionsToCss = (options: ReadingOptions): string => {
     );
   }
   if (options.wideSpacing) {
-    rules.push("letter-spacing: 0.12em;", "word-spacing: 0.16em;");
+    // Components that set their own letter spacing read it through
+    // --ha-reading-letter-spacing, which inherits into every shadow root, so
+    // the wider spacing reaches all text and not only text that inherits.
+    rules.push(
+      "--ha-reading-letter-spacing: 0.12em !important;",
+      "--ha-reading-word-spacing: 0.16em !important;",
+      "letter-spacing: 0.12em;",
+      "word-spacing: 0.16em;"
+    );
   }
-  return rules.length ? `html {\n  ${rules.join("\n  ")}\n}\n` : "";
+  if (!rules.length) {
+    return "";
+  }
+  const page = `html {\n  ${rules.join("\n  ")}\n}\n`;
+  // Buttons and fields outside any component, in the page itself.
+  return options.wideSpacing ? `${page}${FORM_CONTROL_RULE}\n` : page;
 };
 
 const STYLE_ID = "ha-reading-options";
 
+let formControlSheet: CSSStyleSheet | undefined;
+
+const withSheet = (
+  sheets: readonly CSSStyleSheet[] | null | undefined,
+  sheet: CSSStyleSheet
+): CSSStyleSheet[] => {
+  const list = Array.isArray(sheets) ? sheets : [];
+  return list.includes(sheet) ? [...list] : [...list, sheet];
+};
+
+/** Adds the sheet to every shadow root: those there now, and each one made or styled later. */
+const installFormControlSheet = (): void => {
+  if (formControlSheet || typeof CSSStyleSheet === "undefined") {
+    return;
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(
+    ShadowRoot.prototype,
+    "adoptedStyleSheets"
+  );
+  if (!descriptor?.set || !descriptor.get) {
+    return;
+  }
+  try {
+    formControlSheet = new CSSStyleSheet();
+  } catch (_err) {
+    formControlSheet = undefined;
+    return;
+  }
+  const sheet = formControlSheet;
+  const { get, set } = descriptor;
+  // Lit replaces a root's sheets when it styles it; keep this one in the list.
+  Object.defineProperty(ShadowRoot.prototype, "adoptedStyleSheets", {
+    configurable: true,
+    get,
+    set(this: ShadowRoot, sheets: CSSStyleSheet[]) {
+      set.call(this, withSheet(sheets, sheet));
+    },
+  });
+  // The document's own list can be replaced too (by a library styling the
+  // page); keep the sheet in it the same way.
+  const documentDescriptor = Object.getOwnPropertyDescriptor(
+    Document.prototype,
+    "adoptedStyleSheets"
+  );
+  if (documentDescriptor?.set && documentDescriptor.get) {
+    const documentSet = documentDescriptor.set;
+    Object.defineProperty(Document.prototype, "adoptedStyleSheets", {
+      configurable: true,
+      get: documentDescriptor.get,
+      set(this: Document, sheets: CSSStyleSheet[]) {
+        documentSet.call(this, withSheet(sheets, sheet));
+      },
+    });
+  }
+  // Most components style their root with <style> elements and never set
+  // adoptedStyleSheets, so every new root is given the sheet as it is made.
+  const attachShadow = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (
+    this: Element,
+    init: ShadowRootInit
+  ): ShadowRoot {
+    const root = attachShadow.call(this, init);
+    try {
+      root.adoptedStyleSheets = withSheet(root.adoptedStyleSheets, sheet);
+    } catch (_err) {
+      // A root that cannot adopt sheets keeps the browser's spacing.
+    }
+    return root;
+  };
+  const visit = (root: Document | ShadowRoot) => {
+    root.adoptedStyleSheets = withSheet(root.adoptedStyleSheets, sheet);
+    root.querySelectorAll("*").forEach((element) => {
+      if (element.shadowRoot) {
+        visit(element.shadowRoot);
+      }
+    });
+  };
+  visit(document);
+};
+
+// Installed as soon as this module loads, with the sheet empty, so every
+// shadow root made from then on carries it; turning wider spacing on later
+// only fills the sheet. Roots made before the setting is known are covered.
+if (typeof document !== "undefined" && typeof ShadowRoot !== "undefined") {
+  installFormControlSheet();
+}
+
 export const applyReadingOptions = (options: ReadingOptions) => {
+  installFormControlSheet();
+  try {
+    formControlSheet?.replaceSync(options.wideSpacing ? FORM_CONTROL_RULE : "");
+  } catch (_err) {
+    // Without constructable sheets, buttons keep their own spacing.
+  }
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
   const css = readingOptionsToCss(options);
   if (!css) {

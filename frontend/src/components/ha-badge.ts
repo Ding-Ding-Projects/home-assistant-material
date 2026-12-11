@@ -109,7 +109,7 @@ export class HaBadge extends LitElement {
       font-style: normal;
       font-weight: var(--ha-font-weight-medium);
       line-height: 10px;
-      letter-spacing: 0.1px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
       color: var(--secondary-text-color);
     }
     .content {
@@ -117,7 +117,7 @@ export class HaBadge extends LitElement {
       font-style: normal;
       font-weight: var(--ha-font-weight-medium);
       line-height: var(--ha-line-height-condensed);
-      letter-spacing: 0.1px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
       color: var(--primary-text-color);
     }
     ::slotted([slot="icon"]) {

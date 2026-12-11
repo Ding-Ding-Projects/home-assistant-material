@@ -1274,7 +1274,7 @@ export class HaDefenderPage extends LitElement {
         color: var(--secondary-text-color);
         font-size: var(--ha-font-size-s);
         font-weight: 600;
-        letter-spacing: 0.06em;
+        letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
         text-transform: uppercase;
       }
       .slider-head {

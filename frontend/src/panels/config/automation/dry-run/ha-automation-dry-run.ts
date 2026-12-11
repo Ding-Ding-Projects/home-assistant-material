@@ -500,14 +500,14 @@ export class HaAutomationDryRun extends LitElement {
           font-size: var(--ha-font-size-2xl);
           font-weight: 800;
           font-stretch: 116%;
-          letter-spacing: -0.02em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
           line-height: 1.1;
           overflow-wrap: anywhere;
         }
         .kicker {
           font-size: var(--ha-font-size-s);
           font-weight: var(--ha-font-weight-bold);
-          letter-spacing: 0.12em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.12em);
           text-transform: uppercase;
           color: var(--secondary-text-color);
         }

@@ -592,7 +592,7 @@ class SupervisorAppConfig extends DirtyStateProviderMixin<
           color: var(--ha-card-header-color, var(--primary-text-color));
           font-family: var(--ha-card-header-font-family, inherit);
           font-size: var(--ha-card-header-font-size, var(--ha-font-size-2xl));
-          letter-spacing: -0.012em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.012em);
           line-height: var(--ha-line-height-expanded);
           padding: 12px 16px 16px;
           display: block;

@@ -95,7 +95,7 @@ export class HaDialogHeader extends LitElement {
           font-size: 22px;
           line-height: var(--ha-line-height-condensed);
           font-weight: 700;
-          letter-spacing: -0.02em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
           color: var(--ha-dialog-header-title-color, var(--primary-text-color));
         }
         .header-subtitle {

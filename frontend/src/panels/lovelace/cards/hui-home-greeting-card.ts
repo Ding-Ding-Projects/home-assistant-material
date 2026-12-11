@@ -229,7 +229,7 @@ export class HuiHomeGreetingCard extends LitElement implements LovelaceCard {
       font-size: clamp(24px, 4.4vw, 56px);
       font-weight: var(--ha-font-weight-medium);
       line-height: 1.1;
-      letter-spacing: -0.01em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
       color: var(--primary-text-color);
     }
     p {

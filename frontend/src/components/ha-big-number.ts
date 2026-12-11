@@ -59,7 +59,7 @@ export class HaBigNumber extends LitElement {
         :host {
           font-size: 57px;
           line-height: 1.12;
-          letter-spacing: -0.25px;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.25px);
         }
         .value {
           display: flex;

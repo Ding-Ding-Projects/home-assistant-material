@@ -587,7 +587,7 @@ export class HaBaseTimeInput extends LitElement {
       font-size: var(--ha-font-size-s);
       line-height: var(--ha-line-height-condensed);
       font-weight: var(--ha-font-weight-normal);
-      letter-spacing: 0.0178571429em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.0178571429em);
       text-decoration: inherit;
       text-transform: inherit;
       color: var(--mdc-theme-text-primary-on-background, rgba(0, 0, 0, 0.87));

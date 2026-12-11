@@ -64,7 +64,9 @@ export class HaMoreInfoStateHeader extends LitElement {
       ${
         repeatsHeader && !this.stateAccent
           ? nothing
-          : html`<p class=${classMap({ state: true, accent: this.stateAccent })}>
+          : html`<p
+              class=${classMap({ state: true, accent: this.stateAccent })}
+            >
               ${stateDisplay}
             </p>`
       }
@@ -132,7 +134,7 @@ export class HaMoreInfoStateHeader extends LitElement {
       font-size: var(--ha-font-size-l);
       font-weight: var(--ha-font-weight-medium);
       line-height: var(--ha-line-height-normal);
-      letter-spacing: 0.1px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
       padding: var(--ha-space-1) 0;
       cursor: pointer;
       user-select: none;

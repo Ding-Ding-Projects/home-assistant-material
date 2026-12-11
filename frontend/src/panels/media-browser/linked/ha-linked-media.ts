@@ -451,7 +451,7 @@ export class HaLinkedMedia extends LitElement {
           font-weight: var(--ha-font-weight-bold);
           line-height: 18px;
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
         }
         .secondary {
           font-size: var(--ha-font-size-s);
@@ -472,7 +472,7 @@ export class HaLinkedMedia extends LitElement {
           font-weight: var(--ha-font-weight-medium);
           color: var(--secondary-text-color);
           text-transform: uppercase;
-          letter-spacing: 0.06em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
         }
         .in-use {
           display: flex;

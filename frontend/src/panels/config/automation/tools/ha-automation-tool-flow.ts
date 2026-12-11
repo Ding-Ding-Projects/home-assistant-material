@@ -515,7 +515,7 @@ export class HaAutomationToolFlow extends LitElement {
           font-size: var(--ha-font-size-xs);
           color: var(--secondary-text-color);
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
         }
         .title {
           font-weight: var(--ha-font-weight-semibold);

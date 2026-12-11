@@ -669,7 +669,7 @@ class HaConfigTtc extends LitElement {
           margin: var(--ha-space-2) var(--ha-space-1) 0;
           font-size: var(--ha-font-size-s);
           font-weight: var(--ha-font-weight-bold);
-          letter-spacing: 0.08em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
           text-transform: uppercase;
           color: var(--secondary-text-color);
         }

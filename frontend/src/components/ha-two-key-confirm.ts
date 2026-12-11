@@ -960,7 +960,7 @@ export class HaTwoKeyConfirm extends LitElement {
       color: var(--ha-color-on-error-container, var(--tk-ink));
       font-size: var(--ha-font-size-s);
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.1em);
       text-transform: uppercase;
       --mdc-icon-size: 18px;
     }
@@ -1186,7 +1186,7 @@ export class HaTwoKeyConfirm extends LitElement {
       margin-top: var(--ha-space-1);
       font-size: max(11px, calc(var(--tk-core-size) * 0.05));
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.14em);
       text-transform: uppercase;
       color: var(--tk-ink);
     }
@@ -1201,7 +1201,7 @@ export class HaTwoKeyConfirm extends LitElement {
     .slide-label {
       font-size: var(--ha-font-size-s);
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       text-transform: uppercase;
       color: var(--tk-ink);
     }
@@ -1276,7 +1276,7 @@ export class HaTwoKeyConfirm extends LitElement {
       color: var(--tk-ink);
       font-size: var(--ha-font-size-s);
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
       text-align: center;
       text-transform: uppercase;
     }
@@ -1323,7 +1323,7 @@ export class HaTwoKeyConfirm extends LitElement {
     .phone-word {
       display: block;
       width: 100%;
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
     }
     .hold {
       position: relative;

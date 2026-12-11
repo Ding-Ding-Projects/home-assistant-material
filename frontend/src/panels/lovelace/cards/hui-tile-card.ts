@@ -438,7 +438,7 @@ export class HuiTileCard extends LitElement implements LovelaceCard {
         font-size: var(--ha-font-size-3xl);
         font-weight: var(--ha-font-weight-semibold, 600);
         line-height: var(--ha-line-height-condensed);
-        letter-spacing: -0.02em;
+        letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
         color: var(--primary-text-color);
       }
       ha-tile-badge {

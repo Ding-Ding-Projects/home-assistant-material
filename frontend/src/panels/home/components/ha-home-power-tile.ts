@@ -138,7 +138,7 @@ export class HaHomePowerTile extends LitElement {
       font-size: clamp(32px, 4vw, 48px);
       font-weight: var(--ha-font-weight-medium);
       line-height: 1.05;
-      letter-spacing: -0.02em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
     }
     hui-graph-header-footer {
       margin-top: auto;

@@ -738,7 +738,7 @@ export class HaUpdateHistory extends LitElement {
           font-size: clamp(22px, 4.4vw, 44px);
           font-weight: var(--ha-font-weight-bold);
           line-height: 1.05;
-          letter-spacing: -0.01em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
         }
         h3 {
           font-size: var(--ha-font-size-xl);

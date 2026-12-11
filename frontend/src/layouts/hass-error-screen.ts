@@ -174,7 +174,7 @@ class HassErrorScreen extends LitElement {
             --ha-font-weight-semibold,
             var(--ha-font-weight-medium)
           );
-          letter-spacing: -0.01em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
         }
         .message {
           overflow-wrap: anywhere;

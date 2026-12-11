@@ -593,7 +593,7 @@ export class HaAutomationToolSteps extends LitElement {
         .role {
           font-size: var(--ha-font-size-xs);
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.04em);
           color: var(--secondary-text-color);
           margin-inline-end: var(--ha-space-2);
         }

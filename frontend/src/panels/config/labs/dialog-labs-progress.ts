@@ -99,7 +99,7 @@ export class DialogLabsProgress
     .description {
       font-size: var(--ha-font-size-m);
       line-height: var(--ha-line-height-condensed);
-      letter-spacing: 0.25px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.25px);
       color: var(--secondary-text-color);
       margin: 0;
     }

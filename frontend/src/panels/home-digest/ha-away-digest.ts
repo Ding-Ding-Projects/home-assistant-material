@@ -336,7 +336,7 @@ export class HuiAwayDigestCard extends LitElement implements LovelaceCard {
       margin: 0;
       font-size: var(--ha-font-size-s);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.06em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.06em);
       text-transform: uppercase;
       color: var(--secondary-text-color);
     }
@@ -347,7 +347,7 @@ export class HuiAwayDigestCard extends LitElement implements LovelaceCard {
       font-weight: 800;
       font-stretch: 116%;
       line-height: 1.15;
-      letter-spacing: -0.01em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
       overflow-wrap: anywhere;
     }
     .sentence {

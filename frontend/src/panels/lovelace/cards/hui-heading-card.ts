@@ -231,7 +231,7 @@ export class HuiHeadingCard extends LitElement implements LovelaceCard {
         --ha-heading-card-title-line-height,
         var(--ha-line-height-normal)
       );
-      letter-spacing: 0.1px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.1px);
       --mdc-icon-size: 18px;
     }
     .content ha-icon,

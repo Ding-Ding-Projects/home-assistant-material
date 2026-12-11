@@ -146,7 +146,7 @@ export class HaEditorHero extends LitElement {
     .label {
       font-size: var(--ha-font-size-s, 0.875rem);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       text-transform: uppercase;
       opacity: 0.8;
     }

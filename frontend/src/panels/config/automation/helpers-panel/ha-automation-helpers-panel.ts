@@ -397,7 +397,7 @@ export class HaAutomationHelpersPanel extends LitElement {
       margin: 0 0 var(--ha-space-2);
       font-size: var(--ha-font-size-s, 0.875rem);
       font-weight: var(--ha-font-weight-medium);
-      letter-spacing: 0.08em;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
       text-transform: uppercase;
       color: var(--secondary-text-color);
     }

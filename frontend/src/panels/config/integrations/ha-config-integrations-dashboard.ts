@@ -1212,7 +1212,7 @@ class HaConfigIntegrationsDashboard extends KeyboardShortcutMixin(
         .hero-label {
           font-size: var(--ha-font-size-xs, 12px);
           font-weight: var(--ha-font-weight-semibold);
-          letter-spacing: 0.08em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.08em);
           text-transform: uppercase;
           opacity: 0.8;
         }

@@ -118,7 +118,7 @@ class HassNotFoundScreen extends LitElement {
       margin: 0;
       font-size: var(--ha-font-size-2xl);
       font-weight: var(--ha-font-weight-semibold, var(--ha-font-weight-medium));
-      letter-spacing: -0.01em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.01em);
     }
     .message {
       color: var(--secondary-text-color);

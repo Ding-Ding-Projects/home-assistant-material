@@ -1095,7 +1095,7 @@ class ErrorLogCard extends LitElement {
       color: var(--ha-card-header-color, var(--primary-text-color));
       font-family: var(--ha-card-header-font-family, inherit);
       font-size: var(--ha-card-header-font-size, var(--ha-font-size-2xl));
-      letter-spacing: -0.012em;
+      letter-spacing: var(--ha-reading-letter-spacing, -0.012em);
       line-height: var(--ha-line-height-expanded);
       display: block;
       margin-block-start: 0px;

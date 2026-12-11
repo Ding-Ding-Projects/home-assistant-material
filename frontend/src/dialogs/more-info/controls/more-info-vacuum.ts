@@ -566,7 +566,7 @@ class MoreInfoVacuum extends LitElement {
           font-size: var(--ha-font-size-m);
           font-weight: var(--ha-font-weight-normal);
           line-height: 1.4;
-          letter-spacing: 0.25px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.25px);
           text-align: start;
           cursor: pointer;
           box-sizing: border-box;
@@ -616,7 +616,7 @@ class MoreInfoVacuum extends LitElement {
         }
         .clean-areas-button .label {
           font-size: var(--ha-font-size-s);
-          letter-spacing: 0.4px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.4px);
         }
         .clean-areas-button .value {
           font-size: var(--ha-font-size-m);

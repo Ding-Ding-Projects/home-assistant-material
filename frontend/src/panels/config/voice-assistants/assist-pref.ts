@@ -531,7 +531,7 @@ export class AssistPref extends LitElement {
       z-index: 1;
       font-size: var(--ha-font-size-m);
       font-family: var(--ha-font-family-body);
-      letter-spacing: normal;
+      letter-spacing: var(--ha-reading-letter-spacing, normal);
     }
     .tags {
       display: flex;

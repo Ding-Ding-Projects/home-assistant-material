@@ -2270,7 +2270,7 @@ export class HaChartBase extends MobileAwareMixin(LitElement) {
     :host {
       display: block;
       position: relative;
-      letter-spacing: normal;
+      letter-spacing: var(--ha-reading-letter-spacing, normal);
       overflow: visible;
     }
     :host([layout-transition-active]),

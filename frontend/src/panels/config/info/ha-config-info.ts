@@ -584,7 +584,7 @@ class HaConfigInfo extends LitElement {
           font-size: clamp(36px, 5vw, 56px);
           font-weight: var(--ha-font-weight-medium);
           line-height: 1.05;
-          letter-spacing: -0.02em;
+          letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
           overflow-wrap: anywhere;
         }
 

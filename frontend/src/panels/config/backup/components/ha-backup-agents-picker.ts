@@ -128,7 +128,7 @@ class HaBackupAgentsPicker extends LitElement {
       font-size: var(--ha-font-size-l);
       font-weight: var(--ha-font-weight-normal);
       line-height: var(--ha-line-height-normal);
-      letter-spacing: 0.5px;
+      letter-spacing: var(--ha-reading-letter-spacing, 0.5px);
     }
     span.disabled {
       color: var(--disabled-text-color);

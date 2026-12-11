@@ -613,7 +613,7 @@ class OnboardingLocation extends LitElement {
           font-family: var(--ha-font-family-body);
           font-size: var(--ha-font-size-xs);
           font-weight: var(--ha-font-weight-normal);
-          letter-spacing: 0.0333333333em;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.0333333333em);
           text-decoration: inherit;
           text-transform: inherit;
         }
