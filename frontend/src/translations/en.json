@@ -8456,6 +8456,9 @@
       "hide_how": "Hide the steps"
     },
     "dialog_tools": {
+      "history": "Recent changes",
+      "history_title": "Recent changes in this browser",
+      "history_not_restored": "That change could not be put back.",
       "find": "Search this dialog",
       "lock": "Lock this dialog",
       "unlock_hold": "Hold to unlock this dialog",

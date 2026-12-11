@@ -20,30 +20,25 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import {
-  ACCESSIBILITY_STORAGE_KEY,
   canReadAloud,
   collectReadableText,
   readAloud,
   stopReadingAloud,
 } from "../../common/accessibility/accessibility-tools";
-import { reloadAppearance } from "../../common/appearance/appearance-session";
 import {
   kindLabel,
   resolveElementPath,
 } from "../../common/appearance/element-appearance";
 import { consume } from "../../common/decorators/consume";
-import { getStorage } from "../../common/decorators/storage";
 import { fireEvent } from "../../common/dom/fire_event";
 import { showToast } from "../../util/toast";
+import { restoreHistoryEntry } from "../../common/history/restore-history";
 import type {
   HistoryEntry,
-  HistorySubject,
 } from "../../common/history/local-history";
 import {
   clearHistory,
   HISTORY_LIMIT,
-  HISTORY_SUBJECTS,
-  noteLocalChange,
   readHistory,
 } from "../../common/history/local-history";
 import type { LockStore } from "../../common/locks/element-locks";
@@ -993,47 +988,8 @@ export class HaPageToolPanel extends LitElement {
     if (!entry?.kept) {
       return;
     }
-    this._putBack(
-      entry.subject,
-      (side === "before" ? entry.before : entry.after) ?? null
-    );
+    restoreHistoryEntry(entry, side === "before" ? "before" : "after");
     this._status = this._i18n.localize("ui.page_tools.history_panel.restored");
-  }
-
-  /** Puts a stored choice back and has its owner apply it at once. */
-  private _putBack(subject: HistorySubject, raw: string | null): void {
-    const key = HISTORY_SUBJECTS[subject].key;
-    if (subject === "appearance") {
-      try {
-        if (raw === null) {
-          window.localStorage.removeItem(key);
-        } else {
-          window.localStorage.setItem(key, raw);
-        }
-      } catch (_err) {
-        return;
-      }
-      reloadAppearance();
-      noteLocalChange("appearance");
-      return;
-    }
-    if (
-      subject === "accessibility" ||
-      subject === "tabs" ||
-      subject === "tabOrder" ||
-      subject === "tabPins"
-    ) {
-      let value: unknown;
-      try {
-        value = raw === null ? undefined : JSON.parse(raw);
-      } catch (_err) {
-        return;
-      }
-      getStorage().setValue(
-        subject === "accessibility" ? ACCESSIBILITY_STORAGE_KEY : key,
-        value
-      );
-    }
   }
 
   private _askClear(): void {

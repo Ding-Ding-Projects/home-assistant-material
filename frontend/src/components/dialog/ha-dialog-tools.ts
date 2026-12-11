@@ -1,5 +1,10 @@
 import type { ContextType } from "@lit/context";
-import { mdiFormatPaint, mdiLock, mdiLockOpenVariantOutline } from "@mdi/js";
+import {
+  mdiFormatPaint,
+  mdiHistory,
+  mdiLock,
+  mdiLockOpenVariantOutline,
+} from "@mdi/js";
 import type { CSSResultGroup, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -15,6 +20,9 @@ import {
   withLock,
   writeLocks,
 } from "../../common/locks/element-locks";
+import type { HistoryEntry } from "../../common/history/local-history";
+import { readHistory } from "../../common/history/local-history";
+import { restoreHistoryEntry } from "../../common/history/restore-history";
 import { FIND_LIMIT, PageFinder } from "../../common/page/find-in-page";
 import { internationalizationContext } from "../../data/context";
 import "../ha-button";
@@ -65,6 +73,11 @@ export class HaDialogTools extends LitElement {
   @state() private _askPin = false;
 
   @state() private _message = "";
+
+  /** Recent local changes, shown while the history list is open. */
+  @state() private _history?: HistoryEntry[];
+
+  @state() private _historyStatus = "";
 
   private _finder = new PageFinder();
 
@@ -170,6 +183,14 @@ export class HaDialogTools extends LitElement {
           @click=${this._editAppearance}
         ></ha-icon-button>
         <ha-icon-button
+          class=${classMap({ on: !!this._history })}
+          .label=${localize("ui.dialog_tools.history")}
+          .path=${mdiHistory}
+          aria-expanded=${this._history ? "true" : "false"}
+          aria-controls="dialog-history"
+          @click=${this._toggleHistory}
+        ></ha-icon-button>
+        <ha-icon-button
           class=${classMap({ on: this._locked, holding: this._holding })}
           .label=${localize(
             this._locked
@@ -214,12 +235,90 @@ export class HaDialogTools extends LitElement {
             </form>`
           : nothing
       }
+      ${this._history ? this._renderHistory() : nothing}
       ${
         this._message
           ? html`<p class="error" role="alert">${this._message}</p>`
           : nothing
       }
     `;
+  }
+
+  /** The newest local changes, with Undo, inside the dialog: nothing outside it can be reached. */
+  private _renderHistory(): TemplateResult {
+    const localize = this._i18n!.localize;
+    // Only changes that can be put back: in a dialog the point is to undo.
+    // The page's History tool lists every change, including listed-only ones.
+    const entries = this._history!.filter((entry) => entry.kept)
+      .slice(-5)
+      .reverse();
+    return html`<section id="dialog-history" class="history">
+      <p class="history-title">${localize("ui.dialog_tools.history_title")}</p>
+      ${
+        entries.length
+          ? html`<ul>
+              ${entries.map(
+                (entry) =>
+                  html`<li>
+                    <span class="history-text"
+                      >${localize("ui.page_tools.history_panel.changed", {
+                        subject: localize(
+                          `ui.page_tools.history_panel.subjects.${entry.subject}`
+                        ),
+                      })}
+                      <span class="when">${this._time(entry.at)}</span></span
+                    >
+                    ${
+                      entry.kept
+                        ? html`<ha-button
+                            size="s"
+                            appearance="plain"
+                            data-id=${entry.id}
+                            @click=${this._undo}
+                            >${localize(
+                              "ui.page_tools.history_panel.undo"
+                            )}</ha-button
+                          >`
+                        : html`<span class="when"
+                            >${localize(
+                              "ui.page_tools.history_panel.not_kept"
+                            )}</span
+                          >`
+                    }
+                  </li>`
+              )}
+            </ul>`
+          : html`<p>${localize("ui.page_tools.history_panel.empty")}</p>`
+      }
+      <p class="history-status" role="status">${this._historyStatus}</p>
+    </section>`;
+  }
+
+  private _time(at: number): string {
+    return new Date(at).toLocaleString(this._i18n!.language, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  private _toggleHistory(): void {
+    this._historyStatus = "";
+    this._history = this._history ? undefined : readHistory();
+  }
+
+  private _undo(ev: Event): void {
+    const id = (ev.currentTarget as HTMLElement).dataset.id;
+    const entry = this._history?.find((item) => item.id === id);
+    if (!entry || this._locked) {
+      return;
+    }
+    const done = restoreHistoryEntry(entry, "before");
+    this._historyStatus = this._i18n!.localize(
+      done
+        ? "ui.page_tools.history_panel.restored"
+        : "ui.dialog_tools.history_not_restored"
+    );
+    this._history = readHistory();
   }
 
   private _findInput(ev: Event): void {
@@ -364,6 +463,38 @@ export class HaDialogTools extends LitElement {
     }
     .spacer {
       flex: 1;
+    }
+    .history {
+      margin-top: var(--ha-space-2);
+      font-size: var(--ha-font-size-s);
+    }
+    .history-title {
+      margin: 0 0 var(--ha-space-1);
+      font-weight: var(--ha-font-weight-medium);
+      color: var(--primary-text-color);
+    }
+    .history ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .history li {
+      display: flex;
+      align-items: center;
+      gap: var(--ha-space-2);
+      min-height: 44px;
+    }
+    .history-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--primary-text-color);
+    }
+    .when {
+      display: block;
+      color: var(--secondary-text-color);
+    }
+    .history-status:empty {
+      display: none;
     }
     .count {
       font-size: var(--ha-font-size-s);

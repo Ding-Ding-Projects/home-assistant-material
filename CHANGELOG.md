@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- Every dialog's tools have Recent changes: the newest changes made in this browser that can be put
+  back, each with Undo, without leaving the dialog.
 - Page tools can export a page's tables as an Excel workbook (.xlsx), one sheet per table, with
   numbers kept as numbers and codes such as 007 kept as text.
 - The Material 3 motion tokens (durations, easings and the Expressive springs) are part of the theme,
