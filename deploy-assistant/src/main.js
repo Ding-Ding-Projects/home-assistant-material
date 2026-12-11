@@ -19,6 +19,7 @@ const { Minecraft } = require('./backend/minecraft');
 const { Ollama, fit } = require('./backend/ollama');
 const { VDisk } = require('./backend/vdisk');
 const { QuickPack } = require('./backend/quick-pack');
+const installerStudio = require('./backend/installer-studio');
 
 if (require('node:os').platform() === 'win32' && require('./squirrel-events')(app)) app.quit();
 
@@ -200,6 +201,11 @@ app.whenReady().then(() => {
   const vd = new VDisk(mgr);
   h('vd', (fn, ...args) => { const allowed = ['routes', 'library', 'addFiles', 'forget', 'scan', 'plan', 'execute', 'supported']; if (!allowed.includes(fn)) throw new Error('Unknown action.'); return vd[fn](...args); });
   h('vdLog', () => mgr.db.vdisk ? mgr.db.vdisk.log : []);
+  // Installer studio: only the listed calls reach the file side.
+  h('ins', async (fn, ...args) => {
+    if (!installerStudio.HOST_CALLS.includes(fn)) throw new Error('Installer studio has no call named ' + fn + '.');
+    return installerStudio.host[fn](...args);
+  });
   const qp = new QuickPack(mgr, (p) => send('quickpack', p));
   h('qp', async (fn, ...args) => {
     const allowed = ['settings', 'setSettings', 'plan', 'start', 'control', 'log']; if (!allowed.includes(fn)) throw new Error('Unknown action.');

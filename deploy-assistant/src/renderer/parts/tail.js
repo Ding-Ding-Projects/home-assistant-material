@@ -541,6 +541,7 @@
     if (st.active === 'minecraft' && mcv.sub === 'console') { var mcb = $('#mccon'); if (mcb) mcb.scrollTop = mcb.scrollHeight; }
     if (API.overlay && API.platform === 'win32') API.overlay(isDark());
     nativeViewportSync();
+    wsAfterRender();
     if (st.active === 'activity') historyPanel();
     document.title = st.name + ' · ' + w(st.active);
   }

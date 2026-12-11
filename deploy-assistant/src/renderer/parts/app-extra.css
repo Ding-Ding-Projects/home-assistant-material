@@ -209,3 +209,17 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 /* Types and JSON: quicktype Studio fills the page. */
 .studio-frame{position:relative;height:calc(100vh - 140px);min-height:480px;border-radius:16px;overflow:hidden;background:#0b0b0f}
 .studio-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Docked workspaces: the dock reads the app's own colour tokens, so it follows the accent, light and dark. */
+.ws-slot{position:relative;height:calc(100dvh - 220px);min-height:420px;border-radius:24px;overflow:hidden}
+.ws-host{position:absolute;inset:0;--md-sys-color-surface:var(--sl0);--md-sys-color-surface-container:var(--sl2);--md-sys-color-surface-container-high:var(--sl3);--md-sys-color-on-surface:var(--on);--md-sys-color-on-surface-variant:var(--onv);--md-sys-color-primary:var(--p);--md-sys-color-secondary-container:var(--sc);--md-sys-color-on-secondary-container:var(--on-sc);--md-sys-color-outline-variant:var(--outv)}
+.ws-body{height:100%;overflow:auto;padding:14px;box-sizing:border-box;color:var(--on)}
+@media (max-width:700px){.ws-slot{height:auto;min-height:70dvh}}
+/* Installer studio */
+.ins-sec{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 12px;border-radius:20px;font:inherit;font-size:14px;color:var(--on);text-align:left}
+.ins-sec:hover{background:var(--sl3)}
+.ins-sec.on{background:var(--sc);color:var(--on-sc);font-weight:600}
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ins-grid .fld{display:flex;flex-direction:column;gap:4px}
+.ins-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ins-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--sl1)}
+.ins-script{max-height:none;white-space:pre;overflow:auto;font-size:12px}

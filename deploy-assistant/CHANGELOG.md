@@ -7,6 +7,8 @@
 - A Types and JSON tab runs quicktype Studio: paste JSON, JSON Schema or GraphQL and get typed models in 27 languages with every option, or edit JSON in tree, code, split and table views with undo, find, JSONPath and schema validation. Everything stays on your computer.
 - Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.
 - Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.
+- An Installer studio tab: one project file (.isproj.json) describes an app's installer, and the studio writes the script for each installer type from it: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip. It installs per user without an administrator prompt by default, adds PATH entries once and removes them on uninstall, and finds problems such as two files going to the same place. Nothing is signed. Building from the studio itself comes later; for now save the scripts and build each with its own tool.
+- Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5
 
