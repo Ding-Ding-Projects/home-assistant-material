@@ -116,7 +116,7 @@
           "commit": "d7afcfb8f008"
         },
         {
-          "text": "New: on Linux and macOS, the first run of `./host.sh` sets up with an arrow-key menu (mode, port, time zone, image tag, cloud host), suggests a free port and the time zone, and saves `.env` so only you can read it. `./host.sh --setup` changes the values. `.env` is now ignored by Git."
+          "text": "New: the first run of `./host.sh` or `host.bat` sets up with an arrow-key menu (mode, port, time zone, image tag, cloud host), suggests a free port and the time zone, and saves `.env` so only you can read it. `./host.sh --setup` changes the values. `.env` is now ignored by Git."
         }
       ]
     },
