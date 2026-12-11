@@ -1,0 +1,247 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T11:40:00Z"
+ },
+ "title": "Home Assistant Material: the builders",
+ "launch": {
+  "view": "canvas",
+  "page": "installer"
+ },
+ "pages": [
+  {
+   "id": "installer",
+   "name": "Installer studio"
+  },
+  {
+   "id": "webbuilder",
+   "name": "Web app builder"
+  },
+  {
+   "id": "workspaces",
+   "name": "Docked panels and tabs"
+  }
+ ],
+ "boards": {
+  "InstallerProject.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1026,
+   "title": "Installer studio: the project",
+   "page": "installer",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "InstallerFiles.dc.html": {
+   "x": 0,
+   "y": 1266,
+   "w": 1440,
+   "h": 910,
+   "title": "Installer studio: files and the virtual disk",
+   "page": "installer",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "InstallerBuild.dc.html": {
+   "x": 0,
+   "y": 2416,
+   "w": 1440,
+   "h": 900,
+   "title": "Installer studio: building every target",
+   "page": "installer",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "InstallerTest.dc.html": {
+   "x": 0,
+   "y": 3556,
+   "w": 1440,
+   "h": 900,
+   "title": "Installer studio: install test and conversion",
+   "page": "installer",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuilderStudio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1195,
+   "title": "Web app builder: the studio",
+   "page": "webbuilder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuilderPreview.dc.html": {
+   "x": 0,
+   "y": 1435,
+   "w": 1440,
+   "h": 900,
+   "title": "Web app builder: preview, compare and history",
+   "page": "webbuilder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuilderDeploy.dc.html": {
+   "x": 0,
+   "y": 2575,
+   "w": 1440,
+   "h": 900,
+   "title": "Web app builder: deploying",
+   "page": "webbuilder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuilderProjects.dc.html": {
+   "x": 0,
+   "y": 3715,
+   "w": 1440,
+   "h": 900,
+   "title": "Web app builder: projects and HTML import",
+   "page": "webbuilder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WorkspaceDock.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Workspaces: docked panels",
+   "page": "workspaces",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WorkspaceTabs.dc.html": {
+   "x": 0,
+   "y": 1140,
+   "w": 1440,
+   "h": 900,
+   "title": "Workspaces: tabs",
+   "page": "workspaces",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "notes": {
+  "t-installer": {
+   "x": 0,
+   "y": -300,
+   "text": "Installer studio",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "installer"
+  },
+  "t-webbuilder": {
+   "x": 0,
+   "y": -300,
+   "text": "Web app builder",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "webbuilder"
+  },
+  "t-workspaces": {
+   "x": 0,
+   "y": -300,
+   "text": "Docked panels and tabs",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "workspaces"
+  },
+  "n-InstallerProject": {
+   "x": 1520,
+   "y": 0,
+   "w": 360,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Shows: one installer project (Weather Board) with every section on the left, the Product and identity editor in the middle and every installer type on the right, each with its pinned toolchain.\n\nTry: Tweaks > stage (editing, empty, toolchain missing), accent, dark, motion. Click a section on the left.\n\nStands for: the installer studio inside Deploy Assistant, written for this project alone; it shares no code with any other installer studio.\n\nNot built yet: everything here. MSIX stays off until MakeAppx is present."
+  },
+  "n-InstallerFiles": {
+   "x": 1520,
+   "y": 1266,
+   "w": 360,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Shows: the files an installer carries, with the main program marked; filling the list from a virtual disk opened in File Explorer; and two sources that would land on the same path.\n\nTry: Tweaks > stage (files, dragging in, virtual disk attached, clash).\n\nStands for: the payload editor. Attaching a VHDX needs Windows' own approval once; a staging folder needs none.\n\nNot built yet: the editor. Virtual disks already work in Deploy Assistant's Quick pack."
+  },
+  "n-InstallerBuild": {
+   "x": 1520,
+   "y": 2416,
+   "w": 360,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Shows: six installers built from one project, each with its size, time and SHA-256, the live log, a toolchain refused because its hash did not match, and builds sent to GitHub Actions.\n\nTry: Tweaks > stage (building, done, failed, remote).\n\nStands for: Build every target. Outputs are unsigned unless a certificate is chosen, and each says so from a real check.\n\nNot built yet: all of it."
+  },
+  "n-InstallerTest": {
+   "x": 1520,
+   "y": 3556,
+   "w": 360,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Shows: an installer installed, checked and uninstalled for the current user; a failed test naming its two failed checks; and an MSI turned into a project, listing what could not be read back.\n\nTry: Tweaks > stage (install test, test failed, converted).\n\nStands for: proof that each output really installs and removes itself, and the converters.\n\nNot built yet: all of it."
+  },
+  "n-BuilderStudio": {
+   "x": 1520,
+   "y": 0,
+   "w": 360,
+   "page": "webbuilder",
+   "fill": "green",
+   "text": "Shows: parts to add, the layers, a live canvas with the selected section, its inspector, and a list bound to a table.\n\nTry: Tweaks > stage (selected, empty, drag, responsive, data). The width buttons switch the canvas between 1280, 834 and 390.\n\nStands for: the web app builder in Deploy Assistant and on the website, opening the same project file.\n\nNot built yet: all of it."
+  },
+  "n-BuilderPreview": {
+   "x": 1520,
+   "y": 1435,
+   "w": 360,
+   "page": "webbuilder",
+   "fill": "green",
+   "text": "Shows: the built app at three widths, the draft compared with the live version with the change outlined, and the history after restoring one change.\n\nTry: Tweaks > stage (preview, compare, restored).\n\nStands for: previews of the real built app, and versions you can restore part by part.\n\nNot built yet: all of it."
+  },
+  "n-BuilderDeploy": {
+   "x": 1520,
+   "y": 2575,
+   "w": 360,
+   "page": "webbuilder",
+   "fill": "green",
+   "text": "Shows: the targets for one container image, the confirmation a paid target needs first, each deploy step, a failed health check that leaves the old version serving, and a rollback.\n\nTry: Tweaks > stage (deploying, targets, billable, deployed, failed, rolled back).\n\nStands for: Deploy, which always builds a Dockerfile and Compose file and keeps every version.\n\nNot built yet: all of it. The Fly.io price is an example; the app reads it at the time."
+  },
+  "n-BuilderProjects": {
+   "x": 1520,
+   "y": 3715,
+   "w": 360,
+   "page": "webbuilder",
+   "fill": "green",
+   "text": "Shows: every web app project with what is running where, and an HTML page imported as editable parts, with the parts kept as code listed by name.\n\nTry: Tweaks > stage (projects, import).\n\nStands for: the project list and Import HTML. Nothing from an imported page runs while importing.\n\nNot built yet: all of it."
+  },
+  "n-WorkspaceDock": {
+   "x": 1520,
+   "y": 0,
+   "w": 360,
+   "page": "workspaces",
+   "fill": "yellow",
+   "text": "Shows: the installer studio's panels docked in a saved layout; dragging a tab with the drop targets shown; a panel floating; and the same panels stacked at phone width.\n\nTry: Tweaks > stage (normal, dragging, floating, phone).\n\nStands for: the dockview layer every builder uses, themed with the app's own colours, with Reset layout and keyboard moves.\n\nNot built yet: all of it. dockview comes from the project's public fork, pinned by commit."
+  },
+  "n-WorkspaceTabs": {
+   "x": 1520,
+   "y": 1140,
+   "w": 360,
+   "page": "workspaces",
+   "fill": "yellow",
+   "text": "Shows: tabs in groups with pinned tabs, the tab menu, finding and closing tabs by pattern, and the New tab list that reopens closed tabs.\n\nTry: Tweaks > stage (groups, context menu, tab search, catalog).\n\nStands for: the tab rules every part of the app follows: everything opens on a fresh install, and a closed tab stays closed.\n\nNot built yet: groups and the context menu in Deploy Assistant; the rest is partly built."
+  }
+ },
+ "order": [
+  "InstallerProject.dc.html",
+  "InstallerFiles.dc.html",
+  "InstallerBuild.dc.html",
+  "InstallerTest.dc.html",
+  "BuilderStudio.dc.html",
+  "BuilderPreview.dc.html",
+  "BuilderDeploy.dc.html",
+  "BuilderProjects.dc.html",
+  "WorkspaceDock.dc.html",
+  "WorkspaceTabs.dc.html"
+ ],
+ "designSystems": []
+}
