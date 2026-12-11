@@ -13,6 +13,9 @@
 - The web app builder deploys to Docker on this computer: the build has the pages, a dependency-free Node server, a Dockerfile and compose.yaml. Each deploy is a numbered version that replaces the live one only after its health check passes; if it fails, the previous version keeps serving. Earlier versions can be restored, and data is kept across versions. Save the build to a folder to run it anywhere Docker runs.
 - The web app builder also works on the project page: the same project files open and save there, and the build downloads as a zip that runs anywhere Docker runs. Deploying needs the app.
 - Test install, beside each built Inno Setup, NSIS and MSI installer: installs it for you, checks every file, the PATH entries and the Apps and Features entry, uninstalls it, and checks everything is gone and PATH is as it was. It refuses to run if the app is already installed, so it never touches an install you use.
+- Web app builder: Import HTML turns a page into parts on a new page (headings, text, images, links, buttons, navigation, sections, column rows and forms) and lists by name what it did not import, such as scripts, embedded pages and tables; nothing from the page is run.
+- Web app builder: a Preview panel shows the page at phone, tablet and wide widths side by side, and Compare lists every part added, removed, changed or moved since a deployed version (or, on the project page, since you opened or saved it), each with Put back.
+- Web app builder: the start screen lists recent projects and every web app deployed from this computer.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

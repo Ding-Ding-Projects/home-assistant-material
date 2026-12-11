@@ -316,6 +316,110 @@ function parse(text) {
   return { ...d, ...p, tokens: { ...d.tokens, ...p.tokens }, deploy: { ...d.deploy, ...p.deploy }, tables: p.tables || [], pages: p.pages && p.pages.length ? p.pages : d.pages };
 }
 
+// ----- Importing an HTML page
+// A small reader, not a browser: it only turns tags into a tree, and nothing in the page
+// is run. Elements without a matching part are listed by name instead of being imported.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const RAW = new Set(['script', 'style', 'textarea', 'title']);
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
+const unent = (t) => t.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m));
+function htmlToTree(html) {
+  const root = { tag: '#root', attrs: {}, children: [] }, stack = [root];
+  const re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>|([^<]+|<)/gi;
+  let m;
+  html = String(html).slice(0, 2000000);
+  while ((m = re.exec(html))) {
+    const top = stack[stack.length - 1];
+    if (m[5] != null) { const t = unent(m[5]); if (t.trim()) top.children.push({ text: t }); continue; }
+    if (m[1]) { const tag = m[1].toLowerCase(); for (let i = stack.length - 1; i > 0; i--) if (stack[i].tag === tag) { stack.length = i; break; } continue; }
+    if (!m[2]) continue;
+    const tag = m[2].toLowerCase(), attrs = {};
+    (m[3] || '').replace(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g, (x, k, a, b, c) => { attrs[k.toLowerCase()] = unent(a != null ? a : b != null ? b : c != null ? c : ''); return ''; });
+    const el = { tag, attrs, children: [] };
+    top.children.push(el);
+    if (RAW.has(tag)) { const close = new RegExp('</' + tag + '\\s*>', 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); el.raw = html.slice(re.lastIndex, c ? c.index : html.length); re.lastIndex = c ? close.lastIndex : html.length; continue; }
+    if (!VOID.has(tag) && !m[4]) stack.push(el);
+  }
+  return root;
+}
+const textOf = (n) => (n.text != null ? n.text : (n.children || []).map(textOf).join(' ')).replace(/\s+/g, ' ').trim();
+const SKIP = { script: 'a script', iframe: 'an embedded page (iframe)', table: 'a table of fixed data', video: 'a video', audio: 'audio', canvas: 'a drawing canvas', svg: 'an SVG picture', object: 'an embedded object', embed: 'an embedded object', select: 'a drop-down list' };
+function importHtml(html) {
+  const tree = htmlToTree(html), read = {}, skipped = [];
+  const count = (k) => { read[k] = (read[k] || 0) + 1; };
+  const body = (function find(n) { if (n.tag === 'body') return n; for (const c of n.children || []) { const f = c.tag && find(c); if (f) return f; } return null; })(tree) || tree;
+  const isButton = (n) => n.tag === 'button' || (n.tag === 'a' && (/\b(btn|button|cta)\b/i.test(n.attrs.class || '') || n.attrs.role === 'button'));
+  function convert(n) {
+    if (n.text != null) { const t = n.text.replace(/\s+/g, ' ').trim(); if (!t) return []; count('text'); return [part('text', { text: t })]; }
+    const tag = n.tag;
+    if (tag === 'style') return [];
+    if (SKIP[tag]) { skipped.push(SKIP[tag] + (n.attrs.src ? ' (' + n.attrs.src + ')' : n.attrs.id ? ' (#' + n.attrs.id + ')' : '')); return []; }
+    if (tag === 'head') { (n.children || []).filter((c) => c.tag === 'script' || c.tag === 'style').forEach(convert); return []; }
+    if (['meta', 'link', 'title', 'noscript', 'template', 'br', 'hr'].includes(tag)) return [];
+    if (/^h[1-6]$/.test(tag)) { const t = textOf(n); if (!t) return []; count('heading'); return [part('heading', { text: t, level: +tag[1] })]; }
+    if (tag === 'img') { count('image'); return [part('image', { src: n.attrs.src || '', alt: n.attrs.alt || '' })]; }
+    if (tag === 'nav') { const links = []; (function walkA(x) { if (x.tag === 'a') links.push({ text: textOf(x), href: x.attrs.href || '#' }); else (x.children || []).forEach(walkA); })(n); count('navigation'); return [part('nav', { links: links.filter((l) => l.text).slice(0, 20) })]; }
+    if (isButton(n)) { const t = textOf(n); if (!t) return []; count('button'); return [part('button', { text: t, href: n.attrs.href || '#' })]; }
+    if (tag === 'form') { const sub = []; (function f(x) { if (x.tag === 'button' || (x.tag === 'input' && /submit/i.test(x.attrs.type || ''))) sub.push(textOf(x) || x.attrs.value || 'Send'); (x.children || []).forEach(f); })(n); count('form'); return [part('form', { table: '', submit: sub[0] || 'Send' })]; }
+    if (['p', 'li', 'blockquote', 'figcaption', 'label', 'dt', 'dd', 'small', 'address'].includes(tag)) {
+      const kids = (n.children || []).filter((c) => c.tag && (c.tag === 'img' || SKIP[c.tag] || isButton(c)));
+      const t = textOf(n); const out = [];
+      if (t && !kids.some(isButton)) { count('text'); out.push(part('text', { text: t })); }
+      kids.forEach((c) => out.push(...convert(c)));
+      return out;
+    }
+    const elems = (n.children || []).filter((c) => c.tag);
+    const looksLikeColumns = /\b(grid|columns?|row|cards)\b/i.test(n.attrs.class || '') && elems.length >= 2 && elems.length <= 6;
+    if (looksLikeColumns) { count('columns'); return [part('columns', { count: elems.length }, elems.map((c) => { const inner = convert(c); return inner.length === 1 && inner[0].children ? inner[0] : part('section', { padding: 8 }, inner); }))]; }
+    const kids = (n.children || []).flatMap(convert);
+    if (!['section', 'header', 'footer', 'main', 'article', 'aside', 'div', 'body', '#root', 'ul', 'ol', 'figure'].includes(tag)) return kids;
+    if (['section', 'header', 'footer', 'main', 'article', 'aside'].includes(tag) && kids.length) { count('section'); return [part('section', { padding: 24 }, kids)]; }
+    return kids;
+  }
+  const head = (function find(n) { if (n.tag === 'head') return n; for (const c of n.children || []) { const f = c.tag && c.tag !== 'body' && find(c); if (f) return f; } return null; })(tree);
+  if (head && body !== tree) convert(head);
+  const root = part('section', { padding: 0 }, convert(body));
+  if (/<style[\s>]/i.test(html) || /\sstyle\s*=/i.test(html)) skipped.push('styles (the project\'s own colours are used)');
+  const tally = {}; skipped.forEach((x) => { tally[x] = (tally[x] || 0) + 1; });
+  return { root, read, skipped: Object.keys(tally).map((x) => (tally[x] > 1 ? tally[x] + ' × ' + x : x)), title: (function t(n) { if (n.tag === 'title') return (n.raw || '').trim(); for (const c of n.children || []) { if (c.tag) { const f = t(c); if (f) return f; } } return ''; })(tree) };
+}
+
+// ----- Comparing two versions of a project
+// Parts are matched by id, so a part that moved or changed is still the same part.
+function flatten(p) {
+  const out = new Map();
+  for (const pg of p.pages) walk(pg.root, (n, parent) => out.set(n.id, { page: pg.id, pageTitle: pg.title, parent: parent ? parent.id : null, index: parent ? parent.children.indexOf(n) : 0, node: n }));
+  return out;
+}
+function compareProjects(base, draft) {
+  const a = flatten(base), b = flatten(draft), changes = [];
+  // Order among the siblings that are in both versions, so an insert or removal nearby is not a move.
+  const order = (m, other) => { const pos = new Map(), seen = new Map(); for (const [id, x] of m) { if (!other.has(id) || other.get(id).parent !== x.parent) continue; const k = x.parent; seen.set(k, (seen.get(k) || [])); seen.get(k).push([x.index, id]); } for (const list of seen.values()) list.sort((p, q) => p[0] - q[0]).forEach(([, id], i) => pos.set(id, i)); return pos; };
+  const oa = order(a, b), ob = order(b, a);
+  const label = (n) => n.type + (n.props.text ? ' "' + String(n.props.text).slice(0, 40) + '"' : '');
+  for (const [id, x] of b) {
+    const old = a.get(id);
+    if (!old) { changes.push({ kind: 'added', id, page: x.pageTitle, what: label(x.node) }); continue; }
+    for (const k of new Set([...Object.keys(old.node.props), ...Object.keys(x.node.props)])) {
+      const f = JSON.stringify(old.node.props[k]), t = JSON.stringify(x.node.props[k]);
+      if (f !== t) changes.push({ kind: 'changed', id, page: x.pageTitle, what: label(x.node), prop: k, from: old.node.props[k], to: x.node.props[k] });
+    }
+    if (old.parent !== x.parent || oa.get(id) !== ob.get(id)) changes.push({ kind: 'moved', id, page: x.pageTitle, what: label(x.node) });
+  }
+  for (const [id, x] of a) if (!b.has(id)) changes.push({ kind: 'removed', id, page: x.pageTitle, what: label(x.node), parent: x.parent, index: x.index, node: x.node });
+  for (const k of Object.keys({ ...base.tokens, ...draft.tokens })) if (base.tokens[k] !== draft.tokens[k]) changes.push({ kind: 'changed', id: 'tokens', page: 'All pages', what: 'colours and shape', prop: k, from: base.tokens[k], to: draft.tokens[k] });
+  return changes;
+}
+// Puts one change back the way it was in the base version.
+function restoreChange(base, draft, change) {
+  if (change.kind === 'changed' && change.id === 'tokens') { const p = clone(draft); p.tokens[change.prop] = change.from; return p; }
+  if (change.kind === 'changed') { const o = {}; o[change.prop] = change.from; return update(draft, change.id, o); }
+  if (change.kind === 'added') return remove(draft, change.id);
+  if (change.kind === 'removed') { if (!find(draft, change.parent)) throw new Error('The place it was in is gone too; put that back first.'); return insert(draft, change.parent, change.index, change.node); }
+  if (change.kind === 'moved') { const was = flatten(base).get(change.id); return move(draft, change.id, was.parent, was.index); }
+  throw new Error('Unknown change.');
+}
+
 // The builder's canvas shows the page inside the app, so its styles are kept under one class.
 function scopeCss(text, scope) {
   return text.split('\n').map((rule) => {
@@ -339,6 +443,11 @@ const host = {
   save: (file, p) => { const t = file + '.saving'; fsx.writeFileSync(t, JSON.stringify(p, null, 2) + '\n'); fsx.renameSync(t, file); return { file }; },
   validate: (p) => validate(p),
   canvas: (p, pageId, selected) => canvas(p, pageId, selected),
+  importHtml: (html) => importHtml(html),
+  compare: (base, draft) => compareProjects(base, draft),
+  restore: (base, draft, change) => restoreChange(base, draft, change),
+  preview: (p, pageId) => { const pg = p.pages.find((x) => x.id === pageId) || p.pages[0]; return { html: renderNode(pg.root), css: scopeCss(css(p.tokens), '.wb-canvas') }; },
+  importFile: (file) => { const st = require('node:fs').statSync(file); if (st.size > 2000000) throw new Error('That page is larger than 2 MB.'); return importHtml(require('node:fs').readFileSync(file, 'utf8')); },
   part: (type) => part(type),
   insert: (p, parentId, index, node) => insert(p, parentId, index, node),
   move: (p, nodeId, parentId, index) => move(p, nodeId, parentId, index),
@@ -353,7 +462,7 @@ const host = {
 };
 const HOST_CALLS = Object.keys(host);
 
-module.exports = { host, HOST_CALLS, scopeCss, canvas, FORMAT, PART_TYPES, FIELD_TYPES, NODE_IMAGE, DEFAULT_PROPS, defaultProject, part, find, insert, remove, move, update, validate, renderNode, pageHtml, css, serverJs, dockerfile, compose, build, parse, slugify };
+module.exports = { host, HOST_CALLS, scopeCss, canvas, htmlToTree, importHtml, compareProjects, restoreChange, FORMAT, PART_TYPES, FIELD_TYPES, NODE_IMAGE, DEFAULT_PROPS, defaultProject, part, find, insert, remove, move, update, validate, renderNode, pageHtml, css, serverJs, dockerfile, compose, build, parse, slugify };
 
   window.WebappCore = module.exports;
 })();

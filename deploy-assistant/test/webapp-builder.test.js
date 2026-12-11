@@ -150,3 +150,47 @@ test('the page copy of the builder is the same core and needs no Node to edit', 
   assert.match(core.build(q)['public/pages/home.html'], /From the page/);
   assert.throws(() => core.host.open('x.webapp.json'), /not available in the page/);
 });
+
+test('an HTML page is imported as parts, and what cannot be is listed by name', () => {
+  const html = '<!doctype html><html><head><title>Bake Sale</title><script>steal()</script></head><body>' +
+    '<nav><a href="/">Home</a><a href="/menu">Menu &amp; prices</a></nav>' +
+    '<header><h1>Bake Sale</h1><p>Fresh <b>bread</b> &amp; cakes</p><a class="btn" href="#s">Sign up</a></header>' +
+    '<div class="cards"><div><img src="b.jpg" alt="Bread"><h3>Bread</h3></div><div><h3>Cakes</h3></div></div>' +
+    '<iframe src="https://example.org/map"></iframe><form><input name="e"><button>Count me in</button></form>' +
+    '<script>var s = "<h1>not a heading</h1>";</script><table><tr><td>1</td></tr></table></body></html>';
+  const r = w.importHtml(html);
+  assert.equal(r.title, 'Bake Sale');
+  assert.deepEqual(r.read, { navigation: 1, heading: 3, text: 1, button: 1, section: 1, image: 1, columns: 1, form: 1 });
+  assert.deepEqual(r.skipped, ['2 × a script', 'an embedded page (iframe) (https://example.org/map)', 'a table of fixed data']);
+  const flat = []; (function f(n) { flat.push(n.type + ':' + (n.props.text || '')); (n.children || []).forEach(f); })(r.root);
+  assert.ok(flat.includes('text:Fresh bread & cakes'));
+  assert.ok(!flat.some((x) => /not a heading/.test(x)));
+  const nav = (function f(n) { return n.type === 'nav' ? n : (n.children || []).map(f).find(Boolean); })(r.root);
+  assert.deepEqual(nav.props.links, [{ text: 'Home', href: '/' }, { text: 'Menu & prices', href: '/menu' }]);
+  const p = w.defaultProject('X'); p.pages.push({ id: 'imported', title: 'Imported', path: '/imported', root: r.root });
+  assert.deepEqual(w.validate(p).map((x) => x.text), ['Imported: a form is not bound to a table.']);
+});
+
+test('unclosed and odd markup is read without throwing', () => {
+  const r = w.importHtml('<div class="row"><p>One<p>Two</div><h2>Tail<img src=x.png alt=pic></h2><<<>');
+  assert.ok(r.root.children.length >= 1);
+  assert.ok(w.importHtml('').root);
+});
+
+test('comparing two versions lists each added, removed, changed and moved part, and each can be put back', () => {
+  const base = project();
+  const root = base.pages[0].root;
+  const hero = root.children[1], heading = hero.children[0], list = root.children[2];
+  let d = w.update(base, heading.id, { text: 'Free cuttings' });
+  d = w.insert(d, root.id, 0, w.part('text', { text: 'New banner' }));
+  d = w.remove(d, list.id);
+  d = w.move(d, hero.children[1].id, root.id, 1);
+  d.tokens.primary = '#000000';
+  const ch = w.compareProjects(base, d);
+  const kinds = ch.map((c) => c.kind + ':' + (c.prop || c.what.split(' ')[0])).sort();
+  assert.deepEqual(kinds, ['added:text', 'changed:primary', 'changed:text', 'moved:text', 'removed:cardlist']);
+  assert.ok(ch.some((c) => c.kind === 'changed' && c.prop === 'text' && c.from === heading.props.text && c.to === 'Free cuttings'));
+  let back = d;
+  for (const kind of ['added', 'changed', 'removed', 'moved']) for (const c of w.compareProjects(base, back).filter((x) => x.kind === kind)) back = w.restoreChange(base, back, c);
+  assert.deepEqual(w.compareProjects(base, back), []);
+});

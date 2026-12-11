@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:01:04-05:00",
- "commit": "91d66e9f",
+ "updated": "2026-12-11T11:23:58-05:00",
+ "commit": "79f28ee3",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,30 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "79f28ee3",
+   "date": "2026-12-11T11:23:58-05:00",
+   "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself",
+   "body": ""
+  },
+  {
+   "sha": "dcc5bf77",
+   "date": "2026-12-11T11:13:23-05:00",
+   "title": "Installer studio: Inno Setup takes its PATH entry out on uninstall",
+   "body": "Inno Setup's registry entries can add to PATH but not take part of it\nout, so the generated script now removes, after uninstalling, exactly\nthe entries the install added and leaves the rest of PATH as it was.\nThe Windows check compares PATH entries (a folder with and without a\ntrailing backslash is the same entry, as Windows Installer writes it)\nand prints PATH before and after when they differ."
+  },
+  {
+   "sha": "6421ebcd",
+   "date": "2026-12-11T11:08:16-05:00",
+   "title": "Installer studio: fixes from the first Windows run",
+   "body": "- WiX: per-user components now carry GUIDs derived from the upgrade\n  code (the same on every build), because Windows Installer does not\n  allow generated GUIDs for components outside Program Files.\n- Toolchain downloads try each official address twice before giving\n  up and report the underlying cause; NSIS lists SourceForge's other\n  official download addresses. The SHA-256 check is unchanged.\n- The Windows check runs Windows PowerShell without the PowerShell 7\n  module path the runner passes down, so the signature check loads."
+  },
+  {
+   "sha": "e85a85f4",
+   "date": "2026-12-11T11:03:01-05:00",
+   "title": "Status and site: the builders and dockview rows; refresh the demo",
+   "body": "The status page now records the installer builder, the web app builder\nstudio and dockview workspaces as partly built, with what is seen and\nwhat is missing (tally 51 partly built, 5 not built). The project\npage's Deploy Assistant demo is rebuilt with the new tabs and its\nvendored dockview, and the builder design boards are added to the\ngallery."
+  },
+  {
    "sha": "91d66e9f",
    "date": "2026-12-11T11:01:04-05:00",
    "title": "Deploy Assistant: web app builder with local Docker deploys",
@@ -1015,52 +1039,28 @@ window.SITE = {
    "date": "2026-12-11T03:04:38-05:00",
    "title": "Record the Windows hosting setup as checked",
    "body": ""
-  },
-  {
-   "sha": "defaabfe",
-   "date": "2026-12-11T03:03:32-05:00",
-   "title": "Set up hosting interactively on Windows too",
-   "body": "hosting/setup.ps1 is the Windows counterpart of hosting/setup.sh: the\nsame questions with arrow keys in a console, line by line with piped\ninput and none with -Yes; a free port, the time zone converted to the\nname the container needs, a review before writing, and .env readable by\nthe current user only. host.bat runs it on its first run and with\n--setup, and applies the saved mode, port and cloud host. A Windows job\nchecks every route that runs without a console, and host.bat --setup\n--yes end to end."
-  },
-  {
-   "sha": "d5b83a29",
-   "date": "2026-12-11T03:01:01-05:00",
-   "title": "Set up hosting with an interactive menu on the first run of host.sh",
-   "body": "hosting/setup.sh asks for the hosting mode, port, time zone, image tag\nand optional cloud host tunnel token with an arrow-key menu that has\ndefaults, live checks and Back on every step, suggests a free port and\nthis computer's time zone, shows a review, and writes .env readable by\nits owner only, keeping other lines and saved values on a re-run. It\nasks line by line without a terminal and nothing with --setup --yes.\nhost.sh runs it on its first interactive run and with --setup, and\napplies the saved mode, port and cloud host. .env is now ignored by Git.\nA test drives all three routes, the arrow keys through a real terminal\nincluded, on Linux and macOS."
-  },
-  {
-   "sha": "d7afcfb8",
-   "date": "2026-12-11T02:57:34-05:00",
-   "title": "Record the local release publishing as checked on Windows",
-   "body": ""
-  },
-  {
-   "sha": "3658aa6f",
-   "date": "2026-12-11T02:55:59-05:00",
-   "title": "End each local release check step with its own verdict",
-   "body": ""
   }
  ],
  "latest": [
   {
-   "sha": "91d66e9f",
-   "date": "2026-12-11T11:01:04-05:00",
-   "title": "Deploy Assistant: web app builder with local Docker deploys"
+   "sha": "79f28ee3",
+   "date": "2026-12-11T11:23:58-05:00",
+   "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself"
   },
   {
-   "sha": "003ee0ca",
-   "date": "2026-12-11T10:51:28-05:00",
-   "title": "Rename a workflow variable for clarity"
+   "sha": "dcc5bf77",
+   "date": "2026-12-11T11:13:23-05:00",
+   "title": "Installer studio: Inno Setup takes its PATH entry out on uninstall"
   },
   {
-   "sha": "40b710d1",
-   "date": "2026-12-11T10:49:31-05:00",
-   "title": "Installer studio: build every installer type from pinned toolchains"
+   "sha": "6421ebcd",
+   "date": "2026-12-11T11:08:16-05:00",
+   "title": "Installer studio: fixes from the first Windows run"
   },
   {
-   "sha": "d5a96da7",
-   "date": "2026-12-11T10:45:42-05:00",
-   "title": "Deploy Assistant: Installer studio in docked panels"
+   "sha": "e85a85f4",
+   "date": "2026-12-11T11:03:01-05:00",
+   "title": "Status and site: the builders and dockview rows; refresh the demo"
   }
  ],
  "hero": {},

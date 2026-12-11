@@ -35,6 +35,13 @@ class WebappDeployer {
   dir(slug) { return path.join(this.root, slug); }
   record(slug) { try { return JSON.parse(fs.readFileSync(path.join(this.dir(slug), 'versions.json'), 'utf8')); } catch { return { live: 0, versions: [] }; } }
   write(slug, r) { fs.mkdirSync(this.dir(slug), { recursive: true }); const f = path.join(this.dir(slug), 'versions.json'); fs.writeFileSync(f + '.tmp', JSON.stringify(r, null, 2)); fs.renameSync(f + '.tmp', f); }
+  // The project as it was deployed in version n, for comparing with the draft.
+  versionProject(slug, n) { const f = path.join(this.dir(slug), 'v' + (+n), slug + '.webapp.json'); if (!fs.existsSync(f)) throw new Error('Version ' + n + ' has no saved project.'); return builder.parse(fs.readFileSync(f, 'utf8')); }
+  // Every web app deployed from this computer, newest first.
+  apps() {
+    if (!fs.existsSync(this.root)) return [];
+    return fs.readdirSync(this.root).map((slug) => ({ slug, ...this.record(slug) })).filter((r) => r.versions.length).map((r) => { const last = r.versions[r.versions.length - 1]; return { slug: r.slug, live: r.live, versions: r.versions.length, at: last.at, port: last.port }; }).sort((x, y) => String(y.at).localeCompare(String(x.at)));
+  }
   async dockerVersion() { return this.docker(['version', '--format', '{{.Server.Version}}']); }
 
   async deploy(project, o = {}) {

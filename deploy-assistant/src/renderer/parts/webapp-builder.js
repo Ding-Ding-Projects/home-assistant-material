@@ -2,7 +2,7 @@
   // Pages of parts, design tokens and data tables in one project file (.webapp.json). The
   // canvas shows the real page; the deploy builds one container image and runs it in
   // Docker here, each deploy a numbered version that can be rolled back.
-  var wab = { p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
+  var wab = { base: null, baseLabel: '', against: 0, previews: null, recent: null, apps: null, p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
   var WAB_PARTS = [['Layout', [['section', 'Section'], ['columns', 'Columns'], ['nav', 'Navigation']]], ['Content', [['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button']]], ['Data', [['cardlist', 'Card list'], ['table', 'Table'], ['form', 'Form']]]];
   var WAB_LABEL = {}; WAB_PARTS.forEach(function (g) { g[1].forEach(function (x) { WAB_LABEL[x[0]] = x[1]; }); });
   var WAB_WIDTHS = [['wide', 'Wide', '100%'], ['tablet', 'Tablet', '834px'], ['phone', 'Phone', '390px']];
@@ -36,7 +36,8 @@
   }
   function wabRefresh() {
     if (!wab.p) return;
-    Promise.all([wabCall('canvas', wab.p, wab.page, wab.sel), wabCall('validate', wab.p)]).then(function (r) { wab.canvas = r[0]; wab.problems = r[1]; wsRefill('webapp', ['add', 'canvas', 'inspector', 'data']); }, function (e) { toast(e.message); });
+    wab.previews = null; wab.changes = null;
+    Promise.all([wabCall('canvas', wab.p, wab.page, wab.sel), wabCall('validate', wab.p)]).then(function (r) { wab.canvas = r[0]; wab.problems = r[1]; wsRefill('webapp', ['add', 'canvas', 'inspector', 'data', 'preview', 'compare']); }, function (e) { toast(e.message); });
   }
   function wabPanelAdd() {
     if (!wab.p) return '<p class="bs mu">Open or start a project.</p>';
@@ -53,7 +54,11 @@
       (wab.canvas ? '<style>' + wab.canvas.css + '</style><div class="wab-stage"><div class="wb-canvas" style="width:' + w[2] + '" data-wab-canvas>' + wab.canvas.html + '</div></div>' : '<p class="bs mu" role="status">Drawing the page…</p>');
   }
   function wabStart() {
-    return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start a web app</h2><p class="bm mu">Pages of parts, colours and data tables in one project file. Deploy builds one container image and runs it in Docker on this computer.</p><div class="chipline"><button class="btn fill sm" data-act="wabnew">New web app</button><button class="btn tonal sm" data-act="wabopen">Open a project…</button></div></div>';
+    if (wab.apps == null && !WAB_PAGE) { wab.apps = []; API.wabApps().then(function (r) { wab.apps = r; wsFill('webapp', 'canvas'); }, function () {}); }
+    var recent = WAB_PAGE ? [] : wabRecent();
+    return '<div class="col" style="gap:12px;max-width:720px"><h2 class="hs">Start a web app</h2><p class="bm mu">Pages of parts, colours and data tables in one project file. Deploy builds one container image and runs it in Docker on this computer.</p><div class="chipline"><button class="btn fill sm" data-act="wabnew">New web app</button><button class="btn tonal sm" data-act="wabopen">Open a project…</button><button class="btn tonal sm" data-act="wabimport">Import HTML…</button></div>' +
+      (recent.length ? '<p class="ll">Recent projects</p><ul class="ins-list">' + recent.map(function (r) { return '<li><b>' + esc(r.name) + '</b><span class="bs mu mono grow" style="overflow-wrap:anywhere">' + esc(r.file) + '</span><button class="btn text sm" data-wab-recent="' + esc(r.file) + '">Open</button></li>'; }).join('') + '</ul>' : '') +
+      ((wab.apps || []).length ? '<p class="ll">Deployed from this computer</p><ul class="ins-list">' + wab.apps.map(function (a) { return '<li><b>' + esc(a.slug) + '</b><span class="tag ' + (a.live ? 'g' : '') + '">' + (a.live ? 'Version ' + a.live + ' live' : 'Stopped') + '</span><span class="bs mu grow">' + a.versions + ' version' + (a.versions === 1 ? '' : 's') + (a.live ? ' · http://localhost:' + a.port : '') + '</span><button class="btn text sm" data-wab-app="' + esc(a.slug) + '">Open its project</button></li>'; }).join('') + '</ul>' : '') + '</div>';
   }
   function wabPropField(n, k, v) {
     var id = 'wabp-' + k, opts = null;
@@ -71,7 +76,8 @@
     var probs = wab.problems.length ? '<p class="ll" style="margin-top:14px">Problems</p><ul class="ins-list" role="status">' + wab.problems.map(function (x) { return '<li><span class="grow">' + esc(x.text) + '</span>' + (/^n[0-9a-f]{10}$/.test(x.where) ? '<button class="btn text sm" data-wab-sel="' + esc(x.where) + '">Show</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="bs" role="status" style="margin-top:14px">No problems found.</p>';
     if (!n) {
       var t = wab.p.tokens;
-      return '<h2 class="tl" style="margin:0 0 10px">' + esc(wab.p.name) + '</h2><p class="bs mu">Select a part on the canvas or in Layers to change it. These colours are used on every page.</p><div class="ins-grid">' +
+      var rep = wab.importReport ? '<div class="note" role="status" style="margin-bottom:12px"><span><b>Imported ' + esc(wab.importReport.name) + '</b> as a new page: ' + esc(Object.keys(wab.importReport.read).map(function (k) { return wab.importReport.read[k] + ' ' + k; }).join(', ') || 'nothing') + '.' + (wab.importReport.skipped.length ? ' Not imported, listed by name: ' + esc(wab.importReport.skipped.join('; ')) + '.' : '') + ' Nothing from the page was run.</span></div>' : '';
+      return rep + '<h2 class="tl" style="margin:0 0 10px">' + esc(wab.p.name) + '</h2><p class="bs mu">Select a part on the canvas or in Layers to change it. These colours are used on every page.</p><div class="ins-grid">' +
         ['primary', 'onPrimary', 'surface', 'onSurface', 'container'].map(function (k) { return '<label class="fld"><span class="ll">' + esc(k) + '</span><input class="field mono" data-wab-token="' + k + '" value="' + esc(t[k]) + '"></label>'; }).join('') +
         '<label class="fld"><span class="ll">Corner radius</span><input class="field" type="number" min="0" max="48" data-wab-token="radius" value="' + esc(t.radius) + '"></label></div>' + probs;
     }
@@ -99,15 +105,40 @@
       (wab.log.length ? '<details><summary class="ll">Docker output</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '') +
       (wab.versions && wab.versions.versions.length ? '<p class="ll" style="margin-top:12px">Versions</p><ul class="ins-list">' + wab.versions.versions.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-rollback="' + v.n + '">Restore</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabstop">Stop</button>' : '') + '</li>'; }).join('') + '</ul>' : '');
   }
+  function wabPanelPreview() {
+    if (!wab.p) return '';
+    if (!wab.previews) { wabCall('preview', wab.p, wab.page).then(function (r) { wab.previews = r; wsFill('webapp', 'preview'); }, function () {}); return '<p class="bs mu" role="status">Drawing the previews…</p>'; }
+    return '<p class="bs mu">The page at three widths, as the deployed app draws it. Links and forms here do nothing.</p><style>' + wab.previews.css + '</style><div class="wab-previews">' + [['Phone', 390], ['Tablet', 834], ['Wide', 1280]].map(function (x) {
+      var sc = Math.min(1, 300 / x[1]);
+      return '<figure class="wab-pv"><div class="wab-pv-frame" style="width:' + Math.round(x[1] * sc) + 'px;height:' + Math.round(560 * sc) + 'px"><div class="wb-canvas" inert style="width:' + x[1] + 'px;transform:scale(' + sc + ')">' + wab.previews.html + '</div></div><figcaption class="ll">' + x[0] + ' · ' + x[1] + ' px</figcaption></figure>';
+    }).join('') + '</div>';
+  }
+  function wabPanelCompare() {
+    if (!wab.p) return '';
+    var vs = (wab.versions && wab.versions.versions || []).filter(function (v) { return v.state !== 'failed' && v.state !== 'building'; });
+    var pick = WAB_PAGE ? '<p class="bs mu">Comparing with the project as you last opened or saved it.</p>' : (vs.length ? '<div class="chipline"><span class="ll">Compare with</span>' + seg2('wabagainst', String(wab.against || ''), vs.map(function (v) { return [String(v.n), 'Version ' + v.n + (v.state === 'live' ? ' (live)' : '')]; }), 'Version') + '</div>' : '<p class="bs mu">Deploy a version to compare the draft with it.</p>');
+    if (!wab.base) return pick;
+    var ch = wab.changes;
+    if (!ch) { wabCall('compare', wab.base, wab.p).then(function (r) { wab.changes = r; wsFill('webapp', 'compare'); }, function (e) { toast(e.message); }); return pick + '<p class="bs mu" role="status">Comparing…</p>'; }
+    var word = { added: 'Added', removed: 'Removed', changed: 'Changed', moved: 'Moved' };
+    return pick + (ch.length ? '<p class="bm" role="status">' + ch.length + ' change' + (ch.length === 1 ? '' : 's') + ' from ' + esc(wab.baseLabel) + '.</p><ul class="ins-list">' + ch.map(function (c, i) {
+      return '<li><span class="tag ' + (c.kind === 'removed' ? 'e' : c.kind === 'added' ? 'g' : '') + '">' + word[c.kind] + '</span><span class="grow">' + esc(c.page + ': ' + c.what) + (c.prop ? ' · ' + esc(c.prop) + ': <s>' + esc(JSON.stringify(c.from)) + '</s> → ' + esc(JSON.stringify(c.to)) : '') + '</span>' + (c.id !== 'tokens' && c.kind !== 'removed' ? '<button class="btn text sm" data-wab-sel="' + esc(c.id) + '">Show</button>' : '') + '<button class="btn text sm" data-wab-restore="' + i + '">Put back</button></li>';
+    }).join('') + '</ul>' : '<p class="bs" role="status">The draft is the same as ' + esc(wab.baseLabel) + '.</p>');
+  }
+  function wabRecent() { try { return JSON.parse(localStorage.getItem('wab.recent') || '[]'); } catch (e) { return []; } }
+  function wabRemember(file, name) { try { var r = wabRecent().filter(function (x) { return x.file !== file; }); r.unshift({ file: file, name: name, at: new Date().toISOString() }); localStorage.setItem('wab.recent', JSON.stringify(r.slice(0, 12))); } catch (e) { /* storage may be unavailable */ } }
+  function wabSetBase(p, label) { wab.base = JSON.parse(JSON.stringify(p)); wab.baseLabel = label; wab.changes = null; }
   wsDefine('webapp', {
     label: 'Web app builder panels',
-    panels: { add: { title: 'Add', html: wabPanelAdd }, canvas: { title: 'Canvas', html: wabPanelCanvas }, inspector: { title: 'Inspector', html: wabPanelInspector }, data: { title: 'Data', html: wabPanelData }, deploy: { title: 'Deploy', html: wabPanelDeploy } },
+    panels: { add: { title: 'Add', html: wabPanelAdd }, canvas: { title: 'Canvas', html: wabPanelCanvas }, inspector: { title: 'Inspector', html: wabPanelInspector }, data: { title: 'Data', html: wabPanelData }, deploy: { title: 'Deploy', html: wabPanelDeploy }, preview: { title: 'Preview', html: wabPanelPreview }, compare: { title: 'Compare', html: wabPanelCompare } },
     layout: function (api) {
       wsAdd(api, 'webapp', 'canvas');
       wsAdd(api, 'webapp', 'add', { referencePanel: 'canvas', direction: 'left' });
       wsAdd(api, 'webapp', 'inspector', { referencePanel: 'canvas', direction: 'right' });
       wsAdd(api, 'webapp', 'data', { referencePanel: 'inspector', direction: 'within' });
       wsAdd(api, 'webapp', 'deploy', { referencePanel: 'inspector', direction: 'within' });
+      wsAdd(api, 'webapp', 'preview', { referencePanel: 'canvas', direction: 'within' });
+      wsAdd(api, 'webapp', 'compare', { referencePanel: 'inspector', direction: 'within' });
       var i = api.getPanel('inspector'); if (i) i.api.setActive();
       var c = api.getPanel('canvas'); if (c) c.api.setActive();
     }
@@ -116,7 +147,7 @@
     return '<section class="section" data-k="webapp"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="col grow"><h1 class="hl" style="margin:0">Web app builder</h1><p class="bs mu" style="margin:0">' +
       (wab.p ? esc(wab.p.name) + (wab.file ? ' · <span class="mono">' + esc(wab.file.split(/[\\/]/).pop()) + '</span>' : ' · not saved yet') + (wab.dirty ? ' · changed' : '') : 'No project open') + '</p></div>' +
       '<button class="btn tonal sm" data-act="wabundo"' + (wab.undo.length ? '' : ' disabled') + ' aria-label="Undo">' + icon('Undo', 's') + '</button><button class="btn tonal sm" data-act="wabredo"' + (wab.redo.length ? '' : ' disabled') + ' aria-label="Redo">' + icon('Redo', 's') + '</button>' +
-      '<button class="btn tonal sm" data-act="wabnew">New</button><button class="btn tonal sm" data-act="wabopen">Open…</button><button class="btn fill sm" data-act="wabsave"' + (wab.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="wabreset">Reset layout</button></div>' +
+      '<button class="btn tonal sm" data-act="wabnew">New</button><button class="btn tonal sm" data-act="wabopen">Open…</button><button class="btn tonal sm" data-act="wabimport">Import HTML…</button><button class="btn fill sm" data-act="wabsave"' + (wab.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="wabreset">Reset layout</button></div>' +
       wsSlot('webapp') + '</section>';
   };
   function wabSelect(id) { wab.sel = id || ''; wabRefresh(); if (id) wsFocusPanel('webapp', 'inspector'); }
@@ -157,24 +188,43 @@
   document.addEventListener('click', function (e) {
     var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
     if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
-    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
     if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
     if (d.wabSel) { wabSelect(d.wabSel); return; }
+    if (d.wabRestore != null) { var c0 = (wab.changes || [])[+d.wabRestore]; if (!c0) return; wabApply(wabCall('restore', wab.base, wab.p, c0), true); return; }
+    if (d.wabagainst) { wab.against = +d.wabagainst; API.wabVersionProject(wab.p.slug, wab.against).then(function (vp) { wabSetBase(vp, 'version ' + wab.against); wsFill('webapp', 'compare'); }, function (er) { toast(er.message); }); return; }
+    if (d.wabRecent || d.wabApp) {
+      var opening = d.wabRecent ? wabCall('open', d.wabRecent).then(function (p) { return { p: p, file: d.wabRecent }; }) : API.wabVersions(d.wabApp).then(function (r) { var n = r.live || r.versions.filter(function (v) { return v.state !== 'failed'; }).map(function (v) { return v.n; }).pop(); return API.wabVersionProject(d.wabApp, n).then(function (p) { return { p: p, file: '' }; }); });
+      opening.then(function (o) { wab.p = o.p; wab.file = o.file; wab.page = o.p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; wabSetBase(o.p, o.file ? 'the saved project' : 'the deployed version'); if (o.file) wabRemember(o.file, o.p.name); render(); wabRefresh(); }, function (er) { toast(er.message); });
+      return;
+    }
     if (d.wabpage) { wab.page = d.wabpage; wab.sel = ''; wabRefresh(); return; }
     if (d.wabwidth) { wab.width = d.wabwidth; wsFill('webapp', 'canvas'); return; }
     if (d.wabRollback) { API.wabRollback(wab.p.slug, +d.wabRollback).then(function () { wab.versions = null; toast('Version ' + d.wabRollback + ' is live again.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); }); return; }
     if (d.wabAddfield) { var p3 = JSON.parse(JSON.stringify(wab.p)); p3.tables[+d.wabAddfield].fields.push({ name: 'field_' + (p3.tables[+d.wabAddfield].fields.length + 1), type: 'text' }); wabApply(Promise.resolve(p3), true); return; }
     if (d.wabRmfield) { var p4 = JSON.parse(JSON.stringify(wab.p)), r = d.wabRmfield.split('.'); p4.tables[+r[0]].fields.splice(+r[1], 1); wabApply(Promise.resolve(p4), true); return; }
     if (d.wabftype) { var p5 = JSON.parse(JSON.stringify(wab.p)), q = d.wabftype.split('.'); p5.tables[+q[0]].fields[+q[1]].type = q[2]; wabApply(Promise.resolve(p5), true); return; }
-    if (a === 'wabnew') { wabCall('create', 'My web app').then(function (p) { wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
-    else if (a === 'wabopen' && WAB_PAGE) { wabPickFile().then(function (f) { if (!f) return; var p = window.WebappCore.parse(f.text); wab.p = p; wab.file = f.name; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.dirty = false; render(); wabRefresh(); }).catch(function (er) { toast(er.message); }); }
-    else if (a === 'wabopen') { API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
-    else if (a === 'wabsave' && WAB_PAGE) { wabDownload((wab.p.slug || 'web-app') + '.webapp.json', JSON.stringify(wab.p, null, 2) + '\n', 'application/json'); wab.dirty = false; render(); toast('Downloaded. Open it here or in Deploy Assistant.'); }
-    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
+    if (a === 'wabnew') { wabCall('create', 'My web app').then(function (p) { wabSetBase(p, 'the new project'); wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
+    else if (a === 'wabopen' && WAB_PAGE) { wabPickFile().then(function (f) { if (!f) return; var p = window.WebappCore.parse(f.text); wabSetBase(p, f.name); wab.p = p; wab.file = f.name; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.dirty = false; render(); wabRefresh(); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabopen') { API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wabSetBase(p, 'the saved project'); wabRemember(f[0], p.name); wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabsave' && WAB_PAGE) { wabDownload((wab.p.slug || 'web-app') + '.webapp.json', JSON.stringify(wab.p, null, 2) + '\n', 'application/json'); wabSetBase(wab.p, 'the saved project'); wab.dirty = false; render(); toast('Downloaded. Open it here or in Deploy Assistant.'); }
+    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wabSetBase(wab.p, 'the saved project'); wabRemember(file, wab.p.name); wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabundo' && wab.undo.length) { wab.redo.push(wab.p); wab.p = wab.undo.pop(); if (wab.sel && !wabNode(wab.sel)) wab.sel = ''; render(); wabRefresh(); }
     else if (a === 'wabredo' && wab.redo.length) { wab.undo.push(wab.p); wab.p = wab.redo.pop(); render(); wabRefresh(); }
     else if (a === 'wabreset') wsReset('webapp');
+    else if (a === 'wabimport') {
+      var pick = WAB_PAGE ? wabPickFile().then(function (f) { if (!f) return null; return { name: f.name, r: window.WebappCore.importHtml(f.text) }; })
+        : API.pickFiles('An HTML page to import').then(function (f) { if (!f.length) return null; return wabCall('importFile', f[0]).then(function (r) { return { name: f[0].split(/[\\/]/).pop(), r: r }; }); });
+      Promise.all([pick, wab.p ? Promise.resolve(wab.p) : wabCall('create', 'Imported web app')]).then(function (x) {
+        var got = x[0]; if (!got) return;
+        var p8 = JSON.parse(JSON.stringify(x[1])), k = 1; while (p8.pages.some(function (pg) { return pg.id === 'imported' + k; })) k++;
+        p8.pages.push({ id: 'imported' + k, title: got.r.title || got.name.replace(/\.html?$/i, ''), path: '/imported-' + k, root: got.r.root });
+        if (!wab.p) { wab.p = x[1]; wab.undo = []; wab.redo = []; }
+        wab.page = 'imported' + k; wab.sel = ''; wab.importReport = { name: got.name, read: got.r.read, skipped: got.r.skipped };
+        render(); wabApply(Promise.resolve(p8)); wsFocusPanel('webapp', 'inspector');
+      }).catch(function (er) { toast(er.message); });
+    }
     else if (a === 'wabdeselect') wabSelect('');
     else if (a === 'wabdelete' && wab.sel) wabApply(wabCall('remove', wab.p, wab.sel));
     else if ((a === 'wabup' || a === 'wabdown') && wab.sel) { var at = wabParent(wab.sel); if (!at) return; var to = at.index + (a === 'wabup' ? -1 : 1); if (to < 0 || to >= at.node.children.length) return; wabApply(wabCall('move', wab.p, wab.sel, at.node.id, to), true); }

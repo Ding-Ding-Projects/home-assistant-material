@@ -77,3 +77,15 @@ test('without Docker the deploy fails with the reason and nothing is left runnin
   assert.match(r.error, /Docker is not installed/);
   assert.equal(d.record('x').live, 0);
 });
+
+test('a deployed version keeps its project for comparing, and every deployed app is listed', async () => {
+  const { d } = rig(() => true);
+  const p = w.defaultProject('Plant Swap');
+  await d.deploy(p);
+  const back = d.versionProject('plant-swap', 1);
+  assert.deepEqual(back.pages, p.pages);
+  assert.throws(() => d.versionProject('plant-swap', 9), /no saved project/);
+  await d.deploy(w.defaultProject('Book Club'));
+  assert.deepEqual(d.apps().map((a) => a.slug).sort(), ['book-club', 'plant-swap']);
+  assert.equal(d.apps().find((a) => a.slug === 'plant-swap').live, 1);
+});
