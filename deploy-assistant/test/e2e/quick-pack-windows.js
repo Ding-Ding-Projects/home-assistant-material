@@ -79,8 +79,9 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   const fitted = path.join(base, 'Fitted');
   fs.mkdirSync(fitted); for (let i = 0; i < 10; i++) fs.writeFileSync(path.join(fitted, 'f' + i + '.bin'), crypto.randomBytes(2 * 1048576));
   execFileSync('icacls', [path.join(fitted, 'f0.bin'), '/grant', '*S-1-5-32-546:(R)']);
-  const ft = await qp.start([fitted], { permissions: true, fit: true });
-  console.log('fit: ' + JSON.stringify({ ok: ft.ok, complete: ft.complete, filesDone: ft.filesDone, fitVolume: ft.fitVolume, fitDisk: ft.fitDisk, fitFile: ft.fitFile, error: ft.error }));
+  const ft = await qp.start([fitted], { permissions: true, fit: true, startSize: 400 * 1048576 });
+  console.log('fit: ' + JSON.stringify({ ok: ft.ok, complete: ft.complete, filesDone: ft.filesDone, fitVolume: ft.fitVolume, fitDisk: ft.fitDisk, fitFile: ft.fitFile, virtualSize: ft.virtualSize, error: ft.error }));
+  if (/resized/.test(ft.fitDisk || '') && !(ft.virtualSize < 400 * 1048576)) fail('the disk was said to be resized but its virtual size did not fall');
   if (!ft.ok || !ft.complete || ft.filesDone !== 10) { fail('the fitted pack did not finish complete'); return; }
   if (!ft.fitVolume || !(ft.fitVolume.to < ft.fitVolume.from)) fail('the volume was not fitted');
   if (!ft.fitDisk) fail('the disk file was not fitted or compacted');
