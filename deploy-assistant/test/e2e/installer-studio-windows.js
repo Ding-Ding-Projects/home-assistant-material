@@ -55,11 +55,15 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
   const startPath = userPath();
   const appDir = path.join(process.env.LOCALAPPDATA, 'Programs', 'Weather Board');
   const installed = () => fs.existsSync(path.join(appDir, 'WeatherBoard.exe')) && fs.existsSync(path.join(appDir, 'runtimes', 'tiles.pak')) && fs.existsSync(path.join(appDir, 'settings defaults.json'));
-  const pathHasApp = () => userPath().split(';').filter((x) => x.toLowerCase() === appDir.toLowerCase()).length;
+  // Windows Installer writes a folder with a trailing backslash; it is the same PATH entry.
+  const norm = (x) => x.replace(/\\+$/, '').toLowerCase();
+  const pathHasApp = () => userPath().split(';').filter((x) => norm(x) === norm(appDir)).length;
+  const entries = (v) => v.split(';').filter(Boolean).map(norm);
   const listed = (key) => spawnSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\' + key, '/v', 'DisplayName']).status === 0;
   const afterUninstall = async (name) => {
     check(await wait(() => !fs.existsSync(path.join(appDir, 'WeatherBoard.exe'))), name + ': the program was removed');
-    check(userPath() === startPath, name + ': PATH is exactly as it was before installing');
+    const now = userPath();
+    check(JSON.stringify(entries(now)) === JSON.stringify(entries(startPath)), name + ': PATH has exactly the entries it had before installing' + (now === startPath ? '' : ' (before: ' + JSON.stringify(startPath) + ', after: ' + JSON.stringify(now) + ')'));
   };
 
   if (built.inno) {
@@ -85,7 +89,7 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
     const r = spawnSync('msiexec', ['/i', built.wix, '/qn', '/norestart', '/l*v', log]);
     check(r.status === 0, 'MSI: msiexec installed it (exit ' + r.status + ')');
     check(installed(), 'MSI: every file installed per user');
-    check(pathHasApp() === 1, 'MSI: the app folder is on PATH once');
+    check(pathHasApp() === 1, 'MSI: the app folder is on PATH once (' + JSON.stringify(userPath()) + ')');
     const u = spawnSync('msiexec', ['/x', built.wix, '/qn', '/norestart']);
     check(u.status === 0, 'MSI: msiexec removed it (exit ' + u.status + ')');
     await afterUninstall('MSI');

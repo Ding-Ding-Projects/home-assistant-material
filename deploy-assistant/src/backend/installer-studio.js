@@ -134,7 +134,15 @@ function inno(p, o = {}) {
   if (p.path.length) {
     L.push('', '[Code]', 'function NeedsAddPath(Dir: string): Boolean;', 'var Paths: string;', 'begin',
       "  if not RegQueryStringValue(" + (user ? 'HKEY_CURRENT_USER' : 'HKEY_LOCAL_MACHINE') + ", '" + (user ? 'Environment' : 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment') + "', 'Path', Paths) then begin Result := True; exit; end;",
-      "  Result := Pos(';' + Uppercase(ExpandConstant(Dir)) + ';', ';' + Uppercase(Paths) + ';') = 0;", 'end;');
+      "  Result := Pos(';' + Uppercase(ExpandConstant(Dir)) + ';', ';' + Uppercase(Paths) + ';') = 0;", 'end;', '',
+      // Uninstall takes out only the entries this install added; the rest of PATH stays as it was.
+      'procedure RemovePath(Dir: string);', 'var Paths: string; P: Integer;', 'begin',
+      "  if not RegQueryStringValue(" + (user ? 'HKEY_CURRENT_USER' : 'HKEY_LOCAL_MACHINE') + ", '" + (user ? 'Environment' : 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment') + "', 'Path', Paths) then exit;",
+      "  Paths := ';' + Paths + ';';", "  P := Pos(';' + Uppercase(Dir) + ';', Uppercase(Paths));", '  if P = 0 then exit;',
+      '  Delete(Paths, P, Length(Dir) + 1);', "  Paths := Copy(Paths, 2, Length(Paths) - 2);",
+      "  RegWriteExpandStringValue(" + (user ? 'HKEY_CURRENT_USER' : 'HKEY_LOCAL_MACHINE') + ", '" + (user ? 'Environment' : 'SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment') + "', 'Path', Paths);", 'end;', '',
+      'procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);', 'begin', '  if CurUninstallStep = usPostUninstall then begin',
+      ...p.path.map((e) => "    RemovePath(ExpandConstant('" + spell(e, 'inno', p.install.scope).replace(/'/g, "''") + "'));"), '  end;', 'end;');
   }
   return L.join('\r\n') + '\r\n';
 }
