@@ -21,6 +21,11 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Fixed: the Settings tip named Ctrl+K, which opens nothing here; it now names Ctrl+Shift+F.
 - Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong
   place. The add-here slots between rows were counted as rows; moves now count rows only.
+- Fixed: an automation step whose `metadata` was saved as a list (`metadata: []`) failed with
+  "expected dictionary" and could not run. The editor now repairs it to `metadata: {}` when it
+  loads the automation; save once to keep the repair.
+- Fixed: a new "Repeat for each" step started with an empty dictionary, which Core rejects; it
+  now starts with an empty list.
 
 ## 2026-12-09
 

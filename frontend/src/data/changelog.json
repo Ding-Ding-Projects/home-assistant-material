@@ -17,6 +17,12 @@
         },
         {
           "text": "Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong place. Moves now count only the steps, not the add-here slots between them."
+        },
+        {
+          "text": "Fixed: an automation step whose metadata was saved as a list failed with \"expected dictionary\" and could not run. The editor now repairs it when it loads the automation; save once to keep the repair."
+        },
+        {
+          "text": "Fixed: a new \"Repeat for each\" step started with a value Core rejects; it now starts with an empty list."
         }
       ]
     },

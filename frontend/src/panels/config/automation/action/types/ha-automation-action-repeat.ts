@@ -178,7 +178,7 @@ export class HaRepeatAction extends LitElement implements ActionElement {
         delete newVal.for_each;
       }
       if (newType === "for_each") {
-        newVal.for_each = {};
+        newVal.for_each = [];
         delete newVal.count;
         delete newVal.while;
         delete newVal.until;

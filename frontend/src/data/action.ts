@@ -132,7 +132,7 @@ export const VIRTUAL_ACTIONS: Partial<
   },
   repeat_for_each: {
     repeat: {
-      for_each: {},
+      for_each: [],
       sequence: [],
     },
   },

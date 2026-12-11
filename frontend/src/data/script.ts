@@ -478,6 +478,12 @@ export const migrateAutomationAction = (
     delete action.service;
   }
 
+  // Core requires a dictionary here; an empty list, as some imported or hand
+  // written automations carry, makes the step fail with "expected dictionary".
+  if ("metadata" in action && Array.isArray(action.metadata)) {
+    action.metadata = {};
+  }
+
   // legacy scene (scene: scene_name)
   if ("scene" in action) {
     action.action = "scene.turn_on";
