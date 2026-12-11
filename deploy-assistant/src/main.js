@@ -20,6 +20,7 @@ const { Ollama, fit } = require('./backend/ollama');
 const { VDisk } = require('./backend/vdisk');
 const { QuickPack } = require('./backend/quick-pack');
 const installerStudio = require('./backend/installer-studio');
+const { Toolchains } = require('./backend/installer-toolchains');
 
 if (require('node:os').platform() === 'win32' && require('./squirrel-events')(app)) app.quit();
 
@@ -205,6 +206,14 @@ app.whenReady().then(() => {
   h('ins', async (fn, ...args) => {
     if (!installerStudio.HOST_CALLS.includes(fn)) throw new Error('Installer studio has no call named ' + fn + '.');
     return installerStudio.host[fn](...args);
+  });
+  const insTools = new Toolchains(path.join(app.getPath('userData'), 'installer-tools'));
+  let insBuilding = false;
+  h('insTools', () => insTools.status());
+  h('insBuild', async (project, outDir, projectFile) => {
+    if (insBuilding) throw new Error('A build is already running.');
+    insBuilding = true;
+    try { return await insTools.build(project, outDir, { projectFile, log: (line) => send('insbuild', line) }); } finally { insBuilding = false; }
   });
   const qp = new QuickPack(mgr, (p) => send('quickpack', p));
   h('qp', async (fn, ...args) => {

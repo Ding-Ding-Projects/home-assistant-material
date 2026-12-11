@@ -2,7 +2,7 @@
   // One project file (.isproj.json) builds every installer type. This app's own studio:
   // the project, its files and targets, the scripts each toolchain reads, and problems,
   // in docked panels. Nothing is signed unless a certificate is chosen.
-  var ins = { p: null, file: '', sec: 'product', target: 'inno', scripts: null, problems: [], dirty: false, busy: false };
+  var ins = { p: null, file: '', sec: 'product', target: 'inno', scripts: null, problems: [], dirty: false, busy: false, tools: null, results: null, log: [] };
   var INS_SECTIONS = [
     ['Product', [['product', 'Product and identity'], ['install', 'Where it installs']]],
     ['Contents', [['files', 'Files and folders'], ['shortcuts', 'Shortcuts'], ['path', 'PATH entries'], ['registry', 'Registry values']]],
@@ -70,11 +70,25 @@
     return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start an installer project</h2><p class="bm mu">One project builds every installer type. Nothing is signed unless you choose a certificate.</p>' +
       '<div class="chipline"><button class="btn fill sm" data-act="insnew">New project</button><button class="btn tonal sm" data-act="insopen">Open a project…</button></div></div>';
   }
+  var INS_TOOLS_FOR = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'] };
   function insPanelTargets() {
     if (!ins.p) return '';
-    return INS_TARGETS.map(function (t) { var on = ins.p.targets[t[0]]; return '<div class="setting"><span class="col grow"><span class="ll">' + esc(t[1]) + '</span><span class="bs mu">' + (on ? 'Script written from the project' : 'Off') + '</span></span><button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Show script</button></div>'; }).join('') +
-      '<div class="note" style="margin-top:8px"><span>Building from this window is not offered yet. Save the scripts and build each one with its own tool: Inno Setup, NSIS, WiX, Squirrel or 7-Zip.</span></div>';
+    if (!ins.tools && !DEMO) { ins.tools = []; API.insTools().then(function (t) { ins.tools = t; wsFill('installer', 'targets'); }, function () {}); }
+    var byId = {}; (ins.tools || []).forEach(function (t) { byId[t.id] = t; });
+    return INS_TARGETS.map(function (t) {
+      var on = ins.p.targets[t[0]], r = (ins.results || []).filter(function (x) { return x.target === t[0]; })[0];
+      var tools = INS_TOOLS_FOR[t[0]].map(function (id) { return byId[id]; }).filter(Boolean);
+      var toolText = tools.length ? tools.map(function (x) { return x.name + ' ' + x.version; }).join(', ') + (tools.every(function (x) { return x.ready; }) ? ' · ready' : ' · fetched and checked by SHA-256 on first build') : '';
+      var state = !on ? '<span class="tag">Off</span>' : r ? (r.ok ? '<span class="tag g">Built, unsigned</span>' : '<span class="tag e">Did not build</span>') : '';
+      return '<div class="setting"><span class="col grow"><span class="ll">' + esc(t[1]) + '</span><span class="bs mu">' + esc(toolText) + '</span>' +
+        (r && r.ok ? '<span class="bs mono" style="overflow-wrap:anywhere">' + esc(r.file.split(/[\\/]/).pop()) + ' · ' + fmtSize(r.size) + ' · SHA-256 ' + esc(r.sha256.slice(0, 12)) + '…</span>' : r ? '<span class="bs" style="color:var(--err)">' + esc(r.error) + '</span>' : '') +
+        '</span>' + state + '<button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Script</button></div>';
+    }).join('') +
+      '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="insbuild"' + (ins.busy ? ' disabled' : '') + '>' + (ins.busy ? 'Building…' : 'Build every type…') + '</button></div>' +
+      '<p class="bs mu">Each toolchain is pinned to one official download and checked by SHA-256 before anything in it runs. Outputs go into the folder you choose and are never overwritten. Nothing is signed.</p>' +
+      (ins.log.length ? '<pre class="logbox mono" aria-live="polite" style="max-height:220px">' + esc(ins.log.slice(-200).join('\n')) + '</pre>' : '');
   }
+  function insLog(line) { ins.log.push(String(line)); if (ins.log.length > 2000) ins.log.splice(0, 500); wsFill('installer', 'targets'); }
   function insPanelScripts() {
     if (!ins.p) return '';
     var t = INS_TARGETS.filter(function (x) { return x[0] === ins.target; })[0];
@@ -131,6 +145,15 @@
     else if (a === 'insopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open an installer project').then(function (f) { if (!f.length) return; return insCall('open', f[0]).then(function (p) { ins.p = p; ins.file = f[0]; ins.dirty = false; render(); insRefresh(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'inssave') { if (DEMO) { toast('In the app this saves the project.'); return; } (ins.file ? Promise.resolve(ins.file) : insPickSave()).then(function (file) { if (!file) return; return insCall('save', file, ins.p).then(function () { ins.file = file; ins.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'insreset') wsReset('installer');
+    else if (a === 'insbuild') {
+      if (DEMO) { toast('In the app this builds every installer type into a folder you choose.'); return; }
+      if (ins.problems.length) { toast('Fix the problems first.'); wsFocusPanel('installer', 'problems'); return; }
+      API.pickFolders('Where the installers go').then(function (dirs) {
+        if (!dirs.length) return;
+        ins.busy = true; ins.results = null; ins.log = []; wsFill('installer', 'targets');
+        return API.insBuild(ins.p, dirs[0], ins.file).then(function (r) { ins.results = r; ins.tools = null; var n = r.filter(function (x) { return x.ok; }).length; toast(n + ' of ' + r.length + ' installers built.'); narrate('installer', n + ' installers built.', '整好 ' + n + ' 個安裝程式。'); });
+      }).catch(function (er) { toast(er.message); }).then(function () { ins.busy = false; wsFill('installer', 'targets'); });
+    }
     else if (a === 'insaddfiles') { if (DEMO) { toast('In the app this opens a file picker.'); return; } API.pickFiles('Files to install').then(function (f) { f.forEach(function (x) { ins.p.files.push({ source: x }); }); if (f.length) { insChanged(); wsFill('installer', 'editor'); } }); }
     else if (a === 'insaddfolder') { if (DEMO) { toast('In the app this adds every file in a folder.'); return; } API.pickFolders('A folder to install').then(function (dirs) { return Promise.all(dirs.map(function (dir) { return insCall('addFolder', dir); })); }).then(function (lists) { (lists || []).forEach(function (l) { ins.p.files = ins.p.files.concat(l); }); insChanged(); wsFill('installer', 'editor'); }, function (er) { toast(er.message); }); }
     else if (a === 'inswrite') { if (DEMO) { toast('In the app this writes every script to a folder.'); return; } API.pickFolders('Where to save the scripts').then(function (dirs) { if (!dirs.length) return; return insCall('writeScripts', ins.p, dirs[0], ins.file).then(function (r) { toast(r.written.length + ' scripts saved. Files already there were kept as .previous.'); }); }).catch(function (er) { toast(er.message); }); }

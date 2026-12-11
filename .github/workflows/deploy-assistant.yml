@@ -229,6 +229,37 @@ jobs:
       - name: Pack, grow, check, cancel
         run: node test/e2e/quick-pack-windows.js
 
+  installer-studio-check:
+    name: Installer studio builds and installs (Windows)
+    runs-on: windows-latest
+    # Fetches every pinned toolchain (each checked by SHA-256 first), builds all six installer
+    # types from one project, checks each is unsigned, then installs, checks and uninstalls the
+    # Inno Setup, NSIS, MSI and Squirrel outputs for the current user and checks PATH ends as it
+    # began. It does not gate the release.
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: deploy-assistant
+    steps:
+      - name: Allow the repository's file names on Windows
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            deploy-assistant
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: deploy-assistant/package-lock.json
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Build, install, check, uninstall
+        run: node test/e2e/installer-studio-windows.js
+
   release:
     name: Publish the release
     if: github.event_name == 'workflow_dispatch'
