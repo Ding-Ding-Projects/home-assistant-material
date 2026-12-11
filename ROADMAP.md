@@ -16,9 +16,10 @@ Nothing is deleted from this list. An item that is dropped is struck through wit
 ## Remaining required feature catalogue, 10 December 2026
 
 - [ ] Complete the 130 applicable catalogue entries across the installed product, public
-      documentation and repository duties. The working crosswalk in docs/feature-status.md
-      has two partly mapped rows and 128 rows still pending; implementation,
-      full mapping and required proof are not complete.
+      documentation and repository duties. Every row of the crosswalk in
+      docs/feature-status.md was mapped on 11 December 2026 (two rows stay partly mapped);
+      the rows that are partly built, not built, not yet seen or not run on Windows are the
+      remaining work.
 - [ ] Build the visual web app editor. It is absent from source; its design, implementation and
       built interaction proof remain pending.
 - [ ] Complete the public capture gallery. Forty-six source images have no validated per-image

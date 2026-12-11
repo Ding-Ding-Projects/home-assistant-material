@@ -479,194 +479,194 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Each row starts as Crosswalk pending until it is mapped to project source, existing documentation, and the contract proof. The inventory does not claim that a related feature is complete.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 40 built, 9 built, not yet seen, 5 built, not run on Windows, 43 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Root `build.bat` and `build-installer.bat` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| One fresh Microsoft Windows build-and-run command | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| One-command setup with an interactive TUI for every value | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| One-click dependency or prerequisite fetcher | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Every application bundles its dependencies and prerequisites | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Genuine Squirrel.Windows installers | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Installing puts the application's command on PATH | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| A local build-installer.bat publishes a GitHub release | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Required-format self-signing only | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Chrome-style automatic updates | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Original logo and packaged icon | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Root `build.bat` and `build-installer.bat` | Built, not run on Windows | Both are at the root. `build.bat` builds the container image (`--run` starts it, `--demo`, `--supervisor`, `--deploy-assistant`); `build-installer.bat` builds the operating system image for a virtual machine or a Raspberry Pi into `dist\os` with its SHA-256. Running both on Windows is open in `ROADMAP.md` (Foundation). |
+| One fresh Microsoft Windows build-and-run command | Built, not run on Windows | `build.bat --run` installs Docker Desktop through `download-dependencies.bat` when it is missing, builds the image and starts it on port 8123. A run on a fresh Windows computer is open in `ROADMAP.md` (Foundation). |
+| One-command setup with an interactive TUI for every value | Not built | No terminal setup interface exists. `host.bat` and `host.sh` ask one question (which hosting mode); `build.bat` takes flags only. Every other value is set in the product's own first-run setup after it starts. |
+| One-click dependency or prerequisite fetcher | Built, not run on Windows | `download-dependencies.bat` installs Docker Desktop with winget and returns a non-zero code when the administrator prompt is declined; `download-dependencies.sh` does the same on Linux. The Deploy Assistant's Settings, Setup installs Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code and OpenSSH through Chocolatey (`deploy-assistant/FEATURES.md`). |
+| Every application bundles its dependencies and prerequisites | Partly built | The container and operating system images carry everything the product needs at run time. The Deploy Assistant bundles its own runtime and fonts, but its targets (Docker, VirtualBox, VMware) stay separate installs fetched by its setup step. |
+| Genuine Squirrel.Windows installers | Built, not run on Windows | The Deploy Assistant is packaged with the Squirrel maker (`deploy-assistant/forge.config.js`: `HAM-Deploy-Assistant-Setup.exe`, `RELEASES`, `.nupkg`) and every release carries its installers (`ROADMAP.md`, Release and process). The product itself ships as container and operating system images, not as a Windows installer. Installing on Windows is open. |
+| Installing puts the application's command on PATH | Not built | `deploy-assistant/src/squirrel-events.js` creates and removes the Start menu shortcut only; nothing adds a command to PATH. |
+| A local build-installer.bat publishes a GitHub release | Not built | `build-installer.bat` writes the image to `dist\os` and stops. Releases are published only by `.github/workflows/release.yml` and `.github/workflows/deploy-assistant.yml`. |
+| Required-format self-signing only | Partly built | Operating system update bundles are signed with the project's own keys (secrets set 10 November 2026); an over-the-air update between two signed builds has not been observed. The Deploy Assistant is not code-signed and its update banner says so. |
+| Chrome-style automatic updates | Built, not run on Windows | The Deploy Assistant checks its feed in the background and offers a restart (`deploy-assistant/src/backend/updates.js`, `autoUpdater`); not yet seen updating on Windows. The product updates through its own update feed and the Updates page (`docs/features/updates/`). |
+| Original logo and packaged icon | Built | `deploy-assistant/build/icon.ico`, `.icns` and `.png` are packaged by Forge and Squirrel. Renaming the app and logo customization were seen in build 131 (`ROADMAP.md`, Language and voice). |
 
 ### Built-in tools and hand-off
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Universal local file converter | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Full local Base64 toolkit | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal quicktype type generator and GUI JSON editor | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Full Microsoft Windows virtual disk manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Quick pack on a public GitHub Actions GitHub Actions runner | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal throwaway Windows 11 test virtual machine creator and manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal visual installer builder | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal Docker-hosted web app builder studio | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Full Minecraft server creator and manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Minecraft whitelist-player Docker-hosted web app | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Minecraft world generator in every server tab | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal local Ollama suite manager | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| External editor and VS Code hand-off | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Browser-extension download hand-off surfaces | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Publishing to a forge | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Progress where it started, recovery where it broke | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Drawing and annotation with Drawesome | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Universal local file converter | Partly built | Deploy Assistant Convert tab and the product's converter (`docs/features/tools/converter.md`). Missing: audio, video, Office and HEIC adapters, a queue that survives a restart, conversion in a separate process (`deploy-assistant/FEATURES.md`). |
+| Full local Base64 toolkit | Built | Deploy Assistant Base64 tab with every encoding mode, files with a SHA-256 round trip and a ZIP of results. Missing: pause and resume for one very large file (`deploy-assistant/FEATURES.md`). |
+| Universal quicktype type generator and GUI JSON editor | Not built | Absent from source; `deploy-assistant/FEATURES.md` lists the whole feature as missing. |
+| Full Microsoft Windows virtual disk manager | Partly built | Deploy Assistant virtual disk library with create, attach, resize, compact, convert, merge and checkpoints (`deploy-assistant/src/backend/vdisk.js`). Not yet run on Windows. Missing: copying a physical disk, SDDL filters, a chain tree, change tracking. |
+| Quick pack on a public GitHub Actions GitHub Actions runner | Not built | No quick pack route exists in either app or the workflows. |
+| Universal throwaway Windows 11 test virtual machine creator and manager | Not built | The Deploy Assistant deploys the product to VirtualBox and VMware; it does not create Windows test machines. |
+| Universal visual installer builder | Not built | No installer builder exists in source. |
+| Universal Docker-hosted web app builder studio | Not built | Not started: no palette, canvas, inspector, project manager or deployment targets (`ROADMAP.md`, Later; `docs/features/interface/visual-web-app-builder.md`). |
+| Full Minecraft server creator and manager | Partly built | Deploy Assistant Minecraft servers on four targets with catalogues, settings, players, plugins, backups and a schedule (`deploy-assistant/src/backend/minecraft.js`, `docs/features/minecraft-server/`). Not run end to end; missing Bedrock history, Forge outside Docker, permission plugins, resource packs and proxies. |
+| Minecraft whitelist-player Docker-hosted web app | Not built | Allowlist editing exists inside the Deploy Assistant's server manager; no separate hosted web app for players exists. |
+| Minecraft world generator in every server tab | Partly built | A world generator with a chunk grid is in the Minecraft overview (`deploy-assistant/src/renderer/parts/managers.js`); it is not repeated on every server tab. |
+| Universal local Ollama suite manager | Partly built | Deploy Assistant AI models tab: install, owned process, the full library, fit verdicts, pulls, chat (`docs/features/ollama/`). Not run against a real Ollama here; missing harness profiles and resumable pulls. |
+| External editor and VS Code hand-off | Built | Deploy Assistant opens an instance's Compose file and every export in VS Code (`deploy-assistant/FEATURES.md`). |
+| Browser-extension download hand-off surfaces | Not applicable | Belongs to the browser extension, not to this product (`deploy-assistant/FEATURES.md`). |
+| Publishing to a forge | Not built | Neither app publishes to a code forge; releases are made by the workflows. |
+| Progress where it started, recovery where it broke | Partly built | Built and seen in the Deploy Assistant (deploys, Pi cards, downloads). In the product the activity tray, recovery card and update stages are built and not yet seen (`ROADMAP.md`, Shell and cross-cutting features). |
+| Drawing and annotation with Drawesome | Partly built | Deploy Assistant Draw tab and the product's drawing board (`docs/features/tools/drawing.md`). Missing: drawing over every screenshot and preview in place, docking the toolbar. |
 
 ### Completeness and evidence
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Per-surface completeness inventory and parity | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Front-screen version and updated-at provenance | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Real screenshots wherever a surface is described | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| committed screen recording | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Checked-in design-reference parity | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Design surfaces live in the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| layout clipping defect matrix for every built surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Per-surface completeness inventory and parity | Partly built | This file, `ROADMAP.md` and `deploy-assistant/FEATURES.md` list every surface; parity between them and the boards has not been checked surface by surface. |
+| Front-screen version and updated-at provenance | Built | Seen working: the version and update time are on the first screen and in every page footer (`ROADMAP.md`; the Settings footer reads the build and its time). |
+| Real screenshots wherever a surface is described | Partly built | The public site and gallery use real captures; refreshing them from accepted captures is open (`ROADMAP.md`, Remaining required feature catalogue). |
+| committed screen recording | Not built | No recording is committed; `deploy-assistant/FEATURES.md` lists the README walkthrough recording as missing. |
+| Checked-in design-reference parity | Partly built | Many pages were redrawn to their boards (`ROADMAP.md`, Pages redrawn to their boards); several boards are not built. |
+| Design surfaces live in the repository | Built | 55 canvas folders under `design/canvases/`, each with a handoff note. |
+| layout clipping defect matrix for every built surface | Partly built | Clipping defects are logged per capture (`ROADMAP.md`, Layout defects seen in captures; canvases 46 and 47); no matrix covers every built surface. |
 | Public screenshot gallery at usage limit reached | Partly mapped | The existing public gallery is live at `https://ding-ding-projects.github.io/home-assistant-material-gallery/`; its main source is `0923636e95e4275c72700339d44eee4b48851494`. A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches an existing gallery asset by bytes, so no new image was published. The live home page and three sampled image URLs returned HTTP 200, which is not a full browser audit. Gallery issue 3 remains open for long-hash overflow at 360 pixels. Further publication requires source-bound receipts and privacy review.
 
 ### GitHub Pages and shared links
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| A Material Design 3 GitHub Pages carrying every feature | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| A mobile-friendly GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Verified installer download on Home | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| One detailed article per feature on the GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Complete, scripted font vendoring | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| A real picture when a link is pasted into Discord | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| The GitHub Pages linked from the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| private vocabulary only after authentication | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Private GitHub Pages delivered as a packaged desktop application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| mobile PDF edition of every GitHub Pages | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A Material Design 3 GitHub Pages carrying every feature | Built | `docs/site` uses the Material 3 styles in `docs/site/m3.css` and lists every feature with its state; deployed by `.github/workflows/pages.yml`. |
+| A mobile-friendly GitHub Pages | Built | Responsive viewport and layout rules in `docs/site/app.css`; checked at phone widths in earlier runs (`ROADMAP.md`). |
+| Verified installer download on Home | Partly built | Download cards come from the latest release's assets, but on the Deploy Assistant page, not Home, and without a checksum (`docs/site/app.js`). |
+| One detailed article per feature on the GitHub Pages | Built | `docs/site/build-documentation.mjs` renders all 170 files under `docs/features/` to `docs/site/guides/features/`. |
+| Complete, scripted font vendoring | Built | `scripts/vendor-fonts.sh` downloads Google Sans Flex with a SHA-256 manifest and its licence; the Deploy Assistant and the site carry their fonts. |
+| A real picture when a link is pasted into Discord | Built | `docs/site/index.html` sets `og:image` to the 1280 by 640 `social-preview-1.png`. |
+| The GitHub Pages linked from the repository | Built | The repository's website field points to `https://ding-ding-projects.github.io/home-assistant-material/`. |
+| private vocabulary only after authentication | Built | The personal wording file applies only inside the signed-in interface and is saved per account (`docs/features/language-and-voice/saved-on-the-instance.md`); the public site never loads it. |
+| Private GitHub Pages delivered as a packaged desktop application | Partly built | The Deploy Assistant carries the site's articles offline in its Help and Articles tabs (`deploy-assistant/src/renderer/site-data.js`); there is no separate packaged copy of the whole site. |
+| mobile PDF edition of every GitHub Pages | Not built | No PDF edition is generated. |
 
 ### Language, voice, and personalization
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Job Experience Document default product wording | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Language modes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Funny-level sliders and the dialog emoji switch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Local personal-vocabulary JSON upload | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Drop a personal-vocabulary JSON onto the application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Universal School mode | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Spoken narrator and voice pickers | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Polished action sounds with a Settings switch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Scheduled and external settings sources | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Renaming the application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| ADHD modes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Dim sum surprise | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Public dim-sum photo source | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Job Experience Document default product wording | Not applicable | The product has no job-related workflows. |
+| Language modes | Built | English, Cantonese and both; seen in build 131 at three widths (`docs/features/language-and-voice/language-modes.md`). Cantonese for other pages is still partial. |
+| Funny-level sliders and the dialog emoji switch | Built, not yet seen | Playfulness per language and the emoji switch are built (`ROADMAP.md`, Language and voice); built and seen in the Deploy Assistant. |
+| Local personal-vocabulary JSON upload | Built | Choose a file, checked in full, replace and clear; seen working (`ROADMAP.md`, Shell and cross-cutting features). |
+| Drop a personal-vocabulary JSON onto the application | Built | Dropping the file works the same as choosing it; seen working. The celebration and sounds are built and not yet seen. |
+| Universal School mode | Built, not yet seen | Built with one thing at a time and the attention modes (`docs/features/language-and-voice/school-and-attention-modes.md`); not yet seen in a running build of the product. |
+| Spoken narrator and voice pickers | Built, not yet seen | On-device voices only (`docs/features/language-and-voice/narrator-and-read-aloud.md`); not yet heard in a running build. |
+| Polished action sounds with a Settings switch | Built, not yet seen | Built with a switch in Personal settings; not yet heard in a running build. |
+| Scheduled and external settings sources | Partly built | Time rules and shared defaults are built and not yet seen (`docs/features/language-and-voice/schedules-and-shared-defaults.md`). Not built: triggers from an entity or a web service. |
+| Renaming the application | Built | Seen in build 131: sidebar, tab title, reset. In the Deploy Assistant, notifications, About and a history entry are missing. |
+| ADHD modes | Built, not yet seen | Built in the product with School mode; built and seen in the Deploy Assistant. |
+| Dim sum surprise | Built | Seen in a running build on 11 December 2026 at 1100 px: a card with a dish from the public catalogue (`docs/features/language-and-voice/dim-sum-surprise.md`). |
+| Public dim-sum photo source | Built | Photos and names come from the public catalogue `Ding-Ding-Projects/dim-sum-photos` and are cached locally. |
 
 ### Material Design 3, appearance, and layout
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Material Design 3 conformance | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Workflow navigation and window chrome | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Material Design 3 motion with a complete reduced-motion path | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Live charts in the Liveline style | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| "Did you clean the mess yet?" every 3 hours | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| "Update coming soon" with detailed progress | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Per-element appearance editor | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Infinite colour picker and translator | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| application logo customization | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Overlays and panels | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Collapsible filters and statistics | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Accessibility, sizing, and layout without layout clipping defect | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Functional UI and truthful empty states | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Material Design 3 conformance | Partly built | Colour, type and shape tokens are in; motion tokens are not (`ROADMAP.md`, Shell and cross-cutting features). |
+| Workflow navigation and window chrome | Built | Rail, floating pane and pill tabs, seen working; the Deploy Assistant has its own frameless title bar (not yet seen on Windows). |
+| Material Design 3 motion with a complete reduced-motion path | Partly built | Reduced motion is honoured by the accessibility tools and the boards; motion tokens are not in the product yet. |
+| Live charts in the Liveline style | Partly built | Built in the Deploy Assistant (smooth line, live dot, crosshair, reduced motion). The product's charts are the upstream ones. |
+| "Did you clean the mess yet?" every 3 hours | Not built | No reminder of this kind exists in source. |
+| "Update coming soon" with detailed progress | Built | The card and its quiet state were seen working (`docs/features/updates/update-coming-soon.md`, `ROADMAP.md`). |
+| Per-element appearance editor | Built | Fill layers, text, shape, accent and size for one element or every one of its kind; seen working. Type, layers and masks are built and not yet seen. |
+| Infinite colour picker and translator | Partly built | A Colour tab was seen; the named palette, gamut chips and rainbow strip are built and not yet seen (`ROADMAP.md`, Appearance). |
+| application logo customization | Built | Seen in build 131. |
+| Overlays and panels | Partly built | Split panes and a resizable filter pane are built and not yet seen; panel size and position are not kept per surface. |
+| Collapsible filters and statistics | Partly built | Built and not yet seen; no page sets the statistics strip's data yet. |
+| Accessibility, sizing, and layout without layout clipping defect | Partly built | Accessibility tools are seen working; line and letter spacing and the fonts dialog are built and not seen; clipping defects remain open in `ROADMAP.md`. |
+| Functional UI and truthful empty states | Partly built | Not-found, connection-lost, loading and error screens are built and not yet seen. |
 
 ### Navigation, search, and commands
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Practical in-app onboarding | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| application extension support | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Browser-style tabbed navigation | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Regex builder on every search surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| `Ctrl+Shift+F` command palette | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| A context menu on every element | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Context menus show working shortcuts | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Rich controls wherever a value is shown | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Guided forms | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Per-control info icon buttons | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Settings that explain themselves | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Quick add beside every Settings pointer | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Choose the profile folder and save folder; the profile folder is an repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| A drop helper beside every folder and file path box | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Presets for blank-slate editors | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Practical in-app onboarding | Partly built | First-run setup with Back, Next, save and resume (`docs/features/setup/`); first-run setup was seen on the VMware image; not every wizard has all its steps. |
+| application extension support | Partly built | Built and seen in the Deploy Assistant (manifest per folder, permissions, own process). The product has the upstream resources and custom panels only. |
+| Browser-style tabbed navigation | Built | Every page open by default, New tab catalog, close and reopen; seen working (`docs/features/interface/navigation-pane-and-tool-pill.md`). |
+| Regex builder on every search surface | Built | Pattern workbench on every search field; seen working. Full parity with the reference workbench is missing. |
+| `Ctrl+Shift+F` command palette | Partly built | Opens from the top bar and lists settings and entities; the live switches and keyboard additions are built and not yet seen. |
+| A context menu on every element | Partly built | The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. |
+| Context menus show working shortcuts | Partly built | Shown where a menu exists; not checked against every registered shortcut. |
+| Rich controls wherever a value is shown | Not checked | Not compared against the contract page by page. |
+| Guided forms | Partly built | The worked example and practise control are built and not yet seen; no page supplies an example yet (`docs/features/interface/guided-form-example.md`). |
+| Per-control info icon buttons | Built, not yet seen | Information buttons are built (`docs/features/interface/information-buttons-and-starting-points.md`). |
+| Settings that explain themselves | Partly built | Personal settings and the General page explain their settings; other pages do not. |
+| Quick add beside every Settings pointer | Not checked | Not mapped page by page. |
+| Choose the profile folder and save folder; the profile folder is an repository | Not applicable | The product runs as a server with one configuration folder, kept as a Git repository for its records; there is no per-user profile folder to choose. |
+| A drop helper beside every folder and file path box | Not built | Only the dashboard sections view accepts dropped files; path boxes have no drop helper. |
+| Presets for blank-slate editors | Partly built | Starting points for empty templates, dashboards, automations and scripts are built and not yet seen; other empty editors have none. |
 
 ### Records, history, and messages
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Local version history | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Export everything, in every format | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Bulk actions everywhere | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Changelog viewer | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Offline documentation browser in every application | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Provider-authored text is rendered | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Non-blocking notifications and their centre | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Workspaces use dockview | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Every rich text box uses TinyMCE | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Local version history | Partly built | Appearance, accessibility and open tabs have local history with undo from every page with page tools; not in dialogs. |
+| Export everything, in every format | Partly built | CSV, JSON, Markdown, text, HTML and print from page tools; no spreadsheet or PDF formats. The Deploy Assistant exports eleven formats and a ZIP. |
+| Bulk actions everywhere | Partly built | The selection bar is built on ten tables and not yet seen; other tables do not have it. |
+| Changelog viewer | Built | The Release notes page in Settings reads `frontend/src/data/changelog.json`, generated from `CHANGELOG.md` with a link to each commit. |
+| Offline documentation browser in every application | Built | Help opens bundled articles inside the interface without other hosts; seen in build 131. The Deploy Assistant has Help and Articles tabs. |
+| Provider-authored text is rendered | Partly built | Markdown is rendered in tools; release notes and changelog entries do not use one shared isolated renderer yet. |
+| Non-blocking notifications and their centre | Partly built | Notifications are a page with search and selection; history, severity filters and stacked toasts are built and not yet seen. |
+| Workspaces use dockview | Not built | dockview is not a dependency of either app. |
+| Every rich text box uses TinyMCE | Not built | TinyMCE is not a dependency of either app. |
 
 ### Release pipeline
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| A real release on every push | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| End-to-end workflow timing in release notes | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Line counts counted by GitHub Actions | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Public dim-sum photo references in releases | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Dim sum release code names | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| GitHub Actions dependency or prerequisite bootstrap and safe outputs | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Live GitHub Actions runner selection | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Encrypted public builder for private repositories | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A real release on every push | Built | `.github/workflows/release.yml` runs on every push to `main` and publishes images and a release; a push that changes only documentation publishes none (built, not observed). |
+| End-to-end workflow timing in release notes | Built | The release step writes the workflow start, release time and seconds end to end (`.github/workflows/release.yml`). |
+| Line counts counted by GitHub Actions | Built | The `Count lines` step counts the project's own lines and files in every run. |
+| Public dim-sum photo references in releases | Built | The Deploy Assistant workflow picks a dish whose photo is published in the public catalogue and names it in the release. |
+| Dim sum release code names | Built | Chosen once per release from the public catalogue (`.github/workflows/deploy-assistant.yml`). |
+| GitHub Actions dependency or prerequisite bootstrap and safe outputs | Built | The workflows install their own toolchains and write outputs through `GITHUB_OUTPUT` with `set -euo pipefail`. |
+| Live GitHub Actions runner selection | Partly built | Runners are chosen per architecture from a fixed matrix (x86 and ARM); there is no live selection. |
+| Encrypted public builder for private repositories | Not applicable | This repository is public and builds on its own runners. |
 
 ### repository records and README
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| A tabbed README, not a scroll | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| How long a human would have taken | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Sanitized instruction mirror | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Sanitized vocabulary-discipline block in `AGENTS.md` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Vocabulary hash lock | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| `ROADMAP.md` checklist | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| One Markdown file per feature | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| A tabbed README, not a scroll | Not built | `README.md` is one page with five collapsible sections, not tabs. |
+| How long a human would have taken | Not built | No estimate is published in `README.md` or the releases. |
+| Sanitized instruction mirror | Partly built | `AGENTS.md` and `CLOSEOUT_PROMPT.md` carry the public form of the working rules; no complete mirror is kept. |
+| Sanitized vocabulary-discipline block in `AGENTS.md` | Built | The opening section of `AGENTS.md` says the conversation vocabulary never appears in anything published and how to scan for it. |
+| Vocabulary hash lock | Not built | No hash of the vocabulary is recorded in this repository. |
+| `ROADMAP.md` checklist | Built | `ROADMAP.md` marks `[x]` only for what was seen working. |
+| One Markdown file per feature | Built | 170 files under `docs/features/`. |
 | Postman collections for HTTP APIs | Partly mapped | The backup HTTP collection, master collection, category guide and generated guide pages are present. Both JSON collections parse, source routes were reviewed, and the docs build produced 174 pages. Other API categories, live Postman import and live request behavior remain unverified. See `docs/features/http-api/README.md`, `docs/features/backups/backup-api.postman_collection.json`, and `docs/postman/home-assistant-material.postman_collection.json`.
-| Wiki and GitHub Pages source kept current | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| `HANDOFF.md` and the GitHub handoff section | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| pushed `CLOSEOUT_PROMPT.md` | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Discussions as the running record | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| GitHub Project linked to the repository | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| repository operational skill | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Wiki and GitHub Pages source kept current | Partly built | The site source in `docs/site` is rebuilt on every push; the wiki is enabled and its currency has not been checked. |
+| `HANDOFF.md` and the GitHub handoff section | Built | `HANDOFF.md`, newest section first. |
+| pushed `CLOSEOUT_PROMPT.md` | Built | `CLOSEOUT_PROMPT.md` is at the root. |
+| Discussions as the running record | Not checked | Discussions are enabled; whether they hold a running record could not be read from here. |
+| GitHub Project linked to the repository | Not checked | Projects could not be read from here. |
+| repository operational skill | Partly built | `frontend/.agents/skills/` holds the upstream frontend skills; there is none for this repository's own build and release. |
 
 ### Safety, locks, and authentication
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Two-key super confirmation | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Toy locks on every element | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Support Tickets recovery desk | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| The unlock ladder | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Built-in authenticator | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| QR pairing for OTP registration | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Free by default, honest when paid, never nagging | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| The first account created becomes the owner | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Two-key super confirmation | Built | Every destructive question asks for two keys and a slide; seen working. |
+| Toy locks on every element | Partly built | A page, a dialog or one element can be locked; PIN unlock for elements is written and only the hold was exercised (`docs/features/access/locks.md`). |
+| Support Tickets recovery desk | Built, not yet seen | `docs/features/help-and-privacy/support-tickets.md`; built in the product and seen in the Deploy Assistant. |
+| The unlock ladder | Partly built | Hold and PIN with growing waits are built; the other rungs of the board's ladder are not (`ROADMAP.md`). The full ladder is built in the Deploy Assistant. |
+| Built-in authenticator | Built, not yet seen | The authenticator card on the profile page is built and not yet seen; the Deploy Assistant's is built and seen. |
+| QR pairing for OTP registration | Built, not yet seen | `docs/features/access/qr-pairing.md`. |
+| Free by default, honest when paid, never nagging | Built | The About page says it is free and independent; the paid cloud service is hidden in the interface (`ROADMAP.md`). |
+| The first account created becomes the owner | Built | The first account made in first-run setup is the owner, as in upstream onboarding; seen on the VMware image. |
 
 ### Status Hub
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Status Hub registration and status surface | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Discord status bridge | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Verified panic dispatch | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
-| Tidbyt status frames | Crosswalk pending | Map existing source and documentation, then record the required built evidence or the exact incomplete state. |
+| Status Hub registration and status surface | Not applicable | A duty of the working sessions and the Status Hub, not of this product (`deploy-assistant/FEATURES.md`). |
+| Discord status bridge | Not applicable | Belongs to the Status Hub (`deploy-assistant/FEATURES.md`). |
+| Verified panic dispatch | Not applicable | Belongs to the Status Hub (`deploy-assistant/FEATURES.md`). |
+| Tidbyt status frames | Not applicable | Belongs to the Status Hub (`deploy-assistant/FEATURES.md`). |
