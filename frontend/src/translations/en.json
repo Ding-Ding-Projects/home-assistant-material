@@ -27221,7 +27221,13 @@
         },
         "language": {
           "header": "Language",
-          "dropdown_label": "Language"
+          "dropdown_label": "Language",
+          "info": {
+            "description": "The language the interface is shown in for you.",
+            "default": "The browser's preferred language when Home Assistant has it, otherwise English.",
+            "reach": "Saved for your account on this Home Assistant and remembered in this browser, so it follows you to every device where you sign in. Other people keep their own language.",
+            "holding": "Nothing holds it. The value you choose applies."
+          }
         },
         "number_format": {
           "header": "Number format",
@@ -27235,6 +27241,12 @@
             "quote_decimal": "1'234'567.89",
             "space_comma": "1 234 567,89",
             "none": "None"
+          },
+          "info": {
+            "description": "How numbers are written: the decimal mark and how thousands are grouped.",
+            "default": "Auto, from your language.",
+            "reach": "Saved for your account and used wherever this interface shows a number. Stored values are not changed.",
+            "holding": "Nothing holds it. The value you choose applies."
           }
         },
         "time_format": {
@@ -27246,6 +27258,12 @@
             "24": "24 hours",
             "language": "Auto (use language setting)",
             "system": "Use system locale"
+          },
+          "info": {
+            "description": "Whether clock times are shown with 12 hours and AM or PM, or with 24 hours.",
+            "default": "24 hours.",
+            "reach": "Saved for your account and used wherever this interface shows a time.",
+            "holding": "Nothing holds it. The value you choose applies."
           }
         },
         "time_zone": {
@@ -27255,6 +27273,12 @@
           "options": {
             "local": "Use your local time zone ({timezone})",
             "server": "Use server time zone ({timezone})"
+          },
+          "info": {
+            "description": "Which clock times are shown in: the time zone of this device, or the one Home Assistant is set to.",
+            "default": "Your local time zone.",
+            "reach": "Saved for your account. It changes only how times are shown, not when automations run, which always follows the server's time zone.",
+            "holding": "Nothing holds it. The value you choose applies."
           }
         },
         "date_format": {
@@ -27267,6 +27291,12 @@
             "DMY": "Day-Month-Year",
             "MDY": "Month-Day-Year",
             "YMD": "Year-Month-Day"
+          },
+          "info": {
+            "description": "The order of day, month and year when dates are written as numbers.",
+            "default": "Auto, from your language.",
+            "reach": "Saved for your account and used wherever this interface shows a date.",
+            "holding": "Nothing holds it. The value you choose applies."
           }
         },
         "first_weekday": {
@@ -27282,6 +27312,12 @@
             "friday": "[%key:ui::weekdays::friday%]",
             "saturday": "[%key:ui::weekdays::saturday%]",
             "sunday": "[%key:ui::weekdays::sunday%]"
+          },
+          "info": {
+            "description": "Which day calendars and date pickers start their weeks on.",
+            "default": "Auto, from your language.",
+            "reach": "Saved for your account. It changes how weeks are laid out, not which days automations run on.",
+            "holding": "Nothing holds it. The value you choose applies."
           }
         },
         "themes": {

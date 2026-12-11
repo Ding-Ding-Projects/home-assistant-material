@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- Every setting on the profile's Localization page has an information button saying what it does,
+  its default and where it takes effect.
 - Every dialog's tools have Recent changes: the newest changes made in this browser that can be put
   back, each with Undo, without leaving the dialog.
 - Page tools can export a page's tables as an Excel workbook (.xlsx), one sheet per table, with

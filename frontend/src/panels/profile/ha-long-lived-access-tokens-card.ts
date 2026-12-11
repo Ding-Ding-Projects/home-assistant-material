@@ -46,7 +46,7 @@ class HaLongLivedTokens extends LitElement {
         ${this.hass.localize(
           "ui.panel.profile.long_lived_access_tokens.description"
         )}
-          ${
+        ${
           !accessTokens.length
             ? html`<p>
                 ${this.hass.localize(

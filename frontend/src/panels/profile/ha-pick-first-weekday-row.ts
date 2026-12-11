@@ -8,6 +8,7 @@ import "../../components/ha-select";
 import "../../components/ha-settings-row";
 import { FirstWeekday } from "../../data/translation";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-first-weekday-row")
 class FirstWeekdayRow extends LitElement {
@@ -19,7 +20,7 @@ class FirstWeekdayRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading">
-          ${this.hass.localize("ui.panel.profile.first_weekday.header")}
+          ${this.hass.localize("ui.panel.profile.first_weekday.header")}${profileSettingInfo(this.hass, "first_weekday")}
         </span>
         <span slot="description">
           ${this.hass.localize("ui.panel.profile.first_weekday.description")}

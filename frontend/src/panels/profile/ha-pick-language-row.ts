@@ -4,6 +4,7 @@ import { fireEvent } from "../../common/dom/fire_event";
 import "../../components/ha-language-picker";
 import "../../components/ha-settings-row";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-language-row")
 export class HaPickLanguageRow extends LitElement {
@@ -15,7 +16,7 @@ export class HaPickLanguageRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading"
-          >${this.hass.localize("ui.panel.profile.language.header")}</span
+          >${this.hass.localize("ui.panel.profile.language.header")}${profileSettingInfo(this.hass, "language")}</span
         >
         <ha-language-picker
           native-name

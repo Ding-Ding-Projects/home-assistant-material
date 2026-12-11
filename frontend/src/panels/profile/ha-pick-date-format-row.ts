@@ -9,6 +9,7 @@ import "../../components/ha-select";
 import "../../components/ha-settings-row";
 import { DateFormat } from "../../data/translation";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-date-format-row")
 class DateFormatRow extends LitElement {
@@ -21,7 +22,7 @@ class DateFormatRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading">
-          ${this.hass.localize("ui.panel.profile.date_format.header")}
+          ${this.hass.localize("ui.panel.profile.date_format.header")}${profileSettingInfo(this.hass, "date_format")}
         </span>
         <span slot="description">
           ${this.hass.localize("ui.panel.profile.date_format.description")}

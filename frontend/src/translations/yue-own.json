@@ -6810,6 +6810,54 @@
         },
         "refresh_tokens": {
           "header": "你登入咗嘅地方"
+        },
+        "language": {
+          "info": {
+            "description": "你睇嘅介面用邊種語言。",
+            "default": "瀏覽器首選嘅語言，Home Assistant 有就用，冇就用英文。",
+            "reach": "幫你個帳戶喺呢部 Home Assistant 記低，亦會喺呢個瀏覽器記住，你喺邊部機登入都跟住你。其他人用返佢哋自己嘅語言。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
+        },
+        "time_zone": {
+          "info": {
+            "description": "時間用邊個時區顯示：呢部機嘅時區，定係 Home Assistant 設定嘅時區。",
+            "default": "你本地嘅時區。",
+            "reach": "幫你個帳戶記低。只係改時間點樣顯示，唔會改自動化幾時行，自動化一定跟伺服器嘅時區。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
+        },
+        "number_format": {
+          "info": {
+            "description": "數字點樣寫：小數點同千位點樣分組。",
+            "default": "自動，跟你嘅語言。",
+            "reach": "幫你個帳戶記低，介面顯示數字嘅地方都會用。已經儲存嘅數值唔會改。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
+        },
+        "time_format": {
+          "info": {
+            "description": "時間用 12 小時加上午或下午，定係 24 小時顯示。",
+            "default": "24 小時。",
+            "reach": "幫你個帳戶記低，介面顯示時間嘅地方都會用。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
+        },
+        "date_format": {
+          "info": {
+            "description": "日期用數字寫嘅時候，日、月、年嘅次序。",
+            "default": "自動，跟你嘅語言。",
+            "reach": "幫你個帳戶記低，介面顯示日期嘅地方都會用。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
+        },
+        "first_weekday": {
+          "info": {
+            "description": "日曆同揀日期嘅時候，每個星期由邊日開始。",
+            "default": "自動，跟你嘅語言。",
+            "reach": "幫你個帳戶記低。只係改星期點樣排，唔會改自動化喺邊日行。",
+            "holding": "冇嘢鎖住佢。你揀乜就用乜。"
+          }
         }
       },
       "lovelace": {

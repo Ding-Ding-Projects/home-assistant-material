@@ -10,6 +10,7 @@ import "../../components/ha-select";
 import "../../components/ha-settings-row";
 import { TimeZone } from "../../data/translation";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-time-zone-row")
 class TimeZoneRow extends LitElement {
@@ -22,7 +23,7 @@ class TimeZoneRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading">
-          ${this.hass.localize("ui.panel.profile.time_zone.header")}
+          ${this.hass.localize("ui.panel.profile.time_zone.header")}${profileSettingInfo(this.hass, "time_zone")}
         </span>
         <span slot="description">
           ${this.hass.localize("ui.panel.profile.time_zone.description")}

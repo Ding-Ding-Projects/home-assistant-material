@@ -9,6 +9,7 @@ import "../../components/ha-select";
 import "../../components/ha-settings-row";
 import { TimeFormat } from "../../data/translation";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-time-format-row")
 class TimeFormatRow extends LitElement {
@@ -21,7 +22,7 @@ class TimeFormatRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading">
-          ${this.hass.localize("ui.panel.profile.time_format.header")}
+          ${this.hass.localize("ui.panel.profile.time_format.header")}${profileSettingInfo(this.hass, "time_format")}
         </span>
         <span slot="description">
           ${this.hass.localize("ui.panel.profile.time_format.description")}

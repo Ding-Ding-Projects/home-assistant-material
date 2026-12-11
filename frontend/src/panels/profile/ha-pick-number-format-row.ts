@@ -9,6 +9,7 @@ import "../../components/ha-select";
 import "../../components/ha-settings-row";
 import { NumberFormat } from "../../data/translation";
 import type { HomeAssistant } from "../../types";
+import { profileSettingInfo } from "./profile-setting-info";
 
 @customElement("ha-pick-number-format-row")
 class NumberFormatRow extends LitElement {
@@ -20,7 +21,7 @@ class NumberFormatRow extends LitElement {
     return html`
       <ha-settings-row .narrow=${this.narrow}>
         <span slot="heading">
-          ${this.hass.localize("ui.panel.profile.number_format.header")}
+          ${this.hass.localize("ui.panel.profile.number_format.header")}${profileSettingInfo(this.hass, "number_format")}
         </span>
         <span slot="description">
           ${this.hass.localize("ui.panel.profile.number_format.description")}
