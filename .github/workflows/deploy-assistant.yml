@@ -42,7 +42,7 @@ jobs:
           gh api "repos/${REPO}/releases?per_page=100" --paginate > ours.json || echo '[]' > ours.json
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os
-          cat = json.load(open('catalog.json'))
+          dishes_catalog = json.load(open('catalog.json'))
           assets = {}
           for r in json.load(open('photos.json')):
               if r['tag_name'].startswith('catalog-v1') and not r.get('draft'):
@@ -54,7 +54,7 @@ jobs:
                   for line in (r.get('body') or '').splitlines():
                       if line.startswith('Code name: '):
                           used.add(line[len('Code name: '):].split(' (')[0].strip())
-          for d in cat.get('dishes', []):
+          for d in dishes_catalog.get('dishes', []):
               name = d['name']['en'] + ' · ' + d['name']['zhHant']
               url = assets.get(os.path.basename(d.get('image', {}).get('path', '')))
               if url and name not in used:
