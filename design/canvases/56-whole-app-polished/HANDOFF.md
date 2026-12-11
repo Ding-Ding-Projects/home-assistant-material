@@ -1,6 +1,6 @@
 # The whole app, polished (10 December 2026)
 
-Fifteen boards on five pages, each a whole real screen in the app's current look, built on
+Sixteen boards on six pages, each a whole real screen in the app's current look, built on
 `design/source/m3.css`, with the flaws found in today's captures fixed. This replaces the
 rejected glass direction in `55-glass-surfaces-rejected`. Every board has a sticky note saying
 what it shows, what to try, the real page it stands for and what is only a proposal.
@@ -26,6 +26,7 @@ setting, stops every animation.
 | System | `Backups.dc.html` Backups | sheet slides in over a fading scrim, progress grows |
 | System | `DeployHome.dc.html` Deploy Assistant: Deploy | detail panel re-enters per target, spinner, log lines fade in |
 | System | `DeployInstances.dc.html` Deploy Assistant: Instances | cards rise, status dots pulse, bars glide, snackbar slides up |
+| Urgent notifications | `Urgent.dc.html` Urgent notifications: where people see them, and the action | critical cards rise first and pulse twice, notification centre and picker scale in, update bar fills, snackbar slides up |
 
 ## Flaws in today's app that the boards fix
 
@@ -39,6 +40,13 @@ setting, stops every animation.
   Settings entry and a "More pages (3)" row.
 - Seven unlabelled icon buttons in the Settings top bar: boards group them into one labelled
   Page tools menu plus Help.
+
+## Urgent notifications (added 10 December 2026)
+
+The `Urgent.dc.html` board draws a feature built the same day in Core: the Home Assistant
+Alerts actions Show urgent notification, Clear urgent notification and Check for alerts now,
+and published alerts about Home Assistant itself shown as critical. The Update now progress
+card and the live preview beside the form are proposals.
 
 ## Not done
 
