@@ -21,6 +21,21 @@ function detect(file, buf) {
   return 'exe';
 }
 
+// Reads one value from a Windows program's version information (VS_VERSIONINFO), which
+// stores each key and value as UTF-16 text, padded to four bytes.
+function versionValue(buf, key) {
+  const k = Buffer.from(key + '\0', 'utf16le');
+  let at = buf.indexOf(k);
+  while (at >= 0) {
+    let v = at + k.length; while (v % 4) v++;
+    let end = v; while (end + 1 < buf.length && (buf[end] || buf[end + 1])) end += 2;
+    const text = buf.toString('utf16le', v, end).trim();
+    if (text && text.length < 200 && !/[\u0000-\u001f]/.test(text)) return text;
+    at = buf.indexOf(k, at + 2);
+  }
+  return '';
+}
+
 // Reads a CSV that lessmsi writes for one table.
 function csvRows(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -84,7 +99,7 @@ async function convert(file, workDir, tc, o = {}) {
     meta = { name: props.ProductName, version: props.ProductVersion, publisher: props.Manufacturer, upgradeCode: props.UpgradeCode };
     read.push('Product name, version and publisher', 'Upgrade code');
     const sc = await table('Shortcut'); meta.shortcuts = sc.map((r) => String(r.Name || '').split('|').pop()).filter(Boolean); if (sc.length) read.push('Shortcuts (' + sc.length + ')');
-    const ca = await table('CustomAction'); if (ca.length) notRead.push('Custom actions: ' + ca.map((r) => r.Action).join(', '));
+    const ca = await table('CustomAction'), named = ca.map((r) => r.Action).filter(Boolean); if (ca.length) notRead.push('Custom actions (' + ca.length + ')' + (named.length ? ': ' + named.join(', ') : ''));
     const lc = await table('LaunchCondition'); if (lc.length) notRead.push('Launch conditions (' + lc.length + ')');
     const env = await table('Environment'); if (env.length) notRead.push('Environment entries (' + env.length + '); add PATH entries in the project');
     await tc.run(lm, ['x', file, dest + path.sep], { log });
@@ -127,7 +142,13 @@ async function convert(file, workDir, tc, o = {}) {
         if (nm) { meta.name = nm[1]; read.push('Product name'); } if (vv) { meta.version = vv[1]; read.push('Version'); } if (pub) meta.publisher = pub[1];
         if (/\bExec(Wait|Shell)?\b|nsExec::/.test(t)) notRead.push('Commands the script runs (Exec, ExecWait, nsExec)');
         if (/WriteReg/.test(t)) notRead.push('Registry values the script writes');
-      } else notRead.push('The NSIS script (this installer does not carry a readable copy)');
+      } else {
+        notRead.push('The NSIS script (this installer does not carry a readable copy)');
+        const nm = versionValue(buf, 'ProductName'), vv = versionValue(buf, 'FileVersion') || versionValue(buf, 'ProductVersion'), pub = versionValue(buf, 'CompanyName');
+        if (nm) { meta.name = nm; read.push('Product name (from the version information)'); }
+        if (vv) { meta.version = vv; read.push('Version (from the version information)'); }
+        if (pub) meta.publisher = pub;
+      }
       meta.skip = (rel) => /^(\$PLUGINSDIR|\[NSIS\]\.nsi)$/i.test(rel.split(path.sep)[0]) || /^uninstall\.exe$/i.test(rel);
     }
   }
@@ -144,4 +165,4 @@ async function convert(file, workDir, tc, o = {}) {
   return { kind, project, read, notRead, unpackedTo: dest };
 }
 
-module.exports = { convert, detect, csvRows, projectFrom };
+module.exports = { convert, detect, csvRows, projectFrom, versionValue };

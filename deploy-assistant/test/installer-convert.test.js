@@ -55,3 +55,20 @@ test('a file that is not an installer is refused', async () => {
   const d = tmp(); const f = path.join(d, 'notes.txt'); fs.writeFileSync(f, 'hello');
   await assert.rejects(convert(f, d, {}), /not an installer/);
 });
+
+test('a value is read from a program\'s version information', () => {
+  const { versionValue } = require('../src/backend/installer-convert.js');
+  // Laid out as Windows does: a 6-byte header, the key, padding to a 4-byte boundary, the value.
+  const parts = [Buffer.from('MZ'), Buffer.alloc(30)]; let len = 32;
+  const add = (b) => { parts.push(b); len += b.length; };
+  for (const [k, v] of [['ProductName', 'Weather Board'], ['FileVersion', '2.4.0']]) {
+    while (len % 4) add(Buffer.alloc(1));
+    add(Buffer.alloc(6)); add(Buffer.from(k + '\0', 'utf16le'));
+    while (len % 4) add(Buffer.alloc(1));
+    add(Buffer.from(v + '\0', 'utf16le'));
+  }
+  const buf = Buffer.concat(parts);
+  assert.equal(versionValue(buf, 'ProductName'), 'Weather Board');
+  assert.equal(versionValue(buf, 'FileVersion'), '2.4.0');
+  assert.equal(versionValue(buf, 'CompanyName'), '');
+});
