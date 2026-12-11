@@ -454,7 +454,8 @@
         srow('bigTargets', 'Larger targets', 'Larger buttons for touch and pointer.', 'Off', 'Buttons', sw('bigTargets', 'Larger targets'), 'bigTargets'),
         srow('keys', 'Keyboard help', 'Ctrl Shift F searches everything. Shift F10 or the menu key opens the menu of the focused element. Escape closes.', '', 'Everywhere', '<button class="btn text sm" data-act="keys">Show the keys</button>', '')]],
       ['tabsSet', [srow('edge', 'Where the tabs sit', 'The tab strip can sit on any edge.', 'Top', 'The tab strip', seg('edge', [['top', 'Top'], ['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], 'Tab strip edge'), 'edge'),
-        srow('openall', 'Open every tab', 'Reopens every tab you have closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', '')]],
+        srow('openall', 'Open every tab', 'Reopens every tab you have closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', ''),
+        srow('docklayout', 'Docked layout', 'Open pages as panels you can put side by side, stack or float. Reset layout puts them back in one row.', '', 'The tab strip', '<button class="sw' + (st.dockLayout ? ' on' : '') + '" role="switch" aria-checked="' + !!st.dockLayout + '" aria-label="Docked layout" data-act="docklayout"><i></i></button>' + (st.dockLayout ? ' <button class="btn text sm" data-act="docklayoutreset">Reset layout</button>' : ''), '')]],
       ['identity', [srow('name', 'Name', 'What this page calls the product, at the top and in the window title.', 'Home Assistant Material', 'The top bar and the title', '<input class="input" value="' + esc(st.name) + '" data-text="name" aria-label="Name" maxlength="60">', 'name'),
         srow('logo', 'Logo', 'The shape and colour of the mark at the top.', 'Rounded, main colour', 'The top bar', seg('logo.shape', [['rounded', 'Rounded'], ['circle', 'Circle'], ['square', 'Square'], ['leaf', 'Leaf']], 'Logo shape') + '<input type="color" value="' + (st.logo.color || '#CEE5FF') + '" data-color="logo.color" aria-label="Logo colour" style="width:48px;height:40px;border:0;background:none">', 'logo')]],
       ['locks', [Object.keys(st.locks).length ? Object.keys(st.locks).map(function (k) { var o = st.locks[k]; return '<div class="row-item" data-k="lock-' + esc(k) + '"><span class="col grow"><span class="ll">' + esc(o.label) + '</span><span class="bs mu">' + (unlocked[k] ? 'Unlocked until the page closes' : 'Locked') + ', PIN</span></span>' + (unlocked[k] ? '<button class="btn tonal sm" data-relock="' + esc(k) + '">Lock again</button>' : '<button class="btn tonal sm" data-unlock="' + esc(k) + '">Unlock</button>') + '<button class="btn text sm" data-rmlock="' + esc(k) + '">Remove</button></div>'; }).join('') : '<p class="bm mu">Nothing is locked. Right-click any element and choose Lock this element.</p>', '<p class="bs mu">A lock is a speed bump for fun, not security. Forgot a PIN? Clear this site\'s storage in your browser to remove every lock, or see Support.</p>']],
@@ -534,14 +535,51 @@
     if (selTab && nav.scrollWidth > nav.clientWidth) { var l = selTab.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft, r = l + selTab.offsetWidth; if (l < nav.scrollLeft) nav.scrollLeft = l - 16; else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 16; }
     tabHint(nav);
   }
+  // Docked layout (Settings > The tab strip, off by default): every open page is a dock
+  // panel holding its own page section, so pages can sit side by side or float. The same
+  // pinned dockview as the Deploy Assistant. Sections are kept by reference, since a dock
+  // leaves pages in inactive tabs out of the document.
+  var pageDock = null, pageDockSyncing = false, pageSections = {}, pageDockLast = '', pageAppLast = '';
+  function pageSection(t) { return pageSections[t] || (pageSections[t] = document.getElementById('p-' + t)); }
+  function pageDockVisible() { if (!pageDock) return null; var out = {}; pageDock.api.panels.forEach(function (p) { if (p.api.isVisible) out[p.id] = true; }); return out; }
+  function pageDockSync() {
+    var main = $('#main'), lib = window['dockview-core'];
+    TABS.forEach(pageSection);
+    if (!st.dockLayout || !lib || !main) {
+      if (pageDock) { var old = pageDock; pageDock = null; TABS.forEach(function (t) { var s = pageSection(t); if (s) main.appendChild(s); }); old.dispose(); var h = $('#page-dock'); if (h) h.remove(); main.classList.remove('docked'); }
+      return;
+    }
+    if (!pageDock) {
+      var host = document.createElement('div'); host.id = 'page-dock'; host.className = 'page-dock';
+      main.appendChild(host); main.classList.add('docked');
+      pageDock = lib.createMaterialDockview(host, {
+        personId: 'project-page', compactBreakpoint: 700, locale: st.lang === 'yue' ? 'yue' : st.lang === 'both' ? 'en-yue' : 'en',
+        dockview: { createComponent: function (o) { var body = document.createElement('div'); body.className = 'page-body'; return { element: body, init: function (p) { var id = (p.params && p.params.tab) || o.id, sec = pageSection(id); if (sec) body.appendChild(sec); if (p.api && p.api.onDidVisibilityChange) p.api.onDidVisibilityChange(function () { if (pageDock && !pageDockSyncing) setTimeout(render, 0); }); } }; } },
+        createDefaultLayout: function (api) { st.tabs.open.forEach(function (t) { if (!api.getPanel(t)) api.addPanel({ id: t, component: 'page', title: w(t), params: { tab: t } }); }); }
+      });
+      pageDock.api.onDidRemovePanel(function (p) { if (!pageDock || pageDockSyncing) return; var i = st.tabs.open.indexOf(p.id); if (i >= 0 && st.tabs.open.length > 1) { st.tabs.open.splice(i, 1); var s = pageSection(p.id); if (s) { s.hidden = true; main.appendChild(s); } save(); setTimeout(render, 0); } });
+    }
+    var api = pageDock.api;
+    pageDockSyncing = true;
+    st.tabs.open.forEach(function (t) { if (!api.getPanel(t)) api.addPanel({ id: t, component: 'page', title: w(t), params: { tab: t } }); });
+    api.panels.slice().forEach(function (p) { if (st.tabs.open.indexOf(p.id) < 0) { var s = pageSection(p.id); if (s) main.appendChild(s); api.removePanel(p); } });
+    var dockNow = api.activePanel ? api.activePanel.id : '';
+    if (dockNow && dockNow !== pageDockLast && st.active === pageAppLast && TABS.indexOf(dockNow) >= 0) { st.active = dockNow; save(); }
+    var act = api.getPanel(st.active); if (act && !act.api.isActive) act.api.setActive();
+    pageDockLast = api.activePanel ? api.activePanel.id : ''; pageAppLast = st.active;
+    pageDockSyncing = false;
+    api.layout(main.clientWidth, main.clientHeight);
+  }
   function render() {
     if (st.tabs.open.indexOf(st.active) < 0) st.active = st.tabs.open[0] || 'home';
     if (!st.tabs.open.length) { st.tabs.open = ['home']; st.active = 'home'; }
+    pageDockSync();
     tabstrip();
     drawBand();
-    TABS.forEach(function (t) { var p = $('#p-' + t); p.hidden = t !== st.active; if (t === st.active) { p.innerHTML = R[t](); } else p.innerHTML = ''; });
+    var shown = pageDockVisible() || {}; shown[st.active] = true;
+    TABS.forEach(function (t) { var p = pageSection(t); p.hidden = !shown[t]; p.innerHTML = shown[t] ? R[t]() : ''; });
     // Sections rise once, the first time a tab is shown in this visit; later renders stay still.
-    var pane = $('#p-' + st.active); pane.classList.toggle('entering', !risen[st.active]); risen[st.active] = true;
+    var pane = pageSection(st.active); pane.classList.toggle('entering', !risen[st.active]); risen[st.active] = true;
     decorate($('#p-' + st.active)); applyVocab($('#app'));
     if (st.active === 'home') live.draw(); if (st.active === 'tools') { otpDraw(); colour(); }
     document.title = st.name + ' · ' + w(st.active);
@@ -875,6 +913,8 @@
   var DIM = [['Har gow', 'Shrimp in a thin, see-through wrapper, pleated by hand.'], ['Siu mai', 'Open-topped pork and shrimp dumplings, often with a dot of roe.'], ['Char siu bao', 'Soft steamed buns with sweet barbecued pork inside.'], ['Cheung fun', 'Rice noodle rolls with soy sauce poured over at the table.'], ['Lo mai gai', 'Sticky rice with chicken, steamed in a lotus leaf.'], ['Dan tat', 'Egg tarts with a wobbly custard and flaky pastry.'], ['Lo bak go', 'Turnip cake, pan-fried until the edges crisp.']];
   function dimsum(force) { if ((!st.dimsum || st.school) && !force) return; var d = DIM[Math.floor(Math.random() * DIM.length)]; toast(d[0] + ': ' + d[1] + ' (Names only: this page loads no photos from other sites.)', { emoji: '🥟' }); }
   function action(a) {
+    if (a === 'docklayout') { st.dockLayout = !st.dockLayout; save(); render(); toast(st.dockLayout ? 'Docked layout is on: drag a page tab to put it beside another.' : 'Docked layout is off.'); return; }
+    if (a === 'docklayoutreset') { if (pageDock) { pageDock.resetLayout(); render(); } return; }
     if (a === 'openall') { var before = st.tabs.open.slice(); st.tabs.open = TABS.slice(); save(); render(); toast('Every tab is open.', { undo: function () { st.tabs.open = before; save(); render(); } }); }
     if (a === 'exp-json') exportWhat('settings-json');
     if (a === 'dimsum') dimsum(true);
@@ -1061,7 +1101,7 @@
       if (a === 'bell') notePanel();
       if (a === 'access') accessPanel();
       if (a === 'newtab') newTab();
-      if (a === 'openall' || a === 'welcome' || a === 'dimsum') action(a);
+      if (a === 'openall' || a === 'welcome' || a === 'dimsum' || a === 'docklayout' || a === 'docklayoutreset') action(a);
       if (a === 'resetall') action('resetall');
       if (a === 'toggle-filters') { view.filtersOpen = !view.filtersOpen; render(); }
       if (a === 'vocab-clear') { var bv = st.vocab; st.vocab = null; st.history.unshift({ t: Date.now(), path: 'vocab', label: 'Your wording file cleared', before: bv ? '(your file)' : null, after: null }); save(); apply(); location.reload(); }

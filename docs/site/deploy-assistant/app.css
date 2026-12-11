@@ -287,6 +287,11 @@ a.status.live:hover,button.status.live:hover{color:var(--green);filter:brightnes
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* On a phone the band's sentence takes its own line, so it is never squeezed beside the choices. */
 @media (max-width:600px){.wband{padding:12px 12px 12px 16px}.wband>:first-child{flex:1 1 100%}.status.live{font-size:12px}}
+/* Docked layout (Settings > The tab strip): the page area becomes a dock that reads the page's own colour tokens. */
+.main.docked{position:relative;min-height:calc(100dvh - 150px)}
+.main.docked > .page-dock{position:absolute;inset:0;--md-sys-color-surface:var(--sl0);--md-sys-color-surface-container:var(--sl2);--md-sys-color-surface-container-high:var(--sl3);--md-sys-color-on-surface:var(--on);--md-sys-color-on-surface-variant:var(--onv);--md-sys-color-primary:var(--p);--md-sys-color-secondary-container:var(--sc);--md-sys-color-on-secondary-container:var(--on-sc);--md-sys-color-outline-variant:var(--outv)}
+.page-body{height:100%;overflow:auto}
+.page-body > .pane[hidden]{display:none}
 
 /* Deploy Assistant only. */
 /* A real viewport boundary keeps scrolled content and fixed overlays out of

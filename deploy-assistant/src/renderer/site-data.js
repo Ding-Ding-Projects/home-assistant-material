@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:51:10-05:00",
- "commit": "3d7a7c75",
+ "updated": "2026-12-11T11:58:07-05:00",
+ "commit": "3fef0859",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,30 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "3fef0859",
+   "date": "2026-12-11T11:58:07-05:00",
+   "title": "Status: Test install and Open an installer seen on Windows",
+   "body": ""
+  },
+  {
+   "sha": "e58fa1ed",
+   "date": "2026-12-11T11:57:45-05:00",
+   "title": "Deploy Assistant: docked layout for every page",
+   "body": "A Docked layout setting (off by default) makes the page area a dock:\nevery open page is a panel holding its own page section, so pages can\nsit side by side, stack or float, and every visible page stays live.\nThe tab strip and the dock follow each other; Reset layout puts the\npages back in one row; turning it off puts every page back as before.\nPage sections are kept by reference, since a dock leaves pages in\ninactive tabs out of the document."
+  },
+  {
+   "sha": "9b692953",
+   "date": "2026-12-11T11:54:27-05:00",
+   "title": "Installer studio: MSIX packages",
+   "body": "An MSIX target (off by default) writes AppxManifest.xml, adds plain\nlogos when the project has none, and packs with MakeAppx from the\ninstalled Windows SDK, whose version is named in the log. The package\nis unsigned: its publisher uses the form Windows reserves for unsigned\npackages, so it installs only with Add-AppxPackage -AllowUnsigned. The\nWindows check builds it, checks it is unsigned, and tries that install."
+  },
+  {
+   "sha": "a1ae8b5b",
+   "date": "2026-12-11T11:52:59-05:00",
+   "title": "Web app builder: every save kept in a git history of its own",
+   "body": "Each save is also a commit in a per-project git repository in the app's\ndata folder, never in the project's own folder. Compare lists the saved\nversions; any one can be compared with the draft or restored, with\nundo. Without git, saving still works and says history is not kept."
+  },
+  {
    "sha": "3d7a7c75",
    "date": "2026-12-11T11:51:10-05:00",
    "title": "Installer studio: read an NSIS installer's name and version from its version information",
@@ -1015,52 +1039,28 @@ window.SITE = {
    "date": "2026-12-11T07:42:16-05:00",
    "title": "Quick pack: add to an existing disk, copy permissions, fit the disk afterwards",
    "body": "Each detached VHD or VHDX in the library offers Add files: the disk is\nmounted, grows if it needs room, and files already on it are kept, never\nreplaced (robocopy skips them and they are listed as kept). Adding always\nshows its plan first, express or not, and a failed add never removes the disk.\n\nTwo new switches: copying permissions (robocopy /COPY:DATS), and fitting\ntightly afterwards, which shrinks the volume to its contents plus 64 MiB and\nthen resizes the disk to its smallest size with the Hyper-V module, or\ncompacts the file without it and says the virtual size stays.\n\nThe Windows round trip now also adds to the disk it made and checks the\nearlier files are unchanged, and packs with permissions and fitting on."
-  },
-  {
-   "sha": "5fd9e899",
-   "date": "2026-12-11T07:39:43-05:00",
-   "title": "Record the Windows Quick pack proof in the feature status",
-   "body": ""
-  },
-  {
-   "sha": "4beb2e3b",
-   "date": "2026-12-11T07:34:06-05:00",
-   "title": "Quick pack: give DiskPart the two lines it needs to grow a disk",
-   "body": "A comma binds tighter than + in PowerShell, so the select and expand lines\nwere run together. They are now built separately."
-  },
-  {
-   "sha": "f868c26d",
-   "date": "2026-12-11T07:18:27-05:00",
-   "title": "Quick pack: hash with .NET instead of Get-FileHash",
-   "body": "Windows PowerShell started from a PowerShell 7 session can fail to load the\nmodule that provides Get-FileHash, which left every file unchecked. SHA-256\nis now computed with System.Security.Cryptography directly."
-  },
-  {
-   "sha": "8c822f26",
-   "date": "2026-12-11T07:08:13-05:00",
-   "title": "Quick pack: match copied files to their sources from one resolved path",
-   "body": "A folder given by its short (8.3) path listed its files under their long\nnames, so the check could not find the copies. The folder is resolved once\nand both sides are built from it."
   }
  ],
  "latest": [
   {
-   "sha": "3d7a7c75",
-   "date": "2026-12-11T11:51:10-05:00",
-   "title": "Installer studio: read an NSIS installer's name and version from its version information"
+   "sha": "3fef0859",
+   "date": "2026-12-11T11:58:07-05:00",
+   "title": "Status: Test install and Open an installer seen on Windows"
   },
   {
-   "sha": "32c03ab2",
-   "date": "2026-12-11T11:50:17-05:00",
-   "title": "Web app builder: deploy over SSH and push to a registry"
+   "sha": "e58fa1ed",
+   "date": "2026-12-11T11:57:45-05:00",
+   "title": "Deploy Assistant: docked layout for every page"
   },
   {
-   "sha": "5b269849",
-   "date": "2026-12-11T11:45:09-05:00",
-   "title": "Installer studio: open an existing installer as a project"
+   "sha": "9b692953",
+   "date": "2026-12-11T11:54:27-05:00",
+   "title": "Installer studio: MSIX packages"
   },
   {
-   "sha": "462667c4",
-   "date": "2026-12-11T11:42:25-05:00",
-   "title": "Web app builder: HTML import, side-by-side previews, compare, project list"
+   "sha": "a1ae8b5b",
+   "date": "2026-12-11T11:52:59-05:00",
+   "title": "Web app builder: every save kept in a git history of its own"
   }
  ],
  "hero": {},
@@ -2355,7 +2355,7 @@ window.SITE = {
     [
      "Universal visual installer builder",
      "Partly built",
-     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Test install, from the app, installs a built Inno Setup, NSIS or MSI installer for the current user and checks files, PATH and Apps and Features before and after uninstalling (unit-tested; the Windows job now runs it for those three types, not yet seen passing). Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Missing: converting existing installers, remote builds, signing (off by design), MSIX."
+     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Test install, from the app, installs a built Inno Setup, NSIS or MSI installer for the current user and checks files, PATH and Apps and Features before and after uninstalling (seen passing on Windows in run 48829990343, which uses the app's own code for those three types). Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Open an installer turns an MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project (seen in run 48829990343: each built installer converted back with the same files in the same folders and, except the zip, its name and version; Inno Setup 6.4 refused with the reason). An MSIX target is built when the Windows SDK is present (not yet seen on Windows). Missing: remote builds (they need your GitHub account), signing (off by design)."
     ],
     [
      "Universal Docker-hosted web app builder studio",
@@ -2770,7 +2770,7 @@ window.SITE = {
     [
      "Workspaces use dockview",
      "Partly built",
-     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. Missing: the rest of the Deploy Assistant, the project site, and the frontend's tabs."
+     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. A Docked layout setting (off by default) makes every Deploy Assistant page a dock panel; seen with two pages side by side and both live, switching from the dock and from the tab strip, and turning it off again. The project site's Deploy Assistant demo carries all of this. Missing: the project site's own pages and the frontend's tabs."
     ],
     [
      "Every rich text box uses TinyMCE",

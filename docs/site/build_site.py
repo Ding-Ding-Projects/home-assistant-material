@@ -212,6 +212,9 @@ def deploy_demo(data_only=False):
     os.makedirs(os.path.join(dest, 'fonts'), exist_ok=True)
     for f in ['index.html', 'app.js', 'app.css', 'icons.js', 'mock.js', 'jsQR.js', 'jsQR-LICENSE.txt', 'site-data.js', 'webapp-core.js']:
         shutil.copy(os.path.join(src, f), os.path.join(dest, f))
+    # The project page's own docked layout uses the same pinned dockview as the app.
+    for f in ['dockview-core.min.js', 'dockview-core-LICENCE.md', 'dockview-core.provenance.json']:
+        shutil.copy(os.path.join(src, 'vendor', f), os.path.join(HERE, 'vendor', f))
     shutil.rmtree(os.path.join(dest, 'vendor'), ignore_errors=True)
     shutil.copytree(os.path.join(src, 'vendor'), os.path.join(dest, 'vendor'))
     shutil.rmtree(os.path.join(dest, 'boards'), ignore_errors=True)
