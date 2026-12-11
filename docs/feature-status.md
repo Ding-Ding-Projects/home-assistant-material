@@ -479,7 +479,7 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 43 built, 7 built, not yet seen, 5 built, not run on Windows, 42 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 44 built, 6 built, not yet seen, 5 built, not run on Windows, 42 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
@@ -556,12 +556,12 @@ This inventory records every currently applicable requirement for the installed 
 | Funny-level sliders and the dialog emoji switch | Built | Seen on 11 December 2026 in Personal settings: playfulness 1 to 5 for English and for Cantonese, the emoji switch and a live preview of a real message. |
 | Local personal-vocabulary JSON upload | Built | Choose a file, checked in full, replace and clear; seen working (`ROADMAP.md`, Shell and cross-cutting features). |
 | Drop a personal-vocabulary JSON onto the application | Built | Dropping the file works the same as choosing it; seen working. The celebration and sounds are built and not yet seen. |
-| Universal School mode | Built, not yet seen | Built with one thing at a time and the attention modes (`docs/features/language-and-voice/school-and-attention-modes.md`); not yet seen in a running build of the product. |
+| Universal School mode | Built, not yet seen | Built with one thing at a time and the attention modes (`docs/features/language-and-voice/school-and-attention-modes.md`); not yet seen in a running build of the product. On 11 December 2026 its settings were seen in Personal settings (name, the rules applied while it is on); it was not switched on, because that needs its PIN step. |
 | Spoken narrator and voice pickers | Built, not yet seen | On-device voices only (`docs/features/language-and-voice/narrator-and-read-aloud.md`); not yet heard in a running build. |
 | Polished action sounds with a Settings switch | Built, not yet seen | Built with a switch in Personal settings; not yet heard in a running build. |
 | Scheduled and external settings sources | Partly built | Time rules and shared defaults are built and not yet seen (`docs/features/language-and-voice/schedules-and-shared-defaults.md`). Not built: triggers from an entity or a web service. |
 | Renaming the application | Built | Seen in build 131: sidebar, tab title, reset. In the Deploy Assistant, notifications, About and a history entry are missing. |
-| ADHD modes | Built, not yet seen | Built in the product with School mode; built and seen in the Deploy Assistant. |
+| ADHD modes | Built, not yet seen | Built in the product with School mode; built and seen in the Deploy Assistant. On 11 December 2026 the Low stimulation, Focus spotlight, Time awareness, Momentum and One thing at a time switches were seen in Personal settings; their effect on other pages was not checked. |
 | Dim sum surprise | Built | Seen in a running build on 11 December 2026 at 1100 px: a card with a dish from the public catalogue (`docs/features/language-and-voice/dim-sum-surprise.md`). |
 | Public dim-sum photo source | Built | Photos and names come from the public catalogue `Ding-Ding-Projects/dim-sum-photos` and are cached locally. |
 
@@ -655,9 +655,9 @@ This inventory records every currently applicable requirement for the installed 
 | --- | --- | --- |
 | Two-key super confirmation | Built | Every destructive question asks for two keys and a slide; seen working. |
 | Toy locks on every element | Partly built | A page, a dialog or one element can be locked; PIN unlock for elements is written and only the hold was exercised (`docs/features/access/locks.md`). |
-| Support Tickets recovery desk | Built, not yet seen | `docs/features/help-and-privacy/support-tickets.md`; built in the product and seen in the Deploy Assistant. |
+| Support Tickets recovery desk | Built | `docs/features/help-and-privacy/support-tickets.md`; built in the product and seen in the Deploy Assistant. Seen on 11 December 2026: the Support page with the ticket list, the form to open a ticket and the local support bundle. |
 | The unlock ladder | Partly built | Hold and PIN with growing waits are built; the other rungs of the board's ladder are not (`ROADMAP.md`). The full ladder is built in the Deploy Assistant. |
-| Built-in authenticator | Built, not yet seen | The authenticator card on the profile page is built and not yet seen; the Deploy Assistant's is built and seen. |
+| Built-in authenticator | Built, not yet seen | The authenticator card on the profile page is built and not yet seen; the Deploy Assistant's is built and seen. On 11 December 2026 the card was seen on the profile's Security tab; setting it up was not driven. |
 | QR pairing for OTP registration | Built, not yet seen | `docs/features/access/qr-pairing.md`. |
 | Free by default, honest when paid, never nagging | Built | The About page says it is free and independent; the paid cloud service is hidden in the interface (`ROADMAP.md`). |
 | The first account created becomes the owner | Built | The first account made in first-run setup is the owner, as in upstream onboarding; seen on the VMware image. |

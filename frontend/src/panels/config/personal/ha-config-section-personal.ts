@@ -2937,7 +2937,9 @@ export class HaConfigSectionPersonal extends LitElement {
     }
     .rule {
       display: flex;
-      align-items: center;
+      /* The checkbox stacks its label over its hint in a column, so centring
+         here centred short labels across the row. */
+      align-items: stretch;
       gap: var(--ha-space-2);
       min-height: 44px;
       min-width: 0;
@@ -2948,6 +2950,7 @@ export class HaConfigSectionPersonal extends LitElement {
       flex: 1;
       min-height: 44px;
       cursor: pointer;
+      align-items: center;
     }
     .info {
       padding: var(--ha-space-3) var(--ha-space-4);

@@ -58,6 +58,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
   They now show only the list search; Search this page stays in the Page tools sheet.
 - New: the search of everything (Ctrl+Shift+F) finds Theme and dark mode, which opens the
   profile page where the theme is chosen.
+- Fixed: in Personal settings, School mode's list of rules centred every short rule instead of
+  lining them up on the left.
 
 ## 2026-12-09
 

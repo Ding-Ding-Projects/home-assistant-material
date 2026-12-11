@@ -72,10 +72,15 @@
           "commit": "b18f79ffdc63"
         },
         {
-          "text": "Fixed: pages with their own list search showed two identical magnifier buttons side by side. They now show only the list search; Search this page stays in the Page tools sheet."
+          "text": "Fixed: pages with their own list search showed two identical magnifier buttons side by side. They now show only the list search; Search this page stays in the Page tools sheet.",
+          "commit": "7cc548409e48"
         },
         {
-          "text": "New: the search of everything (Ctrl+Shift+F) finds Theme and dark mode, which opens the profile page where the theme is chosen."
+          "text": "New: the search of everything (Ctrl+Shift+F) finds Theme and dark mode, which opens the profile page where the theme is chosen.",
+          "commit": "7cc548409e48"
+        },
+        {
+          "text": "Fixed: in Personal settings, School mode's list of rules centred every short rule instead of lining them up on the left."
         }
       ]
     },
