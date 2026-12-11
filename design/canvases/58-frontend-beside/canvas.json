@@ -1,0 +1,71 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T18:00:00Z"
+ },
+ "title": "Home Assistant Material: pages beside",
+ "launch": {
+  "view": "canvas",
+  "page": "beside"
+ },
+ "pages": [
+  {
+   "id": "beside",
+   "name": "Pages beside"
+  }
+ ],
+ "boards": {
+  "FrontendBeside.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Frontend: a page beside the page",
+   "page": "beside",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FrontendBesideMenu.dc.html": {
+   "x": 0,
+   "y": 1100,
+   "w": 1440,
+   "h": 860,
+   "title": "Frontend: opening a page beside",
+   "page": "beside",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "notes": {
+  "t-beside": {
+   "x": 0,
+   "y": -300,
+   "text": "Pages beside",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "beside"
+  },
+  "n-FrontendBeside": {
+   "x": 1520,
+   "y": 0,
+   "w": 360,
+   "page": "beside",
+   "fill": "blue",
+   "text": "Shows: a page opened beside the current one in a side workspace with its own tabs, two pages stacked beside, a page floating, and a phone, where a page beside opens as a sheet.\n\nTry: Tweaks > stage (one beside, two pages, floating, phone).\n\nStands for: Open beside. The side workspace is a dock (dockview); each page in it is the same frontend without the rail and tab strip (kiosk mode), so it is the real page.\n\nNot built yet: all of it."
+  },
+  "n-FrontendBesideMenu": {
+   "x": 1520,
+   "y": 1100,
+   "w": 360,
+   "page": "beside",
+   "fill": "blue",
+   "text": "Shows: Open beside in a tab's menu, with its shortcut, and the profile setting that turns it off or resets the pages beside.\n\nTry: Tweaks > stage (tab menu, setting).\n\nNot built yet: all of it."
+  }
+ },
+ "order": [
+  "FrontendBeside.dc.html",
+  "FrontendBesideMenu.dc.html"
+ ],
+ "designSystems": []
+}
