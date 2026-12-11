@@ -2,6 +2,7 @@
 
 ## 1.6
 
+- Quick pack, in Virtual disks: drop or pick files and folders to make one new VHDX beside them. It is sized for you, grows by itself if it runs short, and checks every file by SHA-256. Express mode starts at once; turn it off to see the plan first. Your files are only read, and nothing is overwritten.
 - A Types and JSON tab runs quicktype Studio: paste JSON, JSON Schema or GraphQL and get typed models in 27 languages with every option, or edit JSON in tree, code, split and table views with undo, find, JSONPath and schema validation. Everything stays on your computer.
 - Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.
 - Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.

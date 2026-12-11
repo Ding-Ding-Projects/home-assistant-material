@@ -18,6 +18,7 @@ const { Choco } = require('./backend/choco');
 const { Minecraft } = require('./backend/minecraft');
 const { Ollama, fit } = require('./backend/ollama');
 const { VDisk } = require('./backend/vdisk');
+const { QuickPack } = require('./backend/quick-pack');
 
 if (require('node:os').platform() === 'win32' && require('./squirrel-events')(app)) app.quit();
 
@@ -199,6 +200,12 @@ app.whenReady().then(() => {
   const vd = new VDisk(mgr);
   h('vd', (fn, ...args) => { const allowed = ['routes', 'library', 'addFiles', 'forget', 'scan', 'plan', 'execute', 'supported']; if (!allowed.includes(fn)) throw new Error('Unknown action.'); return vd[fn](...args); });
   h('vdLog', () => mgr.db.vdisk ? mgr.db.vdisk.log : []);
+  const qp = new QuickPack(mgr, (p) => send('quickpack', p));
+  h('qp', async (fn, ...args) => {
+    const allowed = ['settings', 'setSettings', 'plan', 'start', 'control', 'log']; if (!allowed.includes(fn)) throw new Error('Unknown action.');
+    const r = await qp[fn](...args); if (fn === 'start' && r && r.ok) written.add(r.file); return r;
+  });
+  h('pickFolders', async (title) => { const r = await dialog.showOpenDialog(win, { title, properties: ['openDirectory', 'multiSelections'] }); return r.canceled ? [] : r.filePaths; });
   h('pickFiles', async (title, exts) => { const r = await dialog.showOpenDialog(win, { title, properties: ['openFile', 'multiSelections'], filters: exts ? [{ name: 'Files', extensions: exts }] : [] }); return r.canceled ? [] : r.filePaths; });
   h('saveAs', async (title, name) => { const r = await dialog.showSaveDialog(win, { title, defaultPath: name }); return r.canceled ? '' : r.filePath; });
   h('school', () => school.read());

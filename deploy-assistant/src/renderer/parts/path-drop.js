@@ -23,6 +23,7 @@
     return folder.replace(/[\\/]+$/, '') + sep + name;
   }
   function dropOnHelper(el, files) {
+    if (el.dataset.kind === 'pack') { qpDrop(el, files); return; }
     var box = document.getElementById(el.dataset.dropFor);
     var bad = function (reason) { dropHelperState(el, 'bad', reason + ' The box was not changed.'); };
     if (!box) return;

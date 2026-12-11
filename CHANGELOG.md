@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- The Deploy Assistant's virtual disk manager has Quick pack: drop files and folders to get one new VHDX
+  beside them, sized automatically and with every file checked by SHA-256.
 - The Deploy Assistant has a Types and JSON tab running quicktype Studio, and the project site has the same
   Studio at its Types and JSON page. Both turn JSON, JSON Schema or GraphQL into typed models in 27
   languages and include a full JSON editor, running entirely on your device.

@@ -199,6 +199,36 @@ jobs:
           if ($final -ne $before) { throw "Uninstall did not restore the user PATH exactly. Before: [$before] After: [$final]" }
           Write-Host 'Uninstalled: the entry and the launcher are gone and the user PATH is exactly as before.'
 
+  quick-pack-check:
+    name: Quick pack round trips (Windows)
+    runs-on: windows-latest
+    # Real packs on a Windows runner, which runs elevated: a pack that has to grow, every file and
+    # an alternate data stream compared inside the mounted disk, a numbered name for a taken one,
+    # and a cancel that removes only its own disk. It does not gate the release.
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: deploy-assistant
+    steps:
+      - name: Allow the repository's file names on Windows
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            deploy-assistant
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: deploy-assistant/package-lock.json
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Pack, grow, check, cancel
+        run: node test/e2e/quick-pack-windows.js
+
   release:
     name: Publish the release
     if: github.event_name == 'workflow_dispatch'
