@@ -19,6 +19,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Changed: a published alert about Home Assistant itself that a newer release fixes, like the
   2026.12.2 security alert, now shows as critical ("Urgent: …") instead of a warning.
 - Fixed: the Settings tip named Ctrl+K, which opens nothing here; it now names Ctrl+Shift+F.
+- Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong
+  place. The add-here slots between rows were counted as rows; moves now count rows only.
 
 ## 2026-12-09
 

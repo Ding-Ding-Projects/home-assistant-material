@@ -14,6 +14,9 @@
         },
         {
           "text": "Fixed: the Settings tip now names Ctrl+Shift+F instead of Ctrl+K, which opens nothing here."
+        },
+        {
+          "text": "Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong place. Moves now count only the steps, not the add-here slots between them."
         }
       ]
     },

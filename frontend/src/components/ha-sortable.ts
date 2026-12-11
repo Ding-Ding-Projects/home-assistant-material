@@ -170,23 +170,28 @@ export class HaSortable extends LitElement {
     this._sortable = new Sortable(container, options);
   }
 
+  // Positions among the draggable items only. The raw indexes also count
+  // other children of the list, like the add-here slots drawn between the
+  // automation editor's rows, which would move an item to the wrong place.
   private _handleUpdate = (evt) => {
     fireEvent(this, "item-moved", {
-      newIndex: evt.newIndex,
-      oldIndex: evt.oldIndex,
+      newIndex: evt.newDraggableIndex ?? evt.newIndex,
+      oldIndex: evt.oldDraggableIndex ?? evt.oldIndex,
     });
   };
 
   private _handleAdd = (evt) => {
     fireEvent(this, "item-added", {
-      index: evt.newIndex,
+      index: evt.newDraggableIndex ?? evt.newIndex,
       data: evt.item.sortableData,
       item: evt.item,
     });
   };
 
   private _handleRemove = (evt) => {
-    fireEvent(this, "item-removed", { index: evt.oldIndex });
+    fireEvent(this, "item-removed", {
+      index: evt.oldDraggableIndex ?? evt.oldIndex,
+    });
   };
 
   private _handleEnd = async (evt) => {
