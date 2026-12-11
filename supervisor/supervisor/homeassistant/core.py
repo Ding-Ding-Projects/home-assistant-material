@@ -564,8 +564,11 @@ class HomeAssistantCore(JobGroup):
         # _update() correspondingly skipped the start step, so there is no
         # running Core to health-check. Returning early avoids a spurious
         # rollback that would otherwise overwrite the freshly installed
-        # image with the previous version.
+        # image with the previous version. Nothing removes the previous
+        # image later, so clean it up here.
         if not running:
+            with suppress(DockerError):
+                await self.instance.cleanup(old_image=old_image)
             return
 
         if not self.error_state and rollback_version:
@@ -1165,12 +1168,18 @@ class HomeAssistantCore(JobGroup):
                 last_progress_log = datetime.now()
 
         self._error_state = True
-        if timeout:
+        if not timeout:
+            raise HomeAssistantCrashError
+        if last_state is None:
             raise HomeAssistantStartupTimeout(
                 "No Home Assistant Core response, assuming a fatal startup error",
                 _LOGGER.error,
             )
-        raise HomeAssistantCrashError
+        raise HomeAssistantStartupTimeout(
+            f"Home Assistant Core stuck in state {last_state.core_state}, "
+            "assuming a fatal startup error",
+            _LOGGER.error,
+        )
 
     @Job(
         name="home_assistant_core_repair",

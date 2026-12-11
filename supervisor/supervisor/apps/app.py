@@ -90,6 +90,7 @@ from ..exceptions import (
     AppPrePostBackupCommandReturnedError,
     AppsError,
     AppsJobError,
+    AppSlugTooLongForCoreSocketError,
     AppSocketDirsError,
     AppSocketListenError,
     AppStatsTimeoutError,
@@ -127,6 +128,7 @@ from .const import (
     JOB_APP_RESTART_AFTER_PROBLEM,
     OPERATION_INITIATOR_JOBS,
     OPERATION_JOBS,
+    SLUG_MAX_LENGTH,
     WATCHDOG_MAX_ATTEMPTS,
     WATCHDOG_RETRY_SECONDS,
     WATCHDOG_THROTTLE_MAX_CALLS,
@@ -156,8 +158,9 @@ RE_WATCHDOG = re.compile(
 WATCHDOG_TIMEOUT = aiohttp.ClientTimeout(total=10)
 STARTUP_TIMEOUT = 120
 
-# Supervisor listens for each app in its own subfolder of this run subfolder
+# Supervisor and Core each listen for an app in a subfolder named after its slug
 RUN_SUPERVISOR_APPS = PurePath("apps")
+RUN_CORE_APPS = PurePath("apps")
 
 _OPTIONS_MERGER: Final = Merger(
     type_strategies=[(dict, ["merge"])],
@@ -1014,12 +1017,25 @@ class App(AppModel):
             self.sys_config.path_extern_run_supervisor, RUN_SUPERVISOR_APPS, self.slug
         )
 
+    @property
+    def path_run_core(self) -> Path:
+        """Return folder of the socket Core listens on for this app."""
+        return self.sys_config.path_run_core / RUN_CORE_APPS / self.slug
+
+    @property
+    def path_extern_run_core(self) -> PurePath:
+        """Return folder of the socket Core listens on for this app for Docker."""
+        return PurePath(self.sys_config.path_extern_run_core, RUN_CORE_APPS, self.slug)
+
     def ensure_run_dirs(self) -> None:
         """Create the run folders the app's socket mounts need.
 
         Must be run in executor.
         """
         self.path_run_supervisor.mkdir(parents=True, exist_ok=True)
+        # Never removed by Supervisor, Core may still listen in there
+        if self.access_homeassistant_api:
+            self.path_run_core.mkdir(parents=True, exist_ok=True)
 
     async def prepare_sockets(self) -> None:
         """Create the app's socket folders and listen on its Supervisor socket."""
@@ -1236,6 +1252,7 @@ class App(AppModel):
 
         # Add to app manager
         self.sys_apps.local[self.slug] = self
+        self.sys_apps.check_core_sockets_changed()
 
         # Reload ingress tokens
         if self.with_ingress:
@@ -1268,6 +1285,7 @@ class App(AppModel):
         # The container (and possibly the image) is gone; the state derives
         # back to UNKNOWN via the image-removed instance.
         self._update_state(container_state=ContainerState.UNKNOWN)
+        await self.sys_homeassistant.api.close_app_session(self.slug)
 
         await self.unload()
 
@@ -1313,6 +1331,7 @@ class App(AppModel):
         # Remove from app manager
         self.sys_apps.local.pop(self.slug)
         await self.sys_apps.data.uninstall(self)
+        self.sys_apps.check_core_sockets_changed()
         await self.sys_run_in_executor(
             partial(shutil.rmtree, self.path_run_supervisor, ignore_errors=True)
         )
@@ -1362,6 +1381,7 @@ class App(AppModel):
         try:
             _LOGGER.info("App '%s' successfully updated", self.slug)
             await self.sys_apps.data.update(store)
+            self.sys_apps.check_core_sockets_changed()
             await self._check_ingress_port()
 
             # Reload ingress tokens in case app gained ingress support
@@ -1442,6 +1462,7 @@ class App(AppModel):
 
             if self.app_store:
                 await self.sys_apps.data.update(self.app_store)
+                self.sys_apps.check_core_sockets_changed()
 
             await self._check_ingress_port()
 
@@ -1613,6 +1634,12 @@ class App(AppModel):
                     self._wait_for_startup()
                 )
             return self._wait_for_startup_task
+
+        # Unlike its Supervisor socket, Core API access has no TCP fallback
+        if self.slug_too_long_for_socket and self.access_homeassistant_api:
+            raise AppSlugTooLongForCoreSocketError(
+                _LOGGER.error, app=self, max_length=SLUG_MAX_LENGTH
+            )
 
         # Access Token, the socket identifies an app off TCP so a token issued
         # before must stop working
@@ -2095,19 +2122,23 @@ class App(AppModel):
                     continue
                 return
 
-            # Stopped by the user, watchdog turned off or uninstalled
+            # Uninstalled, watchdog turned off or stopped by the user. Uninstalled
+            # first, the other checks need the app's stored data.
             if (
-                not self.watchdog
+                self.sys_apps.get_local_only(self.slug) is not self
+                or not self.watchdog
                 or self._manual_stop
-                or self.sys_apps.get_local_only(self.slug) is not self
             ):
                 return
+
+            # An uninstall during the restart drops the data the name is read from
+            name = self.name
 
             # The last start succeeded but the app went down again
             if attempts >= WATCHDOG_MAX_ATTEMPTS:
                 _LOGGER.error(
                     "Watchdog gave up on app %s, still %s after %s attempts",
-                    self.name,
+                    name,
                     state,
                     attempts,
                 )
@@ -2119,16 +2150,14 @@ class App(AppModel):
                 delay = WATCHDOG_RETRY_SECONDS * (1 << max(attempts - 1, 0))
                 _LOGGER.debug(
                     "Watchdog will retry app %s in %s seconds (attempt %s)",
-                    self.name,
+                    name,
                     delay,
                     attempts + 1,
                 )
                 await asyncio.sleep(delay)
                 continue
 
-            _LOGGER.warning(
-                "Watchdog found app %s is %s, restarting...", self.name, state
-            )
+            _LOGGER.warning("Watchdog found app %s is %s, restarting...", name, state)
             attempts += 1
             needs_backoff = True
             try:
@@ -2138,33 +2167,33 @@ class App(AppModel):
 
                 await (await self.start())
             except AppPortConflict as err:
-                _LOGGER.warning("Watchdog cannot restart app %s: %s", self.name, err)
+                _LOGGER.warning("Watchdog cannot restart app %s: %s", name, err)
                 return
             except AppConfigurationDeviceMissingError:
                 # The device may come back, e.g. a replugged USB radio
-                _LOGGER.error("Watchdog restart of app %s failed!", self.name)
+                _LOGGER.error("Watchdog restart of app %s failed!", name)
                 if attempts >= WATCHDOG_MAX_ATTEMPTS:
                     # Not critical, that level is reported to Sentry
                     _LOGGER.error(
                         "Watchdog cannot restart app %s, device still missing "
                         "after %s attempts",
-                        self.name,
+                        name,
                         attempts,
                     )
                     return
             except AppConfigurationInvalidError:
                 _LOGGER.error(
                     "Watchdog cannot restart app %s until its options are fixed",
-                    self.name,
+                    name,
                 )
                 return
             except AppsError as err:
-                _LOGGER.error("Watchdog restart of app %s failed!", self.name)
+                _LOGGER.error("Watchdog restart of app %s failed!", name)
                 await async_capture_exception(err)
                 if attempts >= WATCHDOG_MAX_ATTEMPTS:
                     _LOGGER.critical(
                         "Watchdog cannot restart app %s, failed all %s attempts",
-                        self.name,
+                        name,
                         attempts,
                     )
                     return
@@ -2195,6 +2224,9 @@ class App(AppModel):
 
         # An observed container state supersedes any prior operation error.
         self._update_state(container_state=event.state)
+
+        if event.state in (ContainerState.STOPPED, ContainerState.FAILED):
+            await self.sys_homeassistant.api.close_app_session(self.slug)
 
     async def watchdog_container(self, event: DockerContainerStateEvent) -> None:
         """Process state changes in app container and restart if necessary."""

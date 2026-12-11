@@ -6,9 +6,9 @@ single checkout.
 
 | Subfolder | Upstream repository | Pinned release | Commit |
 | --- | --- | --- | --- |
-| `core/` | https://github.com/home-assistant/core | `2026.12.0` | `7574142344f54a1d052918c7ecb7c5172f2a7dcb` |
+| `core/` | https://github.com/home-assistant/core | `2026.12.2` | `9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd` |
 | `frontend/` | https://github.com/home-assistant/frontend | `20261125.5` | `da96e343e71a4b6eebcff664a3e6b1eedcc91d48` |
-| `supervisor/` | https://github.com/home-assistant/supervisor | `2026.12.0` | `8ee64eb99ba042c58a0321e11d3af9f88bce7599` |
+| `supervisor/` | https://github.com/home-assistant/supervisor | `2026.12.3` | `fdf6e2b0cdc0dcf30803a728899495cff892306c` |
 | `operating-system/` | https://github.com/home-assistant/operating-system | `18.5` | `fc301f556647b53281e853b9ce7f44915b3c7b14` |
 | `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `03654f11c63265942368af57222ad613aea4f801` |
 | `landingpage/` | https://github.com/home-assistant/landingpage | default branch | `8c7183f7befdf9279dbf2a4fb1230fbb9615da25` |
@@ -59,6 +59,14 @@ place. In `frontend/`, two files needed a hand merge:
 `supervisor/api/backups.py` and `supervisor/backups/manager.py`.
 `operating-system/` and `operating-system/buildroot/` were already at the newest stable
 release and did not move.
+
+Moved on 10 December 2026: `core/` from `2026.12.0` to `2026.12.2`, and `supervisor/` from
+`2026.12.0` to `2026.12.3`, for the critical security release: Core 2026.12.2 replaces orjson
+with meteorjson, a patched fork, because of vulnerabilities in orjson, and Supervisor 2026.12.3
+carries the matching security fix. Each move applied the upstream difference file by file with
+a three-way merge against the old upstream tree, so this project's own changes stay in place.
+Core needed no hand merge. In `supervisor/`, `tests/conftest.py` needed one: both sides added an
+import. `frontend/` stays at `20261125.5`, the version Core 2026.12.2 asks for.
 
 For a source refresh, merge the exact delta from the old pin to the new pin into each
 vendored directory using the old upstream tree as the common base. Reconcile changes that
