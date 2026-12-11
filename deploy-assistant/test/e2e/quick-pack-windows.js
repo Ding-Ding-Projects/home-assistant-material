@@ -30,10 +30,17 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   const events = [];
   const qp = new QuickPack({ db: {}, save() {} }, (p) => events.push(p));
 
+  // 0. A plainly named folder, at its measured size.
+  const plain = path.join(base, 'Plain');
+  fs.mkdirSync(plain); fs.writeFileSync(path.join(plain, 'a.txt'), 'a');
+  const r0 = await qp.start([plain]);
+  console.log('plain: ' + JSON.stringify({ ok: r0.ok, complete: r0.complete, file: r0.file, error: r0.error }));
+  if (!r0.ok || !r0.complete) { fail('a plain pack did not finish'); return; }
+
   // 1. A pack that has to grow: it starts at 82 MiB for about 120 MiB of files.
   const r = await qp.start([src], { startSize: 82 * 1048576, fs: 'NTFS', type: 'expandable' });
   console.log(JSON.stringify({ ok: r.ok, complete: r.complete, filesDone: r.filesDone, growth: r.growth, skipped: r.skipped, mismatched: r.mismatched, error: r.error }));
-  if (!r.ok || !r.complete) fail('the pack did not finish complete');
+  if (!r.ok || !r.complete) { fail('the pack did not finish complete'); return; }
   if (!(r.growth || []).length) fail('the disk did not grow');
   if (r.filesDone !== Object.keys(before).length) fail('checked ' + r.filesDone + ' files, expected ' + Object.keys(before).length);
   if (r.file !== path.join(base, "Holiday photos's.vhdx")) fail('unexpected place or name: ' + r.file);

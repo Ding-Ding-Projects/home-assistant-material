@@ -121,9 +121,10 @@ try {
   if (Test-Path -LiteralPath $job.file) { throw ('A file is already there: ' + $job.file + '. Nothing was overwritten.') }
   Say $state
   $dp = Join-Path $env:TEMP ('qp-make-' + [guid]::NewGuid() + '.txt')
-  Set-Content -LiteralPath $dp -Encoding ASCII -Value ('create vdisk file="' + $job.file + '" maximum=' + [int64]($job.size / 1MB) + ' type=' + $job.type)
+  $make = 'create vdisk file="' + $job.file + '" maximum=' + [int64]($job.size / 1MB) + ' type=' + $job.type
+  Set-Content -LiteralPath $dp -Encoding ASCII -Value $make
   $o = & diskpart.exe /s $dp; Remove-Item -LiteralPath $dp -Force
-  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $job.file)) { throw ('DiskPart could not create the disk: ' + ($o -join ' ')) }
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $job.file)) { throw ('DiskPart could not create the disk (' + $make + '): ' + (($o | Where-Object { $_ -and $_ -notmatch 'Microsoft DiskPart|Copyright|On computer' }) -join ' ')) }
   $created = $true
   $d = (Mount-DiskImage -ImagePath $job.file -PassThru | Get-DiskImage).Number; $mounted = $true
   Initialize-Disk -Number $d -PartitionStyle GPT
