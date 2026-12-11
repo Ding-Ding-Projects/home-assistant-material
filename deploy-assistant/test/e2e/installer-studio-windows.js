@@ -62,6 +62,8 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
   const listed = (key) => spawnSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\' + key, '/v', 'DisplayName']).status === 0;
   const afterUninstall = async (name) => {
     check(await wait(() => !fs.existsSync(path.join(appDir, 'WeatherBoard.exe'))), name + ': the program was removed');
+    // Uninstallers relaunch themselves and finish after their files are gone, so wait for PATH.
+    await wait(() => JSON.stringify(entries(userPath())) === JSON.stringify(entries(startPath)), 30000);
     const now = userPath();
     check(JSON.stringify(entries(now)) === JSON.stringify(entries(startPath)), name + ': PATH has exactly the entries it had before installing' + (now === startPath ? '' : ' (before: ' + JSON.stringify(startPath) + ', after: ' + JSON.stringify(now) + ')'));
   };
