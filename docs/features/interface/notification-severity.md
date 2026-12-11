@@ -31,4 +31,4 @@ Each row keeps its action buttons: the links in the message that point inside th
 
 ## Not covered
 
-Toasts and the notification manager are unchanged. This page was not viewed in a browser while it was written; verify it in the running interface.
+Toasts and the notification manager are unchanged. Seen working on 11 December 2026 against a running Core with notifications whose ids carried each marker: the edges, icons and words, the sort order, the Error chip, dismiss with Undo, and the empty Dismissed history.

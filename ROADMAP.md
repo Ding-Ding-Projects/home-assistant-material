@@ -1042,9 +1042,9 @@ was dispatched and is not yet verified or live. Feature documentation:
 
 ## Appearance
 
-- [ ] Colour picker and translator: a Colour tab was seen; the appearance editor now has its own
-      picker (built, not yet seen); a 48-colour named palette, nearest-name line, gamut chips
-      and a rainbow hue strip are built in both pickers and not yet seen
+- [ ] Colour picker and translator: a Colour tab was seen; the named palette, nearest-name line,
+      gamut chips and rainbow hue strip were seen working in the Colour tool on 11 December 2026;
+      the appearance editor's own picker is built and not yet seen
 - [ ] Fonts and type scale. A fonts dialog is built and not yet seen; the type scale (ratio,
       base, per-step overrides, live preview) is built and unit-tested and not yet seen. Not
       built: sync through appearance-sync and Cantonese strings for the scale
