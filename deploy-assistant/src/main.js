@@ -217,16 +217,24 @@ app.whenReady().then(() => {
   const wabDeploy = new WebappDeployer(path.join(app.getPath('userData'), 'web-apps'));
   let wabBusy = false;
   h('wabDocker', () => wabDeploy.dockerVersion());
-  h('wabVersions', (slug) => wabDeploy.record(slug));
-  h('wabVersionProject', (slug, n) => wabDeploy.versionProject(slug, n));
+  h('wabVersions', (slug, hostId) => wabFor(hostId).record(slug));
+  h('wabVersionProject', (slug, n, hostId) => wabFor(hostId).versionProject(slug, n));
   h('wabApps', () => wabDeploy.apps());
-  h('wabRollback', (slug, n) => wabDeploy.rollback(slug, n));
-  h('wabStop', (slug) => wabDeploy.stop(slug));
-  h('wabDeploy', async (project) => {
+  h('wabRollback', (slug, n, hostId) => wabFor(hostId).rollback(slug, n));
+  h('wabStop', (slug, hostId) => wabFor(hostId).stop(slug));
+  // A target is this computer or one of the saved SSH hosts, named by its id; secrets stay here.
+  const wabFor = (hostId) => {
+    if (!hostId) return wabDeploy;
+    const host = mgr.db.hosts.find((x) => x.id === hostId);
+    if (!host) throw new Error('That SSH host is no longer saved.');
+    return new WebappDeployer(path.join(app.getPath('userData'), 'web-apps'), { target: require('./backend/webapp-deploy').sshTarget(host) });
+  };
+  h('wabDeploy', async (project, hostId) => {
     if (wabBusy) throw new Error('A deploy is already running.');
     wabBusy = true;
-    try { return await wabDeploy.deploy(project, { step: (k, t) => send('wabstep', { k, t }), log: (l) => send('wablog', l) }); } finally { wabBusy = false; }
+    try { return await wabFor(hostId).deploy(project, { step: (k, t) => send('wabstep', { k, t }), log: (l) => send('wablog', l) }); } finally { wabBusy = false; }
   });
+  h('wabPush', async (slug, n, repo) => wabDeploy.push(slug, n, repo, { log: (l) => send('wablog', l) }));
   const insTools = new Toolchains(path.join(app.getPath('userData'), 'installer-tools'));
   let insBuilding = false;
   h('insTools', () => insTools.status());

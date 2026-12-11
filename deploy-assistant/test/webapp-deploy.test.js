@@ -89,3 +89,45 @@ test('a deployed version keeps its project for comparing, and every deployed app
   assert.deepEqual(d.apps().map((a) => a.slug).sort(), ['book-club', 'plant-swap']);
   assert.equal(d.apps().find((a) => a.slug === 'plant-swap').live, 1);
 });
+
+test('over SSH the build files are copied to the host, built there, and reachable on its network', async () => {
+  const { sshTarget } = require('../src/backend/webapp-deploy.js');
+  const cmds = [], copied = {};
+  const fakeSsh = {
+    withHost: async (inst, fn) => { assert.equal(inst.host.address, 'garden.local'); return fn({}); },
+    exec: async (c, cmd, o = {}) => {
+      cmds.push(cmd);
+      if (cmd === 'printf %s "$HOME"') return { code: 0, out: '/home/pi', err: '' };
+      if (o.input) { let b = ''; for await (const d of o.input) b += d; copied[cmd.split("tee '")[1].split("' > /dev/null")[0]] = b; return { code: 0, out: '', err: '' }; }
+      if (cmd.startsWith('docker version')) return { code: 0, out: '27.3.1', err: '' };
+      return { code: 0, out: '', err: '' };
+    }
+  };
+  const target = sshTarget({ id: 'h1', name: 'Garden Pi', address: 'garden.local' }, fakeSsh);
+  const seen = [];
+  const d = new WebappDeployer(fs.mkdtempSync(path.join(os.tmpdir(), 'wad-')), { target, health: async (port) => { seen.push(port); return 200; }, sleep: async () => {} });
+  const r = await d.deploy(w.defaultProject('Plant Swap'));
+  assert.equal(r.state, 'live', r.error);
+  assert.equal(r.url, 'http://garden.local:8080');
+  assert.ok(copied['/home/pi/ham-web-apps/plant-swap/v1/Dockerfile'].startsWith('# Written by the web app builder'));
+  assert.ok(Object.keys(copied).includes('/home/pi/ham-web-apps/plant-swap/v1/public/pages/home.html'));
+  assert.ok(cmds.includes("docker 'build' '-t' 'plant-swap:1' '/home/pi/ham-web-apps/plant-swap/v1'"));
+  assert.ok(cmds.some((c) => c.includes("'-p' '0.0.0.0:8080:8080'")));
+  assert.ok(fs.existsSync(path.join(d.dir('plant-swap'), 'versions-ssh-h1.json')));
+  assert.equal(d.record('plant-swap').live, 1);
+});
+
+test('names with quotes cannot break out of the remote command', () => {
+  const { shq } = require('../src/backend/webapp-deploy.js');
+  assert.equal(shq("a'b; rm -rf /"), "'a'\\''b; rm -rf /'");
+});
+
+test('pushing needs a built version and a registry name, and explains a refused sign-in', async () => {
+  const calls = [];
+  const d = new WebappDeployer(fs.mkdtempSync(path.join(os.tmpdir(), 'wad-')), { docker: async (a) => { calls.push(a.join(' ')); if (a[0] === 'push') throw new Error('denied: requested access to the resource is denied'); return ''; }, health: async () => 200, sleep: async () => {} });
+  await d.deploy(w.defaultProject('Plant Swap'));
+  await assert.rejects(d.push('plant-swap', 1, 'not a name'), /Name the image/);
+  await assert.rejects(d.push('plant-swap', 4, 'ghcr.io/me/plant-swap'), /did not build/);
+  await assert.rejects(d.push('plant-swap', 1, 'ghcr.io/me/plant-swap'), /docker login/);
+  assert.ok(calls.includes('tag plant-swap:1 ghcr.io/me/plant-swap:1'));
+});

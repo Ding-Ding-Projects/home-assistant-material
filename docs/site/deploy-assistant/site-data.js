@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:23:58-05:00",
- "commit": "79f28ee3",
+ "updated": "2026-12-11T11:36:46-05:00",
+ "commit": "cea93029",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,24 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "cea93029",
+   "date": "2026-12-11T11:36:46-05:00",
+   "title": "Installer studio: Test install from the app",
+   "body": "Installs a built Inno Setup, NSIS or MSI installer for the current user,\nchecks every file, PATH and the Apps and Features entry, uninstalls it,\nand checks everything is gone and PATH has the entries it had. It will\nnot run while the app is already installed. The Windows check now uses\nthis same code for those three types."
+  },
+  {
+   "sha": "4e0fc4aa",
+   "date": "2026-12-11T11:32:59-05:00",
+   "title": "Status: the installer studio seen building and installing on Windows",
+   "body": ""
+  },
+  {
+   "sha": "d5c63140",
+   "date": "2026-12-11T11:26:29-05:00",
+   "title": "Web app builder on the project page",
+   "body": "The builder's core no longer needs Node to load: ids come from the\nWeb Crypto API and only the file-side calls load Node, when called.\nbuild-renderer.js writes a page copy of it (webapp-core.js), and the\nrenderer uses that copy when it runs outside the app. On the project\npage the builder edits the same .webapp.json files: open reads a\nchosen file, save downloads one, and the build downloads as a zip.\nDeploying says it needs the app.\n\nChecked in the site's demo: a new project, a part added, the project\nsaved, and the build downloaded; the downloaded build was built with\nDocker and served its page and health check, running as the node user.\n\nThe site build now copies webapp-core.js with the demo."
+  },
+  {
    "sha": "79f28ee3",
    "date": "2026-12-11T11:23:58-05:00",
    "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself",
@@ -1021,46 +1039,28 @@ window.SITE = {
    "date": "2026-12-11T05:58:06-05:00",
    "title": "Add quicktype Studio to the Deploy Assistant and the project site",
    "body": "The Deploy Assistant gains a Types and JSON tab running quicktype Studio from\nDing-Ding-Projects/quicktype at a pinned commit. Studio's engine runs in a\nmodule worker, which a file:// page may not start, so the main process serves\nthe build at ham-studio://studio/ with a path guard and a no-network policy.\nThe frame is kept while other tabs show, so work in Studio is not lost.\n\nscripts/build-quicktype-studio.sh builds it for both the app and the site;\nCI builds it before packaging and, on Linux, opens the tab in the built app\nand checks that types are generated with no outside request. The project\nsite gets the same Studio at quicktype/ with a Home section."
-  },
-  {
-   "sha": "30a453cd",
-   "date": "2026-12-11T03:18:08-05:00",
-   "title": "Record the narrator, action sounds and attention modes as seen working",
-   "body": "Observed against a real Core: the narrator speaking a control's name\nwith a local voice and staying silent without one, Try a sound starting\nits tones, and the time awareness clock, the momentum offer and the\nfocus spotlight on screen."
-  },
-  {
-   "sha": "93ace2b0",
-   "date": "2026-12-11T03:14:31-05:00",
-   "title": "Record the authenticator, QR pairing and School mode as seen working",
-   "body": "Each was driven end to end against a real Core: the authenticator from\nsetup to a code-protected sign-in and its removal, the QR code's\notpauth address, and School mode from its PIN to its rules and back off."
-  },
-  {
-   "sha": "1dd6ba11",
-   "date": "2026-12-11T03:04:38-05:00",
-   "title": "Record the Windows hosting setup as checked",
-   "body": ""
   }
  ],
  "latest": [
   {
+   "sha": "cea93029",
+   "date": "2026-12-11T11:36:46-05:00",
+   "title": "Installer studio: Test install from the app"
+  },
+  {
+   "sha": "4e0fc4aa",
+   "date": "2026-12-11T11:32:59-05:00",
+   "title": "Status: the installer studio seen building and installing on Windows"
+  },
+  {
+   "sha": "d5c63140",
+   "date": "2026-12-11T11:26:29-05:00",
+   "title": "Web app builder on the project page"
+  },
+  {
    "sha": "79f28ee3",
    "date": "2026-12-11T11:23:58-05:00",
    "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself"
-  },
-  {
-   "sha": "dcc5bf77",
-   "date": "2026-12-11T11:13:23-05:00",
-   "title": "Installer studio: Inno Setup takes its PATH entry out on uninstall"
-  },
-  {
-   "sha": "6421ebcd",
-   "date": "2026-12-11T11:08:16-05:00",
-   "title": "Installer studio: fixes from the first Windows run"
-  },
-  {
-   "sha": "e85a85f4",
-   "date": "2026-12-11T11:03:01-05:00",
-   "title": "Status and site: the builders and dockview rows; refresh the demo"
   }
  ],
  "hero": {},
@@ -2355,7 +2355,7 @@ window.SITE = {
     [
      "Universal visual installer builder",
      "Partly built",
-     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Unit-tested (26 tests); the Windows job installer-studio-check builds, installs and uninstalls every type but has not run yet. Missing: converting existing installers, install tests from the app, remote builds, signing (off by design), MSIX."
+     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Missing: converting existing installers, install tests run from the app, remote builds, signing (off by design), MSIX."
     ],
     [
      "Universal Docker-hosted web app builder studio",

@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:36:46-05:00",
- "commit": "cea93029",
+ "updated": "2026-12-11T11:45:09-05:00",
+ "commit": "5b269849",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,18 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "5b269849",
+   "date": "2026-12-11T11:45:09-05:00",
+   "title": "Installer studio: open an existing installer as a project",
+   "body": "MSI (lessmsi 2.10.3, pinned), NSIS and 7-Zip self-extractors (the full\n7-Zip 24.09, pinned from its official MSI), Squirrel packages and zips\nare unpacked, never run. Product details, shortcuts and files are read\nback; custom actions, launch conditions, environment entries and\nscript commands are listed by name instead. Inno Setup 6.4 installers\nare refused with the reason. The Windows check now converts each\nbuilt installer back into a project and compares its files."
+  },
+  {
+   "sha": "462667c4",
+   "date": "2026-12-11T11:42:25-05:00",
+   "title": "Web app builder: HTML import, side-by-side previews, compare, project list",
+   "body": "- Import HTML reads a page with a small reader of its own (nothing in\n  it runs) and turns it into parts on a new page; scripts, embedded\n  pages, tables, video and styles are listed by name, not imported.\n- A Preview panel shows the page at phone, tablet and wide widths.\n- Compare matches parts by id and lists what was added, removed,\n  changed or moved since a deployed version (in the app) or since the\n  project was opened or saved (on the project page); each change can\n  be put back.\n- The start screen lists recent projects and every web app deployed\n  from this computer.\n\nTests: 262 pass. The status page records these and Test install."
+  },
+  {
    "sha": "cea93029",
    "date": "2026-12-11T11:36:46-05:00",
    "title": "Installer studio: Test install from the app",
@@ -1027,21 +1039,19 @@ window.SITE = {
    "date": "2026-12-11T06:54:02-05:00",
    "title": "Quick pack: name the DiskPart command in its error, and test a plain pack first",
    "body": ""
-  },
-  {
-   "sha": "68a09cab",
-   "date": "2026-12-11T06:46:12-05:00",
-   "title": "Add Quick pack to the Deploy Assistant's virtual disk manager",
-   "body": "Dropping or picking files and folders makes one new VHDX beside them: named\nafter the item or its folder (numbered when taken, never overwritten), GPT\nwith one NTFS, exFAT or ReFS volume, sized from the measured content and grown\nautomatically if the copy runs short. Trees, timestamps, attributes and\nalternate data streams are copied with robocopy, and every file is checked by\nSHA-256 against its source; anything skipped makes the result partial.\n\nExpress mode, on by default, starts at once; with it off the plan is shown\nfirst. Progress, pause, resume and cancel run through a control file, and a\ncancel removes only the disk that pack made. The work runs as one script\nthrough a single administrator prompt, or directly when already elevated.\n\nA new Windows CI job runs real packs: one that must grow, every file and the\nmark of the web compared inside the mounted disk, a numbered name for a taken\none, and a cancel during the check. Permissions, a tight fit afterwards,\nadding to an existing disk and pausing mid-copy are not built yet."
-  },
-  {
-   "sha": "454bf0f4",
-   "date": "2026-12-11T05:58:06-05:00",
-   "title": "Add quicktype Studio to the Deploy Assistant and the project site",
-   "body": "The Deploy Assistant gains a Types and JSON tab running quicktype Studio from\nDing-Ding-Projects/quicktype at a pinned commit. Studio's engine runs in a\nmodule worker, which a file:// page may not start, so the main process serves\nthe build at ham-studio://studio/ with a path guard and a no-network policy.\nThe frame is kept while other tabs show, so work in Studio is not lost.\n\nscripts/build-quicktype-studio.sh builds it for both the app and the site;\nCI builds it before packaging and, on Linux, opens the tab in the built app\nand checks that types are generated with no outside request. The project\nsite gets the same Studio at quicktype/ with a Home section."
   }
  ],
  "latest": [
+  {
+   "sha": "5b269849",
+   "date": "2026-12-11T11:45:09-05:00",
+   "title": "Installer studio: open an existing installer as a project"
+  },
+  {
+   "sha": "462667c4",
+   "date": "2026-12-11T11:42:25-05:00",
+   "title": "Web app builder: HTML import, side-by-side previews, compare, project list"
+  },
   {
    "sha": "cea93029",
    "date": "2026-12-11T11:36:46-05:00",
@@ -1051,16 +1061,6 @@ window.SITE = {
    "sha": "4e0fc4aa",
    "date": "2026-12-11T11:32:59-05:00",
    "title": "Status: the installer studio seen building and installing on Windows"
-  },
-  {
-   "sha": "d5c63140",
-   "date": "2026-12-11T11:26:29-05:00",
-   "title": "Web app builder on the project page"
-  },
-  {
-   "sha": "79f28ee3",
-   "date": "2026-12-11T11:23:58-05:00",
-   "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself"
   }
  ],
  "hero": {},
@@ -1423,7 +1423,7 @@ window.SITE = {
     [
      "Visual web app builder",
      "Partly built",
-     "Deploy Assistant has a Web app builder tab (deploy-assistant/src/backend/webapp-builder.js, webapp-deploy.js, src/renderer/parts/webapp-builder.js): parts palette, layers, a canvas at three widths, inspector, data tables, undo and redo, and a .webapp.json project file. Designed on design/canvases/57-builders. Seen in the renderer with Playwright (add, drag, edit, undo, keyboard selection). Missing: HTML import, previews of several widths side by side, compare with a version, the project list, and the builder on the project site. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
+     "Deploy Assistant has a Web app builder tab (deploy-assistant/src/backend/webapp-builder.js, webapp-deploy.js, src/renderer/parts/webapp-builder.js): parts palette, layers, a canvas at three widths, inspector, data tables, undo and redo, and a .webapp.json project file. Designed on design/canvases/57-builders. Seen in the renderer with Playwright (add, drag, edit, undo, keyboard selection; HTML import with its report; three previews side by side; compare and put back; the project list) and on the project page, which edits the same project files and downloads the build as a zip (the downloaded build was run with Docker). Missing: nothing listed for the builder itself; deploy targets are in the next row. See [visual-web-app-builder.md](features/interface/visual-web-app-builder.md)."
     ],
     [
      "Project website",
@@ -2355,12 +2355,12 @@ window.SITE = {
     [
      "Universal visual installer builder",
      "Partly built",
-     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Missing: converting existing installers, install tests run from the app, remote builds, signing (off by design), MSIX."
+     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Test install, from the app, installs a built Inno Setup, NSIS or MSI installer for the current user and checks files, PATH and Apps and Features before and after uninstalling (unit-tested; the Windows job now runs it for those three types, not yet seen passing). Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Missing: converting existing installers, remote builds, signing (off by design), MSIX."
     ],
     [
      "Universal Docker-hosted web app builder studio",
      "Partly built",
-     "The Deploy Assistant's Web app builder builds each project into a Dockerfile, compose.yaml and a dependency-free Node server, and deploys it to Docker on the same computer as numbered versions with a health check and rollback. Seen with a real Docker daemon: two versions deployed, data kept across them, and a rollback. Missing: deploy targets other than local Docker (SSH, Fly.io, a registry), the studio on the project site, git history per project."
+     "The Deploy Assistant's Web app builder builds each project into a Dockerfile, compose.yaml and a dependency-free Node server, and deploys it to Docker on the same computer as numbered versions with a health check and rollback. Seen with a real Docker daemon: two versions deployed, data kept across them, and a rollback. Also deploys to a server over SSH (seen against a real SSH server with Docker: built and served there, a row posted, and a wrong host key refused before anything was sent) and pushes a version to a container registry (seen against a local registry). The studio also runs on the project site. Missing: Fly.io (needs an account and accepting its billing), git history per project."
     ],
     [
      "Full Minecraft server creator and manager",
