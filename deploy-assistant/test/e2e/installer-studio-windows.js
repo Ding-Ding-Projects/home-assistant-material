@@ -52,6 +52,23 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
     check(status === 'NotSigned', t + ' reports ' + status + ' (unsigned, as chosen)');
   }
 
+  // Round trip: each built installer converted back into a project holds the same files in the same folders.
+  const { convert } = require('../../src/backend/installer-convert');
+  const want = JSON.stringify(p.files.map((f) => (f.to || '{app}') + '|' + path.basename(f.source)).sort());
+  const conv = { wix: built.wix, nsis: built.nsis, sfx: built.sfx, zip: built.zip, squirrel: built.squirrel && path.join(path.dirname(built.squirrel), fs.readdirSync(path.dirname(built.squirrel)).find((f) => /-full\.nupkg$/i.test(f)) || '') };
+  for (const [t, file] of Object.entries(conv)) {
+    if (!file) continue;
+    try {
+      const r = await convert(file, fs.mkdtempSync(path.join(base, 'conv-' + t + '-')), tc, { log: () => {} });
+      const got = JSON.stringify(r.project.files.map((f) => (f.to || '{app}') + '|' + path.basename(f.source)).sort());
+      check(got === want, 'Convert ' + t + ': the same files in the same folders' + (got === want ? '' : ' (got ' + got + ')'));
+      check(r.project.product.mainProgram === '{app}\\WeatherBoard.exe', 'Convert ' + t + ': the main program is found');
+      if (['wix', 'squirrel', 'sfx', 'nsis'].includes(t)) check(r.project.product.name === 'Weather Board' && r.project.product.version.startsWith('2.4.0'), 'Convert ' + t + ': name and version read (' + r.project.product.name + ' ' + r.project.product.version + ')');
+      console.log('     read: ' + r.read.join('; ') + (r.notRead.length ? ' · not read: ' + r.notRead.join('; ') : ''));
+    } catch (e) { fail('Convert ' + t + ': ' + e.message); }
+  }
+  if (built.inno) { try { await convert(built.inno, fs.mkdtempSync(path.join(base, 'conv-inno-')), tc); fail('Convert inno should be refused'); } catch (e) { check(/Inno Setup 6\.4/.test(e.message), 'Convert inno: refused with the reason'); } }
+
   const startPath = userPath();
   const appDir = path.join(process.env.LOCALAPPDATA, 'Programs', 'Weather Board');
   const installed = () => fs.existsSync(path.join(appDir, 'WeatherBoard.exe')) && fs.existsSync(path.join(appDir, 'runtimes', 'tiles.pak')) && fs.existsSync(path.join(appDir, 'settings defaults.json'));

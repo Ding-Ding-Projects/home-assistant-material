@@ -16,6 +16,7 @@
 - Web app builder: Import HTML turns a page into parts on a new page (headings, text, images, links, buttons, navigation, sections, column rows and forms) and lists by name what it did not import, such as scripts, embedded pages and tables; nothing from the page is run.
 - Web app builder: a Preview panel shows the page at phone, tablet and wide widths side by side, and Compare lists every part added, removed, changed or moved since a deployed version (or, on the project page, since you opened or saved it), each with Put back.
 - Web app builder: the start screen lists recent projects and every web app deployed from this computer.
+- Open an installer, in Installer studio: turns an existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project. It is unpacked with pinned tools (lessmsi 2.10.3 and 7-Zip 24.09), never run; product details, shortcuts and files are read back, and what is not (custom actions, launch conditions, script commands) is listed by name. Inno Setup 6.4 installers are refused with the reason, because no pinned tool can unpack them.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

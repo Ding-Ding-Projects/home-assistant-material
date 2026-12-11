@@ -18,6 +18,8 @@ const PINS = {
   nsis: { name: 'NSIS', version: '3.11', url: 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip', alt: ['https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/nsis-3.11.zip/download', 'https://prdownloads.sourceforge.net/nsis/nsis-3.11.zip?download'], size: 2361546, sha256: 'c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1', kind: 'zip' },
   wix: { name: 'WiX Toolset', version: '5.0.2', url: 'https://www.nuget.org/api/v2/package/wix/5.0.2', size: 4587200, sha256: 'f30ef0c74e2a986126539c5780be93ac24e8136eaf723b1937b26272703ae173', kind: 'zip', note: 'Needs the .NET 6 or later runtime.' },
   squirrel: { name: 'Squirrel.Windows', version: '2.0.1', url: 'https://www.nuget.org/api/v2/package/squirrel.windows/2.0.1', size: 5172461, sha256: '923e18abb4fd50b5a4878a39dbcd042ed3f7eb68fc0f82c0955cd5380c921ac7', kind: 'zip' },
+  lessmsi: { name: 'lessmsi', version: '2.10.3', url: 'https://github.com/activescott/lessmsi/releases/download/v2.10.3/lessmsi-v2.10.3.zip', size: 691765, sha256: '06d5b864759c4c036e6c23661fd0a99e93cfa37a481906cc38592dad9a95fdc1', kind: 'zip' },
+  sevenzip: { name: '7-Zip (full, for reading installers)', version: '24.09', url: 'https://github.com/ip7z/7zip/releases/download/24.09/7z2409-x64.msi', size: 1987584, sha256: 'ec6af1ea0367d16dde6639a89a080a524cebc4d4bedfe00ed0cac4b865a918d8', kind: 'msi', needs: ['lessmsi'] },
   nuget: { name: 'NuGet command line', version: '6.11.1', url: 'https://dist.nuget.org/win-x86-commandline/v6.11.1/nuget.exe', size: 8593856, sha256: 'c0ddc9cb0633c4607da7e8028eb4f91248c8b74e45a68b0c79fcfa7d78c2a481', kind: 'file' }
 };
 // Which tools each installer type needs.
@@ -83,6 +85,7 @@ class Toolchains {
     fs.mkdirSync(dest, { recursive: true });
     if (pin.kind === 'file') fs.copyFileSync(file, path.join(dest, path.basename(new URL(pin.url).pathname)));
     else if (pin.kind === 'zip') await unzip(file, dest);
+    else if (pin.kind === 'msi') await this.run(path.join(this.folder('lessmsi'), 'lessmsi.exe'), ['x', file, dest + path.sep], { log });
     else if (pin.kind === '7z') await this.run(path.join(this.folder('sevenzr'), '7zr.exe'), ['x', '-y', '-o' + dest, file], { log });
     else if (pin.kind === 'inno-setup') {
       // Inno Setup's own setup, unpacked into this folder only: no Start menu entry, no uninstaller entry.
@@ -94,6 +97,13 @@ class Toolchains {
   }
 
   exe(id, rel) { return path.join(this.folder(id), rel); }
+  // Finds a file by name anywhere in a tool's folder, for tools whose layout comes from their own package.
+  findExe(id, name) {
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isFile() && e.name.toLowerCase() === name.toLowerCase()) return f; if (e.isDirectory()) { const r = walk(f); if (r) return r; } } return null; };
+    const f = fs.existsSync(this.folder(id)) && walk(this.folder(id));
+    if (!f) throw new Error(PINS[id].name + ' has no ' + name + '.');
+    return f;
+  }
 
   // Builds every installer type that is on. Each result says what was made, or why not.
   async build(p, outDir, o = {}) {
@@ -189,7 +199,7 @@ function runProcess(cmd, args, o = {}) {
     const c = spawn(cmd, args, { cwd: o.cwd, windowsHide: true });
     const tail = [];
     const take = (d) => String(d).split(/\r?\n/).filter(Boolean).forEach((l) => { tail.push(l); if (tail.length > 40) tail.shift(); if (o.log) o.log('  ' + l); });
-    c.stdout.on('data', take); c.stderr.on('data', take);
+    c.stdout.on('data', (d) => { if (o.out) o.out(String(d)); else take(d); }); c.stderr.on('data', take);
     c.on('error', reject);
     c.on('close', (code) => code === 0 ? resolve() : reject(new Error(path.basename(cmd) + ' stopped with code ' + code + (tail.length ? ': ' + tail.slice(-3).join(' | ') : '') + '.')));
   });

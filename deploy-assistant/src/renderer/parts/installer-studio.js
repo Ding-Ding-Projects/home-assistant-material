@@ -68,7 +68,7 @@
   }
   function insStart() {
     return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start an installer project</h2><p class="bm mu">One project builds every installer type. Nothing is signed unless you choose a certificate.</p>' +
-      '<div class="chipline"><button class="btn fill sm" data-act="insnew">New project</button><button class="btn tonal sm" data-act="insopen">Open a project…</button></div></div>';
+      '<div class="chipline"><button class="btn fill sm" data-act="insnew">New project</button><button class="btn tonal sm" data-act="insopen">Open a project…</button><button class="btn tonal sm" data-act="insconvert">Open an installer…</button></div><p class="bs mu">An existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer becomes a project: it is unpacked, never run, and what cannot be read back is listed by name.</p></div>';
   }
   var INS_TOOLS_FOR = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'] };
   function insPanelTargets() {
@@ -99,6 +99,8 @@
   }
   function insPanelProblems() {
     if (!ins.p) return '';
+    var conv = ins.converted ? '<div class="note" style="margin-bottom:8px"><span><b>Converted from ' + esc(ins.converted.kind.toUpperCase()) + '.</b> Read: ' + esc(ins.converted.read.join('; ')) + '.' + (ins.converted.notRead.length ? ' Not read back, listed by name: ' + esc(ins.converted.notRead.join('; ')) + '.' : '') + ' Unpacked to <span class="mono">' + esc(ins.converted.unpackedTo) + '</span>.</span></div>' : '';
+    if (conv) return conv + (ins.problems.length ? '<ul class="ins-list" role="status">' + ins.problems.map(function (x) { return '<li><span class="tag e">' + esc(x.where) + '</span><span class="grow">' + esc(x.text) + '</span></li>'; }).join('') + '</ul>' : '<p class="bs" role="status">No problems found.</p>');
     if (!ins.problems.length) return '<p class="bs" role="status">No problems found.</p>';
     return '<ul class="ins-list" role="status">' + ins.problems.map(function (x) { return '<li><span class="tag e">' + esc(x.where) + '</span><span class="grow">' + esc(x.text) + '</span></li>'; }).join('') + '</ul>';
   }
@@ -123,7 +125,7 @@
   R.installer = function () {
     return '<section class="section" data-k="installer"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="col grow"><h1 class="hl" style="margin:0">Installer studio</h1><p class="bs mu" style="margin:0">' +
       (ins.p ? esc(ins.p.product.name) + (ins.file ? ' · <span class="mono">' + esc(ins.file.split(/[\\/]/).pop()) + '</span>' : ' · not saved yet') + (ins.dirty ? ' · changed' : '') : 'No project open') + '</p></div>' +
-      '<button class="btn tonal sm" data-act="insnew">New</button><button class="btn tonal sm" data-act="insopen">Open…</button><button class="btn fill sm" data-act="inssave"' + (ins.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="insreset">Reset layout</button></div>' +
+      '<button class="btn tonal sm" data-act="insnew">New</button><button class="btn tonal sm" data-act="insopen">Open…</button><button class="btn tonal sm" data-act="insconvert">Open an installer…</button><button class="btn fill sm" data-act="inssave"' + (ins.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="insreset">Reset layout</button></div>' +
       wsSlot('installer') + '</section>';
   };
   function insPickSave() { return API.saveAs ? API.saveAs('Save the installer project', (ins.p.product.name.replace(/[^A-Za-z0-9._-]+/g, '') || 'installer') + '.isproj.json') : Promise.resolve(''); }
@@ -148,10 +150,19 @@
     if (d.insRmfile != null) { ins.p.files.splice(+d.insRmfile, 1); insChanged(); wsFill('installer', 'editor'); return; }
     if (d.insAddrow) { var k = d.insAddrow; ins.p[k].push(k === 'path' ? '{app}' : k === 'registry' ? { key: 'Software\\' + ins.p.product.name, name: '', value: '' } : { name: ins.p.product.name, target: '', where: 'startmenu' }); insChanged(); wsFill('installer', 'editor'); return; }
     if (d.insRmrow) { var pr = d.insRmrow.split('.'); ins.p[pr[0]].splice(+pr[1], 1); insChanged(); wsFill('installer', 'editor'); return; }
-    if (a === 'insnew') { if (DEMO) { ins.p = insDemoProject(); ins.file = ''; ins.dirty = false; render(); insRefresh(); return; } insCall('create', 'My app').then(function (p) { ins.p = p; ins.file = ''; ins.dirty = false; ins.sec = 'product'; render(); insRefresh(); }, function (er) { toast(er.message); }); }
+    if (a === 'insnew') { ins.converted = null; if (DEMO) { ins.p = insDemoProject(); ins.file = ''; ins.dirty = false; render(); insRefresh(); return; } insCall('create', 'My app').then(function (p) { ins.p = p; ins.file = ''; ins.dirty = false; ins.sec = 'product'; render(); insRefresh(); }, function (er) { toast(er.message); }); }
     else if (a === 'insopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open an installer project').then(function (f) { if (!f.length) return; return insCall('open', f[0]).then(function (p) { ins.p = p; ins.file = f[0]; ins.dirty = false; render(); insRefresh(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'inssave') { if (DEMO) { toast('In the app this saves the project.'); return; } (ins.file ? Promise.resolve(ins.file) : insPickSave()).then(function (file) { if (!file) return; return insCall('save', file, ins.p).then(function () { ins.file = file; ins.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'insreset') wsReset('installer');
+    else if (a === 'insconvert') {
+      if (DEMO) { toast('In the app this turns an MSI, NSIS, Squirrel, self-extractor or zip installer into a project.'); return; }
+      var srcFile;
+      API.pickFiles('An installer to turn into a project').then(function (f) { if (!f.length) return null; srcFile = f[0]; return API.pickFolders('Where to keep its unpacked files'); }).then(function (dirs) {
+        if (!dirs || !dirs.length) return;
+        ins.busy = true; ins.log = ['▸ Open ' + srcFile.split(/[\\/]/).pop()]; wsFill('installer', 'targets');
+        return API.insConvert(srcFile, dirs[0]).then(function (r) { ins.p = r.project; ins.file = ''; ins.dirty = true; ins.sec = 'product'; ins.results = null; ins.converted = r; render(); insRefresh(); toast('Converted from ' + r.kind.toUpperCase() + '. See what was read in the Problems panel.'); });
+      }).catch(function (er) { toast(er.message); }).then(function () { ins.busy = false; wsFill('installer', 'targets'); });
+    }
     else if (a === 'insbuild') {
       if (DEMO) { toast('In the app this builds every installer type into a folder you choose.'); return; }
       if (ins.problems.length) { toast('Fix the problems first.'); wsFocusPanel('installer', 'problems'); return; }

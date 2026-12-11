@@ -12,7 +12,7 @@ const answer = (buf) => async () => ({ ok: true, status: 200, arrayBuffer: async
 
 test('every pin is one official https download with a size and a SHA-256', () => {
   for (const [id, p] of Object.entries(PINS)) {
-    assert.match(p.url, /^https:\/\/(github\.com\/(ip7z|jrsoftware|wixtoolset)\/|downloads\.sourceforge\.net\/project\/nsis\/|www\.nuget\.org\/api\/v2\/package\/|dist\.nuget\.org\/)/, id);
+    assert.match(p.url, /^https:\/\/(github\.com\/(ip7z|jrsoftware|wixtoolset|activescott)\/|downloads\.sourceforge\.net\/project\/nsis\/|www\.nuget\.org\/api\/v2\/package\/|dist\.nuget\.org\/)/, id);
     assert.match(p.sha256, /^[0-9a-f]{64}$/, id);
     assert.ok(p.size > 100000, id);
     for (const d of p.needs || []) assert.ok(PINS[d], id + ' needs ' + d);
