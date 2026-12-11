@@ -66,7 +66,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
   in Personal settings. A second tab or window never adds a second reminder.
 - New: installing the Deploy Assistant on Windows puts `ham-deploy-assistant` on your PATH, so a
   new terminal can start it. Updates keep the same single entry, every other PATH entry stays as
-  it was, and uninstalling removes only its own. Not yet tried in a real installer on Windows.
+  it was, and uninstalling removes only its own. Every Windows build now installs, checks and
+  uninstalls itself on a clean runner to prove it.
 
 ## 2026-12-09
 

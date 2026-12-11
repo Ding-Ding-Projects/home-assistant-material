@@ -88,7 +88,8 @@
           "commit": "713d9e2e27c5"
         },
         {
-          "text": "New: installing the Deploy Assistant on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own. Not yet tried in a real installer on Windows."
+          "text": "New: installing the Deploy Assistant on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own. Every Windows build now installs, checks and uninstalls itself on a clean runner to prove it.",
+          "commit": "95bde9d41bc1"
         }
       ]
     },
