@@ -647,7 +647,7 @@ This inventory records every currently applicable requirement for the installed 
 | pushed `CLOSEOUT_PROMPT.md` | Built | `CLOSEOUT_PROMPT.md` is at the root. |
 | Discussions as the running record | Not checked | Discussions are enabled; whether they hold a running record could not be read from here. |
 | GitHub Project linked to the repository | Not checked | Projects could not be read from here. |
-| repository operational skill | Partly built | `frontend/.agents/skills/` holds the upstream frontend skills; there is none for this repository's own build and release. |
+| repository operational skill | Partly built | `.agents/skills/home-assistant-material-operations/SKILL.md` records the real routes run on 11 December 2026: the frontend against a real Core, driving the interface through shadow roots with Playwright, the frontend checks, the Deploy Assistant and its Windows checks, the release and feed, the commit steps and recovery. It passes the skill-creator validator. It is the public, plain-English copy; the private catalogue copy has not been made. |
 
 ### Safety, locks, and authentication
 
