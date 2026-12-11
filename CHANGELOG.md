@@ -51,6 +51,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   "last set to 64 %" when the brightness was seen earlier on that page.
 - Fixed: the save status in the appearance editor could show its raw text key until the page
   was reloaded, and a screen reader could read that key aloud.
+- Fixed: the project site's Deploy Assistant download buttons were empty, because the page
+  looked for its release among the newest 50 releases only. Home now has a Download for Windows
+  card with the installer's size and SHA-256, a copy button and the PowerShell command to check it.
 
 ## 2026-12-09
 

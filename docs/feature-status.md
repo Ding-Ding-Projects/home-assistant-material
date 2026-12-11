@@ -479,7 +479,7 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 40 built, 9 built, not yet seen, 5 built, not run on Windows, 43 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 39 built, 10 built, not yet seen, 5 built, not run on Windows, 43 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
@@ -538,7 +538,7 @@ This inventory records every currently applicable requirement for the installed 
 | --- | --- | --- |
 | A Material Design 3 GitHub Pages carrying every feature | Built | `docs/site` uses the Material 3 styles in `docs/site/m3.css` and lists every feature with its state; deployed by `.github/workflows/pages.yml`. |
 | A mobile-friendly GitHub Pages | Built | Responsive viewport and layout rules in `docs/site/app.css`; checked at phone widths in earlier runs (`ROADMAP.md`). |
-| Verified installer download on Home | Partly built | Download cards come from the latest release's assets, but on the Deploy Assistant page, not Home, and without a checksum (`docs/site/app.js`). |
+| Verified installer download on Home | Built, not yet seen | Home has a Download for Windows card with the newest Deploy Assistant installer, its size and the SHA-256 GitHub recorded for it, with a copy button and the PowerShell check (`docs/site/app.js`); the Deploy Assistant page shows the SHA-256 on each card. Until 11 December the page lookup read only the newest 50 releases and found no Deploy Assistant release, so the live buttons were empty; `.github/workflows/pages.yml` now reads every page. |
 | One detailed article per feature on the GitHub Pages | Built | `docs/site/build-documentation.mjs` renders all 170 files under `docs/features/` to `docs/site/guides/features/`. |
 | Complete, scripted font vendoring | Built | `scripts/vendor-fonts.sh` downloads Google Sans Flex with a SHA-256 manifest and its licence; the Deploy Assistant and the site carry their fonts. |
 | A real picture when a link is pasted into Discord | Built | `docs/site/index.html` sets `og:image` to the 1280 by 640 `social-preview-1.png`. |
@@ -621,7 +621,7 @@ This inventory records every currently applicable requirement for the installed 
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| A real release on every push | Built | `.github/workflows/release.yml` runs on every push to `main` and publishes images and a release; a push that changes only documentation publishes none (built, not observed). |
+| A real release on every push | Partly built | Every push to `main` that touches the product builds the images, publishes the container image and moves the update feed (`.github/workflows/release.yml`). The GitHub release with its files is published only on a manual dispatch (the `publish` job's condition), so the newest release is `v2026.11.3.591` of 1 December. |
 | End-to-end workflow timing in release notes | Built | The release step writes the workflow start, release time and seconds end to end (`.github/workflows/release.yml`). |
 | Line counts counted by GitHub Actions | Built | The `Count lines` step counts the project's own lines and files in every run. |
 | Public dim-sum photo references in releases | Built | The Deploy Assistant workflow picks a dish whose photo is published in the public catalogue and names it in the release. |

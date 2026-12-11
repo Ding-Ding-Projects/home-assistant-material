@@ -83,8 +83,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          gh api "repos/${{ github.repository }}/releases?per_page=50" \
-            --jq '[.[] | select(.tag_name | startswith("deploy-assistant-v"))][0] // {} | {tag: .tag_name, version: (.tag_name // "" | ltrimstr("deploy-assistant-v")), published: .published_at, assets: [(.assets // [])[] | {name, url: .browser_download_url, size}]}' \
+          # Product releases outnumber the Deploy Assistant's own, so its newest release
+          # can be far down the list: read every page, then take the newest match.
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq '.[] | select(.tag_name | startswith("deploy-assistant-v")) | select(.draft | not)' \
+            | jq -s 'sort_by(.published_at) | reverse | .[0] // {} | {tag: .tag_name, version: (.tag_name // "" | ltrimstr("deploy-assistant-v")), published: .published_at, assets: [(.assets // [])[] | {name, url: .browser_download_url, size, sha256: ((.digest // "") | ltrimstr("sha256:"))}]}' \
             | { printf 'window.DEPLOY_RELEASE = '; cat; printf ';\n'; } > docs/site/deploy-release.js
           cat docs/site/deploy-release.js
 
