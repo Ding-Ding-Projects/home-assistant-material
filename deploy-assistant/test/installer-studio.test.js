@@ -159,3 +159,13 @@ test('nothing is signed unless a certificate is chosen', () => {
   assert.equal(p.signing.mode, 'unsigned');
   for (const text of Object.values(s.generate(p))) assert.doesNotMatch(text, /SignTool|signtool|\/sign|Signature/i);
 });
+
+test('WiX components of a per-user install have GUIDs that stay the same between builds', () => {
+  const p = project();
+  const a = s.wix(p), b = s.wix(JSON.parse(JSON.stringify(p)));
+  assert.doesNotMatch(a, /Guid="\*"/);
+  assert.equal(a, b);
+  assert.match(a, /Guid="\{[0-9A-F]{8}-[0-9A-F]{4}-5[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}\}"/);
+  const other = project();
+  assert.notEqual(s.stableGuid(p.product.upgradeCode + '|x'), s.stableGuid(other.product.upgradeCode + '|x'));
+});

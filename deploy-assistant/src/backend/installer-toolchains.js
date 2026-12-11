@@ -15,7 +15,7 @@ const PINS = {
   sevenza: { name: '7-Zip extra (7za)', version: '24.09', url: 'https://github.com/ip7z/7zip/releases/download/24.09/7z2409-extra.7z', size: 1624377, sha256: '43ae97658d0fc5b4eec4d409d85f7bed74a80945fd5704333a3599e0bd79b5fc', kind: '7z', needs: ['sevenzr'] },
   lzma: { name: 'LZMA SDK (self-extractor module)', version: '24.09', url: 'https://github.com/ip7z/7zip/releases/download/24.09/lzma2409.7z', size: 1747679, sha256: '79b39f10b7b69eea293caa90c3e7ea07faf8f01f8ae9db1bb1b90c092375e5f3', kind: '7z', needs: ['sevenzr'] },
   inno: { name: 'Inno Setup', version: '6.4.3', url: 'https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe', size: 6454616, sha256: 'f3c42116542c4cc57263c5ba6c4feabfc49fe771f2f98a79d2f7628b8762723b', kind: 'inno-setup' },
-  nsis: { name: 'NSIS', version: '3.11', url: 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip', size: 2361546, sha256: 'c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1', kind: 'zip' },
+  nsis: { name: 'NSIS', version: '3.11', url: 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip', alt: ['https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/nsis-3.11.zip/download', 'https://prdownloads.sourceforge.net/nsis/nsis-3.11.zip?download'], size: 2361546, sha256: 'c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1', kind: 'zip' },
   wix: { name: 'WiX Toolset', version: '5.0.2', url: 'https://www.nuget.org/api/v2/package/wix/5.0.2', size: 4587200, sha256: 'f30ef0c74e2a986126539c5780be93ac24e8136eaf723b1937b26272703ae173', kind: 'zip', note: 'Needs the .NET 6 or later runtime.' },
   squirrel: { name: 'Squirrel.Windows', version: '2.0.1', url: 'https://www.nuget.org/api/v2/package/squirrel.windows/2.0.1', size: 5172461, sha256: '923e18abb4fd50b5a4878a39dbcd042ed3f7eb68fc0f82c0955cd5380c921ac7', kind: 'zip' },
   nuget: { name: 'NuGet command line', version: '6.11.1', url: 'https://dist.nuget.org/win-x86-commandline/v6.11.1/nuget.exe', size: 8593856, sha256: 'c0ddc9cb0633c4607da7e8028eb4f91248c8b74e45a68b0c79fcfa7d78c2a481', kind: 'file' }
@@ -47,11 +47,22 @@ class Toolchains {
     const pin = PINS[id], file = this.download(id);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (fs.existsSync(file) && await sha256File(file) === pin.sha256) return file;
-    log('Downloading ' + pin.name + ' ' + pin.version + ' from ' + new URL(pin.url).host);
-    const res = await this.fetch(pin.url, { redirect: 'follow' });
-    if (!res.ok) throw new Error(pin.name + ': the download answered ' + res.status + '.');
+    // Each official address is tried in turn, twice; the hash below decides what is used,
+    // whichever address answered.
+    let buf = null, last = '';
+    for (const url of [pin.url, ...(pin.alt || [])]) {
+      for (let attempt = 1; attempt <= 2 && !buf; attempt++) {
+        log('Downloading ' + pin.name + ' ' + pin.version + ' from ' + new URL(url).host + (attempt > 1 ? ' (again)' : ''));
+        try {
+          const res = await this.fetch(url, { redirect: 'follow' });
+          if (!res.ok) { last = 'the download answered ' + res.status; continue; }
+          buf = Buffer.from(await res.arrayBuffer());
+        } catch (e) { last = e.message + (e.cause && e.cause.message ? ' (' + e.cause.message + ')' : ''); }
+      }
+      if (buf) break;
+    }
+    if (!buf) throw new Error(pin.name + ': ' + last + '.');
     const tmp = file + '.part';
-    const buf = Buffer.from(await res.arrayBuffer());
     fs.writeFileSync(tmp, buf);
     const got = crypto.createHash('sha256').update(buf).digest('hex');
     if (got !== pin.sha256 || buf.length !== pin.size) {

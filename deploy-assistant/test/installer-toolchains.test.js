@@ -78,3 +78,11 @@ test('status lists every pinned tool and whether it is ready', () => {
   assert.equal(s.length, Object.keys(PINS).length);
   assert.ok(s.every((x) => x.ready === false));
 });
+
+test('when the first official address fails, the next is tried, and the cause is reported if all fail', async () => {
+  const urls = [];
+  const tc = new Toolchains(tmp(), { fetch: async (u) => { urls.push(new URL(u).host); const e = new Error('fetch failed'); e.cause = new Error('connect ETIMEDOUT'); throw e; } });
+  await assert.rejects(tc.fetchPinned('nsis'), /NSIS: fetch failed \(connect ETIMEDOUT\)\./);
+  assert.deepEqual([...new Set(urls)], ['downloads.sourceforge.net', 'sourceforge.net', 'prdownloads.sourceforge.net']);
+  assert.equal(urls.length, 6);
+});

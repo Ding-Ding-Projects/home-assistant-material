@@ -17,6 +17,15 @@ function guid() {
   return '{' + h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20) + '}';
 }
 
+// A GUID that is the same every time for the same seed, so a component keeps its identity
+// between builds (Windows Installer needs that for upgrades and repairs).
+function stableGuid(seed) {
+  const b = crypto.createHash('sha1').update(String(seed)).digest().subarray(0, 16);
+  b[6] = (b[6] & 0x0f) | 0x50; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = b.toString('hex').toUpperCase();
+  return '{' + h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20) + '}';
+}
+
 function defaultProject(name) {
   const n = String(name || 'My app').trim() || 'My app';
   return {
@@ -208,7 +217,7 @@ function wix(p, o = {}) {
   L.push('    <Feature Id="Main">');
   for (const [rel, files] of tree) {
     for (const f of files) {
-      L.push('      <Component Directory="' + (rel ? id('d' + rel) : 'INSTALLFOLDER') + '" Guid="*">');
+      L.push('      <Component Directory="' + (rel ? id('d' + rel) : 'INSTALLFOLDER') + '" Guid="' + (user ? stableGuid(p.product.upgradeCode + '|file|' + rel + '|' + path.win32.basename(f.source).toLowerCase()) : '*') + '">');
       L.push('        <File Source="' + xml(f.source) + '" KeyPath="' + (user ? 'no' : 'yes') + '" />');
       if (user) L.push('        <RegistryValue Root="HKCU" Key="Software\\' + xml(p.product.name) + '\\Files" Name="' + id(f.source) + '" Type="integer" Value="1" KeyPath="yes" />');
       if (user && rel) L.push('        <RemoveFolder Id="' + id('r' + rel + f.source) + '" Directory="' + id('d' + rel) + '" On="uninstall" />');
@@ -216,13 +225,13 @@ function wix(p, o = {}) {
     }
   }
   for (const s of p.shortcuts) {
-    L.push('      <Component Directory="ProgramMenuFolder" Guid="*">');
+    L.push('      <Component Directory="ProgramMenuFolder" Guid="' + stableGuid(p.product.upgradeCode + '|shortcut|' + s.name) + '">');
     L.push('        <Shortcut Name="' + xml(s.name) + '" Target="[INSTALLFOLDER]' + xml(path.win32.basename(s.target || main)) + '" WorkingDirectory="INSTALLFOLDER" />');
     L.push('        <RegistryValue Root="HKCU" Key="Software\\' + xml(p.product.name) + '" Name="shortcut' + id(s.name) + '" Type="integer" Value="1" KeyPath="yes" />');
     L.push('      </Component>');
   }
   if (p.path.length || p.registry.length) {
-    L.push('      <Component Directory="INSTALLFOLDER" Guid="*">');
+    L.push('      <Component Directory="INSTALLFOLDER" Guid="' + stableGuid(p.product.upgradeCode + '|settings') + '">');
     L.push('        <RegistryValue Root="HKCU" Key="Software\\' + xml(p.product.name) + '" Name="installed" Type="integer" Value="1" KeyPath="yes" />');
     for (const e of p.path) L.push('        <Environment Id="' + id('p' + e) + '" Name="PATH" Value="' + xml(spell(e, 'wix', p.install.scope).replace(/^INSTALLFOLDER/, '[INSTALLFOLDER]')) + '" Permanent="no" Part="last" Action="set" System="' + (user ? 'no' : 'yes') + '" />');
     for (const r of p.registry) L.push('        <RegistryValue Root="' + xml(r.root || (user ? 'HKCU' : 'HKLM')) + '" Key="' + xml(r.key) + '" Name="' + xml(r.name || '') + '" Type="string" Value="' + xml(r.value) + '" />');
@@ -309,4 +318,4 @@ const host = {
 };
 const HOST_CALLS = Object.keys(host);
 
-module.exports = { host, HOST_CALLS, listFolder, FORMAT, TARGETS, CONSTANTS, defaultProject, validate, spell, inno, nsis, wix, nuspec, sfxConfig, zipEntries, generate, parse, guid, base };
+module.exports = { stableGuid, host, HOST_CALLS, listFolder, FORMAT, TARGETS, CONSTANTS, defaultProject, validate, spell, inno, nsis, wix, nuspec, sfxConfig, zipEntries, generate, parse, guid, base };

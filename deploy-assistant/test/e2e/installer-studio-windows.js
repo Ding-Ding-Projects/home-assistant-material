@@ -11,7 +11,10 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const studio = require('../../src/backend/installer-studio');
 const { Toolchains } = require('../../src/backend/installer-toolchains');
 
-const ps = (cmd) => execFileSync('powershell', ['-NoProfile', '-Command', cmd], { encoding: 'utf8' }).trim();
+// Windows PowerShell cannot load its own modules with the PowerShell 7 module path the runner
+// passes down, so that variable is left out.
+const psEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toLowerCase() !== 'psmodulepath'));
+const ps = (cmd) => execFileSync('powershell', ['-NoProfile', '-Command', cmd], { encoding: 'utf8', env: psEnv }).trim();
 const userPath = () => { try { return ps("(Get-ItemProperty -Path 'HKCU:\\Environment' -Name Path -ErrorAction Stop).Path"); } catch { return ''; } };
 let failures = 0;
 const fail = (m) => { console.error('FAIL: ' + m); failures++; };
