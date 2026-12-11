@@ -93,6 +93,10 @@ jobs:
             "${RUNNER_TEMP}/pdf/home-assistant-material-docs.html" docs/site/guides
           cp "${RUNNER_TEMP}/pdf/home-assistant-material-docs.pdf" docs/site/home-assistant-material-docs.pdf
 
+      # quicktype Studio for the Types and JSON page, built from its pinned commit.
+      - name: Build quicktype Studio
+        run: bash scripts/build-quicktype-studio.sh docs/site/quicktype
+
       - name: Point the download buttons at the newest Deploy Assistant
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN }}

@@ -6,6 +6,12 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-11
+
+- The Deploy Assistant has a Types and JSON tab running quicktype Studio, and the project site has the same
+  Studio at its Types and JSON page. Both turn JSON, JSON Schema or GraphQL into typed models in 27
+  languages and include a full JSON editor, running entirely on your device.
+
 ## 2026-12-10
 
 - Security: Core moves to 2026.12.2 and the Supervisor to 2026.12.3. Core 2026.12.2 replaces

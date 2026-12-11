@@ -1,6 +1,9 @@
 'use strict';
 // The app's main process: one window, the instance manager, and a narrow bridge to the page.
-const { app, session, BrowserWindow, ipcMain, shell, dialog, safeStorage, nativeTheme, autoUpdater } = require('electron');
+const { app, session, BrowserWindow, ipcMain, shell, dialog, safeStorage, nativeTheme, autoUpdater, protocol, net } = require('electron');
+const studioProtocol = require('./backend/studio-protocol');
+// quicktype Studio, in the Types and JSON tab, needs an origin of its own for its engine worker.
+studioProtocol.registerScheme(protocol);
 const path = require('node:path');
 const fs = require('node:fs');
 const { Manager, LABEL } = require('./backend/manager');
@@ -59,6 +62,7 @@ async function editor(id) {
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send('ham', { channel, payload }); }
 
 app.whenReady().then(() => {
+  studioProtocol.serve(protocol, net);
   // Only the camera (for scanning a QR code in Tools) and writing to the clipboard are allowed.
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb((perm === 'media' && !((details && details.mediaTypes) || []).includes('audio')) || perm === 'clipboard-sanitized-write'));
   mgr = new Manager(path.join(app.getPath('userData'), 'data'), { encrypt: enc, decrypt: dec });

@@ -205,3 +205,7 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 .drop-help .drop-msg{overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){.drop-help{transition:border-color .15s,background .15s,transform .15s}}
 .reduce .drop-help{transition:none;transform:none}
+
+/* Types and JSON: quicktype Studio fills the page. */
+.studio-frame{position:relative;height:calc(100vh - 140px);min-height:480px;border-radius:16px;overflow:hidden;background:#0b0b0f}
+.studio-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

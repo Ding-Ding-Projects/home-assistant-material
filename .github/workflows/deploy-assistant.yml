@@ -89,6 +89,7 @@ jobs:
           sparse-checkout: |
             deploy-assistant
             docs/site
+            scripts
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -100,6 +101,19 @@ jobs:
         shell: bash
         # Major and minor come from package.json; the patch number is this run's number.
         run: npm version --no-git-tag-version "$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')").${GITHUB_RUN_NUMBER}"
+      # quicktype Studio, shown in the Types and JSON tab, is built from its pinned commit.
+      - name: Build quicktype Studio
+        shell: bash
+        working-directory: .
+        run: bash scripts/build-quicktype-studio.sh deploy-assistant/src/renderer/quicktype
+      - name: Check the Types and JSON tab (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund --prefix "${RUNNER_TEMP}/pw" playwright@1.65.1
+          SHOT_DIR="${RUNNER_TEMP}" PLAYWRIGHT_MODULE="${RUNNER_TEMP}/pw/node_modules/playwright/index.mjs" \
+            xvfb-run -a node test/e2e/studio-tab.mjs "$PWD"
       - name: Install packaging tools (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg

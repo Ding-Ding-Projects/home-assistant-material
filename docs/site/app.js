@@ -53,6 +53,9 @@
       '一樣嘅智能家居，介面平和啲：浮動面板、幼身導航欄、大字、卡片少啲但大啲。全部由一個儲存庫整出嚟，有 Docker、Raspberry Pi 同虛擬機版本。'],
     runDocker: ['Run it in Docker', '用 Docker 開'], releases: ['Releases', '發佈版本'], built: ['What is built', '已經整好嘅嘢'], visit: ['This visit, live', '今次瀏覽，即時'],
     openDemo: ['Open interactive demo', '打開互動示範'],
+    studioTitle: ['Types and JSON: quicktype Studio', '類型同 JSON：quicktype Studio'],
+    studioText: ['Paste JSON, JSON Schema or GraphQL and get typed models in 27 languages, or edit JSON in tree, code, split and table views. It runs entirely in this browser; nothing you paste leaves it. The Deploy Assistant has the same Studio in its Types and JSON tab.', '貼上 JSON、JSON Schema 或者 GraphQL，就有 27 種語言嘅類型；又可以用樹狀、程式碼、分割同表格檢視編輯 JSON。全部喺呢個瀏覽器入面行，你貼嘅嘢唔會離開。Deploy Assistant 嘅「類型同 JSON」分頁都有同一個 Studio。'],
+    openStudio: ['Open quicktype Studio', '打開 quicktype Studio'],
     demoTitle: ['Try automation and dashboard editing', '試用自動化同儀表板編輯器'],
     demoText: ['Browse sample media, build an announcement or edit the Repairs card. Changes are saved in this browser, and runs affect sample entities only.', '瀏覽範例媒體、砌一段廣播文字，或者編輯維修卡。改動會儲存喺呢個瀏覽器，執行只會影響範例實體。'],
     demoSpeech: ['Edit speech options', '改語音選項'],
@@ -326,6 +329,7 @@
       '<div><img class="shot" data-k="hero-shot" src="' + esc(hp.src) + '" width="' + hp.w + '" height="' + hp.h + '" alt="' + esc(hp.alt) + '"></div></section>' +
       installerCard() +
       latestRow() +
+      '<section class="section card" id="types" style="padding:24px">' + h2('studioTitle', 'types-title') + '<p class="bm mu">' + L('studioText') + '</p><div class="chipline"><a class="btn fill" href="quicktype/">' + L('openStudio') + '</a></div></section>' +
       '<section class="section card" id="demo" style="padding:24px">' + h2('demoTitle', 'demo-title') + '<p class="bm mu">' + L('demoText') + '</p><div class="chipline"><a class="btn fill" href="demo/">' + L('openDemo') + '</a><a class="btn tonal" href="demo/#/config/automation/edit/demo_action_options">' + L('demoSpeech') + '</a><a class="btn tonal" href="demo/#/config/automation/edit/demo_play_media">' + L('demoMedia') + '</a><a class="btn tonal" href="demo/#/config/automation/edit/demo_todo_item">' + L('demoTodo') + '</a><a class="btn out" href="demo/#/config/automation/edit/demo_scene_dictionary">' + L('demoScene') + '</a><a class="btn out" href="demo/#/lovelace/home">' + L('demoDashboard') + '</a></div><p class="bm"><a href="guides/features/automations/visual-action-dictionaries.html">' + (st.lang === 'en' ? 'Read the visual dictionary guide' : st.lang === 'yue' ? '閱讀視覺化字典指南' : 'Read the visual dictionary guide · 閱讀視覺化字典指南') + '</a></p></section>' +
       '<section class="section" id="built">' + h2('built', 'built-h') + '<div class="grid3">' + built + '</div><div><button class="btn tonal" data-go="features:top">' + esc(S.features.length) + ' features and their state</button></div></section>' +
       '<section class="section" id="live">' + h2('visit', 'live-h') + '<p class="bm mu">Clicks and key presses on this page, every two seconds. Move over the chart to read a value. Nothing is sent anywhere.</p><canvas class="live" id="livechart" width="1000" height="160" role="img" aria-label="Live chart of activity on this page during this visit"></canvas><p class="bs mu" id="livevalue" aria-live="polite"></p></section>' +

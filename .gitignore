@@ -21,3 +21,7 @@ dist/home-assistant-material-docs.*
 # Written by ./host.sh --setup; it can hold the cloud tunnel token.
 .env
 .env.??????
+
+# quicktype Studio web build, made by scripts/build-quicktype-studio.sh at build time.
+deploy-assistant/src/renderer/quicktype/
+docs/site/quicktype/

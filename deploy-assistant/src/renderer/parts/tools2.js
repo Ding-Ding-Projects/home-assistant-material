@@ -282,6 +282,16 @@
   function drSvg() { var c = $('#drawc'), W2 = c ? c.clientWidth : 1000, H = c ? c.clientHeight : 700; return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W2 + '" height="' + H + '" viewBox="0 0 ' + W2 + ' ' + H + '">' + dr.strokes.map(function (s) { var p = drPath(s); if (s.pts.length === 1) return '<circle cx="' + s.pts[0][0] + '" cy="' + s.pts[0][1] + '" r="' + p.pen[3] * s.size / 2 + '" fill="' + s.color + '" opacity="' + p.pen[4] + '"/>'; if (p.pen[5] === 'const') return '<polyline points="' + s.pts.map(function (q2) { return q2[0].toFixed(1) + ',' + q2[1].toFixed(1); }).join(' ') + '" stroke="' + s.color + '" stroke-width="' + (p.segs[0] ? p.segs[0].w : 2) + '" opacity="' + p.pen[4] + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; return '<g stroke="' + s.color + '" opacity="' + p.pen[4] + '" stroke-linecap="round" fill="none">' + p.segs.map(function (g) { return '<line x1="' + g.a[0].toFixed(1) + '" y1="' + g.a[1].toFixed(1) + '" x2="' + g.b[0].toFixed(1) + '" y2="' + g.b[1].toFixed(1) + '" stroke-width="' + g.w.toFixed(2) + '"/>'; }).join('') + '</g>'; }).join('') + '</svg>'; }
   // The eraser removes only the points it covers, splitting a stroke in two where needed.
   function drErase(px, py, r) { var changed = false, out = []; dr.strokes.forEach(function (s) { var run = []; s.pts.forEach(function (p) { if (Math.hypot(p[0] - px, p[1] - py) <= r) { changed = true; if (run.length) out.push(Object.assign({}, s, { pts: run })); run = []; } else run.push(p); }); if (run.length) out.push(Object.assign({}, s, { pts: run })); }); if (changed) dr.strokes = out; return changed; }
+  // Types and JSON: quicktype Studio, served by the main process at ham-studio://studio/
+  // so its engine worker can start. It needs no network and keeps its own state.
+  R.types = function () {
+    if (DEMO) {
+      return '<div class="section">' + pageHead('CodeBraces', w('types'), '', null) +
+        '<p class="bl mu">In the app this tab is quicktype Studio: types in 27 languages from JSON, JSON Schema or GraphQL, and a full JSON editor, all on your computer. The project site has the same Studio on its Types and JSON page.</p></div>';
+    }
+    return '<div class="studio-frame"><iframe src="ham-studio://studio/index.html" title="quicktype Studio: types and the JSON editor" ' +
+      'sandbox="allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-popups" referrerpolicy="no-referrer"></iframe></div>';
+  };
   R.draw = function () {
     drLoad(); var pen = PENS.filter(function (x) { return x[0] === dr.tool; })[0];
     var bar = dr.mode === 'min' ? '<button class="drawdisc" data-drmode="tools" aria-label="Open the drawing toolbar. Active: ' + (pen ? pen[1] : 'Eraser') + '"><span style="background:' + dr.color + '"></span>' + icon(dr.tool === 'eraser' ? 'Eraser' : 'Draw', 's') + '</button>' :
