@@ -409,6 +409,11 @@ export class HassTabsSubpage extends LitElement {
                 .compact=${this._narrow}
                 .fold=${this._narrow && this._foldTools}
                 .foldedActions=${this._foldedActions}
+                .noFind=${
+                  // The page's own search sits beside the pill; Search this page stays
+                  // in the Page tools sheet instead of a second magnifier here.
+                  this.searchable
+                }
                 .pill=${!this._narrow}
                 .pageTitle=${title}
               ></ha-page-tools>

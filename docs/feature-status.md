@@ -479,7 +479,7 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 40 built, 9 built, not yet seen, 5 built, not run on Windows, 43 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 43 built, 7 built, not yet seen, 5 built, not run on Windows, 42 partly built, 19 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
@@ -553,7 +553,7 @@ This inventory records every currently applicable requirement for the installed 
 | --- | --- | --- |
 | Default wording for job-related documents | Not applicable | The product has no job-related workflows. |
 | Language modes | Built | English, Cantonese and both; seen in build 131 at three widths (`docs/features/language-and-voice/language-modes.md`). Cantonese for other pages is still partial. |
-| Funny-level sliders and the dialog emoji switch | Built, not yet seen | Playfulness per language and the emoji switch are built (`ROADMAP.md`, Language and voice); built and seen in the Deploy Assistant. |
+| Funny-level sliders and the dialog emoji switch | Built | Seen on 11 December 2026 in Personal settings: playfulness 1 to 5 for English and for Cantonese, the emoji switch and a live preview of a real message. |
 | Local personal-vocabulary JSON upload | Built | Choose a file, checked in full, replace and clear; seen working (`ROADMAP.md`, Shell and cross-cutting features). |
 | Drop a personal-vocabulary JSON onto the application | Built | Dropping the file works the same as choosing it; seen working. The celebration and sounds are built and not yet seen. |
 | Universal School mode | Built, not yet seen | Built with one thing at a time and the attention modes (`docs/features/language-and-voice/school-and-attention-modes.md`); not yet seen in a running build of the product. |
@@ -591,17 +591,17 @@ This inventory records every currently applicable requirement for the installed 
 | application extension support | Partly built | Built and seen in the Deploy Assistant (manifest per folder, permissions, own process). The product has the upstream resources and custom panels only. |
 | Browser-style tabbed navigation | Built | Every page open by default, New tab catalog, close and reopen; seen working (`docs/features/interface/navigation-pane-and-tool-pill.md`). |
 | Regex builder on every search surface | Built | Pattern workbench on every search field; seen working. Full parity with the reference workbench is missing. |
-| `Ctrl+Shift+F` command palette | Partly built | Opens from the top bar and lists settings and entities; the live switches and keyboard additions are built and not yet seen. |
-| A context menu on every element | Partly built | The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. |
-| Context menus show working shortcuts | Partly built | Shown where a menu exists; not checked against every registered shortcut. |
+| `Ctrl+Shift+F` command palette | Built | Seen on 11 December 2026 in a development build against a real Core: Ctrl+Shift+F opens it on any page with Navigate, Commands, Settings, Entities, Devices and Areas, the pattern workbench and the keyboard help (move, open, switch a row, open in a new tab, pin). Searching "dark" or "theme" now finds Theme and dark mode. |
+| A context menu on every element | Partly built | The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. Seen on 11 December 2026 in a development build against a real Core at 1280 px: right-clicking a Settings tile opens the menu with its filter field, Open, Edit appearance, Read aloud, Copy, Lock this element, Export and History, each with its key. |
+| Context menus show working shortcuts | Partly built | Shown where a menu exists; not checked against every registered shortcut. Seen on 11 December 2026 in a development build against a real Core at 1280 px: every entry of the menu shows its key. |
 | Rich controls wherever a value is shown | Not checked | Not compared against the contract page by page. |
 | Guided forms | Partly built | The worked example and practise control are built and not yet seen; no page supplies an example yet (`docs/features/interface/guided-form-example.md`). |
-| Per-control info icon buttons | Built, not yet seen | Information buttons are built (`docs/features/interface/information-buttons-and-starting-points.md`). |
+| Per-control info icon buttons | Built | Seen on 11 December 2026 beside every setting in Personal settings (`docs/features/interface/information-buttons-and-starting-points.md`). |
 | Settings that explain themselves | Partly built | Personal settings and the General page explain their settings; other pages do not. |
 | Quick add beside every Settings pointer | Not checked | Not mapped page by page. |
 | Choose the profile folder and save folder; the profile folder is an repository | Not applicable | The product runs as a server with one configuration folder, kept as a Git repository for its records; there is no per-user profile folder to choose. |
 | A drop helper beside every folder and file path box | Not built | Only the dashboard sections view accepts dropped files; path boxes have no drop helper. |
-| Presets for blank-slate editors | Partly built | Starting points for empty templates, dashboards, automations and scripts are built and not yet seen; other empty editors have none. |
+| Presets for blank-slate editors | Partly built | Starting points for empty templates, dashboards, automations and scripts are built and not yet seen; other empty editors have none. Seen on 11 December 2026 in a development build against a real Core at 1280 px: six starting points in an empty automation. |
 
 ### Records, history, and messages
 
@@ -609,7 +609,7 @@ This inventory records every currently applicable requirement for the installed 
 | --- | --- | --- |
 | Local version history | Partly built | Appearance, accessibility and open tabs have local history with undo from every page with page tools; not in dialogs. |
 | Export everything, in every format | Partly built | CSV, JSON, Markdown, text, HTML and print from page tools; no spreadsheet or PDF formats. The Deploy Assistant exports eleven formats and a ZIP. |
-| Bulk actions everywhere | Partly built | The selection bar is built on ten tables and not yet seen; other tables do not have it. |
+| Bulk actions everywhere | Partly built | The selection bar is built on ten tables and not yet seen; other tables do not have it. Seen on 11 December 2026 in a development build against a real Core at 1280 px: the selection bar on Automations with Enable, Disable, Export, Move to category, Add label, Move to area and Delete. |
 | Changelog viewer | Built | The Release notes page in Settings reads `frontend/src/data/changelog.json`, generated from `CHANGELOG.md` with a link to each commit. |
 | Offline documentation browser in every application | Built | Help opens bundled articles inside the interface without other hosts; seen in build 131. The Deploy Assistant has Help and Articles tabs. |
 | Provider-authored text is rendered | Partly built | Markdown is rendered in tools; release notes and changelog entries do not use one shared isolated renderer yet. |

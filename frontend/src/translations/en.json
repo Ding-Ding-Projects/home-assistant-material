@@ -5450,6 +5450,10 @@
           "backup_pointers": {
             "label": "Backups as pointers",
             "description": "Save disk space after a full readback confirms a backup in Google Drive, OneDrive, or a container registry. Bring it back whenever needed."
+          },
+          "theme": {
+            "label": "Theme and dark mode",
+            "description": "Choose the theme and whether it is light, dark or follows the system. Colours, dark, light, night."
           }
         },
         "commands": {

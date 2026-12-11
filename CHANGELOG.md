@@ -54,6 +54,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Fixed: the project site's Deploy Assistant download buttons were empty, because the page
   looked for its release among the newest 50 releases only. Home now has a Download for Windows
   card with the installer's size and SHA-256, a copy button and the PowerShell command to check it.
+- Fixed: pages with their own list search showed two identical magnifier buttons side by side.
+  They now show only the list search; Search this page stays in the Page tools sheet.
+- New: the search of everything (Ctrl+Shift+F) finds Theme and dark mode, which opens the
+  profile page where the theme is chosen.
 
 ## 2026-12-09
 

@@ -247,6 +247,11 @@ class HassSubpage extends LitElement {
               .compact=${this.narrow}
               .fold=${this.narrow && this._foldTools}
               .foldedActions=${this._foldedActions}
+              .noFind=${
+                // The page's own search sits beside the pill; Search this page stays
+                // in the Page tools sheet instead of a second magnifier here.
+                this.searchable && Boolean(localize)
+              }
               .pill=${!this.narrow}
               .pageTitle=${this.header}
             ></ha-page-tools>

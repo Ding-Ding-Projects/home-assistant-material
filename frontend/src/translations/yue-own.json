@@ -8611,6 +8611,10 @@
           "backup_pointers": {
             "label": "備份只留指標",
             "description": "備份上載到 Google Drive、OneDrive 或容器登錄處並完整讀返核對之後，呢隻磁碟只留指標嚟慳位。需要時可以攞返落嚟。"
+          },
+          "theme": {
+            "label": "主題同深色模式",
+            "description": "揀主題，同埋要淺色、深色定係跟系統。顏色、深色、淺色、夜間。"
           }
         },
         "commands": {

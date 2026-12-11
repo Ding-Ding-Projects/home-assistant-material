@@ -3,6 +3,7 @@ import {
   mdiLinkVariant,
   mdiLock,
   mdiTextBoxEditOutline,
+  mdiThemeLightDark,
   mdiTranslate,
 } from "@mdi/js";
 import type { PickerComboBoxItem } from "../../components/ha-picker-combo-box";
@@ -156,7 +157,8 @@ export type QuickBarPlaceId =
   | "accessibility_tools"
   | "language_mode"
   | "backup_delete_proof"
-  | "backup_pointers";
+  | "backup_pointers"
+  | "theme";
 
 export interface PlaceComboBoxItem extends PickerComboBoxItem {
   placeId: QuickBarPlaceId;
@@ -174,6 +176,7 @@ const PLACE_ICONS: Record<QuickBarPlaceId, string> = {
   language_mode: mdiTranslate,
   backup_delete_proof: mdiLock,
   backup_pointers: mdiLinkVariant,
+  theme: mdiThemeLightDark,
 };
 
 /**
@@ -206,6 +209,8 @@ export const generatePlaceItems = (
   return [
     place("personal_wording", "/profile/localization#personal_wording"),
     place("accessibility_tools", undefined),
+    // The theme and dark mode are chosen on the profile page.
+    place("theme", "/profile/dashboard"),
     ...(isAdmin
       ? [
           place("language_mode", "/config/personal#language_mode"),

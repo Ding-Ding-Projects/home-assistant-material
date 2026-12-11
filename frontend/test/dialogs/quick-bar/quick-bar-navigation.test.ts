@@ -144,14 +144,16 @@ describe("spaceTogglesRow", () => {
 describe("generatePlaceItems", () => {
   const t = (key: string) => key;
 
-  it("offers the wording file and accessibility tools to everyone", () => {
+  it("offers the wording file, accessibility tools and the theme to everyone", () => {
     const items = generatePlaceItems(t, false);
     expect(items.map((item) => item.placeId)).toEqual([
       "personal_wording",
       "accessibility_tools",
+      "theme",
     ]);
     expect(items[0].path).toBe("/profile/localization#personal_wording");
     expect(items[1].path).toBeUndefined();
+    expect(items[2].path).toBe("/profile/dashboard");
   });
 
   it("adds the language mode row for people who can open the settings panel", () => {
