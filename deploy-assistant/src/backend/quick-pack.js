@@ -104,6 +104,7 @@ function Say($o) { $o.at = (Get-Date).ToString('o'); ($o | ConvertTo-Json -Depth
 $state = @{ stage = 'make'; bytesDone = 0; filesDone = 0; bytesTotal = [int64]$job.raw; filesTotal = [int]$job.files; current = ''; growth = @(); skipped = @(); mismatched = @() }
 function Wait-Control { while ($true) { $c = if (Test-Path -LiteralPath $control) { "$(Get-Content -LiteralPath $control -Raw)".Trim() } else { '' }
   if ($c -eq 'cancel') { throw 'QUICKPACK_CANCELLED' }; if ($c -ne 'pause') { return }; $state.paused = $true; Say $state; Start-Sleep -Milliseconds 500 }; }
+function Hash([string]$p) { $sha = [System.Security.Cryptography.SHA256]::Create(); $fs = [System.IO.File]::Open($p, 'Open', 'Read', 'ReadWrite'); try { -join ($sha.ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }) } finally { $fs.Dispose(); $sha.Dispose() } }
 function Q([string]$p) { if ($p.EndsWith('\')) { $p += '.' }; '"' + $p + '"' }
 function Root { ((Volume).AccessPaths | Where-Object { $_ -match '^[A-Z]:\\$' } | Select-Object -First 1) }
 function Volume { Get-DiskImage -ImagePath $job.file | Get-Disk | Get-Partition | Where-Object Type -ne 'Reserved' | Select-Object -Last 1 }
@@ -159,8 +160,8 @@ try {
     Wait-Control
     $src = $pair[0]; $dst = $pair[1]; $state.current = $src
     if (-not (Test-Path -LiteralPath $dst)) { if (-not ($state.skipped | Where-Object { $src.StartsWith($_.path) })) { $state.skipped += @{ path = $src; reason = 'not copied' } }; continue }
-    try { $a = (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash } catch { $state.skipped += @{ path = $src; reason = $_.Exception.Message }; continue }
-    $b = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash
+    try { $a = Hash $src } catch { $state.skipped += @{ path = $src; reason = $_.Exception.Message }; continue }
+    $b = Hash $dst
     if ($a -ne $b) { $state.mismatched += $src } else { $state.filesDone++ }
     $state.bytesDone += [int64]$pair[2]; if (($state.filesDone % 20) -eq 0) { Say $state }
   }
