@@ -108,7 +108,11 @@
           "commit": "745cd918b184"
         },
         {
-          "text": "New: every article and the wiki as one phone-size PDF with a contents page you can tap, linked from the project site's Articles page and attached to each release."
+          "text": "New: every article and the wiki as one phone-size PDF with a contents page you can tap, linked from the project site's Articles page and attached to each release.",
+          "commit": "8d001d9b6fcc"
+        },
+        {
+          "text": "Changed: `build-installer.bat` publishes what it built as a GitHub release, after checking before the build that the GitHub CLI is signed in. It refuses, publishing nothing, when files have changes, the commit is not on the default branch, the tag exists or a file is missing."
         }
       ]
     },

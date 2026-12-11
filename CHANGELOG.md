@@ -81,6 +81,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   reader needs.
 - New: every article and the wiki as one phone-size PDF with a contents page you can tap, linked from
   the project site's Articles page and attached to each release.
+- Changed: `build-installer.bat` publishes what it built as a GitHub release, after checking before the
+  build that the GitHub CLI is signed in. It refuses, publishing nothing, when files have changes,
+  the commit is not on the default branch, the tag exists or a file is missing.
 
 ## 2026-12-09
 
