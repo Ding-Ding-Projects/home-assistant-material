@@ -148,6 +148,7 @@ export const SYSTEM_EDITORS: Record<string, DomainEditor> = {
       "disable",
       "enable",
       "get_statistics",
+      "get_history",
     ],
     cautions: {
       purge: L("caution_purge"),
@@ -175,6 +176,12 @@ export const SYSTEM_EDITORS: Record<string, DomainEditor> = {
             "week",
             "month",
           ]),
+        ]),
+      get_history: (ctx) =>
+        compact([
+          temporal(ctx, "start_time", L("start_time"), "datetime"),
+          temporal(ctx, "end_time", L("end_time"), "datetime"),
+          toggle(ctx, "allow_truncation", L("allow_truncation")),
         ]),
     },
   },

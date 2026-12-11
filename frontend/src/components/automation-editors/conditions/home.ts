@@ -96,6 +96,24 @@ export const CONDITION_EDITORS_HOME: AutomationEditorMap = {
     (ctx) => [behavior(ctx), holdFor(ctx)],
     ["for"]
   ),
+  "button.is_being_held": entry(
+    "condition",
+    "button.is_being_held",
+    "home",
+    {
+      entity: [
+        {
+          domain: "event",
+          device_class: "button",
+          capabilities: {
+            event_types: [["long_press_start", "long_press_end"]],
+          },
+        },
+      ],
+    },
+    (ctx) => [behavior(ctx), holdFor(ctx)],
+    ["for"]
+  ),
   "calendar.is_event_active": entry(
     "condition",
     "calendar.is_event_active",

@@ -29,6 +29,12 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Fixed: on iPhones, adding or running a step in the automation editor could throw the page back
   to the top. Bringing the step into view now moves only the editor's own scroller instead of
   every scrollable area, which on iPhones included the page behind the step's sheet.
+- Added: tailored forms for the 37 actions, 8 triggers and 1 condition that Core 2026.12 added
+  (among them Button held and hold ended, the Timer list triggers, Recorder get history, LIFX set
+  mood and AdGuard pause protection), and colour pickers for LIFX pulse colours. They no longer
+  fall back to the plain form.
+- Fixed: a few settings were missing from settings sync's list; the raw-log switch and the Add
+  integration grouping now sync, and the camera player's remembered sizes stay in the browser.
 
 ## 2026-12-09
 

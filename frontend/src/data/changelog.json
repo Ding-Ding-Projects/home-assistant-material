@@ -26,6 +26,12 @@
         },
         {
           "text": "Fixed: on iPhones, adding or running a step in the automation editor could throw the page back to the top. Bringing the step into view now moves only the editor's own scroller."
+        },
+        {
+          "text": "Added: tailored forms for the 37 actions, 8 triggers and 1 condition that Core 2026.12 added, such as Button held, the Timer list triggers and Recorder get history. They no longer fall back to the plain form."
+        },
+        {
+          "text": "Fixed: the raw-log switch and the Add integration grouping now sync between browsers; the camera player's remembered sizes stay in the browser."
         }
       ]
     },

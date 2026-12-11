@@ -119,6 +119,15 @@ export const durationField = (
   return holdFor(ctx, key, labelKey);
 };
 
+/** A duration always stored as a mapping, with extra selector options. */
+export const durationSelector = (
+  ctx: AutomationEditorContext,
+  key: string,
+  labelKey: string,
+  config: Record<string, unknown> = {}
+): QuickControl | undefined =>
+  selectorControl(ctx, key, labelKey, { duration: config }, "duration");
+
 export const threshold = (
   ctx: AutomationEditorContext,
   preset: ThresholdPreset

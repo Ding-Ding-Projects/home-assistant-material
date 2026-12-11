@@ -323,8 +323,18 @@ export const INTEGRATION_EDITORS_A: Record<string, DomainEditor> = {
     },
   },
   adguard: {
-    siblings: ["add_url", "remove_url", "enable_url", "disable_url", "refresh"],
-    cautions: { remove_url: adguard.caution("remove_url") },
+    siblings: [
+      "add_url",
+      "remove_url",
+      "enable_url",
+      "disable_url",
+      "refresh",
+      "pause_protection",
+    ],
+    cautions: {
+      remove_url: adguard.caution("remove_url"),
+      pause_protection: adguard.caution("pause_protection"),
+    },
     controls: {
       add_url: (ctx) =>
         compact([adguard.text(ctx, "name"), adguard.url(ctx, "url")]),
@@ -332,6 +342,7 @@ export const INTEGRATION_EDITORS_A: Record<string, DomainEditor> = {
       enable_url: (ctx) => compact([adguard.url(ctx, "url")]),
       disable_url: (ctx) => compact([adguard.url(ctx, "url")]),
       refresh: (ctx) => compact([adguard.toggle(ctx, "force")]),
+      pause_protection: (ctx) => compact([adguard.duration(ctx, "duration")]),
     },
   },
   ads: {

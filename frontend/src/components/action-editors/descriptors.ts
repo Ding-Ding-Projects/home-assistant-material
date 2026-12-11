@@ -14,6 +14,7 @@ import {
 } from "./domains/integrations/d";
 import { INTEGRATION_EDITORS_E } from "./domains/integrations/e";
 import { INTEGRATION_EDITORS_F } from "./domains/integrations/f";
+import { INTEGRATION_EDITORS_G } from "./domains/integrations/g";
 import { INTEGRATION_EDITORS_HEAT_DEFENDER } from "./domains/integrations/heat_defender";
 import { INTEGRATION_EDITORS_LINKED_MEDIA } from "./domains/integrations/linked_media";
 import { INTEGRATION_EDITORS_TTC } from "./domains/integrations/ttc";
@@ -80,6 +81,7 @@ export const DOMAIN_EDITORS: Record<string, DomainEditor> = {
   INTEGRATION_EDITORS_D,
   INTEGRATION_EDITORS_E,
   INTEGRATION_EDITORS_F,
+  INTEGRATION_EDITORS_G,
   INTEGRATION_EDITORS_BAMBU,
   INTEGRATION_EDITORS_AC_DEFENDER,
   INTEGRATION_EDITORS_HEAT_DEFENDER,

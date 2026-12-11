@@ -202,7 +202,14 @@ export const SYSTEM_DOMAIN_SERVICES: Record<string, string[]> = {
   homeassistant_alerts: ["show_urgent", "clear_urgent", "check_now"],
   logbook: ["log"],
   persistent_notification: ["create", "dismiss", "dismiss_all"],
-  recorder: ["purge", "purge_entities", "disable", "enable", "get_statistics"],
+  recorder: [
+    "purge",
+    "purge_entities",
+    "disable",
+    "enable",
+    "get_statistics",
+    "get_history",
+  ],
   shopping_list: [
     "add_item",
     "remove_item",

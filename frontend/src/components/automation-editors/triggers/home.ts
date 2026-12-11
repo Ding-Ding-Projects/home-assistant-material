@@ -8,6 +8,8 @@ import {
   threshold,
   stateChoice,
   durationField,
+  durationSelector,
+  choice,
 } from "../helpers";
 import * as T from "../thresholds";
 
@@ -101,7 +103,72 @@ export const TRIGGER_EDITORS_HOME: AutomationEditorMap = {
     "trigger",
     "button.pressed",
     "home",
-    { entity: [{ domain: "button" }, { domain: "input_button" }] },
+    {
+      entity: [
+        { domain: "button" },
+        { domain: "input_button" },
+        {
+          domain: "event",
+          device_class: "button",
+          capabilities: {
+            event_types: [
+              "single_press",
+              "press_end",
+              "press_start",
+              "multi_press",
+            ],
+          },
+        },
+      ],
+    },
+    (ctx) => [
+      choice(
+        ctx,
+        "press_count",
+        L("button__press_count"),
+        ["1", "2", "3", "4"],
+        "button__press_count__"
+      ),
+    ],
+    []
+  ),
+  "button.held": entry(
+    "trigger",
+    "button.held",
+    "home",
+    {
+      entity: [
+        {
+          domain: "event",
+          device_class: "button",
+          capabilities: {
+            event_types: ["long_press_start", "long_press_end"],
+          },
+        },
+      ],
+    },
+    (ctx) => [
+      durationSelector(ctx, "interval", L("button__interval"), {
+        enable_millisecond: true,
+      }),
+    ],
+    []
+  ),
+  "button.hold_ended": entry(
+    "trigger",
+    "button.hold_ended",
+    "home",
+    {
+      entity: [
+        {
+          domain: "event",
+          device_class: "button",
+          capabilities: {
+            event_types: [["long_press_start", "long_press_end"]],
+          },
+        },
+      ],
+    },
     (_ctx) => [],
     []
   ),
@@ -373,6 +440,54 @@ export const TRIGGER_EDITORS_HOME: AutomationEditorMap = {
     "home",
     { entity: { domain: "timer" } },
     (ctx) => [durationField(ctx, "remaining", L("timer__remaining"))],
+    []
+  ),
+  "timer_list.timer_created": entry(
+    "trigger",
+    "timer_list.timer_created",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
+    []
+  ),
+  "timer_list.timer_paused": entry(
+    "trigger",
+    "timer_list.timer_paused",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
+    []
+  ),
+  "timer_list.timer_unpaused": entry(
+    "trigger",
+    "timer_list.timer_unpaused",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
+    []
+  ),
+  "timer_list.timer_time_changed": entry(
+    "trigger",
+    "timer_list.timer_time_changed",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
+    []
+  ),
+  "timer_list.timer_finished": entry(
+    "trigger",
+    "timer_list.timer_finished",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
+    []
+  ),
+  "timer_list.timer_cancelled": entry(
+    "trigger",
+    "timer_list.timer_cancelled",
+    "home",
+    { entity: { domain: "timer_list" } },
+    (_ctx) => [],
     []
   ),
   "todo.item_added": entry(

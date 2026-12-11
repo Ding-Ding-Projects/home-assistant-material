@@ -11,7 +11,14 @@ import type {
 /** Written out by hand so a mistake in the editors cannot hide a service. */
 const EXPECTED: Record<string, string[]> = {
   abode: ["capture_image", "change_setting", "trigger_automation"],
-  adguard: ["add_url", "remove_url", "enable_url", "disable_url", "refresh"],
+  adguard: [
+    "add_url",
+    "remove_url",
+    "enable_url",
+    "disable_url",
+    "refresh",
+    "pause_protection",
+  ],
   ads: ["write_data_by_name"],
   advantage_air: ["set_time_to"],
   aftership: ["add_tracking", "remove_tracking"],

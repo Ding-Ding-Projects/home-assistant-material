@@ -687,6 +687,7 @@ const SPECS: Record<string, Record<string, Spec[]>> = {
       },
       { k: "pin", t: "text", pw: 1 },
     ],
+    arm_anyway: [{ k: "mode", r: 1, t: "tiles", o: ["home", "away"] }],
   },
   homeworks: {
     send_command: [
@@ -2278,6 +2279,8 @@ const SPECS: Record<string, Record<string, Spec[]>> = {
         vt: "object",
         sp: "rgb",
       },
+      { k: "hs_color", t: "color", sp: "hs" },
+      { k: "xy_color", t: "color", sp: "xy" },
       {
         k: "period",
         t: "slider",
@@ -2345,6 +2348,7 @@ const SPECS: Record<string, Record<string, Spec[]>> = {
       { k: "transition", t: "dur", f: "seconds" },
       { k: "power_on", t: "switch" },
     ],
+    set_mood: [{ k: "mood", r: 1, t: "rt" }],
   },
   linkplay: {
     play_preset: [
@@ -2884,7 +2888,10 @@ const CAUTIONS: Record<string, Record<string, string>> = {
   kiosker: { set_blackout: "kiosker__caution_set_blackout" },
   lcn: { lock_keys: "lcn__caution_lock_keys" },
   immich: { upload_file: "immich__caution_upload_file" },
-  homematicip_cloud: { pull_latch: "homematicip_cloud__caution_pull_latch" },
+  homematicip_cloud: {
+    pull_latch: "homematicip_cloud__caution_pull_latch",
+    arm_anyway: "homematicip_cloud__caution_arm_anyway",
+  },
   knx: { send: "knx__caution_send" },
 };
 

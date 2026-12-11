@@ -635,6 +635,7 @@ export const INTEGRATION_SERVICE_SPECS_D: Record<string, IntegrationSpec> = {
           ],
         },
         { t: "toggle", key: "radio_mode" },
+        { t: "toggle", key: "shuffle" },
         { t: "text", key: "start_item" },
         { t: "text", key: "username" },
       ],
@@ -666,7 +667,11 @@ export const INTEGRATION_SERVICE_SPECS_D: Record<string, IntegrationSpec> = {
         },
         { t: "toggle", key: "auto_play" },
       ],
-      get_queue: [],
+      get_queue: [
+        { t: "slider", key: "limit", min: 0, max: 500, step: 1 },
+        { t: "stepper", key: "offset", min: 0, max: 1000000, step: 1 },
+        { t: "text", key: "username" },
+      ],
       search: [
         {
           t: "selector",

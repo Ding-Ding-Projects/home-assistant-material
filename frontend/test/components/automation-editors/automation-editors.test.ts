@@ -74,6 +74,8 @@ const TRIGGERS = [
   "battery.level_changed",
   "battery.level_crossed_threshold",
   "button.pressed",
+  "button.held",
+  "button.hold_ended",
   "calendar.event_started",
   "calendar.event_ended",
   "climate.started_cooling",
@@ -197,6 +199,12 @@ const TRIGGERS = [
   "timer.restarted",
   "timer.started",
   "timer.remaining_time_reached",
+  "timer_list.timer_created",
+  "timer_list.timer_paused",
+  "timer_list.timer_unpaused",
+  "timer_list.timer_time_changed",
+  "timer_list.timer_finished",
+  "timer_list.timer_cancelled",
   "todo.item_added",
   "todo.item_completed",
   "todo.item_removed",
@@ -269,6 +277,7 @@ const CONDITIONS = [
   "battery.is_charging",
   "battery.is_not_charging",
   "battery.is_level",
+  "button.is_being_held",
   "calendar.is_event_active",
   "climate.is_off",
   "climate.is_on",
@@ -505,8 +514,8 @@ const byKey = (list: QuickControl[], key: string) =>
 
 describe("coverage by hand-written lists", () => {
   it("lists the expected number of triggers, conditions and device automations", () => {
-    expect(TRIGGERS).toHaveLength(208);
-    expect(CONDITIONS).toHaveLength(163);
+    expect(TRIGGERS).toHaveLength(216);
+    expect(CONDITIONS).toHaveLength(164);
     expect(DEVICE_AUTOMATIONS).toHaveLength(77);
   });
 
