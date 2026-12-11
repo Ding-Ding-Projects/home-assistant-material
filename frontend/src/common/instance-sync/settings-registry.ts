@@ -343,6 +343,16 @@ export const SYNCED_KEY_RULES: SyncedKeyRule[] = [
     holds: "Camera recording rows left open",
   },
   { exact: "selectedTodoEntity", kind: "json", holds: "To-do list picked" },
+  {
+    exact: "logs-raw",
+    kind: "json",
+    holds: "Whether the logs page shows the raw log",
+  },
+  {
+    exact: "add-integration-browse-by",
+    kind: "json",
+    holds: "How the Add integration dialog groups its list",
+  },
 ];
 
 export const EXCLUDED_KEY_RULES: ExcludedKeyRule[] = [
@@ -445,6 +455,11 @@ export const EXCLUDED_KEY_RULES: ExcludedKeyRule[] = [
     reason: "A cache of what the instance shares. It is rebuilt.",
   },
   { exact: "ha-version", reason: "A cache used to detect a stale build." },
+  {
+    exact: "cameraAspectRatios",
+    reason:
+      "A cache of the picture size each camera last had on this screen, so the player opens at that size. It is rebuilt.",
+  },
   {
     exact: "ha-material-identity-launch",
     reason: "Derived from the name in effect. It is rebuilt.",
