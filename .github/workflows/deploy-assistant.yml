@@ -126,6 +126,64 @@ jobs:
           name: da-${{ matrix.os }}
           path: dist-da/*
 
+  install-check:
+    name: Install, check the command on PATH, uninstall (Windows)
+    needs: build
+    runs-on: windows-latest
+    # A check of the built installer on a clean Windows runner. It does not gate
+    # the release; a failure here is a fault to fix in the installer.
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: da-windows-latest
+          path: files
+      - name: Install, check, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem files -Recurse -Filter 'HAM-Deploy-Assistant-Setup.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'HAM-Deploy-Assistant-Setup.exe was not in the build' }
+          $root = Join-Path $env:LOCALAPPDATA 'ham_deploy_assistant'
+          $bin = Join-Path $root 'bin'
+          $launcher = Join-Path $bin 'ham-deploy-assistant.cmd'
+          function Read-UserPath {
+            $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
+            [string]$k.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+          }
+          function Count-Entry([string]$value) {
+            @($value.Split(';') | Where-Object { $_.TrimEnd('\') -ieq $bin }).Count
+          }
+          $before = Read-UserPath
+          Write-Host "PATH entries before install: $(@($before.Split(';') | Where-Object { $_ }).Count)"
+          & $setup.FullName --silent
+          $deadline = (Get-Date).AddSeconds(180)
+          while (-not (Test-Path $launcher) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
+          Start-Sleep -Seconds 10
+          Get-Process -Name 'ham-deploy-assistant' -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Test-Path $launcher)) {
+            if (Test-Path (Join-Path $root 'path-setup.log')) { Get-Content (Join-Path $root 'path-setup.log') }
+            throw 'The launcher was not written'
+          }
+          $after = Read-UserPath
+          $count = Count-Entry $after
+          if ($count -ne 1) { throw "The bin folder is on PATH $count times, expected once" }
+          $kept = @($before.Split(';') | Where-Object { $_ -and ($after.Split(';') -notcontains $_) })
+          if ($kept.Count) { throw "Install changed other PATH entries: $($kept -join ', ')" }
+          Write-Host 'Installed: the launcher exists and bin is on the user PATH once; other entries unchanged.'
+          # A new shell finds the command by name through the updated user PATH.
+          $env:Path = "$after;" + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          $found = (Get-Command 'ham-deploy-assistant' -ErrorAction SilentlyContinue).Source
+          if ($found -ne $launcher) { throw "ham-deploy-assistant resolved to '$found', expected $launcher" }
+          Write-Host "A new shell finds ham-deploy-assistant at $found"
+          & (Join-Path $root 'Update.exe') --uninstall
+          $deadline = (Get-Date).AddSeconds(120)
+          while ((Count-Entry (Read-UserPath)) -ne 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
+          $final = Read-UserPath
+          if ((Count-Entry $final) -ne 0) { throw 'Uninstall left the bin folder on PATH' }
+          if (Test-Path $launcher) { throw 'Uninstall left the launcher' }
+          if ($final -ne $before) { throw 'Uninstall did not restore the user PATH exactly' }
+          Write-Host 'Uninstalled: the entry and the launcher are gone and the user PATH is exactly as before.'
+
   release:
     name: Publish the release
     if: github.event_name == 'workflow_dispatch'
