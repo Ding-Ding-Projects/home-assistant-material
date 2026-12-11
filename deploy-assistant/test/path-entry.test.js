@@ -38,6 +38,13 @@ test('removing restores the PATH exactly as it was', () => {
   assert.strictEqual(pe.removeEntry(before, BIN), before);
 });
 
+test('a PATH ending with a separator comes back exactly after removal', () => {
+  const before = 'C:\\Windows;C:\\Tools;';
+  const added = pe.addEntry(before, BIN);
+  assert.strictEqual(added, before + BIN + ';');
+  assert.strictEqual(pe.removeEntry(added, BIN), before);
+});
+
 test('a PATH longer than 1024 characters is kept whole', () => {
   const long = Array.from({ length: 80 }, (_, i) => `C:\\Tools\\folder-number-${i}`).join(';');
   assert.ok(long.length > 1024);

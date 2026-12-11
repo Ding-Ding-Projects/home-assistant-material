@@ -26,7 +26,9 @@ function addEntry(value, dir) {
   const parts = current.split(';');
   if (parts.some((part) => part && same(part, dir))) return current;
   if (!current) return dir;
-  return current.endsWith(';') ? current + dir : current + ';' + dir;
+  // A PATH that ends with a separator keeps ending with one, so removing the
+  // entry later gives back exactly what was there.
+  return current.endsWith(';') ? current + dir + ';' : current + ';' + dir;
 }
 
 /** PATH without `dir`; every other entry, and its spelling, stays as it was. */

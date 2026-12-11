@@ -181,7 +181,7 @@ jobs:
           $final = Read-UserPath
           if ((Count-Entry $final) -ne 0) { throw 'Uninstall left the bin folder on PATH' }
           if (Test-Path $launcher) { throw 'Uninstall left the launcher' }
-          if ($final -ne $before) { throw 'Uninstall did not restore the user PATH exactly' }
+          if ($final -ne $before) { throw "Uninstall did not restore the user PATH exactly. Before: [$before] After: [$final]" }
           Write-Host 'Uninstalled: the entry and the launcher are gone and the user PATH is exactly as before.'
 
   release:
