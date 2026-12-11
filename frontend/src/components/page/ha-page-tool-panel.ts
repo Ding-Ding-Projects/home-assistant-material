@@ -544,7 +544,10 @@ export class HaPageToolPanel extends LitElement {
     if (!selectedRowCount(this._export)) {
       this._selectionOnly = false;
     }
-    const tabular = this._format === "csv" || this._format === "tsv";
+    const tabular =
+      this._format === "csv" ||
+      this._format === "tsv" ||
+      this._format === "xlsx";
     if (tabular && !this._export.tables.length) {
       this._format = "json";
     } else if (this._export.tables.length && this._format === "json") {
@@ -599,7 +602,8 @@ export class HaPageToolPanel extends LitElement {
               aria-pressed=${format === this._format ? "true" : "false"}
               data-format=${format}
               ?disabled=${
-                (format === "csv" || format === "tsv") && !page.tables.length
+                (format === "csv" || format === "tsv" || format === "xlsx") &&
+                !page.tables.length
               }
               @click=${this._pickFormat}
             >
@@ -644,7 +648,10 @@ export class HaPageToolPanel extends LitElement {
           : nothing
       }
       ${
-        (this._format === "csv" || this._format === "tsv") && offered.length > 1
+        (this._format === "csv" ||
+          this._format === "tsv" ||
+          this._format === "xlsx") &&
+        offered.length > 1
           ? html`<div
               class="chips"
               role="group"
@@ -745,13 +752,17 @@ export class HaPageToolPanel extends LitElement {
     if (!this._export) {
       return;
     }
-    const { content, mime, extension } = exportContent(
+    const { content, bytes, mime, extension } = exportContent(
       this._export,
       this._format,
       this._currentTableIndex(),
       this._selectionOnly
     );
-    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const url = URL.createObjectURL(
+      new Blob([bytes ? (bytes.buffer as ArrayBuffer) : content], {
+        type: mime,
+      })
+    );
     const name = exportFileName(this._export, extension);
     fileDownload(url, name);
     this._status = this._i18n.localize(

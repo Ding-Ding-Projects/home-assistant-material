@@ -608,7 +608,7 @@ This inventory records every currently applicable requirement for the installed 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
 | Local version history | Partly built | Appearance, accessibility and open tabs have local history with undo from every page with page tools; not in dialogs. |
-| Export everything, in every format | Partly built | CSV, JSON, Markdown, text, HTML and print from page tools; no spreadsheet or PDF formats. The Deploy Assistant exports eleven formats and a ZIP. |
+| Export everything, in every format | Partly built | CSV, tab separated, Excel workbook (.xlsx, every table of the page as a sheet, numbers as numbers, header frozen; `frontend/src/common/page/xlsx.ts`), JSON, Markdown, text, HTML and print from page tools. The workbook was exported from Automations in a running build on 11 December 2026 and opened with openpyxl. No PDF file is written; printing to PDF goes through the browser's print. The Deploy Assistant exports eleven formats and a ZIP. |
 | Bulk actions everywhere | Partly built | The selection bar is built on ten tables and not yet seen; other tables do not have it. Seen on 11 December 2026 in a development build against a real Core at 1280 px: the selection bar on Automations with Enable, Disable, Export, Move to category, Add label, Move to area and Delete. |
 | Changelog viewer | Built | The Release notes page in Settings reads `frontend/src/data/changelog.json`, generated from `CHANGELOG.md` with a link to each commit. |
 | Offline documentation browser in every application | Built | Help opens bundled articles inside the interface without other hosts; seen in build 131. The Deploy Assistant has Help and Articles tabs. |

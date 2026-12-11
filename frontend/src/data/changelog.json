@@ -4,7 +4,11 @@
       "date": "2026-12-11",
       "items": [
         {
-          "text": "The Material 3 motion tokens (durations, easings and the Expressive springs) are part of the theme, and all of them drop to almost nothing when the system asks for reduced motion."
+          "text": "Page tools can export a page's tables as an Excel workbook (.xlsx), one sheet per table, with numbers kept as numbers and codes such as 007 kept as text."
+        },
+        {
+          "text": "The Material 3 motion tokens (durations, easings and the Expressive springs) are part of the theme, and all of them drop to almost nothing when the system asks for reduced motion.",
+          "commit": "8f3a885758dc"
         },
         {
           "text": "The information button beside Remind me every, in Personal settings, shows worked examples and a practice control that follows the real 3 to 24 hour rule without saving anything.",

@@ -863,10 +863,14 @@ export class MoreInfoDialog extends DirtyStateProviderMixin<
     } finally {
       tools?.removeAttribute("hidden");
     }
-    const { content, mime, extension } = exportContent(page, format);
+    const { content, bytes, mime, extension } = exportContent(page, format);
     const name = exportFileName(page, extension);
     fileDownload(
-      URL.createObjectURL(new Blob([content], { type: mime })),
+      URL.createObjectURL(
+        new Blob([bytes ? (bytes.buffer as ArrayBuffer) : content], {
+          type: mime,
+        })
+      ),
       name
     );
     this._exportedName = name;

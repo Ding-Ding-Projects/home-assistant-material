@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- Page tools can export a page's tables as an Excel workbook (.xlsx), one sheet per table, with
+  numbers kept as numbers and codes such as 007 kept as text.
 - The Material 3 motion tokens (durations, easings and the Expressive springs) are part of the theme,
   and all of them drop to almost nothing when the system asks for reduced motion.
 - The information button beside Remind me every, in Personal settings, shows worked examples and a

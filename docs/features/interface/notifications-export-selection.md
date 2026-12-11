@@ -17,7 +17,14 @@ severity, action buttons and stacked toasts.
 The Export tool makes a file from what the page shows: CSV (formula cells disarmed without
 turning numbers into text), JSON, Markdown, plain text, HTML, and a tab-separated format.
 Duplicate column names are kept apart, a note says when rows were cut, and "selected rows only"
-exports just the ticked rows. Not built: spreadsheet and PDF files.
+exports just the ticked rows.
+
+The Excel workbook (.xlsx) has one sheet per table on the page, with the header row frozen.
+A plain number is written as a number; a value with a leading zero, such as a code, stays text.
+Every cell is written as a value, never as a formula, so text that starts with `=` cannot run.
+The file is a standard zip written by `frontend/src/common/page/xlsx.ts` without any added
+library. Copy and the preview give the chosen table as tab-separated text, which pastes into a
+spreadsheet as cells. Not built: PDF files; printing to PDF goes through the browser's print.
 
 ## Selection bar
 

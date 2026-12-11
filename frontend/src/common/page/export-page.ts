@@ -1,3 +1,4 @@
+import { xlsxWorkbook } from "./xlsx";
 import { collectReadableText } from "../accessibility/accessibility-tools";
 
 /**
@@ -33,6 +34,7 @@ export interface PageExport {
 export const EXPORT_FORMATS = [
   "csv",
   "tsv",
+  "xlsx",
   "json",
   "markdown",
   "text",
@@ -387,9 +389,26 @@ export const exportContent = (
   format: ExportFormat,
   tableIndex = 0,
   onlySelection = false
-): { content: string; mime: string; extension: string } => {
+): { content: string; mime: string; extension: string; bytes?: Uint8Array } => {
   const page = onlySelection ? selectionOnly(fullPage) : fullPage;
   switch (format) {
+    case "xlsx":
+      // A workbook with every table of the page, one sheet each. The text
+      // content is the chosen table as tab-separated values, for the preview
+      // and for Copy, which pastes into a spreadsheet as cells.
+      return {
+        content: page.tables[tableIndex] ? toTsv(page.tables[tableIndex]) : "",
+        bytes: xlsxWorkbook(
+          page.tables.map((table, i) => ({
+            name:
+              page.tables.length > 1 ? `${page.title} ${i + 1}` : page.title,
+            columns: table.columns,
+            rows: table.rows,
+          }))
+        ),
+        mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        extension: "xlsx",
+      };
     case "tsv":
       return {
         content: page.tables[tableIndex] ? toTsv(page.tables[tableIndex]) : "",
