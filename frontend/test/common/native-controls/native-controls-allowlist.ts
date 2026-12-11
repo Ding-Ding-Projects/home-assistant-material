@@ -36,4 +36,10 @@ export const NATIVE_CONTROL_EXCEPTIONS: NativeControlException[] = [
     reason:
       "The sign-in page's own text field is the control itself, and it cannot load the full component set before sign-in",
   },
+  {
+    file: "components/item/ha-list-item-switch.ts",
+    element: "input",
+    reason:
+      "Upstream Home Assistant list row; the checkbox is an invisible accessible proxy in the row's own shadow root so it can name the headline, and an inert ha-switch is what shows",
+  },
 ];

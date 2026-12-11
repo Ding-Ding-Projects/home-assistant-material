@@ -9037,6 +9037,7 @@
             "secondary": "Set up integrations that have no setup screen, with guidance"
           },
           "marketplace": {
+            "main": "Marketplace",
             "secondary": "Install community integrations, dashboard content, themes, and templates"
           },
           "dashboards": {

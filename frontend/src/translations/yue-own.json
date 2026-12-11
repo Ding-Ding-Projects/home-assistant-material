@@ -274,7 +274,8 @@
         "turn_on": "開啟",
         "volume_down": "調細音量",
         "volume_mute": "靜音",
-        "volume_up": "調大音量"
+        "volume_up": "調大音量",
+        "volume": "音量"
       },
       "scene": {
         "activate": "啟動"
@@ -527,7 +528,11 @@
       "markdown": "Markdown",
       "none": "無",
       "first": "第一個",
-      "last": "最後一個"
+      "last": "最後一個",
+      "expand": "展開",
+      "collapse": "收埋",
+      "more_info": "更多資料",
+      "subpage_tabs": "頁面"
     },
     "panel": {
       "media-browser": {
@@ -1533,7 +1538,14 @@
               "no_category": "冇類別",
               "add_label": "加標籤",
               "enable": "啟用",
-              "disable": "停用"
+              "disable": "停用",
+              "delete_selected": {
+                "button": "刪除揀咗嘅",
+                "confirm_title": "刪除揀咗嘅自動化？",
+                "confirm_text": "揀咗嘅 {count} 個自動化會永久刪除。",
+                "failed_title": "有啲刪唔到",
+                "failed": "有 {count} 個自動化刪唔到。只有放喺 automations.yaml 嘅自動化先刪得。"
+              }
             },
             "empty_header": "開始自動化",
             "empty_text_1": "自動化可以令 Home Assistant 自動回應屋企內外發生嘅事。",
@@ -5461,7 +5473,16 @@
             "search": "搜尋 {number} 個腳本",
             "summary": "{number} 個腳本",
             "migrate_script": "遷移腳本？",
-            "migrate_script_description": "你可以遷移呢個腳本，等佢可以喺介面度編輯。遷移完同儲存咗之後，你要自己喺設定度刪除舊嘅腳本。要唔要遷移呢個腳本？"
+            "migrate_script_description": "你可以遷移呢個腳本，等佢可以喺介面度編輯。遷移完同儲存咗之後，你要自己喺設定度刪除舊嘅腳本。要唔要遷移呢個腳本？",
+            "bulk_actions": {
+              "delete_selected": {
+                "button": "刪除揀咗嘅",
+                "confirm_title": "刪除揀咗嘅腳本？",
+                "confirm_text": "揀咗嘅 {count} 個腳本會永久刪除。",
+                "failed_title": "有啲刪唔到",
+                "failed": "有 {count} 個腳本刪唔到。只有放喺 scripts.yaml 嘅腳本先刪得。"
+              }
+            }
           }
         },
         "blueprint": {
@@ -5596,7 +5617,9 @@
             "no_integration": "冇整合",
             "connection": "連線",
             "offline": "離線",
-            "unknown": "未知"
+            "unknown": "未知",
+            "connected_via": "經由",
+            "serial_number": "序號"
           }
         },
         "entities": {
@@ -5637,7 +5660,8 @@
               "domain": "網域",
               "availability": "可用性",
               "visibility": "顯示",
-              "enabled": "已啟用"
+              "enabled": "已啟用",
+              "device_class": "裝置類別"
             },
             "selected": "揀咗 {number} 個",
             "enable_selected": {
@@ -5912,7 +5936,7 @@
             "restart_confirm": "重新啟動 Home Assistant 先可以完成移除呢個整合",
             "marketplace_uninstall": {
               "title": "連 {name} 都解除安裝？",
-              "text": "{name} 係由 Marketplace 嚟嘅。佢嘅檔案仍然留喺你系統度，Marketplace 會繼續幫佢檢查更新，直到你解除安裝為止。",
+              "text": "{name} 係由{marketplace}嚟嘅。佢嘅檔案仍然留喺你系統度，{marketplace}會繼續幫佢檢查更新，直到你解除安裝為止。",
               "confirm": "解除安裝",
               "dismiss": "保留",
               "failed": "解除安裝失敗。睇吓 Home Assistant 日誌了解詳情。"
@@ -5977,12 +6001,45 @@
             "bronze_quality": "銅級品質",
             "silver_quality": "銀級品質",
             "gold_quality": "金級品質",
-            "platinum_quality": "白金級品質"
+            "platinum_quality": "白金級品質",
+            "health": {
+              "menu": "健康狀況",
+              "title": "{title} 嘅健康狀況",
+              "load_failed": "攞唔到呢個整合嘅健康狀況。",
+              "summary": {
+                "ok": "一切都幾好。",
+                "warning": "有啲嘢要睇下。",
+                "error": "呢個整合出咗問題。"
+              },
+              "disabled": "已停用",
+              "flows": "要重新驗證或者重新設定",
+              "flows_link": "去整合頁",
+              "entities": "{total} 個實體入面有 {available} 個用得",
+              "entities_link": "睇實體",
+              "and_more": "仲有 {count} 個",
+              "repairs": "{integration} 有 {count} 個未處理嘅修復",
+              "repairs_link": "睇修復",
+              "logs": "最近嘅記錄入面，{integration} 有 {errors} 個錯誤同 {warnings} 個警告",
+              "logs_link": "睇記錄",
+              "setup_time": "{integration} 用咗 {seconds} 秒先開到",
+              "setup_time_fast": "{integration} 唔使 0.1 秒就開到"
+            },
+            "yaml_label": "YAML",
+            "debug_log_ready": "除錯記錄準備好喇",
+            "debug_log_ready_description": "除錯記錄已經停咗。下載個記錄，附落你嘅問題報告度。"
           },
           "filters_disabled_hidden": "篩選，收埋咗 {number} 個停用咗嘅整合",
           "search_brands_count": "搜尋 {count} 個品牌",
-          "search_brand": "搜尋品牌名",
-          "search_helper": "搜尋輔助項目"
+          "search_helper": "搜尋輔助項目",
+          "search_all": "搜尋所有品牌同整合",
+          "search_section": {
+            "brand": "品牌",
+            "category": "類別",
+            "integration": "整合",
+            "helper": "助手"
+          },
+          "search_show_more": "多顯示 {count} 個",
+          "search_no_results": "搵唔到「{term}」"
         },
         "logs": {
           "caption": "日誌",
@@ -6060,6 +6117,18 @@
             "first_occurred": "第一次出現",
             "number_of_occurrences": "{count} 次",
             "last_logged": "最後記錄"
+          },
+          "no_issues_filters": "揀咗嘅篩選冇對到任何問題",
+          "level_filter": {
+            "caption": "等級",
+            "critical": "嚴重",
+            "error": "錯誤",
+            "warning": "警告"
+          },
+          "level_count": {
+            "critical": "{count} 條嚴重記錄",
+            "error": "{count} 個錯誤",
+            "warning": "{count} 個警告"
           }
         },
         "release_notes": {
@@ -8139,10 +8208,17 @@
           },
           "reset_favorites": "重設常用位置",
           "reset_favorites_text": "要將呢個窗簾嘅所有常用位置重設返預設嗎？",
-          "switch_mode": {
-            "button": "切換到按鈕模式",
-            "position": "切換到位置模式"
-          }
+          "open": "打開",
+          "close": "閂埋",
+          "stop": "停",
+          "requested": "已要求 {value}",
+          "requested_open": "已要求打開",
+          "requested_closed": "已要求閂埋",
+          "currently": "而家係 {value}",
+          "currently_unknown": "而家唔知係點",
+          "requested_value_text": "{value}，而家係 {current}",
+          "opens_on_release": "放手就會打開",
+          "closes_on_release": "放手就會閂埋"
         },
         "counter": {
           "counts_between": "由 {minimum} 數到 {maximum}，每次 {step}。",
@@ -8670,11 +8746,7 @@
       "action_failed": "執行唔到動作 {service}。",
       "connection_lost": "斷咗線。重新連接緊…",
       "started": "Home Assistant 啟動咗！",
-      "starting": "Home Assistant 啟動緊。完成之前唔係樣樣都用得。",
-      "wrapping_up_startup": "啟動就快搞掂。完成之前唔係樣樣都用得。",
-      "integration_starting": "啟動緊 {integration}。啟動完成之前唔係樣樣都用得。",
       "triggered": "觸發咗 {name}",
-      "dismiss": "知道",
       "progress": "完成咗 {percent}%",
       "no_matching_link_found": "搵唔到 {path} 對應嘅 My 連結",
       "new_version_available": "介面有新版本。呢頁會喺 {seconds} 秒後更新。",
@@ -8685,7 +8757,9 @@
       "onboarding_survey": {
         "message": "你好！👋 你用咗 Home Assistant 一排，我哋好想聽吓你點睇。一分鐘就得！",
         "action": "做問卷"
-      }
+      },
+      "started_with_issues": "Home Assistant 開咗喇。有 {count} 個整合要你睇下。",
+      "details": "詳情"
     },
     "activity": {
       "title": "活動",
@@ -11924,7 +11998,10 @@
           "restore": "還原預設"
         },
         "load_error": "載入唔到資料",
-        "retry": "再試"
+        "retry": "再試",
+        "select_all": "全部揀晒",
+        "select_row": "揀 {name}",
+        "select_row_generic": "揀呢行"
       },
       "entity_details": {
         "show_more": "顯示更多詳情",
@@ -12111,7 +12188,8 @@
       "migrate_to_user_data": "呢個操作會改變你登入咗嘅所有裝置上面嘅側欄。如果想每部裝置有自己嘅側欄，應該每部裝置用唔同嘅使用者。",
       "default": "預設",
       "reset_to_defaults": "還原為預設",
-      "reset_confirmation": "你確定要將側欄重設返做預設設定？咁會恢復所有面板原本嘅次序同可見狀態。"
+      "reset_confirmation": "你確定要將側欄重設返做預設設定？咁會恢復所有面板原本嘅次序同可見狀態。",
+      "title": "側邊欄"
     },
     "notification_drawer": {
       "click_to_configure": "㩒掣去設定 {entity}",
@@ -12197,7 +12275,6 @@
     "climate": "氣候",
     "home": "概覽",
     "maintenance": "維護",
-    "marketplace": "市集",
     "notfound": "搵唔到呢個頁面"
   },
   "yue_entity": {
@@ -12777,8 +12854,7 @@
           "off": "關",
           "on": "開",
           "paused": "已暫停",
-          "playing": "播放中",
-          "standby": "待機"
+          "playing": "播放中"
         },
         "state_attributes": {
           "app_id": {

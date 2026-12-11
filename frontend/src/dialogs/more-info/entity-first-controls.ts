@@ -70,6 +70,8 @@ export const ENTITY_FIRST_CONTROL: Readonly<Record<string, FirstControl>> = {
   update: "update_progress",
   calendar: "next_items",
   todo: "next_items",
+  // One entity holding many timers, as a to-do list holds its items.
+  timer_list: "next_items",
   person: "map",
   device_tracker: "map",
   zone: "map",

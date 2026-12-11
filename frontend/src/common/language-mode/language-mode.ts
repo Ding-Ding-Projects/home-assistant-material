@@ -42,6 +42,9 @@ export const YUE_PREFIXES = [
   "ui.panel.config.integrations.transfer.",
   // Page captions: the settings home tiles, page titles and tab labels.
   "ui.panel.config.backup.caption",
+  "ui.update_progress.queued_",
+  "ui.panel.config.backup.data.camera_recordings.",
+  "ui.panel.lovelace.editor.card.tabbed.",
   "ui.panel.config.integrations.caption",
   "ui.panel.config.entities.caption",
   "ui.panel.config.devices.caption",

@@ -99,11 +99,13 @@ describe("applyThemesOnElement user colors", () => {
         "--app-header-background-color"
       )
     ).toMatch(/^#/);
+    // Other themes keep the stylesheet's header colour. In this Material
+    // interface the header sits on the page background, not the sidebar's.
     expect(
       apply(themes, "oled", true).getPropertyValue(
         "--app-header-background-color"
       )
-    ).toBe("var(--sidebar-background-color)");
+    ).toBe("var(--primary-background-color)");
   });
 });
 

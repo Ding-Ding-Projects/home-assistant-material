@@ -257,10 +257,6 @@ export const SEARCH_SURFACES: SearchSurface[] = [
     searches: "Dashboard starting points",
   },
   {
-    file: "panels/config/helpers/dialog-helper-detail.ts",
-    searches: "Helper types",
-  },
-  {
     file: "panels/config/integrations/dialog-add-integration.ts",
     searches: "Integrations and brands to add",
   },

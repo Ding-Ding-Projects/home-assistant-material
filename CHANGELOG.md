@@ -35,6 +35,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
   fall back to the plain form.
 - Fixed: a few settings were missing from settings sync's list; the raw-log switch and the Add
   integration grouping now sync, and the camera player's remembered sizes stay in the browser.
+- Fixed: the Marketplace tile in Settings had no title in English. Playful Hong Kong Cantonese
+  now covers 71 more labels (cover controls, log levels, integration health, the integration
+  search and bulk delete for automations and scripts), and six Cantonese labels left over from
+  removed screens are gone. The new Timer list entities are known to the detail sheet.
 
 ## 2026-12-09
 

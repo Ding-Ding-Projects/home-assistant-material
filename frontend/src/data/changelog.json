@@ -4,34 +4,47 @@
       "date": "2026-12-10",
       "items": [
         {
-          "text": "Security: Core moves to 2026.12.2 and the Supervisor to 2026.12.3. Core 2026.12.2 replaces orjson, which has critical vulnerabilities, with the patched meteorjson. Install this update as soon as possible."
+          "text": "Security: Core moves to 2026.12.2 and the Supervisor to 2026.12.3. Core 2026.12.2 replaces orjson, which has critical vulnerabilities, with the patched meteorjson. Install this update as soon as possible. The interface is unchanged.",
+          "commit": "becb7bb7d44c"
         },
         {
-          "text": "Added: Show urgent notification, Clear urgent notification and Check for alerts now actions under Home Assistant Alerts. An urgent notification sits at the top of Settings and the notification centre until it is cleared."
+          "text": "Added: three actions under Home Assistant Alerts. Show urgent notification puts a critical notice at the top of Settings and the notification centre until it is cleared, with an optional Learn more link; Clear urgent notification removes one or all of them; Check for alerts now fetches the published alerts at once. Only administrators can run the first two. Each has a form in the action editor.",
+          "commit": "becb7bb7d44c"
         },
         {
-          "text": "Changed: a published alert about Home Assistant itself that a newer release fixes now shows as critical instead of a warning."
+          "text": "Changed: a published alert about Home Assistant itself that a newer release fixes, like the 2026.12.2 security alert, now shows as critical (\"Urgent: …\") instead of a warning.",
+          "commit": "becb7bb7d44c"
         },
         {
-          "text": "Fixed: the Settings tip now names Ctrl+Shift+F instead of Ctrl+K, which opens nothing here."
+          "text": "Fixed: the Settings tip named Ctrl+K, which opens nothing here; it now names Ctrl+Shift+F.",
+          "commit": "becb7bb7d44c"
         },
         {
-          "text": "Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong place. Moves now count only the steps, not the add-here slots between them."
+          "text": "Fixed: dragging steps in the automation editor did nothing or dropped them in the wrong place. The add-here slots between rows were counted as rows; moves now count rows only.",
+          "commit": "b111fa9a50b3"
         },
         {
-          "text": "Fixed: an automation step whose metadata was saved as a list failed with \"expected dictionary\" and could not run. The editor now repairs it when it loads the automation; save once to keep the repair."
+          "text": "Fixed: an automation step whose `metadata` was saved as a list (`metadata: []`) failed with \"expected dictionary\" and could not run. The editor now repairs it to `metadata: {}` when it loads the automation; save once to keep the repair.",
+          "commit": "72666c5123b4"
         },
         {
-          "text": "Fixed: a new \"Repeat for each\" step started with a value Core rejects; it now starts with an empty list."
+          "text": "Fixed: a new \"Repeat for each\" step started with an empty dictionary, which Core rejects; it now starts with an empty list.",
+          "commit": "72666c5123b4"
         },
         {
-          "text": "Fixed: on iPhones, adding or running a step in the automation editor could throw the page back to the top. Bringing the step into view now moves only the editor's own scroller."
+          "text": "Fixed: on iPhones, adding or running a step in the automation editor could throw the page back to the top. Bringing the step into view now moves only the editor's own scroller instead of every scrollable area, which on iPhones included the page behind the step's sheet.",
+          "commit": "aae70121ca0a"
         },
         {
-          "text": "Added: tailored forms for the 37 actions, 8 triggers and 1 condition that Core 2026.12 added, such as Button held, the Timer list triggers and Recorder get history. They no longer fall back to the plain form."
+          "text": "Added: tailored forms for the 37 actions, 8 triggers and 1 condition that Core 2026.12 added (among them Button held and hold ended, the Timer list triggers, Recorder get history, LIFX set mood and AdGuard pause protection), and colour pickers for LIFX pulse colours. They no longer fall back to the plain form.",
+          "commit": "2bedc1aa3b0a"
         },
         {
-          "text": "Fixed: the raw-log switch and the Add integration grouping now sync between browsers; the camera player's remembered sizes stay in the browser."
+          "text": "Fixed: a few settings were missing from settings sync's list; the raw-log switch and the Add integration grouping now sync, and the camera player's remembered sizes stay in the browser.",
+          "commit": "2bedc1aa3b0a"
+        },
+        {
+          "text": "Fixed: the Marketplace tile in Settings had no title in English. Playful Hong Kong Cantonese now covers 71 more labels (cover controls, log levels, integration health, the integration search and bulk delete for automations and scripts), and six Cantonese labels left over from removed screens are gone. The new Timer list entities are known to the detail sheet."
         }
       ]
     },
@@ -39,7 +52,12 @@
       "date": "2026-12-09",
       "items": [
         {
-          "text": "Added full remote readback support for Google Drive and OneDrive backup locations. When the existing Saving space option is enabled, a successful uploaded copy can replace the local archive with a restorable pointer after its size and SHA-256 match. Tests and live-provider verification remain pending."
+          "text": "Added full remote readback support for Google Drive and OneDrive backup locations. When the existing Saving space option is enabled, a successful uploaded copy can replace the local archive with a restorable pointer after its size and SHA-256 match. Core serializes local archive placement and digest-bound deletion; a local adapter without conditional deletion keeps its full copy. Six focused tests pass; the full suite and live-provider verification remain pending.",
+          "commit": "dff17d5fd8ea"
+        },
+        {
+          "text": "Updated pointer bring-back locally to verify downloaded bytes before placement, keep existing local paths on mismatch and refuse incoming local uploads that would overwrite an occupied path. The full product build, browser verification and provider verification remain pending.",
+          "commit": "dff17d5fd8ea"
         }
       ]
     },
@@ -937,143 +955,143 @@
         },
         {
           "text": "Tools: a Colour tab that reads one colour in every notation, names the nearest named colour and says how well text reads on it.",
-          "commit": "bb5629c7583d"
+          "commit": "42f1f4c0abe5"
         },
         {
           "text": "Notifications as a page, with a search and dismissing one, the selected ones or all. The notification drawer links to it.",
-          "commit": "bb5629c7583d"
+          "commit": "f97acba7048a"
         },
         {
           "text": "The rail has an Assist button at its top.",
-          "commit": "bb5629c7583d"
+          "commit": "607e28fa52ed"
         },
         {
           "text": "Lists: the icon of each row sits on a small tile, and a device row names its maker and model under the device.",
-          "commit": "bb5629c7583d"
+          "commit": "fcdf322ced57"
         },
         {
           "text": "What changed: this list inside the interface, under Settings, About, with a search, a range of days and the commit behind each entry. It ships with the build and opens without a connection.",
-          "commit": "bb5629c7583d"
+          "commit": "44c2e0c18599"
         },
         {
           "text": "About: the version and build time of this project, where its updates come from, that it is free, and that it is independent of the Open Home Foundation. The links to merchandise and to the upstream issue tracker are gone; Report a problem opens this project's issues.",
-          "commit": "bb5629c7583d"
+          "commit": "44c2e0c18599"
         },
         {
           "text": "Tabs: close the tabs that match a search, or the ones that do not, with counts and Undo.",
-          "commit": "bb5629c7583d"
+          "commit": "e9de4f249ae0"
         },
         {
           "text": "Automations: a visible test button on every condition and on every Choose option.",
-          "commit": "bb5629c7583d"
+          "commit": "e9de4f249ae0"
         },
         {
           "text": "The search at the top is a real search field with the pattern workbench; what is typed or built there opens the search of everything with that text.",
-          "commit": "bb5629c7583d"
+          "commit": "abfe5e6f4766"
         },
         {
           "text": "Interface: page tools in the header of every settings page. Search this page (with the pattern workbench), edit appearance, read aloud, history, export, lock and help; one button on a narrow screen. Section tabs moved to a row under the header, and wide screens have a footer line.",
-          "commit": "bb5629c7583d"
+          "commit": "20f353d25980"
         },
         {
           "text": "Tools: a Base64 toolkit for text and files, with strict and lenient decoding and data URLs.",
-          "commit": "bb5629c7583d"
+          "commit": "cf187ff4ee11"
         },
         {
           "text": "Home: large cards for a room's lights, the thermostat, the locks and what is playing.",
-          "commit": "bb5629c7583d"
+          "commit": "c058e8ba37e7"
         },
         {
           "text": "Anything that destroys data is confirmed with two keys and a slide, not one button.",
-          "commit": "bb5629c7583d"
+          "commit": "8f151a500e7f"
         },
         {
           "text": "System: a card about the running system and its sections as a grid. Pages reached from Settings show where they sit above their title.",
-          "commit": "bb5629c7583d"
+          "commit": "26d48cce98c3"
         },
         {
           "text": "Dialogs: a row at the foot of every dialog with Search this dialog, Edit appearance and Lock.",
-          "commit": "bb5629c7583d"
+          "commit": "81609536deb1"
         },
         {
           "text": "Fixed: read aloud, copy the text and export left out text that a component shows through a slot, which was most of a page.",
-          "commit": "bb5629c7583d"
+          "commit": "81609536deb1"
         },
         {
           "text": "Home opens with a greeting for the time of day, a sentence about the home made from its real state, and buttons for the scenes used most.",
-          "commit": "bb5629c7583d"
+          "commit": "45890a7f6635"
         },
         {
           "text": "The page tools, the footer and the lock are on history, activity, media, to-do lists, calendar and the developer tools. Dashboards have the footer and the lock.",
-          "commit": "bb5629c7583d"
+          "commit": "45890a7f6635"
         },
         {
           "text": "Settings home: a large title, a search of the sections, banners for updates and repairs, and the sections as a grid of cards that say what each holds now.",
-          "commit": "bb5629c7583d"
+          "commit": "c1c837b2c706"
         },
         {
           "text": "The rail is compact by default. The top bar has a language button and the user's picture.",
-          "commit": "bb5629c7583d"
+          "commit": "c1c837b2c706"
         },
         {
           "text": "List pages under Settings: where the page sits and its title in the header, a large title with a summary line, rows as rounded cards, and an export button beside the table settings.",
-          "commit": "bb5629c7583d"
+          "commit": "dc8c36fbeb5e"
         },
         {
           "text": "The menu on any element has Export this page, History of changes and Lock this page.",
-          "commit": "bb5629c7583d"
+          "commit": "dc8c36fbeb5e"
         },
         {
           "text": "Export a page as CSV, JSON, Markdown, plain text or HTML, or print it.",
-          "commit": "bb5629c7583d"
+          "commit": "20f353d25980"
         },
         {
           "text": "Lock a page with the lock button or Ctrl+Shift+L; unlock with a hold or a PIN.",
-          "commit": "bb5629c7583d"
+          "commit": "20f353d25980"
         },
         {
           "text": "History of local changes to appearance, accessibility and open tabs, with undo.",
-          "commit": "bb5629c7583d"
+          "commit": "20f353d25980"
         },
         {
           "text": "Help articles that ship with the interface.",
-          "commit": "bb5629c7583d"
+          "commit": "20f353d25980"
         },
         {
           "text": "Automations: a History tab with every version of every automation; test one or many, run one or many, compare, make live, export, and commit everything to the master repository.",
-          "commit": "bb5629c7583d"
+          "commit": "9c77cb8b05b6"
         },
         {
           "text": "Automations: a Git repository for each automation and a master repository (new integration `automation_repos`). Every save is a commit.",
-          "commit": "bb5629c7583d"
+          "commit": "9c77cb8b05b6"
         },
         {
           "text": "Fixed: the test button on a Choose option failed when the option had conditions, because the server tests one condition at a time.",
-          "commit": "bb5629c7583d"
+          "commit": "9c77cb8b05b6"
         },
         {
           "text": "Appearance editor for any element: right-click, Ctrl+Shift+E or the paint button, then change fill layers, text, shape, accent and size for that element or every one of its kind.",
-          "commit": "bb5629c7583d"
+          "commit": "d04382d55c76"
         },
         {
           "text": "A menu on every element, with a filter and working shortcuts.",
-          "commit": "bb5629c7583d"
+          "commit": "d04382d55c76"
         },
         {
           "text": "Private vocabulary: load your own JSON wording file from Profile, Localization, or drop it anywhere in the window. Checked in full, kept in the browser only, replace and clear.",
-          "commit": "bb5629c7583d"
+          "commit": "5c6ad7daf524"
         },
         {
           "text": "Hosting: `compose.yaml`, `host.sh` and `host.bat` start the published image in one step.",
-          "commit": "bb5629c7583d"
+          "commit": "5c6ad7daf524"
         },
         {
           "text": "The published image (build 26) was run from the registry and driven through first-run setup.",
-          "commit": "bb5629c7583d"
+          "commit": "5c6ad7daf524"
         },
         {
           "text": "Fixed: the production build failed on the pattern workbench (builds 23 to 25 have no images).",
-          "commit": "bb5629c7583d"
+          "commit": "e6175a31d12c"
         }
       ]
     },
@@ -1082,75 +1100,75 @@
       "items": [
         {
           "text": "Root README, licence, notice, contributing, security and conduct files.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "Feature status page and roadmap.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "Interface: Material Design 3 colour scales and surfaces, Google Sans Flex, the navigation rail, the floating pane, borderless cards and pill tabs.",
-          "commit": "bb5629c7583d"
+          "commit": "369d6046615f"
         },
         {
           "text": "Interface: version and build time at the foot of the rail.",
-          "commit": "bb5629c7583d"
+          "commit": "369d6046615f"
         },
         {
           "text": "Interface: the bar of open pages. Every page starts open, a closed tab stays closed, and the New tab catalog lists every page, searches them and can reopen them all.",
-          "commit": "bb5629c7583d"
+          "commit": "369d6046615f"
         },
         {
           "text": "The command search opens with Ctrl+Shift+F and from a Search button in the top bar.",
-          "commit": "bb5629c7583d"
+          "commit": "8b9dafe1f013"
         },
         {
           "text": "Interface: accessibility tools on a top bar button and Alt+A. Text size, contrast, reduced motion, a focus ring that follows the focused control, larger targets, reading the page aloud and keyboard help.",
-          "commit": "bb5629c7583d"
+          "commit": "8b9dafe1f013"
         },
         {
           "text": "Fixed: vendored font files were altered by line-ending conversion on commit.",
-          "commit": "bb5629c7583d"
+          "commit": "369d6046615f"
         },
         {
           "text": "Interface: every search field has a pattern workbench button, and every list accepts a regular expression written as `/pattern/flags`. Plain text stays the default. The workbench shows which items of the list a pattern matches. Seen working on the New tab catalog in the demo build.",
-          "commit": "bb5629c7583d"
+          "commit": "bdd5c4f902df"
         },
         {
           "text": "Design: every page of the product is drawn. 153 boards on 11 canvases of at most 15 boards, including a Git repository per automation, a master repository, an automation history manager and test buttons on Choose options and conditions.",
-          "commit": "bb5629c7583d"
+          "commit": "a5b09cc3b1f4"
         },
         {
           "text": "Builds in progress are no longer cancelled by a newer push.",
-          "commit": "bb5629c7583d"
+          "commit": "a5b09cc3b1f4"
         },
         {
           "text": "The repository: upstream frontend, core, supervisor, operating system (with Buildroot), landing page and version feed, each vendored in its own folder at a pinned release.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "A release workflow that publishes one tagged release per push to `main` and builds the frontend wheel, core, machine, landing page and supervisor images, a multi-architecture container image, the update feed, and operating system images for Raspberry Pi 3, 4 and 5 and virtual machines.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "An update feed on the `channel` branch. The supervisor and the operating system read it instead of the upstream feed.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "`build.bat`, `build-installer.bat`, `build.sh` and dependency installers.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "The design canvas: 48 boards covering the everyday screens and every required feature.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "Build 1: frontend wheel, both supervisor images, both core images, all machine images and the multi-architecture container image built and are publicly pullable. The update feed is live.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         },
         {
           "text": "Not verified: operating system images (still building when this was written), a real boot on a Raspberry Pi or in VirtualBox, an update from one build to the next, the Windows scripts.",
-          "commit": "bb5629c7583d"
+          "commit": "db94eb176ec3"
         }
       ]
     }
