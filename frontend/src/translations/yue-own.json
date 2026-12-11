@@ -225,6 +225,8 @@
         }
       },
       "light": {
+        "off": "熄咗",
+        "off_last_set": "熄咗 · 上次調到 {brightness} %",
         "brightness": "亮度",
         "cold_white_value": "冷白亮度",
         "color_brightness": "彩色亮度",

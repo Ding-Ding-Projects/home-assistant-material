@@ -67,8 +67,10 @@ export class HaInstanceSyncStatus extends LitElement {
     this._unsub = undefined;
   }
 
+  /** The text for a key, or "" while the translations have not loaded. */
   private _text(key: string): string {
-    return this._lang.text(this.localize, key);
+    const text = this._lang.text(this.localize, key);
+    return text === key ? "" : text;
   }
 
   private _failureText(snapshot: SyncSnapshot): string {

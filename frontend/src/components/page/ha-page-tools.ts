@@ -10,6 +10,7 @@ import {
   mdiLock,
   mdiLockOpenVariantOutline,
   mdiMagnify,
+  mdiMenuDown,
   mdiStop,
   mdiTune,
   mdiVolumeHigh,
@@ -32,14 +33,15 @@ import {
   pageLockKey,
   readLocks,
   subscribeLocks,
-  UNLOCK_HOLD_MS,
   withLock,
   writeLocks,
 } from "../../common/locks/element-locks";
 import { FIND_LIMIT, PageFinder } from "../../common/page/find-in-page";
 import { internationalizationContext } from "../../data/context";
 import type { FoldedToolbarAction } from "../../layouts/tool-pill-order";
+import "../ha-button";
 import "../ha-icon-button";
+import "../ha-svg-icon";
 import "../phone/ha-phone-tab-actions";
 import type { PhoneActionItem } from "../phone/ha-phone-tab-actions";
 import "../input/ha-input-search";
@@ -133,10 +135,6 @@ export class HaPageTools extends LitElement {
 
   @state() private _locked = false;
 
-  @state() private _holding = false;
-
-  @state() private _hint = false;
-
   @state() private _findOpen = false;
 
   @state() private _moreOpen = false;
@@ -151,10 +149,6 @@ export class HaPageTools extends LitElement {
   private _finder = new PageFinder();
 
   private _findTimer?: number;
-
-  private _holdTimer?: number;
-
-  private _hintTimer?: number;
 
   private _unsubscribeLocks?: () => void;
 
@@ -171,8 +165,6 @@ export class HaPageTools extends LitElement {
     this._unsubscribeLocks = undefined;
     window.removeEventListener("location-changed", this._pageChanged);
     window.clearTimeout(this._findTimer);
-    window.clearTimeout(this._holdTimer);
-    window.clearTimeout(this._hintTimer);
     if (this._query) {
       this._finder.clear();
     }
@@ -247,51 +239,29 @@ export class HaPageTools extends LitElement {
             ? this._renderPillFind()
             : this._renderFind()
       }
-      <ha-icon-button
-        class="tool"
-        .label=${localize("ui.page_tools.appearance")}
-        .path=${mdiFormatPaint}
-        @click=${this._editAppearance}
-      ></ha-icon-button>
-      ${this.pill && !this.noFind ? nothing : this._renderReadAloud()}
-      <ha-icon-button
-        class="tool"
-        .label=${localize("ui.page_tools.history")}
-        .path=${mdiHistory}
-        data-tool="history"
-        @click=${this._openTool}
-      ></ha-icon-button>
-      <ha-icon-button
-        class="tool"
-        .label=${localize("ui.page_tools.export")}
-        .path=${mdiExportVariant}
-        data-tool="export"
-        @click=${this._openTool}
-      ></ha-icon-button>
-      <span class="lock tool">
-        <ha-icon-button
-          class=${classMap({ on: this._locked, holding: this._holding })}
-          .label=${localize(
-            this._locked ? "ui.page_tools.unlock_hold" : "ui.page_tools.lock"
-          )}
-          .path=${this._locked ? mdiLock : mdiLockOpenVariantOutline}
-          @click=${this._lockClick}
-          @pointerdown=${this._holdStart}
-          @pointerup=${this._holdEnd}
-          @pointerleave=${this._holdEnd}
-          @pointercancel=${this._holdEnd}
-          @keydown=${this._holdKeydown}
-          @keyup=${this._holdKeyup}
-          @blur=${this._holdEnd}
-        ></ha-icon-button>
-        ${
-          this._hint
-            ? html`<span class="hint" role="status"
-                >${localize("ui.page_tools.unlock_hint")}</span
-              >`
+      ${
+        // Read aloud sits beside the pill's search; elsewhere its Stop stays
+        // in view while the page is being read, and the panel starts it.
+        this.pill && !this.noFind
+          ? nothing
+          : this._reading
+            ? this._renderReadAloud()
             : nothing
-        }
-      </span>
+      }
+      <ha-button
+        class=${classMap({ tool: true, "tools-button": true, on: this._locked })}
+        size="s"
+        appearance="filled"
+        aria-haspopup="dialog"
+        @click=${this._openTools}
+      >
+        <ha-svg-icon
+          slot="start"
+          .path=${this._locked ? mdiLock : mdiTune}
+        ></ha-svg-icon>
+        ${localize("ui.page_tools.label")}
+        <ha-svg-icon slot="end" .path=${mdiMenuDown}></ha-svg-icon>
+      </ha-button>
       ${
         this.pill
           ? html`<span class="divider" role="separator"></span>`
@@ -655,70 +625,6 @@ export class HaPageTools extends LitElement {
     });
   }
 
-  private _lockClick(): void {
-    if (this._locked) {
-      // Unlocking takes a hold, or the PIN when one is set.
-      if (readLocks().pin) {
-        this._request("lock");
-        return;
-      }
-      this._hint = true;
-      window.clearTimeout(this._hintTimer);
-      this._hintTimer = window.setTimeout(() => {
-        this._hint = false;
-      }, 4000);
-      return;
-    }
-    if (this._justUnlocked) {
-      this._justUnlocked = false;
-      return;
-    }
-    writeLocks(
-      withLock(readLocks(), pageLockKey(window.location.pathname), true)
-    );
-  }
-
-  private _justUnlocked = false;
-
-  private _holdStart(): void {
-    if (!this._locked || readLocks().pin || this._holding) {
-      return;
-    }
-    this._holding = true;
-    this._holdTimer = window.setTimeout(() => {
-      this._holding = false;
-      this._hint = false;
-      // The click that ends this hold must not lock the page again.
-      this._justUnlocked = true;
-      window.setTimeout(() => {
-        this._justUnlocked = false;
-      }, 600);
-      writeLocks(
-        withLock(readLocks(), pageLockKey(window.location.pathname), false)
-      );
-    }, UNLOCK_HOLD_MS);
-  }
-
-  private _holdEnd(): void {
-    if (!this._holding) {
-      return;
-    }
-    this._holding = false;
-    window.clearTimeout(this._holdTimer);
-  }
-
-  private _holdKeydown(ev: KeyboardEvent): void {
-    if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat) {
-      this._holdStart();
-    }
-  }
-
-  private _holdKeyup(ev: KeyboardEvent): void {
-    if (ev.key === "Enter" || ev.key === " ") {
-      this._holdEnd();
-    }
-  }
-
   static styles: CSSResultGroup = css`
     :host {
       display: inline-flex;
@@ -808,40 +714,14 @@ export class HaPageTools extends LitElement {
       background: var(--primary-color);
       color: var(--text-primary-color, #fff);
     }
-    .lock {
-      position: relative;
-      display: inline-flex;
-    }
-    ha-icon-button.holding {
-      animation: hold 1500ms linear forwards;
-    }
-    @keyframes hold {
-      from {
-        box-shadow: 0 0 0 0 var(--primary-color);
-      }
-      to {
-        box-shadow: 0 0 0 6px var(--primary-color);
-        background: var(--card-background-color);
-        color: var(--primary-color);
-      }
-    }
-    .hint {
-      position: absolute;
-      top: calc(100% + var(--ha-space-1));
-      inset-inline-end: 0;
-      z-index: 5;
-      padding: var(--ha-space-2) var(--ha-space-3);
-      border-radius: var(--ha-border-radius-md);
-      background: var(--primary-text-color);
-      color: var(--card-background-color);
-      font-size: var(--ha-font-size-s);
+    /* One labelled button for every page tool. While the page is locked it
+       shows the lock in the accent colour, so the state stays visible. */
+    .tools-button {
+      flex: none;
       white-space: nowrap;
     }
-    @media (prefers-reduced-motion: reduce) {
-      ha-icon-button.holding {
-        animation: none;
-        outline: 3px solid var(--primary-color);
-      }
+    .tools-button.on {
+      --ha-button-theme-color: var(--primary-color);
     }
   `;
 }

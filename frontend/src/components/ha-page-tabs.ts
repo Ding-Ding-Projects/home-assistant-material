@@ -100,6 +100,9 @@ declare global {
   }
 }
 
+/** Tabs the merged pane draws in its System section instead of the strip. */
+const SYSTEM_CARRIED: readonly string[] = ["config"];
+
 /**
  * @element ha-page-tabs
  *
@@ -244,9 +247,6 @@ export class HaPageTabs extends LitElement {
     if (!this.hass?.panels) {
       return nothing;
     }
-    const tabs = this._store.orderedTabs();
-    const closed = new Set(this._store.closed);
-    const open = tabs.filter((tab) => !closed.has(tab.urlPath));
     // The tab of the page shown, or of the settings page or tool tab that owns
     // the address (the most specific open tab wins).
     const current = this._store.currentTabId();
@@ -258,6 +258,15 @@ export class HaPageTabs extends LitElement {
       collapsed,
       merged: readMerged(this._store.surface),
     });
+    // The merged pane's System section carries Settings for an administrator,
+    // so the strip leaves out its Settings tab rather than list it twice.
+    const carried =
+      pane.systemEntries && this.hass.user?.is_admin ? SYSTEM_CARRIED : [];
+    const tabs = this._store
+      .orderedTabs()
+      .filter((tab) => !carried.includes(tab.urlPath));
+    const closed = new Set(this._store.closed);
+    const open = tabs.filter((tab) => !closed.has(tab.urlPath));
     // The arrows point the way the strip will go: toward its own edge to collapse.
     const towardEdge =
       edge === "right" ? mdiChevronDoubleRight : mdiChevronDoubleLeft;

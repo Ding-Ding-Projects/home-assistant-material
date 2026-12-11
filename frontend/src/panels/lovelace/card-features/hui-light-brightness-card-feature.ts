@@ -1,5 +1,5 @@
 import type { HassEntity } from "home-assistant-js-websocket";
-import { html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { consume } from "../../../common/decorators/consume";
 import {
@@ -26,6 +26,13 @@ import type {
   LightBrightnessCardFeatureConfig,
   LovelaceCardFeatureContext,
 } from "./types";
+
+/**
+ * The last brightness seen for each light while it was on. Home Assistant
+ * drops the brightness when a light turns off, so the tile remembers it for
+ * this page view to say what the light will come back at.
+ */
+const lastBrightness = new Map<string, number>();
 
 const supportsLightBrightnessCardFeatureFromState = (stateObj: HassEntity) => {
   const domain = computeDomain(stateObj.entity_id);
@@ -101,8 +108,24 @@ class HuiLightBrightnessCardFeature
             1
           )
         : undefined;
+    const entityId = this._stateObj.entity_id;
+    if (position !== undefined) {
+      lastBrightness.set(entityId, position);
+    }
+    const active = stateActive(this._stateObj);
+    const remembered = lastBrightness.get(entityId);
+    // An off light has no brightness, which drew an empty grey bar. Say it is
+    // off instead, and what it was last set to when that is known.
+    const offLabel =
+      !active && this._stateObj.state !== UNAVAILABLE
+        ? remembered !== undefined
+          ? this._localize("ui.card.light.off_last_set", {
+              brightness: String(remembered),
+            })
+          : this._localize("ui.card.light.off")
+        : undefined;
 
-    return html`
+    return html`<div class="stack">
       <ha-control-slider
         .value=${position}
         min="1"
@@ -110,11 +133,20 @@ class HuiLightBrightnessCardFeature
         .showHandle=${stateActive(this._stateObj)}
         .disabled=${this._stateObj!.state === UNAVAILABLE}
         @value-changed=${this._valueChanged}
-        .label=${this._localize("ui.card.light.brightness")}
+        .label=${
+          offLabel
+            ? `${this._localize("ui.card.light.brightness")}, ${offLabel}`
+            : this._localize("ui.card.light.brightness")
+        }
         unit="%"
         .locale=${this._locale}
       ></ha-control-slider>
-    `;
+      ${
+        offLabel
+          ? html`<span class="off-label" aria-hidden="true">${offLabel}</span>`
+          : nothing
+      }
+    </div>`;
   }
 
   private _valueChanged(ev: CustomEvent) {
@@ -128,7 +160,28 @@ class HuiLightBrightnessCardFeature
   }
 
   static get styles() {
-    return cardFeatureStyles;
+    return [
+      cardFeatureStyles,
+      css`
+        /* The label sits on the slider: both take the same grid cell. */
+        .stack {
+          display: grid;
+          height: 100%;
+        }
+        .stack > * {
+          grid-area: 1 / 1;
+        }
+        .off-label {
+          z-index: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+          font-size: var(--ha-font-size-s);
+          color: var(--secondary-text-color);
+        }
+      `,
+    ];
   }
 }
 

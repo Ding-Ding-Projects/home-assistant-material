@@ -42,6 +42,15 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Fixed: the eBUSd write action in the automation editor asked for a "Write request" that
   the integration does not take, so the step could never run. It now asks for the property
   name and value. The recorder's statistics action can now ask for yearly figures.
+- Changed: the page header groups appearance, read aloud, history, export and lock behind one
+  labelled Page tools button beside the page search and Help, instead of a row of unlabelled
+  icons. Read aloud keeps its Stop button in view while it reads.
+- Fixed: Settings was listed twice in the side pane, once as a page tab and once under System.
+  It now shows once, under System.
+- Fixed: a light tile that is off showed an empty grey brightness bar. It now says "Off", and
+  "last set to 64 %" when the brightness was seen earlier on that page.
+- Fixed: the save status in the appearance editor could show its raw text key until the page
+  was reloaded, and a screen reader could read that key aloud.
 
 ## 2026-12-09
 

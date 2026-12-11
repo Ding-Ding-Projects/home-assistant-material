@@ -260,6 +260,8 @@
         }
       },
       "light": {
+        "off": "Off",
+        "off_last_set": "Off · last set to {brightness} %",
         "brightness": "Brightness",
         "color_temperature": "Color temperature",
         "hue": "Hue",

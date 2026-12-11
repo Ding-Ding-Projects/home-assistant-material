@@ -48,10 +48,19 @@ Alerts actions Show urgent notification, Clear urgent notification and Check for
 and published alerts about Home Assistant itself shown as critical. The Update now progress
 card and the live preview beside the form are proposals.
 
+## Built in code (11 December 2026)
+
+- One labelled Page tools button plus Help in every page header (`ha-page-tools`).
+- Settings once in the side pane, under System (`ha-page-tabs`).
+- An off light tile says "Off · last set to 64 %" (`hui-light-brightness-card-feature`).
+- Checked against a real Core with the demo integration at 1280 px: no raw state words on
+  the overview, map, activity, history, energy, entities or automations pages, and the
+  dashboard's bottom row is fully visible. Both flaws came from the demo-mode captures.
+
 ## Not done
 
-- None of the proposals on these boards has been built in code yet, apart from the Ctrl+Shift+F
-  tip. Nothing here has been seen in a running build.
+- The other proposals on these boards (the Update now progress card, the urgent-notification
+  preview, the "More pages" row) are not built.
 - The boards were checked by rendering them in the canvas viewer at 1200 px. Editing a
   dashboard shows the card picker and editor overlapping at that width; at 1440 px they sit
   side by side.

@@ -17,6 +17,7 @@ import {
   mdiUndo,
 } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
+import memoizeOne from "memoize-one";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
@@ -60,7 +61,10 @@ import {
   subscribeLocks,
 } from "../../common/locks/element-locks";
 import { valueLockKey } from "../../common/locks/value-locks";
-import type { LocalizeKeys } from "../../common/translations/localize";
+import type {
+  LocalizeFunc,
+  LocalizeKeys,
+} from "../../common/translations/localize";
 import { internationalizationContext } from "../../data/context";
 import "../instance-sync/ha-instance-sync-status";
 import "../ha-select";
@@ -288,8 +292,13 @@ export class HaAppearanceEditor extends LitElement {
     }
   }
 
-  private _syncLocalize = (key: string): string =>
-    this._i18n?.localize(key as LocalizeKeys) || key;
+  // A new function whenever the translations change, so the sync status
+  // draws again once they have loaded instead of keeping the raw keys.
+  private _syncLocalize = memoizeOne(
+    (localize?: LocalizeFunc) =>
+      (key: string): string =>
+        localize?.(key as LocalizeKeys) || key
+  );
 
   private _l(key: string, values?: Record<string, string | number>): string {
     return (
@@ -481,7 +490,7 @@ export class HaAppearanceEditor extends LitElement {
           >
           <ha-instance-sync-status
             .sync=${appearanceSync}
-            .localize=${this._syncLocalize}
+            .localize=${this._syncLocalize(this._i18n?.localize)}
           ></ha-instance-sync-status>
           <button
             class="text"
