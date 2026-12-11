@@ -68,34 +68,12 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
     check(JSON.stringify(entries(now)) === JSON.stringify(entries(startPath)), name + ': PATH has exactly the entries it had before installing' + (now === startPath ? '' : ' (before: ' + JSON.stringify(startPath) + ', after: ' + JSON.stringify(now) + ')'));
   };
 
-  if (built.inno) {
-    execFileSync(built.inno, ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER']);
-    check(installed(), 'Inno Setup: every file installed per user');
-    check(pathHasApp() === 1, 'Inno Setup: the app folder is on PATH once');
-    check(listed(p.product.productCode + '_is1'), 'Inno Setup: listed in Apps and Features');
-    execFileSync(path.join(appDir, 'unins000.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART']);
-    await afterUninstall('Inno Setup');
-    check(!listed(p.product.productCode + '_is1'), 'Inno Setup: no longer listed');
-  }
-  if (built.nsis) {
-    execFileSync(built.nsis, ['/S']);
-    check(await wait(installed, 60000), 'NSIS: every file installed per user');
-    check(pathHasApp() === 1, 'NSIS: the app folder is on PATH once');
-    check(listed(p.product.productCode), 'NSIS: listed in Apps and Features');
-    execFileSync(path.join(appDir, 'Uninstall.exe'), ['/S']);
-    await afterUninstall('NSIS');
-    check(await wait(() => !listed(p.product.productCode), 30000), 'NSIS: no longer listed');
-  }
-  if (built.wix) {
-    const log = path.join(base, 'msi-install.log');
-    const r = spawnSync('msiexec', ['/i', built.wix, '/qn', '/norestart', '/l*v', log]);
-    check(r.status === 0, 'MSI: msiexec installed it (exit ' + r.status + ')');
-    check(installed(), 'MSI: every file installed per user');
-    check(pathHasApp() === 1, 'MSI: the app folder is on PATH once (' + JSON.stringify(userPath()) + ')');
-    const u = spawnSync('msiexec', ['/x', built.wix, '/qn', '/norestart']);
-    check(u.status === 0, 'MSI: msiexec removed it (exit ' + u.status + ')');
-    await afterUninstall('MSI');
-    if (r.status !== 0 && fs.existsSync(log)) console.log(fs.readFileSync(log, 'utf16le').split(/\r?\n/).filter((l) => /error|return value 3/i.test(l)).slice(0, 20).join('\n'));
+  // The app's own install test (Installer studio > Test install) does these three.
+  const { installTest } = require('../../src/backend/installer-test');
+  for (const [t, label] of [['inno', 'Inno Setup'], ['nsis', 'NSIS'], ['wix', 'MSI']]) {
+    if (!built[t]) continue;
+    const r = await installTest(t, built[t], p);
+    for (const c of r.checks) check(c.ok, label + ': ' + c.text + (c.seen ? ' (' + c.seen + ')' : ''));
   }
   if (built.squirrel) {
     const sqDir = path.join(process.env.LOCALAPPDATA, 'WeatherBoard');

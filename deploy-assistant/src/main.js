@@ -228,6 +228,11 @@ app.whenReady().then(() => {
   const insTools = new Toolchains(path.join(app.getPath('userData'), 'installer-tools'));
   let insBuilding = false;
   h('insTools', () => insTools.status());
+  h('insTest', async (target, file, project) => {
+    if (insBuilding) throw new Error('A build or test is already running.');
+    insBuilding = true;
+    try { return await require('./backend/installer-test').installTest(target, file, project, { log: (line) => send('insbuild', line) }); } finally { insBuilding = false; }
+  });
   h('insBuild', async (project, outDir, projectFile) => {
     if (insBuilding) throw new Error('A build is already running.');
     insBuilding = true;

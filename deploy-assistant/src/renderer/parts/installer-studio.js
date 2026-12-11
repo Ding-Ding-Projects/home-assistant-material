@@ -82,7 +82,8 @@
       var state = !on ? '<span class="tag">Off</span>' : r ? (r.ok ? '<span class="tag g">Built, unsigned</span>' : '<span class="tag e">Did not build</span>') : '';
       return '<div class="setting"><span class="col grow"><span class="ll">' + esc(t[1]) + '</span><span class="bs mu">' + esc(toolText) + '</span>' +
         (r && r.ok ? '<span class="bs mono" style="overflow-wrap:anywhere">' + esc(r.file.split(/[\\/]/).pop()) + ' · ' + fmtSize(r.size) + ' · SHA-256 ' + esc(r.sha256.slice(0, 12)) + '…</span>' : r ? '<span class="bs" style="color:var(--err)">' + esc(r.error) + '</span>' : '') +
-        '</span>' + state + '<button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Script</button></div>';
+        (r && r.test ? '<span class="bs" style="color:' + (r.test.ok ? 'var(--green)' : 'var(--err)') + '">' + (r.test.ok ? 'Install test passed: ' + r.test.checks.length + ' checks' : 'Install test failed: ' + esc(r.test.checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.text + (c.seen ? ' (' + c.seen + ')' : ''); }).join('; '))) + '</span>' : '') +
+        '</span>' + state + (r && r.ok && ['inno', 'nsis', 'wix'].indexOf(t[0]) >= 0 && ins.p.install.scope === 'user' ? '<button class="btn text sm" data-ins-test="' + t[0] + '"' + (ins.busy ? ' disabled' : '') + '>Test install</button>' : '') + '<button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Script</button></div>';
     }).join('') +
       '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="insbuild"' + (ins.busy ? ' disabled' : '') + '>' + (ins.busy ? 'Building…' : 'Build every type…') + '</button></div>' +
       '<p class="bs mu">Each toolchain is pinned to one official download and checked by SHA-256 before anything in it runs. Outputs go into the folder you choose and are never overwritten. Nothing is signed.</p>' +
@@ -131,8 +132,14 @@
     insSet(f.dataset.insField, f.value); insChanged();
   });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-act^="ins"], [data-ins-sec], [data-ins-target], [data-ins-show], [data-ins-main], [data-ins-rmfile], [data-ins-addrow], [data-ins-rmrow], [data-insscope], [data-insshow]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="ins"], [data-ins-sec], [data-ins-target], [data-ins-show], [data-ins-main], [data-ins-rmfile], [data-ins-addrow], [data-ins-rmrow], [data-insscope], [data-insshow], [data-ins-test]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
+    if (d.insTest) {
+      var res = (ins.results || []).filter(function (x) { return x.target === d.insTest; })[0]; if (!res) return;
+      ins.busy = true; ins.log.push('▸ Install test: ' + d.insTest); wsFill('installer', 'targets');
+      API.insTest(d.insTest, res.file, ins.p).then(function (r) { res.test = r; toast(r.ok ? 'Install test passed.' : 'Install test failed; see Installer types.'); }, function (er) { toast(er.message); }).then(function () { ins.busy = false; wsFill('installer', 'targets'); });
+      return;
+    }
     if (d.insSec) { ins.sec = d.insSec; wsRefill('installer', ['sections', 'editor']); wsFocusPanel('installer', 'editor'); return; }
     if (d.insscope) { ins.p.install.scope = d.insscope; insChanged(); wsFill('installer', 'editor'); return; }
     if (d.insshow || d.insShow) { ins.target = d.insshow || d.insShow; wsFill('installer', 'scripts'); wsFocusPanel('installer', 'scripts'); return; }
