@@ -68,11 +68,12 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   fs.mkdirSync(extra); for (let i = 0; i < 3; i++) fs.writeFileSync(path.join(extra, 'x' + i + '.bin'), crypto.randomBytes(200000));
   const add = await qp.start([src, extra], { into: r.file });
   console.log('add: ' + JSON.stringify({ ok: add.ok, complete: add.complete, filesDone: add.filesDone, kept: (add.kept || []).length, file: add.file, error: add.error }));
-  if (!add.ok || !add.complete || add.filesDone !== 3 || (add.kept || []).length !== Object.keys(before).length || add.file !== r.file) fail('adding to the existing disk did not copy the new files and keep the old ones');
+  if (!add.ok || !add.complete || add.filesDone !== 3 || (add.kept || []).length !== Object.keys(before).length || add.file !== r.file) { fail('adding to the existing disk did not copy the new files and keep the old ones'); return; }
   const l2 = ps("$d = Mount-DiskImage -ImagePath '" + r.file.replace(/'/g, "''") + "' -Access ReadOnly -PassThru | Get-Disk; ($d | Get-Partition | Where-Object DriveLetter | Select-Object -First 1).DriveLetter");
   if (JSON.stringify(hashTree(l2 + ':\\' + path.basename(src))) !== JSON.stringify(before)) fail('adding changed files that were already on the disk');
   if (JSON.stringify(hashTree(l2 + ':\\Extra')) !== JSON.stringify(hashTree(extra))) fail('the added files differ from their sources');
   ps("Dismount-DiskImage -ImagePath '" + r.file.replace(/'/g, "''") + "' | Out-Null");
+  if (fs.readdirSync(base).some((n) => n.startsWith('.quick-pack-'))) fail('the working link was left behind');
 
   // 4. A new pack with permissions copied and the disk fitted afterwards.
   const fitted = path.join(base, 'Fitted');
@@ -80,7 +81,7 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   execFileSync('icacls', [path.join(fitted, 'f0.bin'), '/grant', '*S-1-5-32-546:(R)']);
   const ft = await qp.start([fitted], { permissions: true, fit: true });
   console.log('fit: ' + JSON.stringify({ ok: ft.ok, complete: ft.complete, filesDone: ft.filesDone, fitVolume: ft.fitVolume, fitDisk: ft.fitDisk, fitFile: ft.fitFile, error: ft.error }));
-  if (!ft.ok || !ft.complete || ft.filesDone !== 10) fail('the fitted pack did not finish complete');
+  if (!ft.ok || !ft.complete || ft.filesDone !== 10) { fail('the fitted pack did not finish complete'); return; }
   if (!ft.fitVolume || !(ft.fitVolume.to < ft.fitVolume.from)) fail('the volume was not fitted');
   if (!ft.fitDisk) fail('the disk file was not fitted or compacted');
   const l3 = ps("$d = Mount-DiskImage -ImagePath '" + ft.file.replace(/'/g, "''") + "' -Access ReadOnly -PassThru | Get-Disk; ($d | Get-Partition | Where-Object DriveLetter | Select-Object -First 1).DriveLetter");

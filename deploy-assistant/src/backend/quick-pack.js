@@ -133,6 +133,10 @@ try {
   if ($adding) {
     if (-not (Test-Path -LiteralPath $job.file)) { throw ('That virtual disk is not there: ' + $job.file + '.') }
     if ((Get-DiskImage -ImagePath $job.file).Attached) { throw 'That disk is attached. Detach it first, so nothing else is writing to it.' }
+    # DiskPart refuses some characters in a file name, so the disk is reached through a plain-named
+    # hard link beside it. The disk itself is never renamed; the link is removed at the end.
+    $link = Join-Path (Split-Path -LiteralPath $final) ('.quick-pack-' + [guid]::NewGuid().ToString('N') + '.vhdx')
+    New-Item -ItemType HardLink -Path $link -Target $final | Out-Null; $job.file = $link
     Say $state
     Mount-DiskImage -ImagePath $job.file | Out-Null; $mounted = $true; Start-Sleep -Milliseconds 800
   } else {
@@ -155,23 +159,24 @@ try {
   $pairs = @()
   # In add mode, what is already on the disk is listed first and never replaced.
   $existing = @{}
-  if ($adding) { Get-ChildItem -LiteralPath $root -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\System Volume Information\\' } | ForEach-Object { $existing[$_.FullName] = $true } }
+  if ($adding) { Get-ChildItem -LiteralPath $root -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\System Volume Information\\' } | ForEach-Object { $existing[$_.FullName.Substring($root.Length)] = $true } }
   foreach ($item in $job.items) {
     Wait-Control
     $name = Split-Path -Leaf $item; $state.current = $item; Say $state
     if (Test-Path -LiteralPath $item -PathType Container) {
       $item = (Get-Item -LiteralPath $item -Force).FullName.TrimEnd('\')
       $files = @(Get-ChildItem -LiteralPath $item -Recurse -Force -File -Attributes !ReparsePoint -ErrorAction SilentlyContinue)
-      $need = ($files | Measure-Object Length -Sum).Sum + 4096 * ($files.Count + 1) + 16MB; Grow $need | Out-Null; $root = Root
+      $new = @($files | Where-Object { -not $existing.ContainsKey((Join-Path $name $_.FullName.Substring($item.Length + 1))) })
+      $need = ($new | Measure-Object Length -Sum).Sum + 4096 * ($files.Count + 1) + 16MB; Grow $need | Out-Null; $root = Root
       $dest = Join-Path $root $name
       $keep = @(); if ($adding) { $keep = @('/XC', '/XN', '/XO') }
       $rc = (Start-Process robocopy.exe -ArgumentList (@((Q $item), (Q $dest), '/E', $copyFlag, '/DCOPY:DAT', '/XJ') + $keep + @( '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS')) -Wait -PassThru -WindowStyle Hidden).ExitCode
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
-      foreach ($f in $files) { $t = Join-Path $dest $f.FullName.Substring($item.Length + 1); if ($existing.ContainsKey($t)) { $state.kept += $t } else { $pairs += ,@($f.FullName, $t, $f.Length) } }
+      foreach ($f in $files) { $rel = Join-Path $name $f.FullName.Substring($item.Length + 1); if ($existing.ContainsKey($rel)) { $state.kept += $rel } else { $pairs += ,@($f.FullName, (Join-Path $root $rel), $f.Length) } }
     } else {
-      $f = Get-Item -LiteralPath $item -Force; Grow ($f.Length + 16MB) | Out-Null; $root = Root
-      $t = Join-Path $root $name
-      if ($existing.ContainsKey($t)) { $state.kept += $t; continue }
+      $f = Get-Item -LiteralPath $item -Force
+      if ($existing.ContainsKey($name)) { $state.kept += $name; continue }
+      Grow ($f.Length + 16MB) | Out-Null; $root = Root
       $rc = (Start-Process robocopy.exe -ArgumentList @((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), $copyFlag, '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
       $pairs += ,@($f.FullName, (Join-Path $root $name), $f.Length)
@@ -207,13 +212,15 @@ try {
     $state.fitFile = @{ from = $before; to = (Get-Item -LiteralPath $job.file).Length }
   }
   if (-not $adding -and (Test-Path -LiteralPath $final)) { throw ('A file appeared at ' + $final + ' while packing. Nothing was overwritten.') }
-  if (-not $adding) { Rename-Item -LiteralPath $job.file -NewName (Split-Path -Leaf $final); $job.file = $final }
+  if (-not $adding) { Rename-Item -LiteralPath $job.file -NewName (Split-Path -Leaf $final) } else { Remove-Item -LiteralPath $job.file -Force }
+  $job.file = $final
   $state.stage = 'done'; $state.ok = $true; $state.complete = ($state.skipped.Count -eq 0 -and $state.mismatched.Count -eq 0)
   $state.fileBytes = (Get-Item -LiteralPath $job.file).Length; $state.virtualSize = (Get-DiskImage -ImagePath $job.file).Size; Say $state
 } catch {
   $msg = "$($_.Exception.Message)"; if ($_.TargetObject -eq 'QUICKPACK_CANCELLED' -or $msg -eq 'QUICKPACK_CANCELLED') { $state.cancelled = $true; $msg = 'Cancelled.' }
   try { if ($mounted) { Dismount-DiskImage -ImagePath $job.file | Out-Null } } catch {}
   if ($created) { try { Remove-Item -LiteralPath $job.file -Force; $state.removed = $true } catch { $state.removed = $false } }
+  if ($adding -and $job.file -ne $final) { try { Remove-Item -LiteralPath $job.file -Force } catch {} }
   if ($adding -and $state.stage -ne 'make') { $msg += ' Files already copied stay on the disk; nothing that was on it was changed.' }
   $state.stage = 'stopped'; $state.ok = $false; $state.error = $msg; Say $state
 }

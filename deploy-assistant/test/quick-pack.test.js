@@ -78,7 +78,7 @@ test('adding to an existing disk uses that disk, needs it to exist, and says fil
 test('in add mode robocopy skips files already there, and a failed add never removes the disk', () => {
   const s = script();
   assert.match(s, /if \(\$adding\) \{ \$keep = @\('\/XC', '\/XN', '\/XO'\) \}/);
-  assert.match(s, /\$existing\.ContainsKey\(\$t\)\) \{ \$state\.kept \+= \$t/);
+  assert.match(s, /\$existing\.ContainsKey\(\$rel\)\) \{ \$state\.kept \+= \$rel/);
   assert.match(s, /Files already copied stay on the disk/);
   assert.match(s, /\$copyFlag = if \(\$job\.permissions\) \{ '\/COPY:DATS' \}/);
 });
