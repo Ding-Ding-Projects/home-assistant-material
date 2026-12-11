@@ -75,6 +75,21 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   ps("Dismount-DiskImage -ImagePath '" + r.file.replace(/'/g, "''") + "' | Out-Null");
   if (fs.readdirSync(base).some((n) => n.startsWith('.quick-pack-'))) fail('the working link was left behind');
 
+  // 3b. Pause in the middle of a copy, then resume: one large file, paused while it is being copied.
+  const big = path.join(base, 'Big');
+  fs.mkdirSync(big); fs.writeFileSync(path.join(big, 'large.bin'), crypto.randomBytes(400 * 1048576));
+  let paused = false, resumed = false;
+  const pw = setInterval(() => {
+    const last = events[events.length - 1] || {};
+    if (!paused && last.stage === 'copy' && last.bytesDone > 0) { qp.control('pause'); paused = true; setTimeout(() => { qp.control('resume'); resumed = true; }, 3000); }
+  }, 100);
+  const pr = await qp.start([big]);
+  clearInterval(pw);
+  console.log('pause: ' + JSON.stringify({ ok: pr.ok, complete: pr.complete, filesDone: pr.filesDone, paused, resumed, sawPaused: events.some((e) => e.paused), error: pr.error }));
+  if (!paused || !resumed) fail('the copy finished before it could be paused; the test needs a larger file');
+  else if (!events.some((e) => e.paused)) fail('the pause was not reported');
+  if (!pr.ok || !pr.complete || pr.filesDone !== 1) fail('a paused and resumed pack did not finish complete');
+
   // 4. A new pack with permissions copied and the disk fitted afterwards.
   const fitted = path.join(base, 'Fitted');
   fs.mkdirSync(fitted); for (let i = 0; i < 10; i++) fs.writeFileSync(path.join(fitted, 'f' + i + '.bin'), crypto.randomBytes(2 * 1048576));

@@ -82,3 +82,12 @@ test('in add mode robocopy skips files already there, and a failed add never rem
   assert.match(s, /Files already copied stay on the disk/);
   assert.match(s, /\$copyFlag = if \(\$job\.permissions\) \{ '\/COPY:DATS' \}/);
 });
+
+test('pause and cancel reach a running copy, and only unfinished copies of this run are removed', () => {
+  const s = script();
+  assert.match(s, /function Robo\(\$roboArgs\)/);
+  assert.match(s, /if \(\$c -eq 'pause' -or \$c -eq 'cancel'\) \{ try \{ \$proc\.Kill\(\) \}/);
+  assert.match(s, /foreach \(\$pp in \$script:current\)/);
+  assert.match(s, /\$script:current = @\(\$new \|/, 'only files new to the disk are candidates');
+  assert.doesNotMatch(s, /Start-Process robocopy\.exe[^\n]*-Wait/, 'robocopy is never waited on blindly');
+});

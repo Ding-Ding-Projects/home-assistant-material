@@ -113,8 +113,29 @@ $copyFlag = if ($job.permissions) { '/COPY:DATS' } else { '/COPY:DAT' }
 function Say($o) { $o.at = (Get-Date).ToString('o'); ($o | ConvertTo-Json -Depth 6 -Compress) | Set-Content -LiteralPath $progressFile -Encoding UTF8 }
 $state = @{ kept = @(); stage = 'make'; bytesDone = 0; filesDone = 0; bytesTotal = [int64]$job.raw; filesTotal = [int]$job.files; current = ''; growth = @(); skipped = @(); mismatched = @() }
 function Wait-Control { while ($true) { $c = if (Test-Path -LiteralPath $control) { "$(Get-Content -LiteralPath $control -Raw)".Trim() } else { '' }
-  if ($c -eq 'cancel') { throw 'QUICKPACK_CANCELLED' }; if ($c -ne 'pause') { return }; $state.paused = $true; Say $state; Start-Sleep -Milliseconds 500 }; }
+  if ($c -eq 'cancel') { throw 'QUICKPACK_CANCELLED' }; if ($c -ne 'pause') { $state.paused = $false; return }; $state.paused = $true; Say $state; Start-Sleep -Milliseconds 500 }; }
 function Hash([string]$p) { $sha = [System.Security.Cryptography.SHA256]::Create(); $fs = [System.IO.File]::Open($p, 'Open', 'Read', 'ReadWrite'); try { -join ($sha.ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }) } finally { $fs.Dispose(); $sha.Dispose() } }
+# Runs robocopy while watching the control file: pause stops it and resume runs it again (robocopy
+# skips files already copied whole and copies the interrupted one again); cancel stops it at once.
+function Robo($roboArgs) {
+  while ($true) {
+    $proc = Start-Process robocopy.exe -ArgumentList $roboArgs -PassThru -WindowStyle Hidden
+    $stopped = $false
+    while (-not $proc.HasExited) {
+      $c = if (Test-Path -LiteralPath $control) { "$(Get-Content -LiteralPath $control -Raw)".Trim() } else { '' }
+      if ($c -eq 'pause' -or $c -eq 'cancel') { try { $proc.Kill() } catch {}; $proc.WaitForExit(); $stopped = $true; break }
+      if ($state.root) { try { $vv = (Volume) | Get-Volume; $state.bytesDone = [int64]($vv.Size - $vv.SizeRemaining); Say $state } catch {} }
+      Start-Sleep -Milliseconds 400
+    }
+    if (-not $stopped) { $proc.WaitForExit(); return $proc.ExitCode }
+    # A file cut off mid-copy is removed so the next run copies it whole. Only copies this run is
+    # making are looked at (never files that were on the disk before), and only unfinished ones.
+    foreach ($pp in $script:current) { if (Test-Path -LiteralPath $pp[1]) { $a1 = Get-Item -LiteralPath $pp[0] -Force; $b1 = Get-Item -LiteralPath $pp[1] -Force
+      if ($a1.Length -ne $b1.Length -or $a1.LastWriteTimeUtc -ne $b1.LastWriteTimeUtc) { Remove-Item -LiteralPath $pp[1] -Force } } }
+    Wait-Control
+    $state.paused = $false; Say $state
+  }
+}
 function Q([string]$p) { if ($p.EndsWith('\')) { $p += '.' }; '"' + $p + '"' }
 function Root { ((Volume).AccessPaths | Where-Object { $_ -match '^[A-Z]:\\$' } | Select-Object -First 1) }
 function Volume { Get-DiskImage -ImagePath $job.file | Get-Disk | Get-Partition | Where-Object Type -ne 'Reserved' | Select-Object -Last 1 }
@@ -170,14 +191,16 @@ try {
       $need = ($new | Measure-Object Length -Sum).Sum + 4096 * ($files.Count + 1) + 16MB; Grow $need | Out-Null; $root = Root
       $dest = Join-Path $root $name
       $keep = @(); if ($adding) { $keep = @('/XC', '/XN', '/XO') }
-      $rc = (Start-Process robocopy.exe -ArgumentList (@((Q $item), (Q $dest), '/E', $copyFlag, '/DCOPY:DAT', '/XJ') + $keep + @( '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS')) -Wait -PassThru -WindowStyle Hidden).ExitCode
+      $script:current = @($new | ForEach-Object { ,@($_.FullName, (Join-Path $dest $_.FullName.Substring($item.Length + 1))) })
+      $rc = Robo ((@((Q $item), (Q $dest), '/E', $copyFlag, '/DCOPY:DAT', '/XJ') + $keep + @( '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS')))
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
       foreach ($f in $files) { $rel = Join-Path $name $f.FullName.Substring($item.Length + 1); if ($existing.ContainsKey($rel)) { $state.kept += $rel } else { $pairs += ,@($f.FullName, (Join-Path $root $rel), $f.Length) } }
     } else {
       $f = Get-Item -LiteralPath $item -Force
       if ($existing.ContainsKey($name)) { $state.kept += $name; continue }
       Grow ($f.Length + 16MB) | Out-Null; $root = Root
-      $rc = (Start-Process robocopy.exe -ArgumentList @((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), $copyFlag, '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
+      $script:current = @(,@($f.FullName, (Join-Path $root $name)))
+      $rc = Robo (@((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), $copyFlag, '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS'))
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
       $pairs += ,@($f.FullName, (Join-Path $root $name), $f.Length)
     }

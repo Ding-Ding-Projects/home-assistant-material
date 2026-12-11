@@ -20,7 +20,7 @@
         '<span class="pbar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Quick pack progress"><i style="width:' + pct + '%"></i></span>' +
         '<p class="bs mu">' + fmtSize(done) + ' of ' + fmtSize(g.bytesTotal || 0) + (verify ? ' · ' + (g.filesDone || 0) + ' of ' + (g.filesTotal || 0) + ' files checked' : '') + (g.current ? ' · <span class="mono">' + esc(g.current) + '</span>' : '') + '</p>' +
         '<div class="chipline">' + (g.paused ? '<button class="btn tonal sm" data-act="qpresume">Resume</button>' : '<button class="btn tonal sm" data-act="qppause">Pause</button>') + '<button class="btn text sm" data-act="qpcancel">Cancel</button></div>' +
-        '<p class="bs mu">Pause and cancel take effect between items and between checked files. Cancel removes only the disk this pack made; your files are never touched.</p></div>';
+        '<p class="bs mu">Pause stops the copy where it is; Resume carries on, copying the interrupted file again. Cancel removes only the disk this pack made; your files are never touched.</p></div>';
     } else if (qpv.plan) {
       var p = qpv.plan;
       body = '<div class="card" style="padding:14px"><p class="ll">' + (p.into ? 'Adding to an existing disk' : 'The plan') + '</p><p class="bm mono">' + esc(p.file) + '</p><p class="bs mu">' + p.measured.files + ' files in ' + p.measured.folders + ' folders, ' + fmtSize(p.measured.raw) + ' · a ' + (p.type === 'fixed' ? 'fixed' : 'dynamically expanding') + ' VHDX of ' + fmtSize(p.size) + ', GPT, one ' + esc(p.fs) + ' volume labelled ' + esc(p.label) + '. It grows by itself if the copy runs short.</p>' +
