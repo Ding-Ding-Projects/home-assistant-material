@@ -142,6 +142,10 @@ import "../../../components/input/ha-input";
 import type { HaInput } from "../../../components/input/ha-input";
 import "../../../components/instance-sync/ha-settings-sync-status";
 import "../../../components/setting-info/ha-setting-info";
+import type {
+  PractiseSpec,
+  SettingInfoExample,
+} from "../../../components/setting-info/practise-logic";
 import "./ha-personal-schedules";
 import "./ha-personal-shared-defaults";
 import {
@@ -182,6 +186,10 @@ interface Row {
   control: TemplateResult;
   isDefault: boolean;
   reset: () => void;
+  /** A worked example for the information panel: inputs and what they give. */
+  example?: SettingInfoExample[];
+  /** A sandbox in the information panel that follows the real rule. */
+  practise?: PractiseSpec;
 }
 
 /** The preference each row changes, for the rows that a schedule or the instance can reach. */
@@ -1124,6 +1132,18 @@ export class HaConfigSectionPersonal extends LitElement {
         }),
         isDefault: follows("cleanMessHours"),
         reset: () => this._follow(["cleanMessHours"]),
+        example: (["low", "mid", "high"] as const).map((k) => ({
+          input: this._t(`clean_mess_hours.example_${k}`),
+          result: this._t(`clean_mess_hours.example_${k}_result`),
+        })),
+        practise: {
+          type: "number",
+          min: CLEAN_MESS_MIN_HOURS,
+          max: CLEAN_MESS_MAX_HOURS,
+          step: 1,
+          initial: p.cleanMessHours,
+          unit: this._t("clean_mess_hours.unit"),
+        },
         control: slider(
           p.cleanMessHours,
           CLEAN_MESS_MIN_HOURS,
@@ -1851,6 +1871,8 @@ export class HaConfigSectionPersonal extends LitElement {
               .reach=${this._tl(`${row.id}.reach`)}
               .holding=${this._holdingText(row)}
               .labels=${this._infoLabels()}
+              .example=${row.example}
+              .practise=${row.practise}
             ></ha-setting-info>
           </div>
           <div class="row-control">${row.control}</div>

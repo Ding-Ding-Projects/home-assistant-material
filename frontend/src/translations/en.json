@@ -21119,7 +21119,14 @@
             "description": "The shortest time between two reminders. It cannot be shorter than 3 hours.",
             "default": "3 hours.",
             "reach": "Used by the Did you clean the mess yet? reminder. It does nothing while that reminder is off.",
-            "value": "{count, plural, one {# hour} other {# hours}}"
+            "value": "{count, plural, one {# hour} other {# hours}}",
+            "example_low": "2",
+            "example_low_result": "Pulled up to the lowest value, 3 hours.",
+            "example_mid": "6",
+            "example_mid_result": "At most one reminder every 6 hours.",
+            "example_high": "30",
+            "example_high_result": "Pulled down to the highest value, 24 hours.",
+            "unit": "h"
           },
           "momentum_bar": {
             "offer": "Pick up where you left off: {path}",

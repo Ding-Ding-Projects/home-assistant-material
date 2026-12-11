@@ -2359,7 +2359,14 @@
             "description": "兩次提醒之間最短嘅時間，唔可以少過 3 個鐘。",
             "default": "3 個鐘。",
             "reach": "畀「執咗啲嘢未？」提醒用。提醒關咗嘅時候，呢個設定冇作用。",
-            "value": "{count} 個鐘"
+            "value": "{count} 個鐘",
+            "example_low": "2",
+            "example_low_result": "會拉返上最細嘅數，3 個鐘。",
+            "example_mid": "6",
+            "example_mid_result": "最多每 6 個鐘提一次。",
+            "example_high": "30",
+            "example_high_result": "會拉返落最大嘅數，24 個鐘。",
+            "unit": "個鐘"
           },
           "momentum_bar": {
             "offer": "繼續上次嘅位置：{path}",

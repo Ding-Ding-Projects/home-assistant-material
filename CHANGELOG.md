@@ -8,6 +8,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- The information button beside Remind me every, in Personal settings, shows worked examples and a
+  practice control that follows the real 3 to 24 hour rule without saving anything.
+- The pick-up bar no longer moves up for a page's own side column, only for something floating
+  over the page such as a list's action bar.
 - The lock screens themselves (the start cover, the unlock prompt, the lock wizard) can no longer be
   locked from the right-click menu, and a lock left on one by an earlier version is ignored, so a
   lock can never shut its own unlock screen.

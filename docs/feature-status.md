@@ -595,7 +595,7 @@ This inventory records every currently applicable requirement for the installed 
 | A context menu on every element | Partly built | The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. Seen on 11 December 2026 in a development build against a real Core at 1280 px: right-clicking a Settings tile opens the menu with its filter field, Open, Edit appearance, Read aloud, Copy, Lock this element, Export and History, each with its key. |
 | Context menus show working shortcuts | Partly built | Shown where a menu exists; not checked against every registered shortcut. Seen on 11 December 2026 in a development build against a real Core at 1280 px: every entry of the menu shows its key. |
 | Rich controls wherever a value is shown | Not checked | Not compared against the contract page by page. |
-| Guided forms | Partly built | The worked example and practise control are built and not yet seen; no page supplies an example yet (`docs/features/interface/guided-form-example.md`). |
+| Guided forms | Partly built | The worked example and practise control are seen working on Personal settings (Remind me every: three examples and a 3 to 24 hour sandbox that pulls values into range and refuses text, saving nothing; `docs/features/interface/guided-form-example.md`). Other settings do not supply examples yet. |
 | Per-control info icon buttons | Built | Seen on 11 December 2026 beside every setting in Personal settings (`docs/features/interface/information-buttons-and-starting-points.md`). |
 | Settings that explain themselves | Partly built | Personal settings and the General page explain their settings; other pages do not. |
 | Quick add beside every Settings pointer | Not checked | Not mapped page by page. |

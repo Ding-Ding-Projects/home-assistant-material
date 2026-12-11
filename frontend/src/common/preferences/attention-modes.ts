@@ -270,7 +270,7 @@ const deepElementAt = (
 };
 
 /**
- * The nearest small floating element (fixed, sticky, or absolute with its own
+ * The nearest small floating element (fixed, or sticky or absolute with its own
  * stacking order; under half the window tall) holding `el`, crossing shadow roots.
  */
 const floatingAncestor = (el: Element | undefined): Element | undefined => {
@@ -280,10 +280,10 @@ const floatingAncestor = (el: Element | undefined): Element | undefined => {
       const position = getComputedStyle(node).position;
       if (
         (position === "fixed" ||
-          position === "sticky" ||
-          // A list's own rows can be absolute too; only an absolute layer
-          // that sets its stacking order floats over the page.
-          (position === "absolute" &&
+          // A list's rows can be absolute and a side column sticky; they are
+          // part of the page. Only a layer that sets its stacking order
+          // floats over it.
+          ((position === "absolute" || position === "sticky") &&
             getComputedStyle(node).zIndex !== "auto")) &&
         node.getBoundingClientRect().height < window.innerHeight / 2
       ) {

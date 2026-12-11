@@ -1,6 +1,10 @@
 # Guided forms: worked example and practice control
 
-State: built, not yet seen in a running build. No page uses it yet.
+State: built and seen working on 11 December 2026. Personal settings uses it for "Remind me
+every" (the Did you clean the mess yet? reminder): three worked examples and a number sandbox
+from 3 to 24 hours. Typing 30 said "30 is above the highest value, so it becomes 24.", 2 said it
+becomes 3, and text was refused as not a number; the real setting did not change. The panel
+scrolls when it is taller than the space left. Other settings do not supply examples yet.
 
 The information button `ha-setting-info` (see
 [`information-buttons-and-starting-points.md`](information-buttons-and-starting-points.md))
