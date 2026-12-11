@@ -47,6 +47,7 @@ import {
 } from "../../common/appearance/element-appearance";
 import {
   applyElementLocks,
+  isLockSurface,
   setLockLocalize,
 } from "../../common/locks/element-lock-session";
 import {
@@ -1131,12 +1132,16 @@ export class HaAppearanceTools extends LitElement {
         run: () => showQuickBar(this, {}),
       }
     );
-    items.push({
-      id: "lock_element",
-      icon: mdiLockOutline,
-      label: this._i18n?.localize("ui.page_tools.menu_lock_element") ?? "",
-      run: () => this._lockElement(element),
-    });
+    // A lock's own screens (the start cover, the prompt, the wizard) are
+    // never offered: locking one could leave nobody able to unlock anything.
+    if (!isLockSurface(element)) {
+      items.push({
+        id: "lock_element",
+        icon: mdiLockOutline,
+        label: this._i18n?.localize("ui.page_tools.menu_lock_element") ?? "",
+        run: () => this._lockElement(element),
+      });
+    }
     // The tools of the page the element is on, when it is on one.
     const page = this._pageOf(element);
     if (page && this._i18n) {

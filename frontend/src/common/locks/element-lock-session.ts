@@ -144,6 +144,26 @@ const release = (element: HTMLElement): void => {
   element.style.outlineOffset = before.offset;
 };
 
+/**
+ * Whether an element belongs to a lock's own screens: the start cover, the
+ * unlock prompt, the wizard, the list of locks. Locking one of those could
+ * leave nobody able to open anything, so they are never locked, and a lock
+ * already stored on one is not applied.
+ */
+export const isLockSurface = (element: Element): boolean => {
+  let node: Node | null = element;
+  while (node) {
+    if (node instanceof Element && node.localName.startsWith("ha-lock-")) {
+      return true;
+    }
+    node =
+      node instanceof ShadowRoot
+        ? node.host
+        : (node.parentNode ?? (node as Element).assignedSlot ?? null);
+  }
+  return false;
+};
+
 /** Applies the stored locks to the page as it is now. */
 export const applyElementLocks = (): void => {
   const wanted = new Map<HTMLElement, string>();
@@ -155,7 +175,7 @@ export const applyElementLocks = (): void => {
       return;
     }
     const element = resolveElementPath(path);
-    if (element) {
+    if (element && !isLockSurface(element)) {
       wanted.set(element, key);
     }
   });

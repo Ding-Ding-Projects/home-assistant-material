@@ -8,6 +8,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- The lock screens themselves (the start cover, the unlock prompt, the lock wizard) can no longer be
+  locked from the right-click menu, and a lock left on one by an earlier version is ignored, so a
+  lock can never shut its own unlock screen.
 - The numbers above list pages start folded on every width, and a number you chose to filter by
   stays shown with Clear when the strip is folded.
 - The "Pick up where you left off" bar moves up when a page has its own action bar at the bottom,

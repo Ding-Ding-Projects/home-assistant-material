@@ -14,6 +14,15 @@ import type { LockStore } from "./element-locks";
 
 const cleared = new Set<string>();
 
+/**
+ * Whether a lock was put on one of the lock screens themselves (the cover,
+ * the prompt, the wizard). Such a lock could never be opened from the cover
+ * it sits on, so the cover never asks for it; the list of locks still shows
+ * it so it can be removed.
+ */
+export const targetsLockSurface = (key: string): boolean =>
+  /[#>/]ha-lock-[a-z-]+/.test(key);
+
 /** The keys of the locks that still cover the interface, oldest first. */
 export const startupLockKeys = (
   store: LockStore,
@@ -24,6 +33,7 @@ export const startupLockKeys = (
       (record) =>
         record.onStart === true &&
         isLocked(store, record.key) &&
+        !targetsLockSurface(record.key) &&
         !clearedKeys.has(record.key)
     )
     .sort((a, b) => a.created - b.created)

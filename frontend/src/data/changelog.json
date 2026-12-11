@@ -4,10 +4,15 @@
       "date": "2026-12-11",
       "items": [
         {
-          "text": "The numbers above list pages start folded on every width, and a number you chose to filter by stays shown with Clear when the strip is folded."
+          "text": "The lock screens themselves (the start cover, the unlock prompt, the lock wizard) can no longer be locked from the right-click menu, and a lock left on one by an earlier version is ignored, so a lock can never shut its own unlock screen."
         },
         {
-          "text": "The \"Pick up where you left off\" bar moves up when a page has its own action bar at the bottom, so it no longer covers buttons such as Create."
+          "text": "The numbers above list pages start folded on every width, and a number you chose to filter by stays shown with Clear when the strip is folded.",
+          "commit": "4839e98d4bf4"
+        },
+        {
+          "text": "The \"Pick up where you left off\" bar moves up when a page has its own action bar at the bottom, so it no longer covers buttons such as Create.",
+          "commit": "4839e98d4bf4"
         },
         {
           "text": "The Deploy Assistant's virtual disk manager has Quick pack: drop files and folders to get one new VHDX beside them, sized automatically and with every file checked by SHA-256.",

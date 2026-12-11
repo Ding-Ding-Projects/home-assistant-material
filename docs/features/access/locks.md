@@ -46,9 +46,16 @@ phone's own reader.
 ## Verification
 
 Page and element locks with a hold, and the wrong-PIN waits, were seen working
-(`../../screenshots/page-tools-lock.png`, `element-lock.png`). Unlocking an element with the
-PIN was not exercised. Locks with their own credentials and the wizard are checked by unit
-tests only (the six ways in, hashing, one-time codes against the published test values, the
-shared count of tries, one lock not opening another) and have not been seen in a running build.
+(`../../screenshots/page-tools-lock.png`, `element-lock.png`). On 11 December 2026 a lock
+with its own PIN was made and used in a running build: the wizard's seven steps (what to lock,
+PIN as the way in, the PIN entered twice on the keypad, how long an unlock lasts, before you
+lock with Locked on start, Try it refusing a wrong PIN and accepting the right one, Create
+lock); the element outlined and refusing clicks; the start cover asking for it; the prompt
+refusing a wrong PIN ("That did not match", with the count of tries) and opening on the right
+one, after which the element worked again. The other six ways in are checked by unit tests only.
+
+A lock's own screens (the start cover, the prompt, the wizard, the list) are never offered in
+Lock this element, a lock already stored on one is not applied, and the start cover never asks
+for one, so a lock cannot shut its own unlock screen.
 Not built: locks on tabs and on appearance values, the support desk, and the board's other
 unlock rungs.
