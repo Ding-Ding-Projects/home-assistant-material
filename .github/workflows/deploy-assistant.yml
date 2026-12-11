@@ -177,7 +177,8 @@ jobs:
           Write-Host "A new shell finds ham-deploy-assistant at $found"
           & (Join-Path $root 'Update.exe') --uninstall
           $deadline = (Get-Date).AddSeconds(120)
-          while ((Count-Entry (Read-UserPath)) -ne 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
+          # Uninstall takes the PATH entry off first and removes the launcher after it.
+          while (((Count-Entry (Read-UserPath)) -ne 0 -or (Test-Path $launcher)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
           $final = Read-UserPath
           if ((Count-Entry $final) -ne 0) { throw 'Uninstall left the bin folder on PATH' }
           if (Test-Path $launcher) { throw 'Uninstall left the launcher' }
