@@ -5,6 +5,9 @@ rem   host.bat             ask which mode to use
 rem   host.bat --detached  pull, start, wait until it answers, print the address, return
 rem   host.bat --logs      the same, then stay in a live status and log view
 rem   host.bat --stop      stop the container (data in .\config is kept)
+rem   host.bat --setup     choose the mode, port, time zone, image tag and cloud host; they are
+rem                        saved in .env (only you can read it). The first run asks this by itself.
+rem   host.bat --setup --yes  the same with no questions, from the environment and .env
 rem
 rem Add --full to any of these to use the full hosting mode instead (compose.full.yaml): one
 rem container that runs its own Docker engine, so apps, the app store, backups with apps and real
@@ -25,9 +28,32 @@ set "MAX_TRIES=60"
 set "MODE="
 set "FULL="
 set "CLOUD="
+set "SETUP="
+set "YES="
 for %%A in (%*) do (
-  if /i "%%~A"=="--full" (set "FULL=1") else if /i "%%~A"=="--cloud" (set "CLOUD=1") else (set "MODE=%%~A")
+  if /i "%%~A"=="--full" (set "FULL=1") else if /i "%%~A"=="--cloud" (set "CLOUD=1") else if /i "%%~A"=="--setup" (set "SETUP=1") else if /i "%%~A"=="--yes" (set "YES=1") else (set "MODE=%%~A")
 )
+rem The first run sets up before anything starts; --setup does it again.
+set "RUN_SETUP="
+if defined SETUP set "RUN_SETUP=1"
+if "%MODE%"=="" if not exist ".env" set "RUN_SETUP=1"
+if defined RUN_SETUP (
+  if defined YES (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0hosting\setup.ps1" -Yes
+  ) else (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0hosting\setup.ps1"
+  )
+  if errorlevel 1 exit /b 1
+  if defined YES if "%MODE%"=="" exit /b 0
+)
+rem What setup saved applies unless a flag or the environment says otherwise.
+set "ENV_TOKEN="
+if exist ".env" for /f "usebackq eol=# tokens=1,* delims==" %%a in (".env") do (
+  if /i "%%a"=="HA_MATERIAL_MODE" if /i "%%b"=="full" set "FULL=1"
+  if /i "%%a"=="HA_MATERIAL_PORT" if "%HA_MATERIAL_PORT%"=="" set "PORT=%%b"
+  if /i "%%a"=="HA_MATERIAL_TUNNEL_TOKEN" if not "%%b"=="" set "ENV_TOKEN=1"
+)
+if not defined FULL if defined ENV_TOKEN set "CLOUD=1"
 if defined CLOUD (
   if defined FULL (
     call :fail "--cloud works with the plain mode only. In the full mode, set the cloud host up in Settings."
@@ -37,7 +63,7 @@ if defined CLOUD (
   if defined HA_MATERIAL_TUNNEL_TOKEN set "TOKEN_SET=1"
   if not defined TOKEN_SET if exist ".env" findstr /r /c:"^HA_MATERIAL_TUNNEL_TOKEN=[^ ]" ".env" >nul 2>&1 && set "TOKEN_SET=1"
   if not defined TOKEN_SET (
-    call :fail "HA_MATERIAL_TUNNEL_TOKEN is empty. Create a tunnel in your provider account, then set HA_MATERIAL_TUNNEL_TOKEN in your environment or in an untracked .env file next to compose.yaml (never in a tracked file), and run this again. See docs\features\hosting\cloud-host.md."
+    call :fail "HA_MATERIAL_TUNNEL_TOKEN is empty. Create a tunnel in your provider account, then run host.bat --setup and give it the tunnel token, or set HA_MATERIAL_TUNNEL_TOKEN in your environment. See docs\features\hosting\cloud-host.md."
     exit /b 1
   )
   set "COMPOSE_PROFILES=cloud"
@@ -76,7 +102,7 @@ if /i not "%MODE%"=="--detached" if /i not "%MODE%"=="--logs" (
 echo Pulling the published image...
 docker compose pull || (call :fail "The image could not be pulled. Check the network and the tag in compose.yaml." & exit /b 1)
 echo Starting...
-docker compose up -d || (call :fail "The container did not start. Port %PORT% may be in use; set HA_MATERIAL_PORT to another port." & exit /b 1)
+docker compose up -d || (call :fail "The container did not start. Port %PORT% may be in use; run host.bat --setup to choose another port." & exit /b 1)
 
 echo Waiting until it answers on port %PORT%...
 set /a TRIES=0

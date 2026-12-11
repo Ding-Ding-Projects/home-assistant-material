@@ -11,6 +11,8 @@ on:
       - "host.sh"
       - "hosting/setup.sh"
       - "hosting/tests/**"
+      - "host.bat"
+      - "hosting/setup.ps1"
       - ".github/workflows/hosting-setup-check.yml"
   workflow_dispatch:
 
@@ -37,3 +39,37 @@ jobs:
           bash --version | head -n 1
           bash -n host.sh
           bash hosting/tests/test-setup.sh
+
+  windows:
+    name: Setup on Windows
+    runs-on: windows-latest
+    steps:
+      - name: Allow the repository's file names on Windows
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            host.bat
+            hosting
+      - name: Check the setup with Windows PowerShell
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File hosting\tests\test-setup.ps1
+          if ($LASTEXITCODE -ne 0) { throw "$LASTEXITCODE checks failed" }
+      - name: host.bat --setup --yes saves .env and stops before Docker
+        shell: pwsh
+        env:
+          HA_MATERIAL_PORT: "9131"
+          TZ: "Europe/Paris"
+        run: |
+          Remove-Item .env -ErrorAction SilentlyContinue
+          $out = cmd /c "host.bat --setup --yes" 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 0) { throw "host.bat --setup --yes exited $code" }
+          if ($out -match 'Docker') { throw 'host.bat went on to Docker after setup' }
+          $saved = Get-Content .env
+          if ($saved -notcontains 'HA_MATERIAL_PORT=9131' -or $saved -notcontains 'TZ=Europe/Paris') { throw "unexpected .env: $saved" }
+          exit 0
