@@ -3,8 +3,8 @@
 // parts, design tokens and data tables. From it come the built app (pages, styles, a
 // small script and a dependency-free Node server), a Dockerfile and a Compose file, so
 // every deploy target runs the same container. Plain data in, text out.
-
-const crypto = require('node:crypto');
+// The same file runs in the browser (the project page): only the file-side calls in
+// `host` need Node, and they load it when called.
 
 const FORMAT = 1;
 const PART_TYPES = ['section', 'columns', 'nav', 'heading', 'text', 'image', 'button', 'cardlist', 'table', 'form'];
@@ -12,7 +12,7 @@ const CONTAINERS = ['section', 'columns'];
 const FIELD_TYPES = ['text', 'number', 'image', 'date', 'yesno'];
 const NODE_IMAGE = 'node:22-alpine';
 
-const id = () => 'n' + crypto.randomBytes(5).toString('hex');
+const id = () => 'n' + Array.from(globalThis.crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 function part(type, props, children) {
   if (!PART_TYPES.includes(type)) throw new Error('There is no part called ' + type + '.');
@@ -327,8 +327,8 @@ function canvas(p, pageId, selected) {
   const pg = p.pages.find((x) => x.id === pageId) || p.pages[0];
   return { page: pg.id, html: renderNode(pg.root, { edit: true, selected }), css: scopeCss(css(p.tokens), '.wb-canvas') };
 }
-const fsx = require('node:fs');
-const pathx = require('node:path');
+const fsx = { readFileSync: (...a) => require('node:fs').readFileSync(...a), writeFileSync: (...a) => require('node:fs').writeFileSync(...a), renameSync: (...a) => require('node:fs').renameSync(...a), existsSync: (...a) => require('node:fs').existsSync(...a), mkdirSync: (...a) => require('node:fs').mkdirSync(...a) };
+const pathx = { join: (...a) => require('node:path').join(...a), dirname: (...a) => require('node:path').dirname(...a) };
 const host = {
   create: (name) => defaultProject(name),
   open: (file) => parse(fsx.readFileSync(file, 'utf8')),

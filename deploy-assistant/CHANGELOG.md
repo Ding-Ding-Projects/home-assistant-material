@@ -11,6 +11,7 @@
 - Build every type, in Installer studio, fetches each toolchain the first time (Inno Setup 6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1, and 7-Zip 24.09), each pinned to one official download and checked by SHA-256 before anything in it runs. The installers go into a folder you choose, are never overwritten, and are listed with their hashes in SHA256SUMS.txt.
 - A Web app builder tab: make a small web app from pages of parts (sections, columns, navigation, headings, text, images, buttons, card lists, tables and forms), colours and data tables, on a canvas that shows the real page at wide, tablet and phone widths, with undo and redo. Lists, tables and forms read and write the app's own tables.
 - The web app builder deploys to Docker on this computer: the build has the pages, a dependency-free Node server, a Dockerfile and compose.yaml. Each deploy is a numbered version that replaces the live one only after its health check passes; if it fails, the previous version keeps serving. Earlier versions can be restored, and data is kept across versions. Save the build to a folder to run it anywhere Docker runs.
+- The web app builder also works on the project page: the same project files open and save there, and the build downloads as a zip that runs anywhere Docker runs. Deploying needs the app.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

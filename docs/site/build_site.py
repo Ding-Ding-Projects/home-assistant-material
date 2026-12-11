@@ -210,7 +210,7 @@ def deploy_demo(data_only=False):
     src = os.path.join(ROOT, 'deploy-assistant', 'src', 'renderer')
     dest = os.path.join(HERE, 'deploy-assistant')
     os.makedirs(os.path.join(dest, 'fonts'), exist_ok=True)
-    for f in ['index.html', 'app.js', 'app.css', 'icons.js', 'mock.js', 'jsQR.js', 'jsQR-LICENSE.txt', 'site-data.js']:
+    for f in ['index.html', 'app.js', 'app.css', 'icons.js', 'mock.js', 'jsQR.js', 'jsQR-LICENSE.txt', 'site-data.js', 'webapp-core.js']:
         shutil.copy(os.path.join(src, f), os.path.join(dest, f))
     shutil.rmtree(os.path.join(dest, 'vendor'), ignore_errors=True)
     shutil.copytree(os.path.join(src, 'vendor'), os.path.join(dest, 'vendor'))

@@ -138,3 +138,15 @@ test('the canvas keeps its styles under one class and marks each part', () => {
   assert.match(c.html, /data-node="n[0-9a-f]{10}" data-type="section"/);
   assert.doesNotMatch(w.build(w.defaultProject('A'))['public/pages/home.html'], /data-node/);
 });
+
+test('the page copy of the builder is the same core and needs no Node to edit', () => {
+  const fs2 = require('node:fs'), vm = require('node:vm');
+  const code = fs2.readFileSync(require('node:path').join(__dirname, '..', 'src', 'renderer', 'webapp-core.js'), 'utf8');
+  const win = { crypto: globalThis.crypto };
+  vm.runInNewContext(code, { window: win, globalThis: win, Uint8Array, Array, JSON, Math, String, Number, Object, Set, Error, crypto: globalThis.crypto });
+  const core = win.WebappCore;
+  const p = core.defaultProject('Page app');
+  const q = core.insert(p, p.pages[0].root.id, null, core.part('text', { text: 'From the page' }));
+  assert.match(core.build(q)['public/pages/home.html'], /From the page/);
+  assert.throws(() => core.host.open('x.webapp.json'), /not available in the page/);
+});

@@ -6,7 +6,27 @@
   var WAB_PARTS = [['Layout', [['section', 'Section'], ['columns', 'Columns'], ['nav', 'Navigation']]], ['Content', [['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button']]], ['Data', [['cardlist', 'Card list'], ['table', 'Table'], ['form', 'Form']]]];
   var WAB_LABEL = {}; WAB_PARTS.forEach(function (g) { g[1].forEach(function (x) { WAB_LABEL[x[0]] = x[1]; }); });
   var WAB_WIDTHS = [['wide', 'Wide', '100%'], ['tablet', 'Tablet', '834px'], ['phone', 'Phone', '390px']];
-  function wabCall(fn) { var a = [].slice.call(arguments, 1); if (DEMO) return Promise.reject(new Error('In the app the web app builder edits real projects.')); return API.wab.apply(null, [fn].concat(a)); }
+  // In the app the calls go to the file side; on the project page the same core runs here.
+  var WAB_PAGE = DEMO || !API.wab;
+  function wabCall(fn) {
+    var a = [].slice.call(arguments, 1);
+    if (!WAB_PAGE) return API.wab.apply(null, [fn].concat(a));
+    var core = window.WebappCore;
+    if (!core || ['open', 'save', 'writeBuild'].indexOf(fn) >= 0) return Promise.reject(new Error('That needs the app.'));
+    try { return Promise.resolve(JSON.parse(JSON.stringify(core.host[fn].apply(null, a)))); } catch (e) { return Promise.reject(e); }
+  }
+  function wabDownload(name, data, type) {
+    var url = URL.createObjectURL(new Blob([data], { type: type })), link = document.createElement('a');
+    link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function wabPickFile() {
+    return new Promise(function (resolve) {
+      var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.webapp.json,application/json';
+      i.addEventListener('change', function () { var f = i.files && i.files[0]; if (!f) return resolve(null); f.text().then(function (t) { resolve({ name: f.name, text: t }); }); });
+      i.click();
+    });
+  }
   function wabNode(id, n) { n = n || (wab.p && (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root); if (!n) return null; if (n.id === id) return n; for (var i = 0; n.children && i < n.children.length; i++) { var f = wabNode(id, n.children[i]); if (f) return f; } return null; }
   function wabParent(id, n) { n = n || (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root; for (var i = 0; n.children && i < n.children.length; i++) { if (n.children[i].id === id) return { node: n, index: i }; var f = wabParent(id, n.children[i]); if (f) return f; } return null; }
   // Every change goes through here: the old project is kept for undo, then the canvas and checks refresh.
@@ -67,6 +87,7 @@
   }
   function wabPanelDeploy() {
     if (!wab.p) return '';
+    if (WAB_PAGE) return '<div class="note"><span><b>Deploying needs Deploy Assistant</b> on a computer with Docker. Here you can download the build (pages, server, Dockerfile and compose.yaml) and run it anywhere Docker runs, or save the project and open it in Deploy Assistant.</span></div><div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="wabwrite">Download the build</button><button class="btn tonal sm" data-act="wabsave">Download the project</button></div>';
     if (wab.docker == null && !DEMO) { wab.docker = ''; API.wabDocker().then(function (v) { wab.docker = v; wsFill('webapp', 'deploy'); }, function (e) { wab.docker = { error: e.message }; wsFill('webapp', 'deploy'); }); }
     if (wab.versions == null && !DEMO) { wab.versions = { live: 0, versions: [] }; API.wabVersions(wab.p.slug).then(function (r) { wab.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
     var dk = wab.docker, ready = typeof dk === 'string' && dk;
@@ -146,8 +167,10 @@
     if (d.wabAddfield) { var p3 = JSON.parse(JSON.stringify(wab.p)); p3.tables[+d.wabAddfield].fields.push({ name: 'field_' + (p3.tables[+d.wabAddfield].fields.length + 1), type: 'text' }); wabApply(Promise.resolve(p3), true); return; }
     if (d.wabRmfield) { var p4 = JSON.parse(JSON.stringify(wab.p)), r = d.wabRmfield.split('.'); p4.tables[+r[0]].fields.splice(+r[1], 1); wabApply(Promise.resolve(p4), true); return; }
     if (d.wabftype) { var p5 = JSON.parse(JSON.stringify(wab.p)), q = d.wabftype.split('.'); p5.tables[+q[0]].fields[+q[1]].type = q[2]; wabApply(Promise.resolve(p5), true); return; }
-    if (a === 'wabnew') { if (DEMO) { toast('In the app this starts a new web app.'); return; } wabCall('create', 'My web app').then(function (p) { wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
-    else if (a === 'wabopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    if (a === 'wabnew') { wabCall('create', 'My web app').then(function (p) { wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
+    else if (a === 'wabopen' && WAB_PAGE) { wabPickFile().then(function (f) { if (!f) return; var p = window.WebappCore.parse(f.text); wab.p = p; wab.file = f.name; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.dirty = false; render(); wabRefresh(); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabopen') { API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabsave' && WAB_PAGE) { wabDownload((wab.p.slug || 'web-app') + '.webapp.json', JSON.stringify(wab.p, null, 2) + '\n', 'application/json'); wab.dirty = false; render(); toast('Downloaded. Open it here or in Deploy Assistant.'); }
     else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabundo' && wab.undo.length) { wab.redo.push(wab.p); wab.p = wab.undo.pop(); if (wab.sel && !wabNode(wab.sel)) wab.sel = ''; render(); wabRefresh(); }
     else if (a === 'wabredo' && wab.redo.length) { wab.undo.push(wab.p); wab.p = wab.redo.pop(); render(); wabRefresh(); }
@@ -159,6 +182,9 @@
     else if (a === 'wabaddtable') { var nm = ($('#wab-newtable') || {}).value || ''; nm = nm.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (!nm) { toast('Name the table first.'); return; } var p7 = JSON.parse(JSON.stringify(wab.p)); if (p7.tables.some(function (t) { return t.name === nm; })) { toast('There is already a table called ' + nm + '.'); return; } p7.tables.push({ name: nm, fields: [{ name: 'title', type: 'text' }], rows: [] }); wabApply(Promise.resolve(p7), true); }
     else if (a === 'wabdockeragain') { wab.docker = null; wsFill('webapp', 'deploy'); }
     else if (a === 'wabstop') API.wabStop(wab.p.slug).then(function () { wab.versions = null; wab.result = null; toast('Stopped.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
+    else if (a === 'wabwrite' && WAB_PAGE) {
+      try { var files = window.WebappCore.build(wab.p), zip = {}; Object.keys(files).forEach(function (k) { zip[k] = new TextEncoder().encode(files[k]); }); wabDownload(wab.p.slug + '-build.zip', window.fflate ? window.fflate.zipSync(zip) : '', 'application/zip'); toast('The build is downloading: pages, server, Dockerfile and compose.yaml.'); } catch (er) { toast(er.message); }
+    }
     else if (a === 'wabwrite') { API.pickFolders('An empty folder for the build').then(function (dirs) { if (!dirs.length) return; return wabCall('writeBuild', wab.p, dirs[0]).then(function (r) { toast(r.written.length + ' files saved, with a Dockerfile and compose.yaml.'); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabdeploy') {
       if (wab.problems.length) { toast('Fix the problems first.'); wsFocusPanel('webapp', 'inspector'); return; }
