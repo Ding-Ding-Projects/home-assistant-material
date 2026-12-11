@@ -479,7 +479,7 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 47 built, 6 built, not yet seen, 5 built, not run on Windows, 45 partly built, 13 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 47 built, 6 built, not yet seen, 5 built, not run on Windows, 46 partly built, 12 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
@@ -545,7 +545,7 @@ This inventory records every currently applicable requirement for the installed 
 | The GitHub Pages linked from the repository | Built | The repository's website field points to `https://ding-ding-projects.github.io/home-assistant-material/`. |
 | private vocabulary only after authentication | Built | The personal wording file applies only inside the signed-in interface and is saved per account (`docs/features/language-and-voice/saved-on-the-instance.md`); the public site never loads it. |
 | Private GitHub Pages delivered as a packaged desktop application | Partly built | The Deploy Assistant carries the site's articles offline in its Help and Articles tabs (`deploy-assistant/src/renderer/site-data.js`); there is no separate packaged copy of the whole site. |
-| mobile PDF edition of every GitHub Pages | Not built | No PDF edition is generated. |
+| mobile PDF edition of every GitHub Pages | Partly built | `docs/site/build-pdf.mjs` builds one PDF of every article and the wiki from the guides the documentation build wrote: 100 by 178 mm pages, a contents page whose entries are links, links between articles rewritten to land inside the PDF, and a PDF outline. `docs/site/check-pdf.py` fails the build unless the page size, the outline, every internal link and the full article inventory are right; it turned red when one article was dropped from the contents. On 11 December 2026 it gave 922 pages, 175 articles and 866 internal links, all landing. The project-page workflow publishes it beside the site and the Articles page links it; the release workflow builds and checks it and attaches it to the release. Missing: a published release carrying it, which is made only when the release workflow is run by hand. |
 
 ### Language, voice, and personalization
 

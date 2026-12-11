@@ -79,6 +79,20 @@ jobs:
       - name: Build complete documentation
         run: node docs/site/build-documentation.mjs
 
+      # The phone-size PDF edition of every article and the wiki, built from the
+      # guides just written and checked before it is published beside them.
+      - name: Build the phone PDF edition
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund --prefix "${RUNNER_TEMP}/pw" playwright@1.65.1
+          npx --prefix "${RUNNER_TEMP}/pw" playwright install --with-deps chromium
+          PLAYWRIGHT_MODULE="${RUNNER_TEMP}/pw/node_modules/playwright/index.mjs" \
+            node docs/site/build-pdf.mjs docs/site/guides "${RUNNER_TEMP}/pdf/home-assistant-material-docs.pdf"
+          python3 -m pip install --quiet pypdf
+          python3 docs/site/check-pdf.py "${RUNNER_TEMP}/pdf/home-assistant-material-docs.pdf" \
+            "${RUNNER_TEMP}/pdf/home-assistant-material-docs.html" docs/site/guides
+          cp "${RUNNER_TEMP}/pdf/home-assistant-material-docs.pdf" docs/site/home-assistant-material-docs.pdf
+
       - name: Point the download buttons at the newest Deploy Assistant
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.ORG_TOKEN || secrets.GITHUB_TOKEN }}

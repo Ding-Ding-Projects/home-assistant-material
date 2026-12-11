@@ -704,9 +704,43 @@ jobs:
   # succeeded (no always(): a failed, cancelled or skipped job skips this one), so a
   # release is never created for a build that is partial or failed. A push that changed
   # documentation or design files only skips every build job and therefore this one.
+  docs-pdf:
+    name: Build the phone PDF edition of the documentation
+    needs: prepare
+    if: needs.prepare.outputs.heavy == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+      - name: Build and check it
+        run: |
+          set -euo pipefail
+          # The documentation build reads Markdown with the frontend's own packages.
+          corepack enable
+          (cd frontend && pnpm install --frozen-lockfile --ignore-scripts)
+          node docs/site/build-documentation.mjs "${RUNNER_TEMP}/guides"
+          npm install --no-save --no-audit --no-fund --prefix "${RUNNER_TEMP}/pw" playwright@1.65.1
+          npx --prefix "${RUNNER_TEMP}/pw" playwright install --with-deps chromium
+          mkdir -p pdf
+          PLAYWRIGHT_MODULE="${RUNNER_TEMP}/pw/node_modules/playwright/index.mjs" \
+            node docs/site/build-pdf.mjs "${RUNNER_TEMP}/guides" pdf/home-assistant-material-docs.pdf
+          python3 -m pip install --quiet pypdf
+          python3 docs/site/check-pdf.py pdf/home-assistant-material-docs.pdf pdf/home-assistant-material-docs.html "${RUNNER_TEMP}/guides"
+          rm pdf/home-assistant-material-docs.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-pdf
+          path: pdf/home-assistant-material-docs.pdf
+          if-no-files-found: error
+
   publish:
     name: Publish the release
-    needs: [prepare, frontend, translations, core, supervisor, container, full, os, assistant]
+    needs: [prepare, frontend, translations, core, supervisor, container, full, os, assistant, docs-pdf]
     outputs:
       refresh_project_page: ${{ steps.publish_release.outputs.refresh_project_page }}
     # Source pushes retain build outputs. Publication is an explicit delivery
@@ -755,6 +789,12 @@ jobs:
           pattern: release-*
           path: staged
           merge-multiple: false
+
+      - name: Fetch the phone PDF edition of the documentation
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-pdf
+          path: staged/docs-pdf
 
       - name: Fetch the signing results
         uses: actions/download-artifact@v4

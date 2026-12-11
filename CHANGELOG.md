@@ -79,6 +79,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - New: the README shows a short recording of the interface (searching, Settings, creating an
   automation), and folds its long reference sections so the page starts with what a first-time
   reader needs.
+- New: every article and the wiki as one phone-size PDF with a contents page you can tap, linked from
+  the project site's Articles page and attached to each release.
 
 ## 2026-12-09
 
