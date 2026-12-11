@@ -19,6 +19,7 @@ import {
   startLocalHistory,
 } from "../common/history/local-history";
 import { DEBUG_SAFE_AREA_TOOL_STORAGE_KEY } from "../common/util/debug-safe-area";
+import { startCleanMessReminder } from "../common/reminders/clean-mess";
 import { initPersonalPreferences } from "../common/preferences/personal-preferences";
 import { computeRTLDirection } from "../common/util/compute_rtl";
 import "../components/appearance/ha-appearance-tools";
@@ -96,6 +97,9 @@ export class HomeAssistantMain extends LitElement {
   private _pageToolPanel?: HaPageToolPanel;
 
   private _unsubHistory: UnsubscribeFunc[] = [];
+
+  /** Stops the "Did you clean the mess yet?" reminder clock. */
+  private _stopCleanMess?: () => void;
 
   private _noteWording = () => noteLocalChange("wording");
   // One router for every file dropped anywhere in the window.
@@ -257,6 +261,8 @@ export class HomeAssistantMain extends LitElement {
     // Stored personal settings apply on every page, not only after the
     // personal settings page has been opened.
     initPersonalPreferences();
+    this._stopCleanMess?.();
+    this._stopCleanMess = startCleanMessReminder(this, () => this.hass);
     // Created here, not in the template: the tools move into an open modal
     // dialog and back, which a rendered template would not follow.
     this._appearanceTools ??= document.createElement("ha-appearance-tools");
@@ -318,6 +324,8 @@ export class HomeAssistantMain extends LitElement {
 
   public disconnectedCallback() {
     super.disconnectedCallback();
+    this._stopCleanMess?.();
+    this._stopCleanMess = undefined;
     this._appearanceTools?.stop();
     this._appearanceTools?.remove();
     this._pageToolPanel?.close();

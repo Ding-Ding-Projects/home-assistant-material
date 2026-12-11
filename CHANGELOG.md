@@ -60,6 +60,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
   profile page where the theme is chosen.
 - Fixed: in Personal settings, School mode's list of rules centred every short rule instead of
   lining them up on the left.
+- New: a "Did you clean the mess yet?" reminder, at most once every 3 hours, as a small toast
+  that never takes focus and says why in full. It offers Cleaned, Remind me in 3 hours and Turn
+  off, is skipped in quiet hours and with Low stimulation, and has a switch and a longer interval
+  in Personal settings. A second tab or window never adds a second reminder.
 
 ## 2026-12-09
 

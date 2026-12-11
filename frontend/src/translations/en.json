@@ -7526,6 +7526,10 @@
         "quiet_hours": {
           "label": "Quiet hours",
           "description": "Silences action sounds and the spoken narrator between two times, on the days you choose. Alarms are not changed."
+        },
+        "clean_mess": {
+          "label": "Did you clean the mess yet?",
+          "description": "A small reminder at most every 3 hours. Your brother's expectations are sky high. Even an atom growing wrong will start a war!"
         }
       }
     },
@@ -21104,6 +21108,19 @@
             "reach": "Used by the While you were away summary on the Home page. It does nothing while that summary is off.",
             "value": "{count, plural, one {# hour} other {# hours}}"
           },
+          "clean_mess": {
+            "label": "Did you clean the mess yet?",
+            "description": "Now and then a small reminder asks whether you cleaned the mess yet. Your brother's expectations are sky high. Even an atom growing wrong will start a war! It never blocks anything and leaves by itself.",
+            "default": "On.",
+            "reach": "Active on every page while one is open. It is skipped in quiet hours and while Low stimulation is on. Answering records nothing and sends nothing anywhere."
+          },
+          "clean_mess_hours": {
+            "label": "Remind me every",
+            "description": "The shortest time between two reminders. It cannot be shorter than 3 hours.",
+            "default": "3 hours.",
+            "reach": "Used by the Did you clean the mess yet? reminder. It does nothing while that reminder is off.",
+            "value": "{count, plural, one {# hour} other {# hours}}"
+          },
           "momentum_bar": {
             "offer": "Pick up where you left off: {path}",
             "go": "Go back",
@@ -28493,6 +28510,13 @@
       "started_with_issues": "Home Assistant started in {seconds} s. {count, plural,\n  one {# integration needs}\n  other {# integrations need}\n} attention.",
       "slowest": "Slowest integrations",
       "open_integrations": "Open integrations"
+    },
+    "clean_mess": {
+      "title": "Did you clean the mess yet?",
+      "reason": "Your brother's expectations are sky high. Even an atom growing wrong will start a war!",
+      "cleaned": "Cleaned",
+      "later": "Remind me in 3 hours",
+      "turn_off": "Turn off"
     }
   },
   "landing-page": {

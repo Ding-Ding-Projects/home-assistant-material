@@ -2348,6 +2348,19 @@
             "reach": "畀主頁嘅「你唔喺度嗰陣」摘要用。摘要關咗嘅時候，呢個設定冇作用。",
             "value": "{count} 個鐘"
           },
+          "clean_mess": {
+            "label": "執咗啲嘢未？",
+            "description": "間唔中會有個細細嘅提醒問你執咗啲嘢未。你兄弟要求高到上天，連一粒原子生錯咗都會開戰！佢唔會阻住任何嘢，自己會走。",
+            "default": "開。",
+            "reach": "開住任何一頁嘅時候都會生效。靜音時段同低刺激模式開咗嘅時候會跳過。答佢唔會記低任何嘢，亦唔會傳去任何地方。"
+          },
+          "clean_mess_hours": {
+            "label": "每隔幾耐提一次",
+            "description": "兩次提醒之間最短嘅時間，唔可以少過 3 個鐘。",
+            "default": "3 個鐘。",
+            "reach": "畀「執咗啲嘢未？」提醒用。提醒關咗嘅時候，呢個設定冇作用。",
+            "value": "{count} 個鐘"
+          },
           "momentum_bar": {
             "offer": "繼續上次嘅位置：{path}",
             "go": "返去",
@@ -7300,6 +7313,10 @@
         "quiet_hours": {
           "label": "靜音時段",
           "description": "喺你揀嘅日子，兩個時間之間唔播操作提示音，語音朗讀都會靜音。鬧鐘唔受影響。"
+        },
+        "clean_mess": {
+          "label": "執咗啲嘢未？",
+          "description": "最多每 3 個鐘一個細細嘅提醒。你兄弟要求高到上天，連一粒原子生錯咗都會開戰！"
         }
       },
       "playful": {
@@ -12260,6 +12277,13 @@
         "media_query_not_supported": "視覺編輯器唔支援呢個媒體查詢。",
         "location_locations_combined": "區域名（locations）唔可以同 target 或者 match_mode 一齊用。"
       }
+    },
+    "clean_mess": {
+      "title": "執咗啲嘢未？",
+      "reason": "你兄弟要求高到上天，連一粒原子生錯咗都會開戰！",
+      "cleaned": "執好咗",
+      "later": "3 個鐘後再提我",
+      "turn_off": "關咗佢"
     }
   },
   "panel": {

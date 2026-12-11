@@ -44,6 +44,8 @@ export interface ShowToastParams {
   announceMessage?: ToastText;
   action?: ToastActionParams;
   secondaryAction?: ToastActionParams;
+  /** A third choice, drawn before the other two. */
+  tertiaryAction?: ToastActionParams;
   dismiss?: () => void;
   duration?: number;
   dismissable?: boolean;
@@ -64,6 +66,9 @@ export interface ToastActionParams {
   keepOpen?: boolean;
   text: ToastText;
 }
+
+/** The three places a toast can put an action button. */
+type ToastActionSlot = "action" | "secondaryAction" | "tertiaryAction";
 
 const RESERVED_STRIP_PROPERTY = "--ha-toast-reserved-height";
 
@@ -313,8 +318,9 @@ class NotificationManager extends LitElement {
               @toast-closed=${this._toastClosed}
             >
               ${this._renderProgress(parameters)}
-              ${this._renderAction(key, parameters.secondaryAction, true)}
-              ${this._renderAction(key, parameters.action, false)}
+              ${this._renderAction(key, parameters, "tertiaryAction")}
+              ${this._renderAction(key, parameters, "secondaryAction")}
+              ${this._renderAction(key, parameters, "action")}
               ${
                 parameters.dismissable
                   ? html`
@@ -355,19 +361,19 @@ class NotificationManager extends LitElement {
 
   private _renderAction(
     key: string,
-    action: ToastActionParams | undefined,
-    secondary: boolean
+    parameters: ShowToastParams,
+    which: ToastActionSlot
   ) {
+    const action = parameters[which];
     if (!action) {
       return nothing;
     }
-    const onClick = secondary
-      ? this._secondaryButtonClicked
-      : this._buttonClicked;
+    const onClick = this._actionClicked;
     if (action.icon) {
       return html`
         <ha-icon-button
           data-notification-key=${key}
+          data-which=${which}
           .label=${this._localizeText(action.text)}
           .path=${action.icon}
           slot="action"
@@ -378,6 +384,7 @@ class NotificationManager extends LitElement {
     return html`
       <ha-button
         data-notification-key=${key}
+        data-which=${which}
         appearance=${action.primary ? "filled" : "plain"}
         size="s"
         slot="action"
@@ -398,17 +405,11 @@ class NotificationManager extends LitElement {
       : text;
   }
 
-  private _buttonClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
+  private _actionClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
     const key = ev.currentTarget.dataset.notificationKey!;
-    this._runAction(key, this._getNotification(key)?.data.action);
-  }
-
-  private _secondaryButtonClicked(ev: HASSDomCurrentTargetEvent<HTMLElement>) {
-    const key = ev.currentTarget.dataset.notificationKey!;
-    this._runAction(
-      key,
-      this._getNotification(key)?.data.secondaryAction
-    );
+    const which = (ev.currentTarget.dataset.which ||
+      "action") as ToastActionSlot;
+    this._runAction(key, this._getNotification(key)?.data[which]);
   }
 
   private _runAction(key: string, action: ToastActionParams | undefined) {

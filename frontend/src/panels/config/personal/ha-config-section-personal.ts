@@ -77,6 +77,8 @@ import type {
 import {
   AWAY_GAP_MAX_HOURS,
   AWAY_GAP_MIN_HOURS,
+  CLEAN_MESS_MAX_HOURS,
+  CLEAN_MESS_MIN_HOURS,
   DEFAULT_PERSONAL_PREFERENCES,
   effectivePreferences,
   FUNNY_LEVEL_MAX,
@@ -1090,6 +1092,48 @@ export class HaConfigSectionPersonal extends LitElement {
                 (ev.target as HaSlider).value ?? d.awayDigestGapHours,
             }),
           !p.awayDigest
+        ),
+      },
+      {
+        id: "clean_mess",
+        group: "attention",
+        label: this._t("clean_mess.label"),
+        description: this._tl("clean_mess.description"),
+        defaultText: this._t("clean_mess.default"),
+        reach: this._tl("clean_mess.reach"),
+        active: true,
+        valueText: this._onOff(p.cleanMessReminder),
+        isDefault: follows("cleanMessReminder"),
+        reset: () => this._follow(["cleanMessReminder"]),
+        control: toggle(
+          p.cleanMessReminder,
+          this._t("clean_mess.label"),
+          (ev) => this._change({ cleanMessReminder: ev.target.checked })
+        ),
+      },
+      {
+        id: "clean_mess_hours",
+        group: "attention",
+        label: this._t("clean_mess_hours.label"),
+        description: this._tl("clean_mess_hours.description"),
+        defaultText: this._t("clean_mess_hours.default"),
+        reach: this._tl("clean_mess_hours.reach"),
+        active: p.cleanMessReminder,
+        valueText: this._t("clean_mess_hours.value", {
+          count: p.cleanMessHours,
+        }),
+        isDefault: follows("cleanMessHours"),
+        reset: () => this._follow(["cleanMessHours"]),
+        control: slider(
+          p.cleanMessHours,
+          CLEAN_MESS_MIN_HOURS,
+          CLEAN_MESS_MAX_HOURS,
+          this._t("clean_mess_hours.label"),
+          (ev) =>
+            this._change({
+              cleanMessHours: (ev.target as HaSlider).value ?? d.cleanMessHours,
+            }),
+          !p.cleanMessReminder
         ),
       },
       {

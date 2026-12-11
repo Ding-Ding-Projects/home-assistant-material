@@ -78,6 +78,8 @@ export const FUNNY_LEVEL_MIN = 1;
 export const FUNNY_LEVEL_MAX = 5;
 export const AWAY_GAP_MIN_HOURS = 1;
 export const AWAY_GAP_MAX_HOURS = 24;
+export const CLEAN_MESS_MIN_HOURS = 3;
+export const CLEAN_MESS_MAX_HOURS = 24;
 export const VOLUME_MIN = 0;
 export const VOLUME_MAX = 100;
 
@@ -109,6 +111,12 @@ export interface PersonalPreferences {
   awayDigest: boolean;
   /** How many hours away before the summary is offered. */
   awayDigestGapHours: number;
+  /** Reminds "Did you clean the mess yet?" now and then, never blocking. */
+  cleanMessReminder: boolean;
+  /** Hours between reminders, never fewer than 3. */
+  cleanMessHours: number;
+  /** When the last reminder was shown or skipped, in ms; 0 before the first start. */
+  cleanMessLastAt: number;
   /** Shows one fitting emoji in dialogs that provide one. */
   dialogEmojis: boolean;
   /** Keeps one expansion panel open at a time among its siblings. */
@@ -151,6 +159,9 @@ export const DEFAULT_PERSONAL_PREFERENCES: PersonalPreferences = {
   momentum: false,
   awayDigest: true,
   awayDigestGapHours: 2,
+  cleanMessReminder: true,
+  cleanMessHours: CLEAN_MESS_MIN_HOURS,
+  cleanMessLastAt: 0,
   dialogEmojis: true,
   oneThingAtATime: false,
   confirmationDrama: DEFAULT_CONFIRMATION_DRAMA,
@@ -268,6 +279,19 @@ export const normalizePersonalPreferences = (
       AWAY_GAP_MAX_HOURS,
       d.awayDigestGapHours
     ),
+    cleanMessReminder: asBool(source.cleanMessReminder, d.cleanMessReminder),
+    cleanMessHours: clampInt(
+      source.cleanMessHours,
+      CLEAN_MESS_MIN_HOURS,
+      CLEAN_MESS_MAX_HOURS,
+      d.cleanMessHours
+    ),
+    cleanMessLastAt:
+      typeof source.cleanMessLastAt === "number" &&
+      Number.isFinite(source.cleanMessLastAt) &&
+      source.cleanMessLastAt >= 0
+        ? Math.floor(source.cleanMessLastAt)
+        : d.cleanMessLastAt,
     dialogEmojis: asBool(source.dialogEmojis, d.dialogEmojis),
     oneThingAtATime: asBool(source.oneThingAtATime, d.oneThingAtATime),
     confirmationDrama: normalizeConfirmationDrama(

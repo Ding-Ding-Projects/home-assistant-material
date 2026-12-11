@@ -15,6 +15,7 @@ export const QUICK_BAR_SETTING_IDS = [
   "low_stimulation",
   "focus_spotlight",
   "quiet_hours",
+  "clean_mess",
 ] as const;
 
 export type QuickBarSettingId = (typeof QUICK_BAR_SETTING_IDS)[number];
@@ -36,6 +37,7 @@ export const settingKeys: Record<QuickBarSettingId, keyof PersonalPreferences> =
     low_stimulation: "lowStimulation",
     focus_spotlight: "focusSpotlight",
     quiet_hours: "quietHours",
+    clean_mess: "cleanMessReminder",
   };
 
 export const settingComboBoxKeys: FuseWeightedKey[] = [
