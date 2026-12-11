@@ -125,11 +125,15 @@ export class HaAutomationBottomBar extends LitElement {
   @property({ type: Number }) public reserve = 0;
 
   /**
-   * True when the header already shows the unsaved pill, Dry run and Save, so
-   * this bar keeps only Run now and Check and each action appears once.
+   * True when the header already shows every action (the unsaved pill, Run
+   * now, Check, Dry run and Save). The bar then holds no buttons and only
+   * appears to show a check or dry run result, so each action appears once.
    */
   @property({ type: Boolean, attribute: "frame-in-header" })
   public frameInHeader = false;
+
+  /** True while there is nothing to show; the bar then takes no room. */
+  @property({ type: Boolean, reflect: true }) public idle = false;
 
   @state() private _checking = false;
 
@@ -215,12 +219,22 @@ export class HaAutomationBottomBar extends LitElement {
       this._dryResult = undefined;
       this._resultKey = undefined;
     }
+    this.idle = !this._showBar() && !this._dryResult;
+  }
+
+  private _showBar(): boolean {
+    return !this.frameInHeader || Boolean(this._checkResult);
   }
 
   protected render() {
     const t = this.hass.localize;
     const runDisabled = !this.stateObj || this.dirty;
     this.style.setProperty("--automation-bar-reserve", `${this.reserve}px`);
+    // With every action in the header, the bar only carries a result.
+    const buttonsInHeader = this.frameInHeader;
+    if (!this._showBar()) {
+      return this._renderDryRun();
+    }
     return html`
       ${this._renderDryRun()}
       <div class="bar" role="group" aria-label=${t(`${PREFIX}label`)}>
@@ -245,87 +259,94 @@ export class HaAutomationBottomBar extends LitElement {
                 })}</span
               >`
         }
-        <div class="buttons">
-          <ha-button
-            appearance="plain"
-            .disabled=${runDisabled}
-            title=${t(
-              `ui.panel.config.automation.editor.status_bar.${this.dirty ? "run_dirty" : "run_now_hint"}`
-            )}
-            aria-label=${t(`${CHECK}run_now`)}
-            @click=${this._run}
+        ${buttonsInHeader ? nothing : this._renderButtons(runDisabled)}
+      </div>
+    `;
+  }
+
+  private _renderButtons(runDisabled: boolean) {
+    const t = this.hass.localize;
+    return html`
+      <div class="buttons">
+        <ha-button
+          appearance="plain"
+          .disabled=${runDisabled}
+          title=${t(
+            `ui.panel.config.automation.editor.status_bar.${this.dirty ? "run_dirty" : "run_now_hint"}`
+          )}
+          aria-label=${t(`${CHECK}run_now`)}
+          @click=${this._run}
+        >
+          <ha-svg-icon slot="start" .path=${mdiPlay}></ha-svg-icon>
+          <span class="label">${t(`${CHECK}run_now`)}</span>
+        </ha-button>
+        <ha-button
+          appearance="plain"
+          .disabled=${this._checking || !this.config}
+          title=${t(`${CHECK}check_hint`)}
+          aria-label=${t(`${CHECK}${this._checking ? "checking" : "check"}`)}
+          @click=${this._check}
+        >
+          <ha-svg-icon slot="start" .path=${mdiFlask}></ha-svg-icon>
+          <span class="label"
+            >${t(`${CHECK}${this._checking ? "checking" : "check"}`)}</span
           >
-            <ha-svg-icon slot="start" .path=${mdiPlay}></ha-svg-icon>
-            <span class="label">${t(`${CHECK}run_now`)}</span>
-          </ha-button>
-          <ha-button
-            appearance="plain"
-            .disabled=${this._checking || !this.config}
-            title=${t(`${CHECK}check_hint`)}
-            aria-label=${t(`${CHECK}${this._checking ? "checking" : "check"}`)}
-            @click=${this._check}
-          >
-            <ha-svg-icon slot="start" .path=${mdiFlask}></ha-svg-icon>
-            <span class="label"
-              >${t(`${CHECK}${this._checking ? "checking" : "check"}`)}</span
-            >
-          </ha-button>
-          ${
-            this.frameInHeader
-              ? nothing
-              : html`<ha-button
-                  appearance="plain"
-                  .disabled=${this._dryRunning || !this.config}
-                  title=${t(`${DRY}hint`)}
-                  aria-label=${t(`${DRY}${this._dryRunning ? "running" : "button"}`)}
-                  @click=${this._dryRun}
+        </ha-button>
+        ${
+          this.frameInHeader
+            ? nothing
+            : html`<ha-button
+                appearance="plain"
+                .disabled=${this._dryRunning || !this.config}
+                title=${t(`${DRY}hint`)}
+                aria-label=${t(`${DRY}${this._dryRunning ? "running" : "button"}`)}
+                @click=${this._dryRun}
+              >
+                <ha-svg-icon slot="start" .path=${mdiTestTube}></ha-svg-icon>
+                <span class="label"
+                  >${t(`${DRY}${this._dryRunning ? "running" : "button"}`)}</span
                 >
-                  <ha-svg-icon slot="start" .path=${mdiTestTube}></ha-svg-icon>
-                  <span class="label"
-                    >${t(`${DRY}${this._dryRunning ? "running" : "button"}`)}</span
-                  >
-                </ha-button>`
-          }
-          ${
-            this.frameInHeader
-              ? nothing
-              : html`<ha-button
-                  .disabled=${isSaveDisabled({
-                    readOnly: this.readOnly,
-                    saving: this.saving,
-                    dirty: this.dirty,
-                  })}
-                  .loading=${this.saving}
-                  @click=${this._save}
-                >
-                  ${
-                    this._savedTick
-                      ? html`<svg
-                          slot="start"
-                          class="saved-tick"
-                          viewBox="0 0 24 24"
-                          width="20"
-                          height="20"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M5 12.5l4.5 4.5L19 7.5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                        </svg>`
-                      : html`<ha-svg-icon
-                          slot="start"
-                          .path=${mdiContentSave}
-                        ></ha-svg-icon>`
-                  }
-                  ${t("ui.common.save")}
-                </ha-button>`
-          }
-        </div>
+              </ha-button>`
+        }
+        ${
+          this.frameInHeader
+            ? nothing
+            : html`<ha-button
+                .disabled=${isSaveDisabled({
+                  readOnly: this.readOnly,
+                  saving: this.saving,
+                  dirty: this.dirty,
+                })}
+                .loading=${this.saving}
+                @click=${this._save}
+              >
+                ${
+                  this._savedTick
+                    ? html`<svg
+                        slot="start"
+                        class="saved-tick"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M5 12.5l4.5 4.5L19 7.5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>`
+                    : html`<ha-svg-icon
+                        slot="start"
+                        .path=${mdiContentSave}
+                      ></ha-svg-icon>`
+                }
+                ${t("ui.common.save")}
+              </ha-button>`
+        }
       </div>
     `;
   }
@@ -477,6 +498,11 @@ export class HaAutomationBottomBar extends LitElement {
     this._checkResult = result;
   }
 
+  /** Checks the automation, for the Check button in the editor header. */
+  public startCheck(): void {
+    void this._check();
+  }
+
   /** Runs the dry run, for the Dry run button in the editor header. */
   public startDryRun(): void {
     void this._dryRun();
@@ -546,6 +572,10 @@ export class HaAutomationBottomBar extends LitElement {
              are positioned and would otherwise paint over the bar. */
           position: relative;
           z-index: 2;
+        }
+        /* Nothing to show: the header holds the actions, so no empty bar. */
+        :host([idle]) {
+          display: none;
         }
         /* Without much width (a side pane open beside the bar) the shortcut
            hint gives its room to the status text, which was being cut. */

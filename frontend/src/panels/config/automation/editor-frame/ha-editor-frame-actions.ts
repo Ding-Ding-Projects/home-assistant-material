@@ -1,4 +1,4 @@
-import { mdiContentSave, mdiTestTube } from "@mdi/js";
+import { mdiContentSave, mdiFlask, mdiPlay, mdiTestTube } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators";
 import { fireEvent } from "../../../../common/dom/fire_event";
@@ -8,11 +8,14 @@ import "../../../../components/ha-tooltip";
 import type { HomeAssistant } from "../../../../types";
 
 const PREFIX = "ui.panel.config.automation.editor.frame.";
+const STATUS = "ui.panel.config.automation.editor.status_bar.";
 
 declare global {
   interface HASSDomEvents {
     "frame-save": undefined;
     "frame-dry-run": undefined;
+    "frame-run": undefined;
+    "frame-check": undefined;
   }
   interface HTMLElementTagNameMap {
     "ha-editor-frame-actions": HaEditorFrameActions;
@@ -22,8 +25,10 @@ declare global {
 /**
  * The header actions shared by the automation, script and scene editors: a
  * pill that says whether there are unsaved changes, Dry run and a filled
- * Save pill. It saves and runs nothing itself; it fires `frame-save` and
- * `frame-dry-run` and the editor does what it always did.
+ * Save pill. Where the editor asks for them, Run now and Check sit here too,
+ * so every editor action is in one row. It saves and runs nothing itself; it
+ * fires `frame-save`, `frame-dry-run`, `frame-run` and `frame-check` and the
+ * editor does what it always did.
  */
 @customElement("ha-editor-frame-actions")
 export class HaEditorFrameActions extends LitElement {
@@ -42,6 +47,14 @@ export class HaEditorFrameActions extends LitElement {
   @property({ type: Boolean, attribute: "dry-run-busy" })
   public dryRunBusy = false;
 
+  /** True where the editor can run and check what is on screen. */
+  @property({ type: Boolean, attribute: "run-available" })
+  public runAvailable = false;
+
+  /** True while Run now cannot be used: nothing saved yet, or unsaved edits. */
+  @property({ type: Boolean, attribute: "run-disabled" })
+  public runDisabled = false;
+
   protected render() {
     const t = this.hass.localize;
     const label = t(`${PREFIX}${this.dirty ? "unsaved" : "no_unsaved"}`);
@@ -52,6 +65,7 @@ export class HaEditorFrameActions extends LitElement {
         aria-live="polite"
         >${label}</span
       >
+      ${this.runAvailable ? this._renderRunAndCheck() : nothing}
       <span class="dry-wrap" id="frame-dry-run">
         <ha-button
           appearance="plain"
@@ -81,8 +95,39 @@ export class HaEditorFrameActions extends LitElement {
     `;
   }
 
+  private _renderRunAndCheck() {
+    const t = this.hass.localize;
+    return html`
+      <ha-button
+        appearance="plain"
+        .disabled=${this.runDisabled}
+        title=${t(`${STATUS}${this.dirty ? "run_dirty" : "run_now_hint"}`)}
+        @click=${this._run}
+      >
+        <ha-svg-icon slot="start" .path=${mdiPlay}></ha-svg-icon>
+        ${t(`${STATUS}run_now`)}
+      </ha-button>
+      <ha-button
+        appearance="plain"
+        title=${t(`${STATUS}check_hint`)}
+        @click=${this._check}
+      >
+        <ha-svg-icon slot="start" .path=${mdiFlask}></ha-svg-icon>
+        ${t(`${STATUS}check`)}
+      </ha-button>
+    `;
+  }
+
   private _save() {
     fireEvent(this, "frame-save");
+  }
+
+  private _run() {
+    fireEvent(this, "frame-run");
+  }
+
+  private _check() {
+    fireEvent(this, "frame-check");
   }
 
   private _dryRun() {

@@ -405,8 +405,12 @@ export class HaAutomationEditor extends AutomationScriptEditorMixin<AutomationCo
                 .saving=${this.saving}
                 .readOnly=${this.readOnly}
                 dry-run-available
+                run-available
+                .runDisabled=${!stateObj || this.isDirtyState}
                 @frame-save=${this._handleSaveAutomation}
                 @frame-dry-run=${this._frameDryRun}
+                @frame-run=${this._runActions}
+                @frame-check=${this._frameCheck}
               ></ha-editor-frame-actions>`
         }
         <ha-dropdown
@@ -808,6 +812,10 @@ export class HaAutomationEditor extends AutomationScriptEditorMixin<AutomationCo
 
   private _frameDryRun() {
     this._bottomBar?.startDryRun();
+  }
+
+  private _frameCheck() {
+    this._bottomBar?.startCheck();
   }
 
   private _renderLevelBar() {
