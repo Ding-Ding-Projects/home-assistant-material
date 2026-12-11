@@ -141,6 +141,29 @@ export class HaCollapsibleStatistics extends LitElement {
       : "";
 
     const counts = showingCounts(items, this.activeKey);
+    // A statistic that filters the list is never hidden by folding: the
+    // "Showing N of M" line and Clear stay in both states.
+    const status = counts
+      ? html`<div class="status" role="status">
+          <span
+            >${
+              localize
+                ? localize("ui.components.collapsible-statistics.showing", {
+                    shown: formatStatisticValue(counts.shown, language),
+                    total: formatStatisticValue(counts.total, language),
+                  })
+                : `Showing ${counts.shown} of ${counts.total}`
+            }</span
+          >
+          <button type="button" class="clear" @click=${this._clear}>
+            ${
+              localize
+                ? localize("ui.components.collapsible-statistics.clear")
+                : "Clear"
+            }
+          </button>
+        </div>`
+      : nothing;
 
     return html`
       <div
@@ -151,50 +174,13 @@ export class HaCollapsibleStatistics extends LitElement {
         ${
           this._collapsed
             ? html`<span class="summary" id="statistics-body"
-                >${summaryLine(items, language)}</span
-              >`
+                  >${summaryLine(items, language)}</span
+                >${status}`
             : html`<div class="body" id="statistics-body">
                 <div class="items">
                   ${items.map((item) => this._renderItem(item, language))}
                 </div>
-                ${
-                  counts
-                    ? html`<div class="status" role="status">
-                        <span
-                          >${
-                            localize
-                              ? localize(
-                                  "ui.components.collapsible-statistics.showing",
-                                  {
-                                    shown: formatStatisticValue(
-                                      counts.shown,
-                                      language
-                                    ),
-                                    total: formatStatisticValue(
-                                      counts.total,
-                                      language
-                                    ),
-                                  }
-                                )
-                              : `Showing ${counts.shown} of ${counts.total}`
-                          }</span
-                        >
-                        <button
-                          type="button"
-                          class="clear"
-                          @click=${this._clear}
-                        >
-                          ${
-                            localize
-                              ? localize(
-                                  "ui.components.collapsible-statistics.clear"
-                                )
-                              : "Clear"
-                          }
-                        </button>
-                      </div>`
-                    : nothing
-                }
+                ${status}
               </div>`
         }
         <button

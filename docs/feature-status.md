@@ -579,9 +579,9 @@ This inventory records every currently applicable requirement for the installed 
 | Infinite colour picker and translator | Partly built | A Colour tab was seen; the named palette, gamut chips and rainbow strip are built and not yet seen (`ROADMAP.md`, Appearance). |
 | application logo customization | Built | Seen in build 131. |
 | Overlays and panels | Partly built | Split panes and a resizable filter pane are built and not yet seen; panel size and position are not kept per surface. |
-| Collapsible filters and statistics | Partly built | Built and not yet seen; no page sets the statistics strip's data yet. |
+| Collapsible filters and statistics | Partly built | The statistics strip is fed by Automations, Helpers, Entities, Devices, application credentials and the discovery pages; seen on 11 December 2026 starting folded on a fresh browser at desktop width, opening by mouse and Enter, keeping the choice across a reload, and keeping "Showing N of M" with Clear on the folded line while a statistic filters the list (`docs/features/interface/collapsible-statistics.md`). Whether every filter row folds was not checked. |
 | Accessibility, sizing, and layout without layout clipping defect | Partly built | Accessibility tools are seen working; line and letter spacing and the fonts dialog are built and not seen; clipping defects remain open in `ROADMAP.md`. |
-| Functional UI and truthful empty states | Partly built | Not-found, connection-lost, loading and error screens are built and not yet seen. |
+| Functional UI and truthful empty states | Partly built | Seen working on 11 December 2026 against a running Core: the not-found screen (`/config/this-page-does-not-exist`: what happened, the address, Go to Home and Search pages), the error screen (a device that does not exist: the reason and Back) and the connection-lost screen (the WebSocket refused: the reason, the retry countdown and Retry now). The separate loading screen was not seen, because a refused connection goes straight to the connection-lost screen. |
 
 ### Navigation, search, and commands
 

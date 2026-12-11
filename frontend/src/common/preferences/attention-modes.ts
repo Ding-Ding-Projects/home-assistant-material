@@ -245,6 +245,99 @@ const placeAbovePhoneBar = (el: HTMLElement) => {
   el.style.setProperty("--ha-phone-bar-height", phoneBarHeight());
 };
 
+/** The innermost element at a point, looking through open shadow roots, skipping `skip`. */
+const deepElementAt = (
+  x: number,
+  y: number,
+  skip: HTMLElement
+): Element | undefined => {
+  let root: Document | ShadowRoot = document;
+  let found: Element | undefined;
+  for (let depth = 0; depth < 32; depth++) {
+    const el = root
+      .elementsFromPoint(x, y)
+      .find((e) => e !== skip && !skip.contains(e));
+    if (!el || el === found) {
+      break;
+    }
+    found = el;
+    if (!el.shadowRoot) {
+      break;
+    }
+    root = el.shadowRoot;
+  }
+  return found;
+};
+
+/**
+ * The nearest small floating element (fixed, sticky, or absolute with its own
+ * stacking order; under half the window tall) holding `el`, crossing shadow roots.
+ */
+const floatingAncestor = (el: Element | undefined): Element | undefined => {
+  let node: Node | null | undefined = el;
+  while (node) {
+    if (node instanceof Element) {
+      const position = getComputedStyle(node).position;
+      if (
+        (position === "fixed" ||
+          position === "sticky" ||
+          // A list's own rows can be absolute too; only an absolute layer
+          // that sets its stacking order floats over the page.
+          (position === "absolute" &&
+            getComputedStyle(node).zIndex !== "auto")) &&
+        node.getBoundingClientRect().height < window.innerHeight / 2
+      ) {
+        return node;
+      }
+    }
+    node =
+      node.parentNode instanceof ShadowRoot
+        ? node.parentNode.host
+        : node.parentNode;
+  }
+  return undefined;
+};
+
+/**
+ * Lifts the offer bar above anything floating under it, such as a page's own
+ * action bar, so it never hides a button. It goes back to its usual place
+ * when nothing is there.
+ */
+export const liftAboveFloating = (bar: HTMLElement) => {
+  try {
+    bar.style.removeProperty("inset-block-end");
+    const rect = bar.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return;
+    }
+    const y = rect.top + rect.height / 2;
+    let top = Infinity;
+    for (const x of [
+      rect.left + 8,
+      rect.left + rect.width / 2,
+      rect.right - 8,
+    ]) {
+      const floating = floatingAncestor(deepElementAt(x, y, bar));
+      if (floating && floating !== document.documentElement) {
+        const box = floating.getBoundingClientRect();
+        // Only something lying across the bar's band near the foot counts,
+        // not a whole page that happens to be positioned.
+        if (box.height < window.innerHeight / 2 && box.top < rect.bottom) {
+          top = Math.min(top, box.top);
+        }
+      }
+    }
+    if (top !== Infinity) {
+      bar.style.setProperty(
+        "inset-block-end",
+        `${Math.max(0, window.innerHeight - top + 8)}px`
+      );
+    }
+  } catch (_err) {
+    // The bar keeps its usual place when the page cannot be measured.
+  }
+};
+
 /** A length the main layout defines, read the same way as the bar height. */
 const layoutLength = (name: string): string => {
   try {
@@ -303,6 +396,7 @@ class AttentionModes {
     }
     if (this._bar) {
       placeAbovePhoneBar(this._bar);
+      liftAboveFloating(this._bar);
     }
   };
 
@@ -474,8 +568,16 @@ class AttentionModes {
     window.setTimeout(() => {
       if (this._bar === bar) {
         text.textContent = label;
+        liftAboveFloating(bar);
       }
     }, 100);
+    // A page drawn after the bar appears (its action bar arrives late) is
+    // measured again once it has settled.
+    window.setTimeout(() => {
+      if (this._bar === bar) {
+        liftAboveFloating(bar);
+      }
+    }, 1500);
   }
 
   private _closeBar() {

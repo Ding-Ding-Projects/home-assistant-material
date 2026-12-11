@@ -15,11 +15,15 @@ above the table. The strip folds to a single summary line.
   `aria-expanded`, and is at least 44 px tall.
 - The fold animates only when the system allows motion. With reduced motion
   the strip changes at once.
+- When a number filters the list (Devices and Entities let you choose one),
+  "Showing N of M" and Clear stay beside the folded line, so a fold never hides
+  a filter that is in use.
 
 ## Remembering the choice
 
 The open or folded choice is kept in this browser for each page, under a key
-built from the page's route. A page that has never been folded is expanded. A
+built from the page's route. The numbers only describe the list, so a page
+starts folded on every width until you open it; your choice then wins. A
 stored value that cannot be read is ignored and the strip stays expanded.
 When the browser blocks storage the choice lasts until the page is left.
 
@@ -42,3 +46,10 @@ does not set the property is unchanged.
 - Storage blocked, full or damaged: the strip stays expanded and the choice is
   not kept.
 - No statistics supplied: nothing is drawn.
+
+## Seen working
+
+On 11 December 2026, against a running Core: a fresh browser opened
+Automations and Entities folded; opening by mouse and by Enter, and the choice
+surviving a reload; choosing Unavailable on Entities and folding again kept
+"Showing 1 of 132" and Clear on the folded line.

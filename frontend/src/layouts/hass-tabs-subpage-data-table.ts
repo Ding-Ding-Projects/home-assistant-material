@@ -960,12 +960,11 @@ export class HaTabsSubpageDataTable extends KeyboardShortcutMixin(LitElement) {
         : item
     );
     const statisticsKey = statisticsStorageKey(this.route?.prefix) ?? "";
-    // On a phone the numbers start folded to their one summary line, so the
-    // first row is not pushed down the screen; the person's own choice,
-    // once made, always wins.
+    // The numbers only describe the list, so they start folded to their one
+    // summary line on every width and the first row stays near the top; the
+    // person's own choice, once made, always wins.
     if (
       statistics?.length &&
-      this.narrow &&
       statisticsKey &&
       safeGetStored<unknown>(statisticsKey) == null
     ) {

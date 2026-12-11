@@ -8,6 +8,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- The numbers above list pages start folded on every width, and a number you chose to filter by
+  stays shown with Clear when the strip is folded.
+- The "Pick up where you left off" bar moves up when a page has its own action bar at the bottom,
+  so it no longer covers buttons such as Create.
 - The Deploy Assistant's virtual disk manager has Quick pack: drop files and folders to get one new VHDX
   beside them, sized automatically and with every file checked by SHA-256.
 - The Deploy Assistant has a Types and JSON tab running quicktype Studio, and the project site has the same
