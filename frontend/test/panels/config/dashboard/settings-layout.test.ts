@@ -62,4 +62,20 @@ describe("settings front layout", () => {
     expect(tileCount("/config/backup", counts)).toBeUndefined();
     expect(tileCount("/config/areas", undefined)).toBeUndefined();
   });
+
+  it("counts backups once they have been read", () => {
+    const counts = sectionCounts(
+      {
+        devices: {},
+        states: {},
+        areas: {},
+        floors: {},
+        panels: {},
+        config: {},
+      } as any,
+      undefined,
+      3
+    );
+    expect(tileCount("/config/backup", counts)).toBe(3);
+  });
 });

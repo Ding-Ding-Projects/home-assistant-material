@@ -41,6 +41,7 @@ import type {
 import "../../../components/page/ha-page-footer";
 import "../../../components/page/ha-page-lock-banner";
 import "../../../components/page/ha-page-tools";
+import { fetchBackupInfo } from "../../../data/backup";
 import { getConfigEntries } from "../../../data/config_entries";
 import type { CloudStatus } from "../../../data/cloud";
 import type { RepairsIssue } from "../../../data/repairs";
@@ -180,6 +181,9 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
 
   @state() private _integrations?: number;
 
+  /** How many backups there are, for the Backups tile; read once. */
+  @state() private _backups?: number;
+
   private _pageLock = new PageLockController(this);
 
   // Keeps the motion strength attribute in step with the person's choice.
@@ -240,11 +244,13 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
       floors: HomeAssistant["floors"],
       panels: HomeAssistant["panels"],
       config: HomeAssistant["config"],
-      integrations: number | undefined
+      integrations: number | undefined,
+      backups: number | undefined
     ) =>
       sectionCounts(
         { devices, states, areas, floors, panels, config },
-        integrations
+        integrations,
+        backups
       )
   );
 
@@ -323,6 +329,14 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
         },
         () => undefined
       );
+      if (isComponentLoaded(this.hass.config, "backup")) {
+        fetchBackupInfo(this.hass).then(
+          (info) => {
+            this._backups = info.backups.length;
+          },
+          () => undefined
+        );
+      }
     }
   }
 
@@ -527,7 +541,8 @@ class HaConfigDashboard extends SubscribeMixin(LitElement) {
             this.hass.floors,
             this.hass.panels,
             this.hass.config,
-            this._integrations
+            this._integrations,
+            this._backups
           )}
           .narrow=${this.narrow}
           .filter=${this._filter}

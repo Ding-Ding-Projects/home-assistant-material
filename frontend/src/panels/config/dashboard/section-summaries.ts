@@ -17,6 +17,8 @@ export interface SectionCounts {
   floors: number;
   dashboards: number;
   people: number;
+  /** Undefined until the list of backups has been read. */
+  backups?: number;
   version?: string;
 }
 
@@ -33,7 +35,8 @@ export const sectionCounts = (
     HomeAssistant,
     "devices" | "states" | "areas" | "floors" | "panels" | "config"
   >,
-  integrations?: number
+  integrations?: number,
+  backups?: number
 ): SectionCounts => ({
   devices: Object.keys(hass.devices ?? {}).length,
   integrations,
@@ -45,6 +48,7 @@ export const sectionCounts = (
     (panel) => panel.component_name === "lovelace"
   ).length,
   people: countDomain(hass.states, "person"),
+  backups,
   version: hass.config?.version,
 });
 

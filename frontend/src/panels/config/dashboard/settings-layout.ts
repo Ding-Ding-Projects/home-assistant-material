@@ -60,6 +60,8 @@ export const tileCount = (
       return counts.automations;
     case "/config/areas":
       return counts.areas;
+    case "/config/backup":
+      return counts.backups;
     default:
       return undefined;
   }
