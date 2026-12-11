@@ -1,0 +1,91 @@
+name: Local release check
+
+# Checks scripts/publish-local-release.ps1, which build-installer.bat runs to
+# publish a local build, on a Windows runner with Windows PowerShell. It drives
+# the refusals and the plan; it never creates a release.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/publish-local-release.ps1"
+      - "build-installer.bat"
+      - ".github/workflows/local-release-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Refusals and plan on Windows
+    runs-on: windows-latest
+    steps:
+      - name: Allow the repository's file names on Windows
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 50
+
+      - name: Refuses before building when the GitHub CLI is not signed in
+        shell: pwsh
+        env:
+          GH_TOKEN: ""
+          GITHUB_TOKEN: ""
+        run: |
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-local-release.ps1 -Mode Preflight 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 1 -or $out -notmatch 'not signed in') { throw "Expected a refusal for a signed-out CLI, got exit $code" }
+          # build-installer.bat stops at the same refusal, before Docker.
+          $bat = cmd /c "build-installer.bat /s" 2>&1 | Out-String
+          $batCode = $LASTEXITCODE
+          Write-Host $bat
+          if ($batCode -ne 6 -or $bat -match 'Checking for Docker') { throw "build-installer.bat should stop with exit 6 before Docker, got $batCode" }
+
+      - name: Refuses when there is no image to publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-local-release.ps1 -Mode Plan -Kind os -Board ova 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 1 -or $out -notmatch 'no operating system image') { throw "Expected a refusal for a missing image, got exit $code" }
+
+      - name: Refuses when tracked files have changes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force dist\os | Out-Null
+          Set-Content dist\os\haos_ova-check.vdi.zip 'not a real image'
+          Add-Content README.md 'local change'
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-local-release.ps1 -Mode Plan -Kind os -Board ova 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          git checkout -- README.md
+          Write-Host $out
+          if ($code -ne 1 -or $out -notmatch 'not committed') { throw "Expected a refusal for changed files, got exit $code" }
+
+      - name: Plans the release when everything is in place
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-local-release.ps1 -Mode Plan -Kind os -Board ova 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          $short = (git rev-parse HEAD).Substring(0, 9)
+          if ($code -ne 0 -or $out -notmatch "Would publish os-ova-[0-9.]+-$short") { throw "Expected a plan for os-ova-...-$short, got exit $code" }
+
+      - name: Refuses a Deploy Assistant release with files missing
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-local-release.ps1 -Mode Plan -Kind assistant 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 1 -or $out -notmatch 'HAM-Deploy-Assistant-Setup.exe is missing') { throw "Expected a refusal for missing installer files, got exit $code" }
