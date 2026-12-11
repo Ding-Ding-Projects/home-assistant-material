@@ -44,6 +44,7 @@ jobs:
           $batCode = $LASTEXITCODE
           Write-Host $bat
           if ($batCode -ne 6 -or $bat -match 'Checking for Docker') { throw "build-installer.bat should stop with exit 6 before Docker, got $batCode" }
+          exit 0
 
       - name: Refuses when there is no image to publish
         shell: pwsh
@@ -54,6 +55,7 @@ jobs:
           $code = $LASTEXITCODE
           Write-Host $out
           if ($code -ne 1 -or $out -notmatch 'no operating system image') { throw "Expected a refusal for a missing image, got exit $code" }
+          exit 0
 
       - name: Refuses when tracked files have changes
         shell: pwsh
@@ -68,6 +70,7 @@ jobs:
           git checkout -- README.md
           Write-Host $out
           if ($code -ne 1 -or $out -notmatch 'not committed') { throw "Expected a refusal for changed files, got exit $code" }
+          exit 0
 
       - name: Plans the release when everything is in place
         shell: pwsh
@@ -79,6 +82,7 @@ jobs:
           Write-Host $out
           $short = (git rev-parse HEAD).Substring(0, 9)
           if ($code -ne 0 -or $out -notmatch "Would publish os-ova-[0-9.]+-$short") { throw "Expected a plan for os-ova-...-$short, got exit $code" }
+          exit 0
 
       - name: Refuses a Deploy Assistant release with files missing
         shell: pwsh
@@ -89,3 +93,4 @@ jobs:
           $code = $LASTEXITCODE
           Write-Host $out
           if ($code -ne 1 -or $out -notmatch 'HAM-Deploy-Assistant-Setup.exe is missing') { throw "Expected a refusal for missing installer files, got exit $code" }
+          exit 0
