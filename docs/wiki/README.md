@@ -2,6 +2,29 @@
 
 Welcome to the home-assistant-material wiki!
 
+## Start here
+
+- [Every feature article](../features/README.md), each with how to try it and what was checked.
+- [The articles as one phone-sized PDF](https://ding-ding-projects.github.io/home-assistant-material/home-assistant-material-docs.pdf),
+  with contents and working links.
+- [Feature status](../feature-status.md): every requirement, whether it is built, and what is
+  still missing.
+- [What changed](../../CHANGELOG.md), day by day.
+
+## Deploy Assistant
+
+The Deploy Assistant is the desktop app that deploys Home Assistant Material to Docker, an SSH
+host, VirtualBox, VMware or a Raspberry Pi card, and manages the instances. Its tools include
+virtual disks with Quick pack, Types and JSON (quicktype Studio), Minecraft servers and local AI
+models. See [the Deploy Assistant's feature list](../../deploy-assistant/FEATURES.md) and its
+[changes](../../deploy-assistant/CHANGELOG.md).
+
+## Types and JSON
+
+[quicktype Studio](https://ding-ding-projects.github.io/home-assistant-material/quicktype/) turns
+JSON, JSON Schema or GraphQL into typed models in 27 languages and includes a full JSON editor.
+It runs in your browser; nothing you paste leaves it.
+
 ## Automation editor
 
 - [Edit action dictionaries visually](../features/automations/visual-action-dictionaries.md).
