@@ -139,12 +139,13 @@ try {
     Wait-Control
     $name = Split-Path -Leaf $item; $state.current = $item; Say $state
     if (Test-Path -LiteralPath $item -PathType Container) {
+      $item = (Get-Item -LiteralPath $item -Force).FullName.TrimEnd('\')
       $files = @(Get-ChildItem -LiteralPath $item -Recurse -Force -File -Attributes !ReparsePoint -ErrorAction SilentlyContinue)
       $need = ($files | Measure-Object Length -Sum).Sum + 4096 * ($files.Count + 1) + 16MB; Grow $need | Out-Null; $root = Root
       $dest = Join-Path $root $name
       $rc = (Start-Process robocopy.exe -ArgumentList @((Q $item), (Q $dest), '/E', '/COPY:DAT', '/DCOPY:DAT', '/XJ', '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
-      foreach ($f in $files) { $pairs += ,@($f.FullName, (Join-Path $dest $f.FullName.Substring($item.TrimEnd('\').Length + 1)), $f.Length) }
+      foreach ($f in $files) { $pairs += ,@($f.FullName, (Join-Path $dest $f.FullName.Substring($item.Length + 1)), $f.Length) }
     } else {
       $f = Get-Item -LiteralPath $item -Force; Grow ($f.Length + 16MB) | Out-Null; $root = Root
       $rc = (Start-Process robocopy.exe -ArgumentList @((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), '/COPY:DAT', '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode

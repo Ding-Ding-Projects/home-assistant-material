@@ -34,7 +34,7 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   const plain = path.join(base, 'Plain');
   fs.mkdirSync(plain); fs.writeFileSync(path.join(plain, 'a.txt'), 'a');
   const r0 = await qp.start([plain]);
-  console.log('plain: ' + JSON.stringify({ ok: r0.ok, complete: r0.complete, file: r0.file, error: r0.error }));
+  console.log('plain: ' + JSON.stringify({ ok: r0.ok, complete: r0.complete, file: r0.file, error: r0.error, skipped: r0.skipped, mismatched: r0.mismatched }));
   if (!r0.ok || !r0.complete) { fail('a plain pack did not finish'); return; }
 
   // 1. A pack that has to grow: it starts at 82 MiB for about 120 MiB of files.
@@ -60,7 +60,7 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   clearInterval(watch);
   console.log(JSON.stringify({ cancelled: c.cancelled, removed: c.removed, stage: c.stage }));
   if (!c.cancelled || c.removed !== true) fail('the cancel did not stop the pack and remove its own disk');
-  if (fs.existsSync(p2.file)) fail('the cancelled pack left its disk behind');
+  if (fs.existsSync(p2.file) || fs.readdirSync(base).some((n) => n.startsWith('.quick-pack-'))) fail('the cancelled pack left its disk behind');
   if (!fs.existsSync(r.file)) fail('the cancel removed a disk it did not make');
 
   if (JSON.stringify(hashTree(src)) !== JSON.stringify(before)) fail('a source file changed');
