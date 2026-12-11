@@ -99,9 +99,10 @@ function script() {
   return String.raw`$ErrorActionPreference = 'Stop'
 $job = Get-Content -LiteralPath $args[0] -Raw -Encoding UTF8 | ConvertFrom-Json
 $progressFile = $job.progress; $control = $job.control; $created = $false; $mounted = $false
+$final = $job.file; $job.file = Join-Path (Split-Path -LiteralPath $final) ('.quick-pack-' + [guid]::NewGuid().ToString('N') + '.vhdx')
 function Say($o) { $o.at = (Get-Date).ToString('o'); ($o | ConvertTo-Json -Depth 6 -Compress) | Set-Content -LiteralPath $progressFile -Encoding UTF8 }
 $state = @{ stage = 'make'; bytesDone = 0; filesDone = 0; bytesTotal = [int64]$job.raw; filesTotal = [int]$job.files; current = ''; growth = @(); skipped = @(); mismatched = @() }
-function Wait-Control { while ($true) { $c = if (Test-Path -LiteralPath $control) { (Get-Content -LiteralPath $control -Raw).Trim() } else { '' }
+function Wait-Control { while ($true) { $c = if (Test-Path -LiteralPath $control) { "$(Get-Content -LiteralPath $control -Raw)".Trim() } else { '' }
   if ($c -eq 'cancel') { throw 'QUICKPACK_CANCELLED' }; if ($c -ne 'pause') { return }; $state.paused = $true; Say $state; Start-Sleep -Milliseconds 500 }; }
 function Q([string]$p) { if ($p.EndsWith('\')) { $p += '.' }; '"' + $p + '"' }
 function Root { ((Volume).AccessPaths | Where-Object { $_ -match '^[A-Z]:\\$' } | Select-Object -First 1) }
@@ -118,7 +119,7 @@ function Grow([int64]$need) {
   $state.growth += @{ from = $from; to = $to }; return (Volume)
 }
 try {
-  if (Test-Path -LiteralPath $job.file) { throw ('A file is already there: ' + $job.file + '. Nothing was overwritten.') }
+  if (Test-Path -LiteralPath $final) { throw ('A file is already there: ' + $final + '. Nothing was overwritten.') }
   Say $state
   $dp = Join-Path $env:TEMP ('qp-make-' + [guid]::NewGuid() + '.txt')
   $make = 'create vdisk file="' + $job.file + '" maximum=' + [int64]($job.size / 1MB) + ' type=' + $job.type
@@ -164,6 +165,8 @@ try {
   }
   $state.stage = 'detach'; Say $state
   Dismount-DiskImage -ImagePath $job.file | Out-Null; $mounted = $false
+  if (Test-Path -LiteralPath $final) { throw ('A file appeared at ' + $final + ' while packing. Nothing was overwritten.') }
+  Rename-Item -LiteralPath $job.file -NewName (Split-Path -Leaf $final); $job.file = $final
   $state.stage = 'done'; $state.ok = $true; $state.complete = ($state.skipped.Count -eq 0 -and $state.mismatched.Count -eq 0)
   $state.fileBytes = (Get-Item -LiteralPath $job.file).Length; $state.virtualSize = (Get-DiskImage -ImagePath $job.file).Size; Say $state
 } catch {

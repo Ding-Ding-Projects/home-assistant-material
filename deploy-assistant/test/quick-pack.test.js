@@ -58,6 +58,7 @@ test('the file system and disk type fall back to NTFS and dynamic', () => {
 test('the script refuses an existing file, removes only what it made, and checks by SHA-256', () => {
   const s = script();
   assert.match(s, /A file is already there/);
+  assert.match(s, /Rename-Item -LiteralPath \$job\.file -NewName/, 'the disk is made under a working name and renamed at the end');
   assert.match(s, /if \(\$created\) \{ try \{ Remove-Item -LiteralPath \$job\.file/);
   assert.match(s, /Get-FileHash -LiteralPath \$src -Algorithm SHA256/);
   assert.doesNotMatch(s, /Remove-Item[^\n]*\$item/, 'sources are never removed');
