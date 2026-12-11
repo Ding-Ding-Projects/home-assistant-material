@@ -124,6 +124,7 @@ Synced (56 rules; some cover many keys, for example every table):
 | `ha-material-identity` | App name and logo this person chose | Yes, bulky |
 | `ha-dismissed-notifications` | Dismissed notifications | Yes |
 | `ha-material-release-notes-seen` | Release notes already seen | Yes |
+| `pageFooterHintDismissed` | Page footer tip about element tools put away | Yes |
 | `ha-split-panels:*` | Split pane sizes | Yes |
 | `list-layout:*` | Filter pane size and summary of each list page | Yes |
 | `guided-setup-draft:*`, `google_setup_draft` | Setup drafts (never passwords or keys) | Yes |

@@ -1,9 +1,10 @@
 import type { ContextType } from "@lit/context";
-import { mdiCursorDefaultClickOutline, mdiTranslate } from "@mdi/js";
+import { mdiClose, mdiCursorDefaultClickOutline, mdiTranslate } from "@mdi/js";
 import type { CSSResultGroup, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { consume } from "../../common/decorators/consume";
+import { storage } from "../../common/decorators/storage";
 import { LanguageModeController } from "../../common/language-mode/language-mode-controller";
 import { CANTONESE_FORMAT_LANGUAGE } from "../../common/language-mode/mode-format";
 import { configContext, internationalizationContext } from "../../data/context";
@@ -27,6 +28,7 @@ const isolate = (value: string): string => `⁨${value}⁩`;
 /**
  * The line at the foot of every page: the running version and when it was
  * built, the language in use, and how to reach the tools of any element.
+ * The tip about the element tools can be put away; it stays in Help.
  */
 @customElement("ha-page-footer")
 export class HaPageFooter extends LitElement {
@@ -39,6 +41,11 @@ export class HaPageFooter extends LitElement {
   @consume({ context: configContext, subscribe: true })
   @state()
   private _hassConfig?: ContextType<typeof configContext>;
+
+  /** True once the tip about the element tools was put away. */
+  @state()
+  @storage({ key: "pageFooterHintDismissed", state: true, subscribe: true })
+  private _hintDismissed = false;
 
   // Draws the footer again when the language mode changes.
   private _lang = new LanguageModeController(this);
@@ -102,11 +109,26 @@ export class HaPageFooter extends LitElement {
             >`
           : nothing
       }
-      <span class="item hint"
-        ><ha-svg-icon .path=${mdiCursorDefaultClickOutline}></ha-svg-icon
-        >${localize("ui.page_tools.footer.menu_hint")}</span
-      >
+      ${
+        this._hintDismissed
+          ? nothing
+          : html`<span class="item hint"
+              ><ha-svg-icon .path=${mdiCursorDefaultClickOutline}></ha-svg-icon
+              >${localize("ui.page_tools.footer.menu_hint")}<button
+                type="button"
+                class="dismiss"
+                title=${localize("ui.page_tools.footer.hint_dismiss")}
+                aria-label=${localize("ui.page_tools.footer.hint_dismiss")}
+                @click=${this._dismissHint}
+              >
+                <ha-svg-icon .path=${mdiClose}></ha-svg-icon></button
+            ></span>`
+      }
     `;
+  }
+
+  private _dismissHint() {
+    this._hintDismissed = true;
   }
 
   static styles: CSSResultGroup = css`
@@ -149,6 +171,26 @@ export class HaPageFooter extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: var(--ha-space-1);
+    }
+    .dismiss {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-inline-start: var(--ha-space-1);
+      padding: 0;
+      border: 0;
+      border-radius: var(--ha-border-radius-pill, 999px);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      --mdc-icon-size: 14px;
+    }
+    .dismiss:hover,
+    .dismiss:focus-visible {
+      background: var(--ha-color-fill-neutral-quiet-hover, rgba(0, 0, 0, 0.06));
+      color: var(--primary-text-color);
     }
     .locked {
       color: var(--primary-color);

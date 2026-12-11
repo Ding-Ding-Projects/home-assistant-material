@@ -12212,7 +12212,8 @@
         "build_no_time": "Home Assistant Material {version}",
         "language": "語言：{language}",
         "locked": "頁面已鎖定",
-        "menu_hint": "喺任何位置撳右鍵，就可以編輯外觀，或者鎖住呢個頁面"
+        "menu_hint": "喺任何位置撳右鍵，就可以編輯外觀，或者鎖住呢個頁面",
+        "hint_dismiss": "收埋呢個提示，喺說明入面仲搵得到"
       }
     },
     "problems": {

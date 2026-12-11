@@ -166,6 +166,11 @@ export const SYNCED_KEY_RULES: SyncedKeyRule[] = [
     holds: "Dismissed notifications",
   },
   {
+    exact: "pageFooterHintDismissed",
+    kind: "json",
+    holds: "Page footer tip about element tools put away",
+  },
+  {
     exact: "ha-material-release-notes-seen",
     kind: "json",
     holds: "Which release notes were already seen",

@@ -8499,7 +8499,8 @@
         "build_no_time": "Home Assistant Material {version}",
         "language": "Language: {language}",
         "locked": "Page locked",
-        "menu_hint": "Right-click anything to edit its appearance or lock its page"
+        "menu_hint": "Right-click anything to edit its appearance or lock its page",
+        "hint_dismiss": "Hide this tip. It stays in Help."
       },
       "export_panel": {
         "summary": "{tables, plural,\n  =0 {No tables}\n  one {# table}\n  other {# tables}\n}, {rows, plural,\n  one {# row}\n  other {# rows}\n}, {lines, plural,\n  one {# block of text}\n  other {# blocks of text}\n}",
