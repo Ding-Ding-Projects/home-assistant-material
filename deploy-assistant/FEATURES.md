@@ -53,6 +53,7 @@ macOS hardware unless it says so.
 | Filters and totals fold away | Built | |
 | Version and build time shown | Built | Deploy tab, Changes, Settings. |
 | Chocolatey setup | Built | Settings, Setup lists Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code and OpenSSH, and installs what is missing in one click (Chocolatey first if needed); the Deploy tab offers it where a target needs setup; build.bat installs Node.js, Git and Python the same way. Not yet run on Windows. |
+| Command on PATH | Built | Install and every update put `ham-deploy-assistant` on the user PATH through one launcher folder; uninstall removes only its own entry and launcher. Not yet run on Windows. |
 | Updates | Built | Windows background updates with an unsigned-update banner; a self-test; the app notes an applied update at its next start. Not yet seen updating on Windows. |
 | Live chart | Built | Smooth line, live dot, crosshair by mouse or arrow keys, snaps under reduced motion. |
 | Action sounds | Built | |

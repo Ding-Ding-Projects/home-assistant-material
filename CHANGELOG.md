@@ -64,6 +64,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   that never takes focus and says why in full. It offers Cleaned, Remind me in 3 hours and Turn
   off, is skipped in quiet hours and with Low stimulation, and has a switch and a longer interval
   in Personal settings. A second tab or window never adds a second reminder.
+- New: installing the Deploy Assistant on Windows puts `ham-deploy-assistant` on your PATH, so a
+  new terminal can start it. Updates keep the same single entry, every other PATH entry stays as
+  it was, and uninstalling removes only its own. Not yet tried in a real installer on Windows.
 
 ## 2026-12-09
 
