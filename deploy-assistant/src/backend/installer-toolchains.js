@@ -23,7 +23,28 @@ const PINS = {
   nuget: { name: 'NuGet command line', version: '6.11.1', url: 'https://dist.nuget.org/win-x86-commandline/v6.11.1/nuget.exe', size: 8593856, sha256: 'c0ddc9cb0633c4607da7e8028eb4f91248c8b74e45a68b0c79fcfa7d78c2a481', kind: 'file' }
 };
 // Which tools each installer type needs.
-const NEEDS = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'] };
+const NEEDS = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'], msix: [] };
+
+// MakeAppx comes with the Windows SDK, which is far too large to pin; the newest one
+// installed is used, and its path and version are reported with the build.
+function findMakeAppx(roots = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles].filter(Boolean)) {
+  for (const r of roots) {
+    const bin = path.join(r, 'Windows Kits', '10', 'bin');
+    if (!fs.existsSync(bin)) continue;
+    const vers = fs.readdirSync(bin).filter((v) => /^10\.\d+\.\d+\.\d+$/.test(v)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    for (const v of vers) { const f = path.join(bin, v, 'x64', 'makeappx.exe'); if (fs.existsSync(f)) return { file: f, version: v }; }
+  }
+  return null;
+}
+// A plain square PNG for the package's required logos when the project has no images.
+function solidPng(size, rgb) {
+  const zlib = require('node:zlib');
+  const crc = (buf) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } let x = 0xffffffff; for (const b of buf) x = t[(x ^ b) & 0xff] ^ (x >>> 8); return (x ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.concat(Array(size).fill(Buffer.from(rgb)))]);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(Array(size).fill(row)))), chunk('IEND', Buffer.alloc(0))]);
+}
 
 function sha256File(file) {
   return new Promise((resolve, reject) => {
@@ -175,6 +196,19 @@ class Toolchains {
       await this.run(this.exe('squirrel', 'tools\\Squirrel.exe'), ['--releasify', path.join(work, pkg), '--releaseDir', sq, '--no-msi', '--no-delta'], { log, cwd: work });
       return path.join(sq, 'Setup.exe');
     }
+    if (t === 'msix') {
+      const mk = (this.findMakeAppx || findMakeAppx)();
+      if (!mk) throw new Error('MSIX needs MakeAppx from the Windows SDK, which is not on this computer.');
+      log('  MakeAppx from Windows SDK ' + mk.version);
+      const target = out(base + '.msix');
+      const stage = path.join(work, 'stage-msix');
+      for (const e of studio.zipEntries(p)) { const d = path.join(stage, ...e.name.split('/')); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(e.source, d); }
+      fs.mkdirSync(path.join(stage, 'Assets'), { recursive: true });
+      for (const [n, sz] of [['StoreLogo.png', 50], ['Square150x150Logo.png', 150], ['Square44x44Logo.png', 44]]) fs.writeFileSync(path.join(stage, 'Assets', n), solidPng(sz, [0x1f, 0x5e, 0x3a]));
+      fs.writeFileSync(path.join(stage, 'AppxManifest.xml'), g['AppxManifest.xml']);
+      await this.run(mk.file, ['pack', '/o', '/d', stage, '/p', target], { log, cwd: work });
+      return target;
+    }
     if (t === 'sfx' || t === 'zip') {
       const stage = path.join(work, 'stage-' + t);
       for (const e of studio.zipEntries(p)) { const d = path.join(stage, ...e.name.split('/')); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(e.source, d); }
@@ -220,4 +254,4 @@ function unzip(file, dest) {
   }
 }
 
-module.exports = { PINS, NEEDS, Toolchains, sha256File, unzip };
+module.exports = { PINS, NEEDS, Toolchains, sha256File, unzip, findMakeAppx, solidPng };

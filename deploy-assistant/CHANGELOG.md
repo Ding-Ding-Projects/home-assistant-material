@@ -20,6 +20,7 @@
 - Web app builder: deploy to a server over SSH as well as to this computer. The build files are copied to the host, Docker builds and runs it there, and the health check is made from this computer; the host's key must already be approved, and a changed key stops the deploy before anything is sent. Each target keeps its own versions, rollback and stop.
 - Web app builder: Push sends a version built here to a container registry, using this computer's own docker login.
 - Web app builder: every save is also kept as a version in a git history of its own, in this app's data folder (never in your project's folder). Compare lists the saved versions; compare with any of them or restore one, with undo. Without git installed, saving still works and says history is not kept.
+- Installer studio can also build an MSIX package (off until you turn it on). It needs MakeAppx from the Windows SDK, which is found on this computer and named in the log. The package is unsigned, so Windows installs it only with Add-AppxPackage -AllowUnsigned, where that is supported.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

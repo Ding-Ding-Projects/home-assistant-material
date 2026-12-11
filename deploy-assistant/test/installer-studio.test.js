@@ -169,3 +169,12 @@ test('WiX components of a per-user install have GUIDs that stay the same between
   const other = project();
   assert.notEqual(s.stableGuid(p.product.upgradeCode + '|x'), s.stableGuid(other.product.upgradeCode + '|x'));
 });
+
+test('MSIX: off by default, and its manifest names an unsigned publisher and the main program', () => {
+  assert.equal(s.defaultProject('A').targets.msix, false);
+  const p = project(); p.targets.msix = true;
+  const m = s.generate(p)['AppxManifest.xml'];
+  assert.match(m, /<Identity Name="WeatherBoard" Publisher="CN=Example Co, OID\.2\.25\.311729368913984317654407730594956997722=1" Version="2\.4\.0\.0"/);
+  assert.match(m, /Executable="WeatherBoard\.exe" EntryPoint="Windows\.FullTrustApplication"/);
+  assert.match(m, /rescap:Capability Name="runFullTrust"/);
+});

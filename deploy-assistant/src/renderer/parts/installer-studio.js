@@ -8,7 +8,7 @@
     ['Contents', [['files', 'Files and folders'], ['shortcuts', 'Shortcuts'], ['path', 'PATH entries'], ['registry', 'Registry values']]],
     ['Build', [['signing', 'Signing'], ['targets', 'Installer types']]]
   ];
-  var INS_TARGETS = [['inno', 'Inno Setup', 'install.iss'], ['nsis', 'NSIS', 'install.nsi'], ['wix', 'WiX MSI', 'Product.wxs'], ['squirrel', 'Squirrel.Windows', '.nuspec'], ['sfx', '7-Zip self-extractor', 'sfx-config.txt'], ['zip', 'Portable zip', 'zip-entries.json']];
+  var INS_TARGETS = [['inno', 'Inno Setup', 'install.iss'], ['nsis', 'NSIS', 'install.nsi'], ['wix', 'WiX MSI', 'Product.wxs'], ['squirrel', 'Squirrel.Windows', '.nuspec'], ['sfx', '7-Zip self-extractor', 'sfx-config.txt'], ['zip', 'Portable zip', 'zip-entries.json'], ['msix', 'MSIX (needs the Windows SDK; installs only with -AllowUnsigned)', 'AppxManifest.xml']];
   function insDemoProject() {
     return { format: 1, product: { name: 'Weather Board', version: '2.4.0', publisher: 'Example Co', supportUrl: '', productCode: '{3F2A8C41-7B0E-4D2A-9C61-5E0B7D19A2F4}', upgradeCode: '{B19D4E77-0C55-41F8-8A3E-2D6C90F1E3B8}', mainProgram: '{app}\\WeatherBoard.exe', icon: '' },
       install: { scope: 'user', folder: '{programs}\\Weather Board' }, files: [{ source: 'C:\\src\\publish\\WeatherBoard.exe' }, { source: 'C:\\src\\publish\\WeatherBoard.dll' }],
@@ -70,7 +70,7 @@
     return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start an installer project</h2><p class="bm mu">One project builds every installer type. Nothing is signed unless you choose a certificate.</p>' +
       '<div class="chipline"><button class="btn fill sm" data-act="insnew">New project</button><button class="btn tonal sm" data-act="insopen">Open a project…</button><button class="btn tonal sm" data-act="insconvert">Open an installer…</button></div><p class="bs mu">An existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer becomes a project: it is unpacked, never run, and what cannot be read back is listed by name.</p></div>';
   }
-  var INS_TOOLS_FOR = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'] };
+  var INS_TOOLS_FOR = { inno: ['inno'], nsis: ['nsis'], wix: ['wix'], squirrel: ['squirrel', 'nuget'], sfx: ['sevenzr', 'sevenza', 'lzma'], zip: ['sevenzr', 'sevenza'], msix: [] };
   function insPanelTargets() {
     if (!ins.p) return '';
     if (!ins.tools && !DEMO) { ins.tools = []; API.insTools().then(function (t) { ins.tools = t; wsFill('installer', 'targets'); }, function () {}); }

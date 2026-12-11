@@ -37,6 +37,7 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
   p.files = studio.listFolder(pub);
   p.product.mainProgram = '{app}\\WeatherBoard.exe';
   p.path = ['{app}'];
+  p.targets.msix = true;
   check(studio.validate(p).length === 0, 'the sample project has no problems');
 
   const tc = new Toolchains(path.join(base, 'tools'));
@@ -47,7 +48,7 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
   check(fs.existsSync(path.join(out, 'SHA256SUMS.txt')), 'SHA256SUMS.txt was written');
 
   for (const [t, f] of Object.entries(built)) {
-    if (!/\.(exe|msi)$/i.test(f)) continue;
+    if (!/\.(exe|msi|msix)$/i.test(f)) continue;
     const status = ps("(Get-AuthenticodeSignature -LiteralPath '" + f.replace(/'/g, "''") + "').Status");
     check(status === 'NotSigned', t + ' reports ' + status + ' (unsigned, as chosen)');
   }
@@ -68,6 +69,19 @@ const wait = async (cond, ms = 90000) => { const end = Date.now() + ms; while (D
     } catch (e) { fail('Convert ' + t + ': ' + e.message); }
   }
   if (built.inno) { try { await convert(built.inno, fs.mkdtempSync(path.join(base, 'conv-inno-')), tc); fail('Convert inno should be refused'); } catch (e) { check(/Inno Setup 6\.4/.test(e.message), 'Convert inno: refused with the reason'); } }
+
+  // MSIX: built unsigned; Windows installs it only with -AllowUnsigned, where that is supported.
+  if (built.msix) {
+    const add = spawnSync('powershell', ['-NoProfile', '-Command', "try { Add-AppxPackage -Path '" + built.msix.replace(/'/g, "''") + "' -AllowUnsigned -ErrorAction Stop; (Get-AppxPackage -Name WeatherBoard).Version } catch { 'ERROR: ' + $_.Exception.Message }"], { encoding: 'utf8', env: psEnv });
+    const outp = (add.stdout || '').trim();
+    if (/^ERROR/.test(outp) || !outp) console.log('     MSIX install with -AllowUnsigned was not possible here: ' + (outp || add.stderr).slice(0, 300));
+    else {
+      check(/^2\.4\.0\.0/.test(outp), 'MSIX: installed unsigned (' + outp + ')');
+      spawnSync('powershell', ['-NoProfile', '-Command', 'Get-AppxPackage -Name WeatherBoard | Remove-AppxPackage'], { env: psEnv });
+      const left = spawnSync('powershell', ['-NoProfile', '-Command', '(Get-AppxPackage -Name WeatherBoard) -ne $null'], { encoding: 'utf8', env: psEnv }).stdout.trim();
+      check(left === 'False' || left === '', 'MSIX: removed');
+    }
+  }
 
   const startPath = userPath();
   const appDir = path.join(process.env.LOCALAPPDATA, 'Programs', 'Weather Board');

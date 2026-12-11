@@ -86,3 +86,25 @@ test('when the first official address fails, the next is tried, and the cause is
   assert.deepEqual([...new Set(urls)], ['downloads.sourceforge.net', 'sourceforge.net', 'prdownloads.sourceforge.net']);
   assert.equal(urls.length, 6);
 });
+
+test('the MSIX logos are real PNG files of the right size', () => {
+  const { solidPng } = require('../src/backend/installer-toolchains.js');
+  const png = solidPng(44, [1, 2, 3]);
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(png.readUInt32BE(16), 44); assert.equal(png.readUInt32BE(20), 44);
+  const { inflateSync } = require('node:zlib');
+  const idatLen = png.readUInt32BE(33); assert.equal(png.toString('latin1', 37, 41), 'IDAT');
+  assert.equal(inflateSync(png.subarray(41, 41 + idatLen)).length, 44 * (1 + 44 * 3));
+});
+
+test('MSIX without the Windows SDK is refused with the reason', async () => {
+  const studio2 = require('../src/backend/installer-studio.js');
+  const tc = new Toolchains(tmp(), { platform: 'win32' });
+  tc.findMakeAppx = () => null;
+  const d = tmp(); fs.writeFileSync(path.join(d, 'A.exe'), 'MZ');
+  const p = studio2.defaultProject('A'); p.files = [{ source: path.join(d, 'A.exe') }]; p.product.mainProgram = '{app}\\A.exe';
+  for (const t of studio2.TARGETS) p.targets[t] = t === 'msix';
+  const r = await tc.build(p, path.join(d, 'out'));
+  assert.equal(r[0].ok, false);
+  assert.match(r[0].error, /MakeAppx from the Windows SDK/);
+});

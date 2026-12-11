@@ -8,7 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const FORMAT = 1;
-const TARGETS = ['inno', 'nsis', 'wix', 'squirrel', 'sfx', 'zip'];
+const TARGETS = ['inno', 'nsis', 'wix', 'squirrel', 'sfx', 'zip', 'msix'];
 
 function guid() {
   const b = crypto.randomBytes(16);
@@ -40,7 +40,7 @@ function defaultProject(name) {
     languages: ['en'],
     license: '',
     signing: { mode: 'unsigned' },
-    targets: { inno: true, nsis: true, wix: true, squirrel: true, sfx: true, zip: true }
+    targets: { inno: true, nsis: true, wix: true, squirrel: true, sfx: true, zip: true, msix: false }
   };
 }
 
@@ -274,6 +274,27 @@ function fourPart(v) { const a = String(v).split('.'); while (a.length < 4) a.pu
 function threePart(v) { const a = String(v).split('.'); while (a.length < 3) a.push('0'); return a.slice(0, 3).join('.'); }
 function groupBy(list, fn) { const m = new Map(); for (const x of list) { const k = fn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; }
 
+// MSIX: the package manifest. Signing is never done here, so the publisher uses the form
+// Windows sets aside for unsigned packages, which install only with -AllowUnsigned.
+const UNSIGNED_OID = 'OID.2.25.311729368913984317654407730594956997722=1';
+function msixManifest(p) {
+  const pkgName = p.product.name.replace(/[^A-Za-z0-9.-]+/g, '').slice(0, 50) || 'App';
+  const pub = (p.product.publisher || p.product.name).replace(/[,="+<>#;\\]/g, ' ').trim();
+  const main = path.win32.basename(p.product.mainProgram || '');
+  const rel = (p.files.find((f) => path.win32.basename(f.source) === main) || {}).to;
+  const exe = ((rel || '{app}').replace(/^\{app\}\\?/, '') ? (rel || '').replace(/^\{app\}\\?/, '') + '\\' : '') + main;
+  return ['<?xml version="1.0" encoding="utf-8"?>', '<!-- Written by Installer studio. Edit the project, not this file. -->',
+    '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">',
+    '  <Identity Name="' + xml(pkgName) + '" Publisher="CN=' + xml(pub) + ', ' + UNSIGNED_OID + '" Version="' + fourPart(p.product.version) + '" ProcessorArchitecture="x64" />',
+    '  <Properties><DisplayName>' + xml(p.product.name) + '</DisplayName><PublisherDisplayName>' + xml(p.product.publisher || p.product.name) + '</PublisherDisplayName><Logo>Assets\\StoreLogo.png</Logo></Properties>',
+    '  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" /></Dependencies>',
+    '  <Resources><Resource Language="en-us" /></Resources>',
+    '  <Applications><Application Id="App" Executable="' + xml(exe) + '" EntryPoint="Windows.FullTrustApplication">',
+    '    <uap:VisualElements DisplayName="' + xml(p.product.name) + '" Description="' + xml(p.product.name) + '" BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />',
+    '  </Application></Applications>',
+    '  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>', '</Package>', ''].join('\r\n');
+}
+
 // Every script for the targets that are on, keyed by the file name each toolchain reads.
 function generate(p, o = {}) {
   const out = {};
@@ -283,6 +304,7 @@ function generate(p, o = {}) {
   if (p.targets.squirrel) out[p.product.name.replace(/[^A-Za-z0-9._-]+/g, '') + '.nuspec'] = nuspec(p);
   if (p.targets.sfx) out['sfx-config.txt'] = sfxConfig(p);
   if (p.targets.zip) out['zip-entries.json'] = JSON.stringify(zipEntries(p), null, 2) + '\n';
+  if (p.targets.msix) out['AppxManifest.xml'] = msixManifest(p);
   return out;
 }
 
@@ -326,4 +348,4 @@ const host = {
 };
 const HOST_CALLS = Object.keys(host);
 
-module.exports = { stableGuid, host, HOST_CALLS, listFolder, FORMAT, TARGETS, CONSTANTS, defaultProject, validate, spell, inno, nsis, wix, nuspec, sfxConfig, zipEntries, generate, parse, guid, base };
+module.exports = { stableGuid, host, HOST_CALLS, listFolder, FORMAT, TARGETS, CONSTANTS, defaultProject, validate, spell, inno, nsis, wix, nuspec, sfxConfig, zipEntries, msixManifest, UNSIGNED_OID, generate, parse, guid, base };
