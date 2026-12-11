@@ -68,6 +68,12 @@ day can hold several releases. The interface shows this list under Settings, Abo
   new terminal can start it. Updates keep the same single entry, every other PATH entry stays as
   it was, and uninstalling removes only its own. Every Windows build now installs, checks and
   uninstalls itself on a clean runner to prove it.
+- Changed: the release notes count hand-written lines with `scripts/count-lines.py`, which leaves
+  out the upstream projects, generated files, third-party code and fonts, and give a range for how
+  long the code would take to write by hand. The earlier count included fonts and generated pages
+  and overstated the size more than twice over.
+- Fixed: the README said every push makes a GitHub release. A push moves the update feed and
+  publishes the container image; a release with files is made when the workflow is run by hand.
 
 ## 2026-12-09
 

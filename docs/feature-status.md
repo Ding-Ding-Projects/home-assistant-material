@@ -479,7 +479,7 @@ the section above.
 
 ## Universal feature crosswalk, December 2026
 
-This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 45 built, 6 built, not yet seen, 5 built, not run on Windows, 43 partly built, 17 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
+This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and `ROADMAP.md`. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 45 built, 6 built, not yet seen, 5 built, not run on Windows, 44 partly built, 16 not built, 4 not checked, 8 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: `ROADMAP.md` stays the authoritative state.
 
 ### Build and install
 
@@ -623,7 +623,7 @@ This inventory records every currently applicable requirement for the installed 
 | --- | --- | --- |
 | A real release on every push | Partly built | Every push to `main` that touches the product builds the images, publishes the container image and moves the update feed (`.github/workflows/release.yml`). The GitHub release with its files is published only on a manual dispatch (the `publish` job's condition), so the newest release is `v2026.11.3.591` of 1 December. |
 | End-to-end workflow timing in release notes | Built | The release step writes the workflow start, release time and seconds end to end (`.github/workflows/release.yml`). |
-| Line counts counted by GitHub Actions | Built | The `Count lines` step counts the project's own lines and files in every run. |
+| Line counts counted by GitHub Actions | Built | The release workflow's Count lines step runs `scripts/count-lines.py`, a committed counter with one row per part and a catch-all row, and puts its table in the release notes. Until 11 December 2026 the step counted every line outside the upstream folders, fonts and generated pages included (584,148 against 257,497). |
 | Public dim-sum photo references in releases | Built | The Deploy Assistant workflow picks a dish whose photo is published in the public catalogue and names it in the release. |
 | Dim sum release code names | Built | Chosen once per release from the public catalogue (`.github/workflows/deploy-assistant.yml`). |
 | GitHub Actions dependency or prerequisite bootstrap and safe outputs | Built | The workflows install their own toolchains and write outputs through `GITHUB_OUTPUT` with `set -euo pipefail`. |
@@ -635,7 +635,7 @@ This inventory records every currently applicable requirement for the installed 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
 | A tabbed README, not a scroll | Not built | `README.md` is one page with five collapsible sections, not tabs. |
-| How long a human would have taken | Not built | No estimate is published in `README.md` or the releases. |
+| How long a human would have taken | Partly built | `scripts/count-lines.py` counts the hand-written lines by part and gives a range for how long they would take by hand, labelled as an estimate with its rate (50 to 150 finished lines a working day, 230 days a year) and arithmetic; on 11 December 2026 it gave 257,497 lines and 7.5 to 22.4 person-years. The release workflow puts the table and estimate in every release's notes, and `README.md` explains the method. Missing: the figure in `README.md`, which may only be copied from a published release, and none has been published with this count yet. |
 | Sanitized instruction mirror | Partly built | `AGENTS.md` and `CLOSEOUT_PROMPT.md` carry the public form of the working rules; no complete mirror is kept. |
 | Sanitized vocabulary-discipline block in `AGENTS.md` | Built | The opening section of `AGENTS.md` says the conversation vocabulary never appears in anything published and how to scan for it. |
 | Vocabulary hash lock | Not built | No hash of the vocabulary is recorded in this repository. |

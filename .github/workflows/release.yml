@@ -42,6 +42,7 @@ jobs:
     outputs:
       own_lines: ${{ steps.lines.outputs.own }}
       files: ${{ steps.lines.outputs.files }}
+      lines_table: ${{ steps.lines.outputs.table }}
       build: ${{ steps.v.outputs.build }}
       tag: ${{ steps.v.outputs.tag }}
       core: ${{ steps.v.outputs.core }}
@@ -100,10 +101,19 @@ jobs:
         id: lines
         run: |
           set -euo pipefail
-          own="$(git ls-files -- . ':!core' ':!frontend' ':!supervisor' ':!operating-system' ':!landingpage' ':!version' | xargs -d '\n' cat 2>/dev/null | wc -l)"
-          all="$(git ls-files | wc -l)"
-          echo "own=${own}" >> "$GITHUB_OUTPUT"
-          echo "files=${all}" >> "$GITHUB_OUTPUT"
+          # scripts/count-lines.py leaves out the vendored upstream projects,
+          # generated files, third-party code and anything that is not text,
+          # and gives a range for how long the rest would take by hand.
+          python3 scripts/count-lines.py --json > lines.json
+          python3 scripts/count-lines.py > lines.md
+          echo "own=$(python3 -c 'import json; print(json.load(open("lines.json"))["lines"])')" >> "$GITHUB_OUTPUT"
+          echo "files=$(git ls-files | wc -l)" >> "$GITHUB_OUTPUT"
+          {
+            echo "table<<LINES_TABLE_END"
+            printf '%s\n' "$(<lines.md)"
+            echo "LINES_TABLE_END"
+          } >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$(<lines.md)"
 
   frontend:
     name: Build the frontend
@@ -717,6 +727,7 @@ jobs:
       STARTED: ${{ needs.prepare.outputs.started }}
       OWN_LINES: ${{ needs.prepare.outputs.own_lines }}
       FILES: ${{ needs.prepare.outputs.files }}
+      LINES_TABLE: ${{ needs.prepare.outputs.lines_table }}
       PUBLIC: ${{ needs.container.outputs.public }}
       ASSISTANT_TAG: ${{ needs.assistant.outputs.latest }}
       R_FRONTEND: ${{ needs.frontend.result }}
@@ -861,7 +872,9 @@ jobs:
             echo
             echo "### Size"
             echo
-            echo "${FILES} tracked files. ${OWN_LINES} lines outside the vendored upstream folders, counted by this workflow."
+            echo "${FILES} tracked files. ${OWN_LINES} hand-written lines, counted by \`scripts/count-lines.py\` in this workflow:"
+            echo
+            printf '%s\n' "${LINES_TABLE}"
           } > notes.md
 
           # The release is a normal release: no draft and no prerelease flag.

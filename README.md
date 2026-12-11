@@ -259,10 +259,11 @@ A system installed from this project updates from this project, not from upstrea
 <summary><strong>How releases work</strong></summary>
 
 Every push to `main` runs `.github/workflows/release.yml`. A push that touches product files
-rebuilds the frontend wheel, the container images and the operating system images. No release
-exists while those jobs run: each job hands its files to a last job, which creates one normal
-release (never a draft or a prerelease) with a unique tag (`v<core>.<build>`) only when every
-build job of the run succeeded. That job reads the release back, checks every file and size, and
+rebuilds the frontend wheel, the container images and the operating system images, publishes the
+container image and moves the update feed, so installations are offered the build. A GitHub
+release with the files attached is made only when the workflow is run by hand: then a last job
+creates one normal release (never a draft or a prerelease) with a unique tag (`v<core>.<build>`)
+only when every build job of the run succeeded. That job reads the release back, checks every file and size, and
 only then moves the update feed on the `channel` branch. If anything fails, it removes the release
 and its tag, so a release is either complete or absent.
 
@@ -281,6 +282,24 @@ that build, builds and publishes nothing.
 
 The workflow runs no tests and no lint, and each release says so. The release notes list the
 result of every build job and the end-to-end time.
+
+</details>
+
+<details>
+<summary><strong>How big this is, and how long it would take by hand</strong></summary>
+
+`scripts/count-lines.py` counts the hand-written lines of this repository and prints a table by
+part. It leaves out the vendored upstream projects (Home Assistant's own code in `core/`,
+`frontend/`, `supervisor/` and `operating-system/`, including this project's changes inside
+them, which a file count cannot separate), generated files, third-party code and anything that is
+not text. From that count it gives an **estimate, not a measurement**, of how long a person
+would take to write it by hand: the lines divided by 50 to 150 finished lines a working day, and
+by 230 working days a year, shown as a range with the arithmetic.
+
+Every release made by the release workflow carries that table and estimate in its notes, and
+this section copies the figure from the newest one. The first release counted this way has not
+been published yet, so there is no figure here yet. The release notes before it counted every
+line outside the upstream folders, fonts and generated pages included, and overstated the size.
 
 </details>
 
