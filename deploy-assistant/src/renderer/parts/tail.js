@@ -599,7 +599,7 @@
   }
   function hostDialog(h, after) {
     h = h || {};
-    dialog(h.id ? 'Edit ' + h.name : 'Add an SSH host', '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Name</span><input class="input" id="h-name" value="' + esc(h.name || '') + '" placeholder="Living room Pi"></label><label class="col" style="gap:4px"><span class="ll">Address</span><input class="input mono" id="h-addr" value="' + esc(h.address || '') + '" placeholder="192.168.1.20"></label>' +
+    dialog(h.id ? 'Edit ' + h.name : 'Add an SSH host', '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Name</span><input class="input" id="h-name" value="' + esc(h.name || '') + '" placeholder="Living room Pi"></label><label class="col" style="gap:4px"><span class="ll">Address</span><input class="input mono" id="h-addr" value="' + esc(h.address || '') + '" placeholder="192.0.2.20"></label>' +
       '<label class="col" style="gap:4px"><span class="ll">User</span><input class="input mono" id="h-user" value="' + esc(h.user || '') + '" placeholder="pi"></label><label class="col" style="gap:4px"><span class="ll">SSH port</span><input class="input" id="h-port" type="number" value="' + (h.port || 22) + '"></label></div>' +
       '<label class="col" style="gap:4px"><span class="ll">Private key file (best)</span><span class="row" style="gap:8px"><input class="input mono grow" id="h-key" value="' + esc(h.keyFile || '') + '" placeholder="Empty: use the SSH agent">' + (DEMO ? '' : '<button class="btn tonal sm" id="h-pick">Choose</button>') + '</span>' + dropHelp('h-key', 'file') + '</label>' +
       '<div class="grid2"><label class="col" style="gap:4px"><span class="ll">Key passphrase</span><input class="input" id="h-pass2" type="password" value="' + esc(h.passphrase || '') + '"></label><label class="col" style="gap:4px"><span class="ll">Or a password</span><input class="input" id="h-pass" type="password" value="' + esc(h.password || '') + '"></label></div>' +
@@ -727,6 +727,8 @@
     API.on(function (ch, p) {
       if (ch === 'quickpack') { qpProgress(p); return; }
       if (ch === 'insbuild') { insLog(p); return; }
+      if (ch === 'wabstep') { wabStep(p); return; }
+      if (ch === 'wablog') { wabLog(p); return; }
       if (ch === 'changed') { D = p; p.instances.forEach(function (i) { if (i.stats) { (stats[i.id] = stats[i.id] || []).push(i.stats.cpu); if (stats[i.id].length > 60) stats[i.id].shift(); } }); if (!$('.popover') && !$('#ov') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') soon(); else tabstrip(); }
       if (ch === 'log') { addActivity(p.id, p.line); if (progress[p.id]) { progress[p.id].log.push(p.line); if (progress[p.id].log.length > 2000) progress[p.id].log.shift(); if (st.active === 'deploy' && termPush('deploy-' + p.id, p.line)) return; } if (st.active === 'deploy' || st.active === 'activity') soon(); }
       if (ch === 'step') { var g = progress[p.id] = progress[p.id] || { log: [], done: false }; if (p.key === 'done') return; if (g.step !== p.key) g.log.push('ham › ' + (STEPNAME[p.key] || p.key)); g.step = p.key; g.text = p.text; g.fraction = p.fraction || 0; soon(); }

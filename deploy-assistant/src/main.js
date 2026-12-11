@@ -21,6 +21,8 @@ const { VDisk } = require('./backend/vdisk');
 const { QuickPack } = require('./backend/quick-pack');
 const installerStudio = require('./backend/installer-studio');
 const { Toolchains } = require('./backend/installer-toolchains');
+const webapp = require('./backend/webapp-builder');
+const { WebappDeployer } = require('./backend/webapp-deploy');
 
 if (require('node:os').platform() === 'win32' && require('./squirrel-events')(app)) app.quit();
 
@@ -206,6 +208,22 @@ app.whenReady().then(() => {
   h('ins', async (fn, ...args) => {
     if (!installerStudio.HOST_CALLS.includes(fn)) throw new Error('Installer studio has no call named ' + fn + '.');
     return installerStudio.host[fn](...args);
+  });
+  // Web app builder: only the listed calls reach the file side; deploys go to Docker here.
+  h('wab', async (fn, ...args) => {
+    if (!webapp.HOST_CALLS.includes(fn)) throw new Error('The web app builder has no call named ' + fn + '.');
+    return webapp.host[fn](...args);
+  });
+  const wabDeploy = new WebappDeployer(path.join(app.getPath('userData'), 'web-apps'));
+  let wabBusy = false;
+  h('wabDocker', () => wabDeploy.dockerVersion());
+  h('wabVersions', (slug) => wabDeploy.record(slug));
+  h('wabRollback', (slug, n) => wabDeploy.rollback(slug, n));
+  h('wabStop', (slug) => wabDeploy.stop(slug));
+  h('wabDeploy', async (project) => {
+    if (wabBusy) throw new Error('A deploy is already running.');
+    wabBusy = true;
+    try { return await wabDeploy.deploy(project, { step: (k, t) => send('wabstep', { k, t }), log: (l) => send('wablog', l) }); } finally { wabBusy = false; }
   });
   const insTools = new Toolchains(path.join(app.getPath('userData'), 'installer-tools'));
   let insBuilding = false;

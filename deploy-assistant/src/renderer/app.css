@@ -513,3 +513,15 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 .ins-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .ins-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:var(--sl1)}
 .ins-script{max-height:none;white-space:pre;overflow:auto;font-size:12px}
+/* Web app builder */
+.wab-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.wab-pi{min-height:44px;padding:8px;border-radius:14px;background:var(--sl1);box-shadow:inset 0 0 0 1px var(--outv);font:inherit;font-size:13px;font-weight:600;color:var(--on);cursor:grab}
+.wab-pi:hover{background:var(--sl3)}
+.wab-stage{margin-top:10px;padding:16px;border-radius:16px;background:repeating-conic-gradient(var(--sl1) 0 25%,var(--sl0) 0 50%) 0 0/24px 24px;display:flex;justify-content:center;overflow:auto}
+.wab-stage .wb-canvas{max-width:100%;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.14);transition:width .3s cubic-bezier(.2,0,0,1)}
+.wb-node{position:relative;outline-offset:2px;border-radius:6px;cursor:pointer}
+.wb-node:hover{outline:1px dashed var(--p)}
+.wb-node:focus-visible,.wb-node.wb-sel{outline:2px solid var(--p)}
+.wb-node.wb-drop{outline:3px solid var(--p);background:color-mix(in srgb,var(--p) 8%,transparent)}
+.wb-empty{margin:0;padding:24px;border:2px dashed #0003;border-radius:10px;text-align:center;opacity:.7}
+@media (prefers-reduced-motion:reduce){.wab-stage .wb-canvas{transition:none}}

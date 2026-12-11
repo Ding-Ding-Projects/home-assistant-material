@@ -1,0 +1,171 @@
+  // ---------- Web app builder ----------
+  // Pages of parts, design tokens and data tables in one project file (.webapp.json). The
+  // canvas shows the real page; the deploy builds one container image and runs it in
+  // Docker here, each deploy a numbered version that can be rolled back.
+  var wab = { p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
+  var WAB_PARTS = [['Layout', [['section', 'Section'], ['columns', 'Columns'], ['nav', 'Navigation']]], ['Content', [['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button']]], ['Data', [['cardlist', 'Card list'], ['table', 'Table'], ['form', 'Form']]]];
+  var WAB_LABEL = {}; WAB_PARTS.forEach(function (g) { g[1].forEach(function (x) { WAB_LABEL[x[0]] = x[1]; }); });
+  var WAB_WIDTHS = [['wide', 'Wide', '100%'], ['tablet', 'Tablet', '834px'], ['phone', 'Phone', '390px']];
+  function wabCall(fn) { var a = [].slice.call(arguments, 1); if (DEMO) return Promise.reject(new Error('In the app the web app builder edits real projects.')); return API.wab.apply(null, [fn].concat(a)); }
+  function wabNode(id, n) { n = n || (wab.p && (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root); if (!n) return null; if (n.id === id) return n; for (var i = 0; n.children && i < n.children.length; i++) { var f = wabNode(id, n.children[i]); if (f) return f; } return null; }
+  function wabParent(id, n) { n = n || (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root; for (var i = 0; n.children && i < n.children.length; i++) { if (n.children[i].id === id) return { node: n, index: i }; var f = wabParent(id, n.children[i]); if (f) return f; } return null; }
+  // Every change goes through here: the old project is kept for undo, then the canvas and checks refresh.
+  function wabApply(promise, keepSel) {
+    var before = wab.p;
+    return promise.then(function (p) { wab.undo.push(before); if (wab.undo.length > 200) wab.undo.shift(); wab.redo = []; wab.p = p; if (!keepSel && wab.sel && !wabNode(wab.sel)) wab.sel = ''; wab.dirty = true; wabRefresh(); }, function (e) { toast(e.message); });
+  }
+  function wabRefresh() {
+    if (!wab.p) return;
+    Promise.all([wabCall('canvas', wab.p, wab.page, wab.sel), wabCall('validate', wab.p)]).then(function (r) { wab.canvas = r[0]; wab.problems = r[1]; wsRefill('webapp', ['add', 'canvas', 'inspector', 'data']); }, function (e) { toast(e.message); });
+  }
+  function wabPanelAdd() {
+    if (!wab.p) return '<p class="bs mu">Open or start a project.</p>';
+    var page = wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0];
+    function layer(n, depth) { return '<li><button class="ins-sec' + (wab.sel === n.id ? ' on' : '') + '" style="padding-left:' + (12 + depth * 16) + 'px" data-wab-sel="' + esc(n.id) + '">' + esc(WAB_LABEL[n.type] || n.type) + (n.props.text ? '<span class="bs mu" style="margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(String(n.props.text).slice(0, 30)) + '</span>' : '') + '</button></li>' + (n.children || []).map(function (c) { return layer(c, depth + 1); }).join(''); }
+    return '<p class="bs mu">Drag a part onto the canvas, or select a part and press Add to put the new one after it.</p>' +
+      WAB_PARTS.map(function (g) { return '<p class="ll" style="margin:10px 0 6px">' + esc(g[0]) + '</p><div class="wab-pal">' + g[1].map(function (x) { return '<button class="wab-pi" draggable="true" data-wab-add="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }).join('') +
+      '<p class="ll" style="margin:14px 0 6px">Layers</p><ul class="ins-list" style="gap:2px" aria-label="Layers">' + layer(page.root, 0) + '</ul>';
+  }
+  function wabPanelCanvas() {
+    if (!wab.p) return wabStart();
+    var w = WAB_WIDTHS.filter(function (x) { return x[0] === wab.width; })[0];
+    return '<div class="chipline">' + seg2('wabpage', wab.page, wab.p.pages.map(function (x) { return [x.id, x.title]; }), 'Page') + '<button class="btn text sm" data-act="wabaddpage">Add a page</button><span class="grow"></span>' + seg2('wabwidth', wab.width, WAB_WIDTHS.map(function (x) { return [x[0], x[1]]; }), 'Canvas width') + '</div>' +
+      (wab.canvas ? '<style>' + wab.canvas.css + '</style><div class="wab-stage"><div class="wb-canvas" style="width:' + w[2] + '" data-wab-canvas>' + wab.canvas.html + '</div></div>' : '<p class="bs mu" role="status">Drawing the page…</p>');
+  }
+  function wabStart() {
+    return '<div class="col" style="gap:12px;max-width:640px"><h2 class="hs">Start a web app</h2><p class="bm mu">Pages of parts, colours and data tables in one project file. Deploy builds one container image and runs it in Docker on this computer.</p><div class="chipline"><button class="btn fill sm" data-act="wabnew">New web app</button><button class="btn tonal sm" data-act="wabopen">Open a project…</button></div></div>';
+  }
+  function wabPropField(n, k, v) {
+    var id = 'wabp-' + k, opts = null;
+    if (k === 'background') opts = [['surface', 'Surface'], ['container', 'Container'], ['primary', 'Primary']];
+    if (k === 'table') opts = [['', 'Choose a table']].concat(wab.p.tables.map(function (t) { return [t.name, t.name]; }));
+    if (['title', 'subtitle', 'image'].indexOf(k) >= 0 && ['cardlist'].indexOf(n.type) >= 0) { var t = wab.p.tables.filter(function (x) { return x.name === n.props.table; })[0]; opts = [['', 'Nothing']].concat((t ? t.fields : []).map(function (f) { return [f.name, f.name]; })); }
+    if (k === 'links') return '<label class="fld"><span class="ll">Links</span><input id="' + id + '" class="field" data-wab-links value="' + esc((v || []).map(function (l) { return l.text + ' = ' + l.href; }).join('; ')) + '"><span class="bs mu">Text = address; separated by semicolons.</span></label>';
+    if (opts) return '<label class="fld"><span class="ll">' + esc(k) + '</span><select id="' + id + '" class="select field" data-wab-prop="' + esc(k) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+    var num = typeof v === 'number';
+    return '<label class="fld"><span class="ll">' + esc(k) + '</span><input id="' + id + '" class="field" data-wab-prop="' + esc(k) + '"' + (num ? ' type="number" data-num' : '') + ' value="' + esc(v == null ? '' : v) + '"></label>';
+  }
+  function wabPanelInspector() {
+    if (!wab.p) return '';
+    var n = wab.sel && wabNode(wab.sel);
+    var probs = wab.problems.length ? '<p class="ll" style="margin-top:14px">Problems</p><ul class="ins-list" role="status">' + wab.problems.map(function (x) { return '<li><span class="grow">' + esc(x.text) + '</span>' + (/^n[0-9a-f]{10}$/.test(x.where) ? '<button class="btn text sm" data-wab-sel="' + esc(x.where) + '">Show</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="bs" role="status" style="margin-top:14px">No problems found.</p>';
+    if (!n) {
+      var t = wab.p.tokens;
+      return '<h2 class="tl" style="margin:0 0 10px">' + esc(wab.p.name) + '</h2><p class="bs mu">Select a part on the canvas or in Layers to change it. These colours are used on every page.</p><div class="ins-grid">' +
+        ['primary', 'onPrimary', 'surface', 'onSurface', 'container'].map(function (k) { return '<label class="fld"><span class="ll">' + esc(k) + '</span><input class="field mono" data-wab-token="' + k + '" value="' + esc(t[k]) + '"></label>'; }).join('') +
+        '<label class="fld"><span class="ll">Corner radius</span><input class="field" type="number" min="0" max="48" data-wab-token="radius" value="' + esc(t.radius) + '"></label></div>' + probs;
+    }
+    return '<h2 class="tl" style="margin:0 0 10px">' + esc(WAB_LABEL[n.type] || n.type) + '</h2><div class="ins-grid">' + Object.keys(n.props).map(function (k) { return wabPropField(n, k, n.props[k]); }).join('') + '</div>' +
+      '<div class="chipline" style="margin-top:12px"><button class="btn tonal sm" data-act="wabup">Move up</button><button class="btn tonal sm" data-act="wabdown">Move down</button><button class="btn text sm" data-act="wabdeselect">Done</button><button class="btn text sm" data-act="wabdelete">Remove</button></div>' + probs;
+  }
+  function wabPanelData() {
+    if (!wab.p) return '';
+    return '<p class="bs mu">Tables hold what lists, tables and forms show. The deployed app keeps them in its data volume; the rows here are where they start.</p>' +
+      wab.p.tables.map(function (t, ti) {
+        return '<div class="card" style="padding:12px;margin:8px 0"><p class="ll mono">' + esc(t.name) + '</p><ul class="ins-list">' + t.fields.map(function (f, fi) { return '<li><input class="field" aria-label="Field name" data-wab-field="' + ti + '.' + fi + '" value="' + esc(f.name) + '">' + seg2('wabftype', ti + '.' + fi + '.' + f.type, [['text', 'Text'], ['number', 'Number'], ['image', 'Image'], ['date', 'Date'], ['yesno', 'Yes or no']].map(function (o) { return [ti + '.' + fi + '.' + o[0], o[1]]; }), 'Type of ' + f.name) + '<button class="btn text sm" data-wab-rmfield="' + ti + '.' + fi + '">Remove</button></li>'; }).join('') + '</ul><div class="chipline"><button class="btn tonal sm" data-wab-addfield="' + ti + '">Add a field</button><span class="bs mu">' + (t.rows || []).length + ' starting rows</span></div></div>';
+      }).join('') + '<div class="chipline"><input class="field" id="wab-newtable" aria-label="New table name" placeholder="table_name"><button class="btn tonal sm" data-act="wabaddtable">Add a table</button></div>';
+  }
+  function wabPanelDeploy() {
+    if (!wab.p) return '';
+    if (wab.docker == null && !DEMO) { wab.docker = ''; API.wabDocker().then(function (v) { wab.docker = v; wsFill('webapp', 'deploy'); }, function (e) { wab.docker = { error: e.message }; wsFill('webapp', 'deploy'); }); }
+    if (wab.versions == null && !DEMO) { wab.versions = { live: 0, versions: [] }; API.wabVersions(wab.p.slug).then(function (r) { wab.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
+    var dk = wab.docker, ready = typeof dk === 'string' && dk;
+    return '<div class="setting"><span class="col grow"><span class="ll">This computer (Docker)</span><span class="bs mu">' + (DEMO ? 'In the app this shows the Docker version found.' : ready ? 'Docker ' + esc(dk) + ' is running · http://localhost:' + wab.p.deploy.port : dk && dk.error ? esc(dk.error) + ' Start Docker Desktop, then check again.' : 'Looking for Docker…') + '</span></span>' + (dk && dk.error ? '<button class="btn text sm" data-act="wabdockeragain">Check again</button>' : '') + '</div>' +
+      '<div class="chipline"><button class="btn fill sm" data-act="wabdeploy"' + (wab.busy || !ready ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy version ' + (((wab.versions && wab.versions.versions) || []).reduce(function (m, v) { return Math.max(m, v.n); }, 0) + 1)) + '</button><button class="btn tonal sm" data-act="wabwrite">Save the build to a folder…</button></div>' +
+      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. Other targets (a server over SSH, Fly.io, a registry) are not offered yet.</p>' +
+      (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
+      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
+      (wab.log.length ? '<details><summary class="ll">Docker output</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '') +
+      (wab.versions && wab.versions.versions.length ? '<p class="ll" style="margin-top:12px">Versions</p><ul class="ins-list">' + wab.versions.versions.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-rollback="' + v.n + '">Restore</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabstop">Stop</button>' : '') + '</li>'; }).join('') + '</ul>' : '');
+  }
+  wsDefine('webapp', {
+    label: 'Web app builder panels',
+    panels: { add: { title: 'Add', html: wabPanelAdd }, canvas: { title: 'Canvas', html: wabPanelCanvas }, inspector: { title: 'Inspector', html: wabPanelInspector }, data: { title: 'Data', html: wabPanelData }, deploy: { title: 'Deploy', html: wabPanelDeploy } },
+    layout: function (api) {
+      wsAdd(api, 'webapp', 'canvas');
+      wsAdd(api, 'webapp', 'add', { referencePanel: 'canvas', direction: 'left' });
+      wsAdd(api, 'webapp', 'inspector', { referencePanel: 'canvas', direction: 'right' });
+      wsAdd(api, 'webapp', 'data', { referencePanel: 'inspector', direction: 'within' });
+      wsAdd(api, 'webapp', 'deploy', { referencePanel: 'inspector', direction: 'within' });
+      var i = api.getPanel('inspector'); if (i) i.api.setActive();
+      var c = api.getPanel('canvas'); if (c) c.api.setActive();
+    }
+  });
+  R.webapp = function () {
+    return '<section class="section" data-k="webapp"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center"><div class="col grow"><h1 class="hl" style="margin:0">Web app builder</h1><p class="bs mu" style="margin:0">' +
+      (wab.p ? esc(wab.p.name) + (wab.file ? ' · <span class="mono">' + esc(wab.file.split(/[\\/]/).pop()) + '</span>' : ' · not saved yet') + (wab.dirty ? ' · changed' : '') : 'No project open') + '</p></div>' +
+      '<button class="btn tonal sm" data-act="wabundo"' + (wab.undo.length ? '' : ' disabled') + ' aria-label="Undo">' + icon('Undo', 's') + '</button><button class="btn tonal sm" data-act="wabredo"' + (wab.redo.length ? '' : ' disabled') + ' aria-label="Redo">' + icon('Redo', 's') + '</button>' +
+      '<button class="btn tonal sm" data-act="wabnew">New</button><button class="btn tonal sm" data-act="wabopen">Open…</button><button class="btn fill sm" data-act="wabsave"' + (wab.p ? '' : ' disabled') + '>Save</button><button class="btn text sm" data-act="wabreset">Reset layout</button></div>' +
+      wsSlot('webapp') + '</section>';
+  };
+  function wabSelect(id) { wab.sel = id || ''; wabRefresh(); if (id) wsFocusPanel('webapp', 'inspector'); }
+  function wabAddPart(type, parentId, index) {
+    return wabCall('part', type).then(function (node) {
+      if (type === 'cardlist' || type === 'table' || type === 'form') node.props.table = (wab.p.tables[0] || {}).name || '';
+      wab.sel = node.id;
+      return wabApply(wabCall('insert', wab.p, parentId, index, node), true);
+    }, function (e) { toast(e.message); });
+  }
+  // Where a new part goes: into the selected section, after any other selected part, or at the end of the page.
+  function wabTarget(nodeId) {
+    var page = (wab.p.pages.filter(function (x) { return x.id === wab.page; })[0] || wab.p.pages[0]).root, n = nodeId && wabNode(nodeId);
+    if (!n) return { parent: page.id, index: null };
+    if (n.children) return { parent: n.id, index: null };
+    var at = wabParent(n.id); return { parent: at.node.id, index: at.index + 1 };
+  }
+  document.addEventListener('dragstart', function (e) { var b = e.target.closest && e.target.closest('[data-wab-add]'); if (b) { e.dataTransfer.setData('text/x-wab-part', b.dataset.wabAdd); e.dataTransfer.effectAllowed = 'copy'; } });
+  document.addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('[data-wab-canvas]') && [].indexOf.call(e.dataTransfer.types, 'text/x-wab-part') >= 0) { e.preventDefault(); $$('.wb-drop').forEach(function (x) { x.classList.remove('wb-drop'); }); var n = e.target.closest('[data-node]'); if (n) n.classList.add('wb-drop'); } });
+  document.addEventListener('drop', function (e) {
+    if (!(e.target.closest && e.target.closest('[data-wab-canvas]'))) return;
+    var type = e.dataTransfer.getData('text/x-wab-part'); if (!type) return;
+    e.preventDefault(); var n = e.target.closest('[data-node]'), t = wabTarget(n && n.dataset.node); wabAddPart(type, t.parent, t.index);
+  });
+  document.addEventListener('keydown', function (e) {
+    var n = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
+    if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); wabSelect(n.dataset.node); return; }
+    if (n && e.key === 'Delete' && wab.sel) { e.preventDefault(); wabApply(wabCall('remove', wab.p, wab.sel)); }
+  });
+  document.addEventListener('change', function (e) {
+    var f = e.target.closest && e.target.closest('[data-wab-prop], [data-wab-token], [data-wab-links], [data-wab-field]'); if (!f || !wab.p) return;
+    var d = f.dataset;
+    if (d.wabProp) { var v = 'num' in d ? +f.value : f.value, o = {}; o[d.wabProp] = v; wabApply(wabCall('update', wab.p, wab.sel, o), true); }
+    else if (d.wabLinks != null) { var links = f.value.split(';').map(function (x) { var q = x.split('='); return { text: (q[0] || '').trim(), href: (q[1] || '').trim() || '#' }; }).filter(function (l) { return l.text; }); wabApply(wabCall('update', wab.p, wab.sel, { links: links }), true); }
+    else if (d.wabToken) { var p = JSON.parse(JSON.stringify(wab.p)); p.tokens[d.wabToken] = d.wabToken === 'radius' ? +f.value : f.value.trim(); wabApply(Promise.resolve(p), true); }
+    else if (d.wabField) { var p2 = JSON.parse(JSON.stringify(wab.p)), ix = d.wabField.split('.'); p2.tables[+ix[0]].fields[+ix[1]].name = f.value.trim(); wabApply(Promise.resolve(p2), true); }
+  });
+  document.addEventListener('click', function (e) {
+    var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
+    if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype]'); if (!b) return;
+    var a = b.dataset.act, d = b.dataset;
+    if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
+    if (d.wabSel) { wabSelect(d.wabSel); return; }
+    if (d.wabpage) { wab.page = d.wabpage; wab.sel = ''; wabRefresh(); return; }
+    if (d.wabwidth) { wab.width = d.wabwidth; wsFill('webapp', 'canvas'); return; }
+    if (d.wabRollback) { API.wabRollback(wab.p.slug, +d.wabRollback).then(function () { wab.versions = null; toast('Version ' + d.wabRollback + ' is live again.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); }); return; }
+    if (d.wabAddfield) { var p3 = JSON.parse(JSON.stringify(wab.p)); p3.tables[+d.wabAddfield].fields.push({ name: 'field_' + (p3.tables[+d.wabAddfield].fields.length + 1), type: 'text' }); wabApply(Promise.resolve(p3), true); return; }
+    if (d.wabRmfield) { var p4 = JSON.parse(JSON.stringify(wab.p)), r = d.wabRmfield.split('.'); p4.tables[+r[0]].fields.splice(+r[1], 1); wabApply(Promise.resolve(p4), true); return; }
+    if (d.wabftype) { var p5 = JSON.parse(JSON.stringify(wab.p)), q = d.wabftype.split('.'); p5.tables[+q[0]].fields[+q[1]].type = q[2]; wabApply(Promise.resolve(p5), true); return; }
+    if (a === 'wabnew') { if (DEMO) { toast('In the app this starts a new web app.'); return; } wabCall('create', 'My web app').then(function (p) { wab.p = p; wab.file = ''; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }, function (er) { toast(er.message); }); }
+    else if (a === 'wabopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabundo' && wab.undo.length) { wab.redo.push(wab.p); wab.p = wab.undo.pop(); if (wab.sel && !wabNode(wab.sel)) wab.sel = ''; render(); wabRefresh(); }
+    else if (a === 'wabredo' && wab.redo.length) { wab.undo.push(wab.p); wab.p = wab.redo.pop(); render(); wabRefresh(); }
+    else if (a === 'wabreset') wsReset('webapp');
+    else if (a === 'wabdeselect') wabSelect('');
+    else if (a === 'wabdelete' && wab.sel) wabApply(wabCall('remove', wab.p, wab.sel));
+    else if ((a === 'wabup' || a === 'wabdown') && wab.sel) { var at = wabParent(wab.sel); if (!at) return; var to = at.index + (a === 'wabup' ? -1 : 1); if (to < 0 || to >= at.node.children.length) return; wabApply(wabCall('move', wab.p, wab.sel, at.node.id, to), true); }
+    else if (a === 'wabaddpage') { var p6 = JSON.parse(JSON.stringify(wab.p)), k = p6.pages.length + 1; wabCall('part', 'section').then(function (root) { p6.pages.push({ id: 'page' + k, title: 'Page ' + k, path: '/page-' + k, root: root }); wab.page = 'page' + k; wab.sel = ''; wabApply(Promise.resolve(p6)); }); }
+    else if (a === 'wabaddtable') { var nm = ($('#wab-newtable') || {}).value || ''; nm = nm.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (!nm) { toast('Name the table first.'); return; } var p7 = JSON.parse(JSON.stringify(wab.p)); if (p7.tables.some(function (t) { return t.name === nm; })) { toast('There is already a table called ' + nm + '.'); return; } p7.tables.push({ name: nm, fields: [{ name: 'title', type: 'text' }], rows: [] }); wabApply(Promise.resolve(p7), true); }
+    else if (a === 'wabdockeragain') { wab.docker = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabstop') API.wabStop(wab.p.slug).then(function () { wab.versions = null; wab.result = null; toast('Stopped.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
+    else if (a === 'wabwrite') { API.pickFolders('An empty folder for the build').then(function (dirs) { if (!dirs.length) return; return wabCall('writeBuild', wab.p, dirs[0]).then(function (r) { toast(r.written.length + ' files saved, with a Dockerfile and compose.yaml.'); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabdeploy') {
+      if (wab.problems.length) { toast('Fix the problems first.'); wsFocusPanel('webapp', 'inspector'); return; }
+      wab.busy = true; wab.steps = []; wab.log = []; wab.result = null; wsFill('webapp', 'deploy');
+      API.wabDeploy(wab.p).then(function (r) { wab.result = r; wab.versions = null; narrate('webapp', r.state === 'live' ? 'Version ' + r.version + ' is live.' : 'The deploy stopped.', r.state === 'live' ? '第 ' + r.version + ' 版上咗線。' : '部署停咗。'); }, function (er) { wab.result = { state: 'failed', error: er.message }; })
+        .then(function () { wab.busy = false; wsFill('webapp', 'deploy'); });
+    }
+  });
+  function wabStep(s) { wab.steps.push(s); wsFill('webapp', 'deploy'); }
+  function wabLog(l) { wab.log.push(String(l)); if (wab.log.length > 2000) wab.log.splice(0, 500); }
