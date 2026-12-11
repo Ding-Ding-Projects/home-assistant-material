@@ -86,12 +86,20 @@ function plan(items, o = {}, deps = {}) {
   // startSize lets a caller begin smaller than measured (the copy then grows the disk); never below 82 MiB.
   const size = Number.isFinite(o.startSize) && o.startSize >= 82 * MiB ? Math.ceil(o.startSize / MiB) * MiB : sizeFor(m);
   if (size > VHDX_MAX) throw new Error('That is more than a VHDX can hold (64 TB).');
-  const file = o.file ? o.file : freeName(folder, baseName(items), exists);
+  const into = typeof o.into === 'string' && o.into ? o.into : null;
+  if (into) {
+    if (!win.isAbsolute(into) || !/\.vhdx?$/i.test(into)) throw new Error('Files can be added to a .vhdx or .vhd file.');
+    if (!exists(into)) throw new Error('That virtual disk is not there: ' + into + '.');
+  }
+  const file = into || (o.file ? o.file : freeName(folder, baseName(items), exists));
   const label = baseName(items).replace(/[^A-Za-z0-9 _-]/g, '').slice(0, fsType === 'NTFS' ? 32 : 11) || 'Quick pack';
   const notes = [];
   if (mixed) notes.push('The items came from different folders, so the disk is placed in the first one: ' + folder + '.');
   if (m.unreadable.length) notes.push(m.unreadable.length + ' item' + (m.unreadable.length === 1 ? '' : 's') + ' cannot be read and will be listed as skipped; the pack will be partial.');
-  return { items, folder, file, mixed, size, type, fs: fsType, label, measured: m, notes };
+  if (into) notes.push('Adds to the existing disk. Files already on it are kept, not replaced; it grows if it needs room.');
+  if (o.permissions) notes.push('Permissions are copied as well.');
+  if (o.fit && !into) notes.push('After the check, the volume is shrunk to fit and the disk file compacted.');
+  return { items, folder, file, into, mixed, size, type, fs: fsType, label, measured: m, notes, permissions: !!o.permissions, fit: !!o.fit && !into };
 }
 
 /** The PowerShell the elevated step runs. Paths are passed in a JSON job file, never on a command line. */
@@ -99,9 +107,11 @@ function script() {
   return String.raw`$ErrorActionPreference = 'Stop'
 $job = Get-Content -LiteralPath $args[0] -Raw -Encoding UTF8 | ConvertFrom-Json
 $progressFile = $job.progress; $control = $job.control; $created = $false; $mounted = $false
-$final = $job.file; $job.file = Join-Path (Split-Path -LiteralPath $final) ('.quick-pack-' + [guid]::NewGuid().ToString('N') + '.vhdx')
+$adding = [bool]$job.into; $final = $job.file
+if (-not $adding) { $job.file = Join-Path (Split-Path -LiteralPath $final) ('.quick-pack-' + [guid]::NewGuid().ToString('N') + '.vhdx') }
+$copyFlag = if ($job.permissions) { '/COPY:DATS' } else { '/COPY:DAT' }
 function Say($o) { $o.at = (Get-Date).ToString('o'); ($o | ConvertTo-Json -Depth 6 -Compress) | Set-Content -LiteralPath $progressFile -Encoding UTF8 }
-$state = @{ stage = 'make'; bytesDone = 0; filesDone = 0; bytesTotal = [int64]$job.raw; filesTotal = [int]$job.files; current = ''; growth = @(); skipped = @(); mismatched = @() }
+$state = @{ kept = @(); stage = 'make'; bytesDone = 0; filesDone = 0; bytesTotal = [int64]$job.raw; filesTotal = [int]$job.files; current = ''; growth = @(); skipped = @(); mismatched = @() }
 function Wait-Control { while ($true) { $c = if (Test-Path -LiteralPath $control) { "$(Get-Content -LiteralPath $control -Raw)".Trim() } else { '' }
   if ($c -eq 'cancel') { throw 'QUICKPACK_CANCELLED' }; if ($c -ne 'pause') { return }; $state.paused = $true; Say $state; Start-Sleep -Milliseconds 500 }; }
 function Hash([string]$p) { $sha = [System.Security.Cryptography.SHA256]::Create(); $fs = [System.IO.File]::Open($p, 'Open', 'Read', 'ReadWrite'); try { -join ($sha.ComputeHash($fs) | ForEach-Object { $_.ToString('x2') }) } finally { $fs.Dispose(); $sha.Dispose() } }
@@ -120,6 +130,12 @@ function Grow([int64]$need) {
   $state.growth += @{ from = $from; to = $to }; return (Volume)
 }
 try {
+  if ($adding) {
+    if (-not (Test-Path -LiteralPath $job.file)) { throw ('That virtual disk is not there: ' + $job.file + '.') }
+    if ((Get-DiskImage -ImagePath $job.file).Attached) { throw 'That disk is attached. Detach it first, so nothing else is writing to it.' }
+    Say $state
+    Mount-DiskImage -ImagePath $job.file | Out-Null; $mounted = $true; Start-Sleep -Milliseconds 800
+  } else {
   if (Test-Path -LiteralPath $final) { throw ('A file is already there: ' + $final + '. Nothing was overwritten.') }
   Say $state
   $dp = Join-Path $env:TEMP ('qp-make-' + [guid]::NewGuid() + '.txt')
@@ -132,10 +148,14 @@ try {
   Initialize-Disk -Number $d -PartitionStyle GPT
   $p = New-Partition -DiskNumber $d -UseMaximumSize -AssignDriveLetter
   Format-Volume -Partition $p -FileSystem $job.fs -NewFileSystemLabel $job.label -Confirm:$false | Out-Null
+  }
   $root = Root
   if (-not $root) { throw 'The new volume has no drive letter.' }
   $state.stage = 'copy'; $state.root = $root; Say $state
   $pairs = @()
+  # In add mode, what is already on the disk is listed first and never replaced.
+  $existing = @{}
+  if ($adding) { Get-ChildItem -LiteralPath $root -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\System Volume Information\\' } | ForEach-Object { $existing[$_.FullName] = $true } }
   foreach ($item in $job.items) {
     Wait-Control
     $name = Split-Path -Leaf $item; $state.current = $item; Say $state
@@ -144,12 +164,15 @@ try {
       $files = @(Get-ChildItem -LiteralPath $item -Recurse -Force -File -Attributes !ReparsePoint -ErrorAction SilentlyContinue)
       $need = ($files | Measure-Object Length -Sum).Sum + 4096 * ($files.Count + 1) + 16MB; Grow $need | Out-Null; $root = Root
       $dest = Join-Path $root $name
-      $rc = (Start-Process robocopy.exe -ArgumentList @((Q $item), (Q $dest), '/E', '/COPY:DAT', '/DCOPY:DAT', '/XJ', '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
+      $keep = @(); if ($adding) { $keep = @('/XC', '/XN', '/XO') }
+      $rc = (Start-Process robocopy.exe -ArgumentList (@((Q $item), (Q $dest), '/E', $copyFlag, '/DCOPY:DAT', '/XJ') + $keep + @( '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS')) -Wait -PassThru -WindowStyle Hidden).ExitCode
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
-      foreach ($f in $files) { $pairs += ,@($f.FullName, (Join-Path $dest $f.FullName.Substring($item.Length + 1)), $f.Length) }
+      foreach ($f in $files) { $t = Join-Path $dest $f.FullName.Substring($item.Length + 1); if ($existing.ContainsKey($t)) { $state.kept += $t } else { $pairs += ,@($f.FullName, $t, $f.Length) } }
     } else {
       $f = Get-Item -LiteralPath $item -Force; Grow ($f.Length + 16MB) | Out-Null; $root = Root
-      $rc = (Start-Process robocopy.exe -ArgumentList @((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), '/COPY:DAT', '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
+      $t = Join-Path $root $name
+      if ($existing.ContainsKey($t)) { $state.kept += $t; continue }
+      $rc = (Start-Process robocopy.exe -ArgumentList @((Q (Split-Path -LiteralPath $item)), (Q $root), ('"' + $name + '"'), $copyFlag, '/R:1', '/W:1', '/NP', '/NFL', '/NDL', '/NJH', '/NJS') -Wait -PassThru -WindowStyle Hidden).ExitCode
       if ($rc -ge 8) { $state.skipped += @{ path = $item; reason = 'robocopy reported code ' + $rc } }
       $pairs += ,@($f.FullName, (Join-Path $root $name), $f.Length)
     }
@@ -165,16 +188,33 @@ try {
     if ($a -ne $b) { $state.mismatched += $src } else { $state.filesDone++ }
     $state.bytesDone += [int64]$pair[2]; if (($state.filesDone % 20) -eq 0) { Say $state }
   }
+  if ($job.fit -and -not $adding) {
+    $state.stage = 'fit'; Say $state
+    $p = Volume; $sz = Get-PartitionSupportedSize -DiskNumber $p.DiskNumber -PartitionNumber $p.PartitionNumber
+    $target = [int64]([math]::Ceiling(($sz.SizeMin + 64MB) / 1MB) * 1MB)
+    if ($target -lt $p.Size) { Resize-Partition -DiskNumber $p.DiskNumber -PartitionNumber $p.PartitionNumber -Size $target; $state.fitVolume = @{ from = $p.Size; to = $target } }
+  }
   $state.stage = 'detach'; Say $state
   Dismount-DiskImage -ImagePath $job.file | Out-Null; $mounted = $false
-  if (Test-Path -LiteralPath $final) { throw ('A file appeared at ' + $final + ' while packing. Nothing was overwritten.') }
-  Rename-Item -LiteralPath $job.file -NewName (Split-Path -Leaf $final); $job.file = $final
+  if ($job.fit -and -not $adding) {
+    $before = (Get-Item -LiteralPath $job.file).Length
+    if (Get-Command Resize-VHD -ErrorAction SilentlyContinue) { Resize-VHD -Path $job.file -ToMinimumSize; $state.fitDisk = 'resized to its smallest size' }
+    elseif ($job.type -eq 'expandable') {
+      $dp = Join-Path $env:TEMP ('qp-fit-' + [guid]::NewGuid() + '.txt'); $l1 = 'select vdisk file="' + $job.file + '"'; Set-Content -LiteralPath $dp -Encoding ASCII -Value @($l1, 'compact vdisk')
+      $o = & diskpart.exe /s $dp; Remove-Item -LiteralPath $dp -Force
+      $state.fitDisk = if ($LASTEXITCODE -eq 0) { 'compacted; its virtual size stays because this Windows has no Hyper-V module' } else { 'not compacted: ' + (($o | Where-Object { $_ -and $_ -notmatch 'Microsoft DiskPart|Copyright|On computer' }) -join ' ') }
+    } else { $state.fitDisk = 'a fixed disk keeps its size without the Hyper-V module' }
+    $state.fitFile = @{ from = $before; to = (Get-Item -LiteralPath $job.file).Length }
+  }
+  if (-not $adding -and (Test-Path -LiteralPath $final)) { throw ('A file appeared at ' + $final + ' while packing. Nothing was overwritten.') }
+  if (-not $adding) { Rename-Item -LiteralPath $job.file -NewName (Split-Path -Leaf $final); $job.file = $final }
   $state.stage = 'done'; $state.ok = $true; $state.complete = ($state.skipped.Count -eq 0 -and $state.mismatched.Count -eq 0)
   $state.fileBytes = (Get-Item -LiteralPath $job.file).Length; $state.virtualSize = (Get-DiskImage -ImagePath $job.file).Size; Say $state
 } catch {
   $msg = "$($_.Exception.Message)"; if ($_.TargetObject -eq 'QUICKPACK_CANCELLED' -or $msg -eq 'QUICKPACK_CANCELLED') { $state.cancelled = $true; $msg = 'Cancelled.' }
   try { if ($mounted) { Dismount-DiskImage -ImagePath $job.file | Out-Null } } catch {}
   if ($created) { try { Remove-Item -LiteralPath $job.file -Force; $state.removed = $true } catch { $state.removed = $false } }
+  if ($adding -and $state.stage -ne 'make') { $msg += ' Files already copied stay on the disk; nothing that was on it was changed.' }
   $state.stage = 'stopped'; $state.ok = $false; $state.error = $msg; Say $state
 }
 `;
@@ -182,8 +222,8 @@ try {
 
 class QuickPack {
   constructor(mgr, onProgress) { this.m = mgr; this.onProgress = onProgress || (() => {}); this.active = null; this.db = mgr.db.quickpack = mgr.db.quickpack || { express: true, fs: 'NTFS', type: 'expandable', log: [] }; }
-  settings() { return { express: this.db.express !== false, fs: this.db.fs, type: this.db.type }; }
-  setSettings(o) { if ('express' in o) this.db.express = !!o.express; if (FILESYSTEMS.includes(o.fs)) this.db.fs = o.fs; if (['fixed', 'expandable'].includes(o.type)) this.db.type = o.type; this.m.save(); return this.settings(); }
+  settings() { return { express: this.db.express !== false, fs: this.db.fs, type: this.db.type, permissions: !!this.db.permissions, fit: !!this.db.fit }; }
+  setSettings(o) { if ('express' in o) this.db.express = !!o.express; if ('permissions' in o) this.db.permissions = !!o.permissions; if ('fit' in o) this.db.fit = !!o.fit; if (FILESYSTEMS.includes(o.fs)) this.db.fs = o.fs; if (['fixed', 'expandable'].includes(o.type)) this.db.type = o.type; this.m.save(); return this.settings(); }
   plan(items, o) { return plan(items, Object.assign({}, this.settings(), o || {})); }
   log() { return this.db.log; }
   control(cmd) {
@@ -195,7 +235,7 @@ class QuickPack {
     if (this.active) throw new Error('A Quick pack is already running. Wait for it, or cancel it.');
     const p = this.plan(items, o);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ham-qp-'));
-    const job = { items: p.items, file: p.file, size: p.size, type: p.type, fs: p.fs, label: p.label, raw: p.measured.raw, files: p.measured.files, progress: path.join(dir, 'progress.json'), control: path.join(dir, 'control.txt') };
+    const job = { into: p.into, permissions: p.permissions, fit: p.fit, items: p.items, file: p.file, size: p.size, type: p.type, fs: p.fs, label: p.label, raw: p.measured.raw, files: p.measured.files, progress: path.join(dir, 'progress.json'), control: path.join(dir, 'control.txt') };
     fs.writeFileSync(path.join(dir, 'job.json'), JSON.stringify(job), 'utf8');
     fs.writeFileSync(path.join(dir, 'pack.ps1'), '﻿' + script(), 'utf8');
     fs.writeFileSync(job.control, '');

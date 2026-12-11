@@ -64,3 +64,21 @@ test('the script refuses an existing file, removes only what it made, and checks
   assert.doesNotMatch(s, /Remove-Item[^\n]*\$item/, 'sources are never removed');
   assert.doesNotMatch(s, /robocopy[^\n]*\/(MOV|MOVE|PURGE|MIR)\b/i, 'robocopy never moves or purges');
 });
+
+test('adding to an existing disk uses that disk, needs it to exist, and says files there are kept', () => {
+  const into = 'D:\\Disks\\Photos.vhdx';
+  const p = plan(['C:\\a\\more'], { into, fit: true }, { exists: (f) => f === into, measured: measured({}) });
+  assert.strictEqual(p.file, into); assert.strictEqual(p.into, into);
+  assert.ok(p.notes.some((n) => /kept, not replaced/.test(n)));
+  assert.strictEqual(p.fit, false, 'fitting applies to a new disk only');
+  assert.throws(() => plan(['C:\\a\\more'], { into: 'D:\\Disks\\gone.vhdx' }, { exists: none, measured: measured({}) }), /not there/);
+  assert.throws(() => plan(['C:\\a\\more'], { into: 'D:\\Disks\\x.iso' }, { exists: () => true, measured: measured({}) }), /\.vhdx/);
+});
+
+test('in add mode robocopy skips files already there, and a failed add never removes the disk', () => {
+  const s = script();
+  assert.match(s, /if \(\$adding\) \{ \$keep = @\('\/XC', '\/XN', '\/XO'\) \}/);
+  assert.match(s, /\$existing\.ContainsKey\(\$t\)\) \{ \$state\.kept \+= \$t/);
+  assert.match(s, /Files already copied stay on the disk/);
+  assert.match(s, /\$copyFlag = if \(\$job\.permissions\) \{ '\/COPY:DATS' \}/);
+});

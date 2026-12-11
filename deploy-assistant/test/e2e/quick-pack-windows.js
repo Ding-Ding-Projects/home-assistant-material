@@ -63,6 +63,32 @@ const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
   if (fs.existsSync(p2.file) || fs.readdirSync(base).some((n) => n.startsWith('.quick-pack-'))) fail('the cancelled pack left its disk behind');
   if (!fs.existsSync(r.file)) fail('the cancel removed a disk it did not make');
 
+  // 3. Add to the existing disk: the same folder again (all kept) and a new one (copied and checked).
+  const extra = path.join(base, 'Extra');
+  fs.mkdirSync(extra); for (let i = 0; i < 3; i++) fs.writeFileSync(path.join(extra, 'x' + i + '.bin'), crypto.randomBytes(200000));
+  const add = await qp.start([src, extra], { into: r.file });
+  console.log('add: ' + JSON.stringify({ ok: add.ok, complete: add.complete, filesDone: add.filesDone, kept: (add.kept || []).length, file: add.file, error: add.error }));
+  if (!add.ok || !add.complete || add.filesDone !== 3 || (add.kept || []).length !== Object.keys(before).length || add.file !== r.file) fail('adding to the existing disk did not copy the new files and keep the old ones');
+  const l2 = ps("$d = Mount-DiskImage -ImagePath '" + r.file.replace(/'/g, "''") + "' -Access ReadOnly -PassThru | Get-Disk; ($d | Get-Partition | Where-Object DriveLetter | Select-Object -First 1).DriveLetter");
+  if (JSON.stringify(hashTree(l2 + ':\\' + path.basename(src))) !== JSON.stringify(before)) fail('adding changed files that were already on the disk');
+  if (JSON.stringify(hashTree(l2 + ':\\Extra')) !== JSON.stringify(hashTree(extra))) fail('the added files differ from their sources');
+  ps("Dismount-DiskImage -ImagePath '" + r.file.replace(/'/g, "''") + "' | Out-Null");
+
+  // 4. A new pack with permissions copied and the disk fitted afterwards.
+  const fitted = path.join(base, 'Fitted');
+  fs.mkdirSync(fitted); for (let i = 0; i < 10; i++) fs.writeFileSync(path.join(fitted, 'f' + i + '.bin'), crypto.randomBytes(2 * 1048576));
+  execFileSync('icacls', [path.join(fitted, 'f0.bin'), '/grant', '*S-1-5-32-546:(R)']);
+  const ft = await qp.start([fitted], { permissions: true, fit: true });
+  console.log('fit: ' + JSON.stringify({ ok: ft.ok, complete: ft.complete, filesDone: ft.filesDone, fitVolume: ft.fitVolume, fitDisk: ft.fitDisk, fitFile: ft.fitFile, error: ft.error }));
+  if (!ft.ok || !ft.complete || ft.filesDone !== 10) fail('the fitted pack did not finish complete');
+  if (!ft.fitVolume || !(ft.fitVolume.to < ft.fitVolume.from)) fail('the volume was not fitted');
+  if (!ft.fitDisk) fail('the disk file was not fitted or compacted');
+  const l3 = ps("$d = Mount-DiskImage -ImagePath '" + ft.file.replace(/'/g, "''") + "' -Access ReadOnly -PassThru | Get-Disk; ($d | Get-Partition | Where-Object DriveLetter | Select-Object -First 1).DriveLetter");
+  const acl = execFileSync('icacls', [l3 + ':\\Fitted\\f0.bin'], { encoding: 'utf8' });
+  if (!/S-1-5-32-546|Guests/i.test(acl)) fail('the permission was not copied: ' + acl.trim());
+  if (JSON.stringify(hashTree(l3 + ':\\Fitted')) !== JSON.stringify(hashTree(fitted))) fail('the fitted disk lost or changed a file');
+  ps("Dismount-DiskImage -ImagePath '" + ft.file.replace(/'/g, "''") + "' | Out-Null");
+
   if (JSON.stringify(hashTree(src)) !== JSON.stringify(before)) fail('a source file changed');
   fs.rmSync(base, { recursive: true, force: true });
   if (!process.exitCode) console.log('Quick pack on Windows: OK');
