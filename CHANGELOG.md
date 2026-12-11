@@ -26,6 +26,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   loads the automation; save once to keep the repair.
 - Fixed: a new "Repeat for each" step started with an empty dictionary, which Core rejects; it
   now starts with an empty list.
+- Fixed: on iPhones, adding or running a step in the automation editor could throw the page back
+  to the top. Bringing the step into view now moves only the editor's own scroller instead of
+  every scrollable area, which on iPhones included the page behind the step's sheet.
 
 ## 2026-12-09
 

@@ -1098,15 +1098,7 @@ export default class HaAutomationActionRow extends LitElement {
       clearTimeout(this._runResultTimeout);
     }
 
-    requestAnimationFrame(() => {
-      // @ts-ignore is supported in all browsers except firefox
-      if (this.scrollIntoViewIfNeeded) {
-        // @ts-ignore is supported in all browsers except firefox
-        this.scrollIntoViewIfNeeded();
-        return;
-      }
-      this.scrollIntoView();
-    });
+    requestAnimationFrame(() => scrollRowIntoView(this));
 
     this._running = false;
     this._runResult = undefined;

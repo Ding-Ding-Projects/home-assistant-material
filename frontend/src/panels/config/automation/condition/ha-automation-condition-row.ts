@@ -761,15 +761,7 @@ export default class HaAutomationConditionRow extends LitElement {
 
     const condition = this.condition;
     const { enabled: _enabled, ...testedCondition } = condition;
-    requestAnimationFrame(() => {
-      // @ts-ignore is supported in all browsers except firefox
-      if (this.scrollIntoViewIfNeeded) {
-        // @ts-ignore is supported in all browsers except firefox
-        this.scrollIntoViewIfNeeded();
-        return;
-      }
-      this.scrollIntoView();
-    });
+    requestAnimationFrame(() => scrollRowIntoView(this));
 
     let validateResult: Record<"conditions", InvalidConfig | ValidConfig>;
     try {

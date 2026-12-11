@@ -28,23 +28,37 @@ const scrollContainer = (element: Element): Element | null => {
  * sheet, which covers as much as the row's scroll-margin-bottom. A row already
  * there stays put; otherwise it is centered there, or aligned to the top when
  * it is taller than that space.
+ *
+ * Only the editor's own scroller moves. Element.scrollIntoView also scrolls
+ * every ancestor, and on iPhones that includes the page behind a bottom
+ * sheet, which then jumps to the top.
  */
 export const scrollRowIntoView = (row: HTMLElement) => {
-  const container = scrollContainer(row)?.getBoundingClientRect() ?? {
+  const scroller = scrollContainer(row);
+  const container = scroller?.getBoundingClientRect() ?? {
     top: 0,
     bottom: window.innerHeight,
   };
   const style = getComputedStyle(row);
-  const visibleTop = container.top + parseFloat(style.scrollMarginTop);
-  const visibleBottom = container.bottom - parseFloat(style.scrollMarginBottom);
+  const visibleTop = container.top + (parseFloat(style.scrollMarginTop) || 0);
+  const visibleBottom =
+    container.bottom - (parseFloat(style.scrollMarginBottom) || 0);
   const { top, bottom } = row.getBoundingClientRect();
   if (top >= visibleTop && bottom <= visibleBottom) {
     return;
   }
-  row.scrollIntoView({
-    block: bottom - top > visibleBottom - visibleTop ? "start" : "center",
-    behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth",
-  });
+  const behavior: ScrollBehavior = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
+    ? "auto"
+    : "smooth";
+  const tall = bottom - top > visibleBottom - visibleTop;
+  const offset = tall
+    ? top - visibleTop
+    : (top + bottom) / 2 - (visibleTop + visibleBottom) / 2;
+  if (!scroller) {
+    window.scrollBy({ top: offset, behavior });
+    return;
+  }
+  scroller.scrollBy({ top: offset, behavior });
 };
