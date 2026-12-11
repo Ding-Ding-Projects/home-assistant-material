@@ -390,7 +390,17 @@ class AttentionModes {
     }
   }
 
+  private _settleTimer?: number;
+
   private _reposition = () => {
+    this._place();
+    // The layout keeps changing for a moment after the window does (the phone
+    // bar and the page's own bars move in), so measure again once it settles.
+    window.clearTimeout(this._settleTimer);
+    this._settleTimer = window.setTimeout(() => this._place(), 400);
+  };
+
+  private _place() {
     if (this._clock) {
       placeClock(this._clock);
     }
@@ -398,7 +408,7 @@ class AttentionModes {
       placeAbovePhoneBar(this._bar);
       liftAboveFloating(this._bar);
     }
-  };
+  }
 
   private _startedAt = Date.now();
 

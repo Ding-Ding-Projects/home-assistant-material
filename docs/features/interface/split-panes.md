@@ -1,6 +1,6 @@
 # Split panes and the resizable filter pane
 
-Status: built, not yet seen in a running build. Board `Panels`. Collapsible statistics are not built.
+Status: the list layout's filter pane was seen working on 11 December 2026; the Ollama page's split and the fold buttons were not. Board `Panels`.
 
 ## What it does
 
@@ -25,5 +25,10 @@ for its filter pane, which can be resized. The Ollama page also uses the split p
 
 ## How it was checked
 
-`frontend/test/components/layout/split-panels-logic.test.ts` passes. The divider, the keyboard use
-and the stacking on a phone were not seen in a browser.
+`frontend/test/components/layout/split-panels-logic.test.ts` passes. On 11 December 2026, on
+Entities against a running Core at 1280 px: opening Filters showed the divider at 25%; five
+Arrow Right presses took it to 33%, Home to 20%, End to 50%, three Arrow Left presses to 45%;
+dragging it 80 px stopped at the 50% maximum; the size was kept across a reload when the pane
+was opened again. The divider reports its value as a percentage to assistive technology. At
+360 px no divider is drawn. The fold buttons, which the list layout does not show, and the
+Ollama page's split were not seen.
