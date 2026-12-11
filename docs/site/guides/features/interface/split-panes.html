@@ -13,7 +13,7 @@
   <main class="guide">
     <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
     <article id="article"><h1 id="split-panes-and-the-resizable-filter-pane">Split panes and the resizable filter pane</h1>
-<p>Status: built, not yet seen in a running build. Board <code>Panels</code>. Collapsible statistics are not built.</p>
+<p>Status: the list layout's filter pane was seen working on 11 December 2026; the Ollama page's split and the fold buttons were not. Board <code>Panels</code>.</p>
 <h2 id="what-it-does">What it does</h2>
 <p><code>ha-split-panels</code> (<code>frontend/src/components/layout/</code>) shows two sides with a movable divider. The
 start side has a size in pixels; the end side takes the rest.</p>
@@ -34,8 +34,13 @@ for its filter pane, which can be resized. The Ollama page also uses the split p
 <li>If browser storage is not available, the layout still works and simply forgets the size.</li>
 </ul>
 <h2 id="how-it-was-checked">How it was checked</h2>
-<p><code>frontend/test/components/layout/split-panels-logic.test.ts</code> passes. The divider, the keyboard use
-and the stacking on a phone were not seen in a browser.</p>
+<p><code>frontend/test/components/layout/split-panels-logic.test.ts</code> passes. On 11 December 2026, on
+Entities against a running Core at 1280 px: opening Filters showed the divider at 25%; five
+Arrow Right presses took it to 33%, Home to 20%, End to 50%, three Arrow Left presses to 45%;
+dragging it 80 px stopped at the 50% maximum; the size was kept across a reload when the pane
+was opened again. The divider reports its value as a percentage to assistive technology. At
+360 px no divider is drawn. The fold buttons, which the list layout does not show, and the
+Ollama page's split were not seen.</p>
 <p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/split-panes.md">View source</a></p></article>
   </main>
 </body>

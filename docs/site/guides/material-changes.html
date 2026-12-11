@@ -633,6 +633,26 @@ observer images are unchanged upstream images.</p>
 </tbody></table>
 <p>The original OS 18.5 Buildroot pin and this project's later maintenance-branch pin are recorded
 separately in <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/UPSTREAM.md">UPSTREAM.md</a>.</p>
+<h2 id="notes-from-the-move-to-core-2026122-and-supervisor-2026123-10-december-2026">Notes from the move to Core 2026.12.2 and Supervisor 2026.12.3 (10 December 2026)</h2>
+<p>A critical security release: Core 2026.12.2 replaces orjson with the patched meteorjson.
+Every upstream file merged without a hand merge except <code>supervisor/tests/conftest.py</code>, where both
+sides added an import. The interface is unchanged; Frontend stays at 20261125.5.</p>
+<table>
+<thead>
+<tr>
+<th>Files</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>core/homeassistant/components/homeassistant_alerts/</code> (<code>__init__.py</code>, <code>const.py</code>, <code>coordinator.py</code>, <code>manifest.json</code>, <code>strings.json</code>; <code>services.py</code>, <code>services.yaml</code>, <code>icons.json</code> new), <code>core/tests/components/homeassistant_alerts/test_services.py</code> (new)</td>
+<td>Show urgent notification, Clear urgent notification and Check for alerts now actions. An urgent notification is a critical, persistent repair plus an <code>error.</code>-ranked notification. Alert refreshes only touch ids that do not start with <code>urgent_</code>. A published alert about Home Assistant itself with a fixed version is raised as critical with the <code>urgent_update</code> text.</td>
+</tr>
+<tr>
+<td><code>frontend/src/components/action-editors/domains/system.ts</code>, <code>frontend/src/components/action-editors/inventory.ts</code></td>
+<td>Forms for the three actions in the action editor.</td>
+</tr>
+</tbody></table>
 <h2 id="build-time-stamping-not-committed">Build-time stamping (not committed)</h2>
 <p><code>scripts/ci/set-versions.py</code> writes the build number into <code>core/homeassistant/const.py</code>,
 <code>core/pyproject.toml</code> and <code>operating-system/buildroot-external/meta</code> inside the build

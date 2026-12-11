@@ -556,7 +556,7 @@ release that has no files, and publishing no release for a documentation-only pu
 <tr>
 <td>Backup archive pointers</td>
 <td>Partly built</td>
-<td>Google Drive, OneDrive and container-registry uploads now use streamed readback and size/SHA-256 checks, and successful uploads schedule the pointer pass. Bring-back validates the downloaded temporary file before placement, refuses to replace an existing local archive, leaves the local path untouched on final mismatch, and preserves the pointer. Incoming local uploads also refuse occupied paths. The source repair is unverified: no tests, build, or live-provider upload/restore check has run. See <code>core/homeassistant/components/backup/pointer.py</code>, <code>core/homeassistant/components/backup/backup.py</code>, <code>core/homeassistant/components/backup/manager.py</code>, <code>core/homeassistant/components/google_drive/backup.py</code>, <code>core/homeassistant/components/onedrive/backup.py</code> and <code>docs/features/backups/pointers.md</code>.</td>
+<td>Google Drive, OneDrive and container-registry uploads use streamed readback and size/SHA-256 checks, and successful uploads schedule pointer conversion. Core uses locked no-replace placement for creation, uploads and bring-back; conditional deletion rechecks the expected size and SHA-256. Six focused cases pass on Linux. The full Core and interface suites, product build, browser evidence, and live provider upload or restore remain unverified. Supervisor-only local storage is excluded because its current API cannot accept the expected digest. See <code>core/homeassistant/components/backup/pointer.py</code>, <code>core/homeassistant/components/backup/backup.py</code>, <code>core/homeassistant/components/backup/manager.py</code>, <code>core/homeassistant/components/google_drive/backup.py</code>, <code>core/homeassistant/components/onedrive/backup.py</code> and <code>docs/features/backups/pointers.md</code>.</td>
 </tr>
 <tr>
 <td>Dedicated build application</td>
@@ -1401,7 +1401,7 @@ the section above.</p>
 </tr>
 </tbody></table>
 <h2 id="universal-feature-crosswalk-december-2026">Universal feature crosswalk, December 2026</h2>
-<p>This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Each row starts as Crosswalk pending until it is mapped to project source, existing documentation, and the contract proof. The inventory does not claim that a related feature is complete.</p>
+<p>This inventory records every currently applicable requirement for the installed product, public documentation site, and repository duties. Every row was mapped on 11 December 2026 to project source, existing documentation and <code>ROADMAP.md</code>. "Built" means seen working in a running build or, for repository duties, present and in use. "Built, not yet seen" and "Built, not run on Windows" mean the source exists and that proof is still missing. "Not checked" means the proof could not be read from where the mapping was done. Tally: 54 built, 0 built, not yet seen, 5 built, not run on Windows, 48 partly built, 8 not built, 4 not checked, 9 not applicable; two rows stay partly mapped. A mapped row is not a finished feature: <code>ROADMAP.md</code> stays the authoritative state.</p>
 <h3 id="build-and-install">Build and install</h3>
 <table>
 <thead>
@@ -1413,58 +1413,58 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Root <code>build.bat</code> and <code>build-installer.bat</code></td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built, not run on Windows</td>
+<td>Both are at the root. <code>build.bat</code> builds the container image (<code>--run</code> starts it, <code>--demo</code>, <code>--supervisor</code>, <code>--deploy-assistant</code>); <code>build-installer.bat</code> builds the operating system image for a virtual machine or a Raspberry Pi into <code>dist\os</code> with its SHA-256. Running both on Windows is open in <code>ROADMAP.md</code> (Foundation).</td>
 </tr>
 <tr>
 <td>One fresh Microsoft Windows build-and-run command</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built, not run on Windows</td>
+<td><code>build.bat --run</code> installs Docker Desktop through <code>download-dependencies.bat</code> when it is missing, builds the image and starts it on port 8123. A run on a fresh Windows computer is open in <code>ROADMAP.md</code> (Foundation).</td>
 </tr>
 <tr>
 <td>One-command setup with an interactive TUI for every value</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>On Linux and macOS, <code>./host.sh</code> sets up on its first run (<code>hosting/setup.sh</code>): an arrow-key menu with defaults, live checks and Back on every step for the hosting mode, port, time zone, image tag and the optional cloud host tunnel token (typed without showing, never printed); it suggests a free port and this computer's time zone, shows a review before writing, and writes <code>.env</code> with permissions only its owner can read, keeping other lines and every saved value on a re-run. Without a terminal it asks line by line; <code>--setup --yes</code> takes the values from the environment. <code>hosting/tests/test-setup.sh</code> checks all three routes, the arrow keys through a real terminal included, and runs on Linux and macOS in the <code>Hosting setup check</code> workflow. On Windows, <code>host.bat</code> runs the same setup in Windows PowerShell (<code>hosting/setup.ps1</code>): arrow keys in a console, line by line with piped input, <code>--setup --yes</code> with none, the time zone converted to the name the container needs, and <code>.env</code> readable by the current user only. <code>hosting/tests/test-setup.ps1</code> checked every route that runs without a console, and <code>host.bat --setup --yes</code> end to end, on a Windows runner (run 48741469536). Missing: the Windows arrow-key route seen in a real console, and the success animation.</td>
 </tr>
 <tr>
 <td>One-click dependency or prerequisite fetcher</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built, not run on Windows</td>
+<td><code>download-dependencies.bat</code> installs Docker Desktop with winget and returns a non-zero code when the administrator prompt is declined; <code>download-dependencies.sh</code> does the same on Linux. The Deploy Assistant's Settings, Setup installs Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code and OpenSSH through Chocolatey (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Every application bundles its dependencies and prerequisites</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The container and operating system images carry everything the product needs at run time. The Deploy Assistant bundles its own runtime and fonts, but its targets (Docker, VirtualBox, VMware) stay separate installs fetched by its setup step.</td>
 </tr>
 <tr>
 <td>Genuine Squirrel.Windows installers</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built, not run on Windows</td>
+<td>The Deploy Assistant is packaged with the Squirrel maker (<code>deploy-assistant/forge.config.js</code>: <code>HAM-Deploy-Assistant-Setup.exe</code>, <code>RELEASES</code>, <code>.nupkg</code>) and every release carries its installers (<code>ROADMAP.md</code>, Release and process). The product itself ships as container and operating system images, not as a Windows installer. Installing on Windows is open.</td>
 </tr>
 <tr>
 <td>Installing puts the application's command on PATH</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>On install and every update the Deploy Assistant writes <code>bin\ham-deploy-assistant.cmd</code> beside Squirrel's stub and adds that one folder to the user PATH, read unexpanded and written back with its own registry type, then tells running programs; uninstall removes only its own entry and launcher (<code>deploy-assistant/src/backend/path-entry.js</code>, <code>deploy-assistant/src/squirrel-events.js</code>). A failure is logged in <code>path-setup.log</code> and never stops the install. Eight tests against a stand-in registry cover a long PATH, a missing PATH, the kept type, no duplicate after an update, exact restoration, an unexpected type and a foreign launcher, and two deliberate breaks turned them red. Proven on 11 December 2026 by the <code>Install, check the command on PATH, uninstall (Windows)</code> job of the Deploy Assistant workflow (run 48734504600): the built <code>HAM-Deploy-Assistant-Setup.exe</code> installed silently on a clean Windows runner, its folder was on the user PATH once with the other entries unchanged, a new shell found <code>ham-deploy-assistant</code> by name, and uninstalling restored the user PATH exactly. That job found the trailing-separator fault before it shipped. Not yet tried on the owner's own computer or across an update between two versions.</td>
 </tr>
 <tr>
 <td>A local build-installer.bat publishes a GitHub release</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td><code>build-installer.bat</code> checks before building that the GitHub CLI is installed and signed in, and publishes its result when the build succeeds, the operating system image or, with <code>--deploy-assistant</code>, the Squirrel <code>Setup.exe</code>, <code>RELEASES</code> and packages, through <code>scripts/publish-local-release.ps1</code>. That script refuses, publishing nothing, when tracked files have changes, HEAD is not on the default branch of origin, the tag exists or a file is missing; makes a normal release on the HEAD commit with every file's SHA-256 and the line count in its notes; reads it back (not a draft or prerelease, every file with its size, the tag on that commit) and removes it again if anything is wrong. The <code>Local release check</code> workflow drove every refusal and the plan with Windows PowerShell on a Windows runner on 11 December 2026 (run 48740404525), and saw <code>build-installer.bat</code> stop with exit 6 before Docker when the CLI was signed out. Missing: a real local build published end to end, which creates a public release and is the owner's to run.</td>
 </tr>
 <tr>
 <td>Required-format self-signing only</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Operating system update bundles are signed with the project's own keys (secrets set 10 November 2026); an over-the-air update between two signed builds has not been observed. The Deploy Assistant is not code-signed and its update banner says so.</td>
 </tr>
 <tr>
 <td>Chrome-style automatic updates</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built, not run on Windows</td>
+<td>The Deploy Assistant checks its feed in the background and offers a restart (<code>deploy-assistant/src/backend/updates.js</code>, <code>autoUpdater</code>); not yet seen updating on Windows. The product updates through its own update feed and the Updates page (<code>docs/features/updates/</code>).</td>
 </tr>
 <tr>
 <td>Original logo and packaged icon</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>deploy-assistant/build/icon.ico</code>, <code>.icns</code> and <code>.png</code> are packaged by Forge and Squirrel. Renaming the app and logo customization were seen in build 131 (<code>ROADMAP.md</code>, Language and voice).</td>
 </tr>
 </tbody></table>
 <h3 id="built-in-tools-and-hand-off">Built-in tools and hand-off</h3>
@@ -1478,88 +1478,88 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Universal local file converter</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Deploy Assistant Convert tab and the product's converter (<code>docs/features/tools/converter.md</code>). Missing: audio, video, Office and HEIC adapters, a queue that survives a restart, conversion in a separate process (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Full local Base64 toolkit</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Deploy Assistant Base64 tab with every encoding mode, files with a SHA-256 round trip and a ZIP of results. Missing: pause and resume for one very large file (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Universal quicktype type generator and GUI JSON editor</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>quicktype Studio, built from <code>Ding-Ding-Projects/quicktype</code> at a pinned commit by <code>scripts/build-quicktype-studio.sh</code>, runs offline in the Deploy Assistant's Types and JSON tab (served at <code>ham-studio://studio/</code>) and on the project site at <code>quicktype/</code>. <code>deploy-assistant/test/e2e/studio-tab.mjs</code> opens the tab in the built app in CI and checks that types are generated with no outside request. The Home Assistant interface itself does not embed it.</td>
 </tr>
 <tr>
 <td>Full Microsoft Windows virtual disk manager</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Deploy Assistant virtual disk library with create, attach, resize, compact, convert, merge and checkpoints (<code>deploy-assistant/src/backend/vdisk.js</code>). Quick pack (<code>deploy-assistant/src/backend/quick-pack.js</code>) makes one new VHDX beside dropped or picked items, sized automatically, grown by itself when short, every file checked by SHA-256, with express mode on by default, progress, pause and cancel between items and files; <code>deploy-assistant/test/e2e/quick-pack-windows.js</code> passed on a Windows runner in run 48783584216 on 11 December 2026: a pack that grew itself from 82 MiB to 223 MiB with all 340 files and the mark of the web matching inside the mounted disk, a numbered name for a taken one, and a cancel that removed only its own disk with the sources unchanged. The rest is not yet run on Windows. Missing: copying a physical disk, SDDL filters, a chain tree, change tracking; Quick pack's pause stops a running copy and resume copies the interrupted file again. Run 48788694005 also proved adding to an existing disk (3 new files checked, 340 kept unchanged), copying permissions, and fitting (volume 384 to 243 MiB, disk 400 to 259 MiB with the Hyper-V module; without it the file is compacted and the virtual size stays, which is said in the result).</td>
 </tr>
 <tr>
 <td>Quick pack on a public GitHub Actions GitHub Actions runner</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>No quick pack route exists in either app or the workflows.</td>
 </tr>
 <tr>
 <td>Universal throwaway Windows 11 test virtual machine creator and manager</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>The Deploy Assistant deploys the product to VirtualBox and VMware; it does not create Windows test machines. Building it needs a Windows host with VirtualBox or VMware to run and prove each step (media download, unattended setup, domain controller, snapshots); hosted GitHub Actions Windows runners have no nested virtualization, so it cannot be proven from this repository's automation.</td>
 </tr>
 <tr>
 <td>Universal visual installer builder</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>No installer builder exists in source.</td>
 </tr>
 <tr>
 <td>Universal Docker-hosted web app builder studio</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>Not started: no palette, canvas, inspector, project manager or deployment targets (<code>ROADMAP.md</code>, Later; <code>docs/features/interface/visual-web-app-builder.md</code>).</td>
 </tr>
 <tr>
 <td>Full Minecraft server creator and manager</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Deploy Assistant Minecraft servers on four targets with catalogues, settings, players, plugins, backups and a schedule (<code>deploy-assistant/src/backend/minecraft.js</code>, <code>docs/features/minecraft-server/</code>). Not run end to end; missing Bedrock history, Forge outside Docker, permission plugins, resource packs and proxies.</td>
 </tr>
 <tr>
 <td>Minecraft whitelist-player Docker-hosted web app</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>Allowlist editing exists inside the Deploy Assistant's server manager; no separate hosted web app for players exists.</td>
 </tr>
 <tr>
 <td>Minecraft world generator in every server tab</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>A world generator with a chunk grid is in the Minecraft overview (<code>deploy-assistant/src/renderer/parts/managers.js</code>); it is not repeated on every server tab.</td>
 </tr>
 <tr>
 <td>Universal local Ollama suite manager</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Deploy Assistant AI models tab: install, owned process, the full library, fit verdicts, pulls, chat (<code>docs/features/ollama/</code>). Not run against a real Ollama here; missing harness profiles and resumable pulls.</td>
 </tr>
 <tr>
 <td>External editor and VS Code hand-off</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Deploy Assistant opens an instance's Compose file and every export in VS Code (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Browser-extension download hand-off surfaces</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>Belongs to the browser extension, not to this product (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Publishing to a forge</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>The requirement applies where an app publishes a repository (choosing the account and owner, multi-account sign-in, copy-and-push instead of forking). Neither the Home Assistant interface nor the Deploy Assistant creates or publishes repositories; releases are made by the workflows. It applies again if either app gains a publish-a-repository feature.</td>
 </tr>
 <tr>
 <td>Progress where it started, recovery where it broke</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Built and seen in the Deploy Assistant (deploys, Pi cards, downloads). In the product the activity tray, recovery card and update stages are built and not yet seen (<code>ROADMAP.md</code>, Shell and cross-cutting features).</td>
 </tr>
 <tr>
 <td>Drawing and annotation with Drawesome</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Deploy Assistant Draw tab and the product's drawing board (<code>docs/features/tools/drawing.md</code>). Missing: drawing over every screenshot and preview in place, docking the toolbar.</td>
 </tr>
 </tbody></table>
 <h3 id="completeness-and-evidence">Completeness and evidence</h3>
@@ -1573,43 +1573,43 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Per-surface completeness inventory and parity</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>This file, <code>ROADMAP.md</code> and <code>deploy-assistant/FEATURES.md</code> list every surface; parity between them and the boards has not been checked surface by surface.</td>
 </tr>
 <tr>
 <td>Front-screen version and updated-at provenance</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen working: the version and update time are on the first screen and in every page footer (<code>ROADMAP.md</code>; the Settings footer reads the build and its time).</td>
 </tr>
 <tr>
 <td>Real screenshots wherever a surface is described</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The public site and gallery use real captures; refreshing them from accepted captures is open (<code>ROADMAP.md</code>, Remaining required feature catalogue).</td>
 </tr>
 <tr>
 <td>committed screen recording</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>docs/recordings/walkthrough.webm</code> (36 seconds, 285 KB) and its poster are committed and shown near the top of <code>README.md</code> with the commit (<code>5d196a8d1</code>) and method beside them: a development build of the frontend served by a real Core with the demo integration, driven by <code>scripts/record-walkthrough.mjs</code> in headless Chromium, recording only the app's page. It searches everything, opens Settings and Automations, and creates and saves an automation from a starting point. It has to be recorded again when the interface changes; the Deploy Assistant has no recording of its own yet.</td>
 </tr>
 <tr>
 <td>Checked-in design-reference parity</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Many pages were redrawn to their boards (<code>ROADMAP.md</code>, Pages redrawn to their boards); several boards are not built.</td>
 </tr>
 <tr>
 <td>Design surfaces live in the repository</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>55 canvas folders under <code>design/canvases/</code>, each with a handoff note.</td>
 </tr>
 <tr>
 <td>layout clipping defect matrix for every built surface</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Clipping defects are logged per capture (<code>ROADMAP.md</code>, Layout defects seen in captures; canvases 46 and 47); no matrix covers every built surface.</td>
 </tr>
 <tr>
 <td>Public screenshot gallery at usage limit reached</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly mapped</td>
+<td>The existing public gallery is live at <code>https://ding-ding-projects.github.io/home-assistant-material-gallery/</code>; its main source is <code>0923636e95e4275c72700339d44eee4b48851494</code>. A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches an existing gallery asset by bytes, so no new image was published. The live home page and three sampled image URLs returned HTTP 200, which is not a full browser audit. Gallery issue 3 remains open for long-hash overflow at 360 pixels. Further publication requires source-bound receipts and privacy review.</td>
 </tr>
 </tbody></table>
 <h3 id="github-pages-and-shared-links">GitHub Pages and shared links</h3>
@@ -1623,53 +1623,53 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>A Material Design 3 GitHub Pages carrying every feature</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>docs/site</code> uses the Material 3 styles in <code>docs/site/m3.css</code> and lists every feature with its state; deployed by <code>.github/workflows/pages.yml</code>.</td>
 </tr>
 <tr>
 <td>A mobile-friendly GitHub Pages</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Responsive viewport and layout rules in <code>docs/site/app.css</code>; checked at phone widths in earlier runs (<code>ROADMAP.md</code>).</td>
 </tr>
 <tr>
 <td>Verified installer download on Home</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on the live site on 11 December 2026 at 1280 and 390 px; the downloaded <code>HAM-Deploy-Assistant-Setup.exe</code> of 1.5.22 matched the SHA-256 the page shows. Home has a Download for Windows card with the newest Deploy Assistant installer, its size and the SHA-256 GitHub recorded for it, with a copy button and the PowerShell check (<code>docs/site/app.js</code>); the Deploy Assistant page shows the SHA-256 on each card. Until 11 December the page lookup read only the newest 50 releases and found no Deploy Assistant release, so the live buttons were empty; <code>.github/workflows/pages.yml</code> now reads every page.</td>
 </tr>
 <tr>
 <td>One detailed article per feature on the GitHub Pages</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>docs/site/build-documentation.mjs</code> renders all 170 files under <code>docs/features/</code> to <code>docs/site/guides/features/</code>.</td>
 </tr>
 <tr>
 <td>Complete, scripted font vendoring</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>scripts/vendor-fonts.sh</code> downloads Google Sans Flex with a SHA-256 manifest and its licence; the Deploy Assistant and the site carry their fonts.</td>
 </tr>
 <tr>
 <td>A real picture when a link is pasted into Discord</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>docs/site/index.html</code> sets <code>og:image</code> to the 1280 by 640 <code>social-preview-1.png</code>.</td>
 </tr>
 <tr>
 <td>The GitHub Pages linked from the repository</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The repository's website field points to <code>https://ding-ding-projects.github.io/home-assistant-material/</code>.</td>
 </tr>
 <tr>
 <td>private vocabulary only after authentication</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The personal wording file applies only inside the signed-in interface and is saved per account (<code>docs/features/language-and-voice/saved-on-the-instance.md</code>); the public site never loads it.</td>
 </tr>
 <tr>
 <td>Private GitHub Pages delivered as a packaged desktop application</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The Deploy Assistant carries the site's articles offline in its Help and Articles tabs (<code>deploy-assistant/src/renderer/site-data.js</code>); there is no separate packaged copy of the whole site.</td>
 </tr>
 <tr>
 <td>mobile PDF edition of every GitHub Pages</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td><code>docs/site/build-pdf.mjs</code> builds one PDF of every article and the wiki from the guides the documentation build wrote: 100 by 178 mm pages, a contents page whose entries are links, links between articles rewritten to land inside the PDF, and a PDF outline. <code>docs/site/check-pdf.py</code> fails the build unless the page size, the outline, every internal link and the full article inventory are right; it turned red when one article was dropped from the contents. On 11 December 2026 it gave 922 pages, 175 articles and 866 internal links, all landing. The project-page workflow publishes it beside the site and the Articles page links it; the release workflow builds and checks it and attaches it to the release. Missing: a published release carrying it, which is made only when the release workflow is run by hand.</td>
 </tr>
 </tbody></table>
 <h3 id="language-voice-and-personalization">Language, voice, and personalization</h3>
@@ -1683,68 +1683,68 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Default wording for job-related documents</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>The product has no job-related workflows.</td>
 </tr>
 <tr>
 <td>Language modes</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>English, Cantonese and both; seen in build 131 at three widths (<code>docs/features/language-and-voice/language-modes.md</code>). Cantonese for other pages is still partial.</td>
 </tr>
 <tr>
 <td>Funny-level sliders and the dialog emoji switch</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026 in Personal settings: playfulness 1 to 5 for English and for Cantonese, the emoji switch and a live preview of a real message.</td>
 </tr>
 <tr>
 <td>Local personal-vocabulary JSON upload</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Choose a file, checked in full, replace and clear; seen working (<code>ROADMAP.md</code>, Shell and cross-cutting features).</td>
 </tr>
 <tr>
 <td>Drop a personal-vocabulary JSON onto the application</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Dropping the file works the same as choosing it; seen working. The celebration and sounds are built and not yet seen.</td>
 </tr>
 <tr>
 <td>Universal School mode</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Driven on 11 December 2026 in a development build against a real Core: turning it on asks for a 4 to 12 digit PIN, and while it is on its rules apply on every page (playfulness forced to 1, plain English, Low stimulation's styles on the whole page); a wrong PIN is refused ("That PIN is not right. School mode stays on.") and the right one turns it off (<code>docs/features/language-and-voice/school-and-attention-modes.md</code>).</td>
 </tr>
 <tr>
 <td>Spoken narrator and voice pickers</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>On-device voices only (<code>docs/features/language-and-voice/narrator-and-read-aloud.md</code>). Seen on 11 December 2026 in a development build against a real Core: with no voice on the device it stays silent instead of using a network voice, and with a local English voice it spoke the name of the control that was activated ("Sound"). Observed through the page's own speech calls in a headless browser, not heard by a person; the voice pickers list only the voices a device has.</td>
 </tr>
 <tr>
 <td>Polished action sounds with a Settings switch</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026: Try a sound in Personal settings, Sound, started the sound's three tones in the page's audio, with the switch on. Observed through the page's own audio calls, not heard by a person.</td>
 </tr>
 <tr>
 <td>Scheduled and external settings sources</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Time rules and shared defaults are built and not yet seen (<code>docs/features/language-and-voice/schedules-and-shared-defaults.md</code>). Not built: triggers from an entity or a web service.</td>
 </tr>
 <tr>
 <td>Renaming the application</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen in build 131: sidebar, tab title, reset. In the Deploy Assistant, notifications, About and a history entry are missing.</td>
 </tr>
 <tr>
 <td>ADHD modes</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026 in a development build against a real Core: Time awareness shows the clock and how long the tab has been open ("03:16 · 0m"); Momentum, after the app started on another page, offered "Pick up where you left off" with Go back and Not now; Focus spotlight drew its layer when the keyboard focus moved; Low stimulation applied its page-wide styles. One thing at a time was switched but its effect on panels was not checked. Built and seen in the Deploy Assistant.</td>
 </tr>
 <tr>
 <td>Dim sum surprise</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen in a running build on 11 December 2026 at 1100 px: a card with a dish from the public catalogue (<code>docs/features/language-and-voice/dim-sum-surprise.md</code>).</td>
 </tr>
 <tr>
 <td>Public dim-sum photo source</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Photos and names come from the public catalogue <code>Ding-Ding-Projects/dim-sum-photos</code> and are cached locally.</td>
 </tr>
 </tbody></table>
 <h3 id="material-design-3-appearance-and-layout">Material Design 3, appearance, and layout</h3>
@@ -1758,68 +1758,68 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Material Design 3 conformance</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Colour, type and shape tokens are in, and since 11 December 2026 so are the Material 3 motion tokens (<code>--md-sys-motion-duration-short1</code> to <code>extra-long4</code>, the standard and emphasized easings and the six Expressive spring approximations, in <code>frontend/src/resources/theme/core.globals.ts</code>, checked by <code>test/resources/motion-tokens.test.ts</code> and read back from a running page). Components still use the app's own motion variables, not these tokens.</td>
 </tr>
 <tr>
 <td>Workflow navigation and window chrome</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Rail, floating pane and pill tabs, seen working; the Deploy Assistant has its own frameless title bar (not yet seen on Windows).</td>
 </tr>
 <tr>
 <td>Material Design 3 motion with a complete reduced-motion path</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Reduced motion is honoured by the accessibility tools, the boards and every motion token: with the browser asking for reduced motion, the Material 3 durations and spring durations read back as 1 ms in a running page. The Motion editor's Calm, Lively and Standard profiles were seen writing their per-component values and a running transition following them (200, 120 and 150 ms); a menu's own opening animation was not captured.</td>
 </tr>
 <tr>
 <td>Live charts in the Liveline style</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Built in the Deploy Assistant (smooth line, live dot, crosshair, reduced motion). The product's charts are the upstream ones.</td>
 </tr>
 <tr>
 <td>"Did you clean the mess yet?" every 3 hours</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Built and seen on 11 December 2026 in a development build against a real Core: one non-blocking toast per interval with the full reason sentence, Cleaned, Remind me in 3 hours and Turn off, focus left on the page, no second reminder from a second tab, a switch and a 3 to 24 hour interval in Personal settings and the search of everything (<a href="features/interface/clean-mess-reminder.html"><code>clean-mess-reminder.md</code></a>). Missing: the rice-grain animation, a household's own name in place of "Your brother", and checks on a phone, in Cantonese and under reduced motion.</td>
 </tr>
 <tr>
 <td>"Update coming soon" with detailed progress</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The card and its quiet state were seen working (<code>docs/features/updates/update-coming-soon.md</code>, <code>ROADMAP.md</code>).</td>
 </tr>
 <tr>
 <td>Per-element appearance editor</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Fill layers, text, shape, accent and size for one element or every one of its kind; seen working. Type, layers and masks are built and not yet seen.</td>
 </tr>
 <tr>
 <td>Infinite colour picker and translator</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Seen in the Colour tool on 11 December 2026: the named palette (49 swatches; choosing one sets the colour), the nearest-name and colour-family lines, the gamut chips, and the rainbow strip moved with the arrow keys (hue 202 to 214 degrees, with the nearest name following). The appearance editor's own picker is not yet seen (<code>ROADMAP.md</code>, Appearance).</td>
 </tr>
 <tr>
 <td>application logo customization</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen in build 131.</td>
 </tr>
 <tr>
 <td>Overlays and panels</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The resizable filter pane was seen working on 11 December 2026 (keyboard steps, Home and End, a drag held to its 50% maximum, the size kept across a reload; <code>docs/features/interface/split-panes.md</code>). The Ollama page's split was not seen; panel size and position are not kept per surface beyond the filter pane.</td>
 </tr>
 <tr>
 <td>Collapsible filters and statistics</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The statistics strip is fed by Automations, Helpers, Entities, Devices, application credentials and the discovery pages; seen on 11 December 2026 starting folded on a fresh browser at desktop width, opening by mouse and Enter, keeping the choice across a reload, and keeping "Showing N of M" with Clear on the folded line while a statistic filters the list (<code>docs/features/interface/collapsible-statistics.md</code>). Whether every filter row folds was not checked.</td>
 </tr>
 <tr>
 <td>Accessibility, sizing, and layout without layout clipping defect</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Accessibility tools are seen working; line and letter spacing and the fonts dialog are built and not seen; clipping defects remain open in <code>ROADMAP.md</code>.</td>
 </tr>
 <tr>
 <td>Functional UI and truthful empty states</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Seen working on 11 December 2026 against a running Core: the not-found screen (<code>/config/this-page-does-not-exist</code>: what happened, the address, Go to Home and Search pages), the error screen (a device that does not exist: the reason and Back) and the connection-lost screen (the WebSocket refused: the reason, the retry countdown and Retry now). The separate loading screen was not seen, because a refused connection goes straight to the connection-lost screen.</td>
 </tr>
 </tbody></table>
 <h3 id="navigation-search-and-commands">Navigation, search, and commands</h3>
@@ -1833,78 +1833,78 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Practical in-app onboarding</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>First-run setup with Back, Next, save and resume (<code>docs/features/setup/</code>); first-run setup was seen on the VMware image; not every wizard has all its steps.</td>
 </tr>
 <tr>
 <td>application extension support</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Built and seen in the Deploy Assistant (manifest per folder, permissions, own process). The product has the upstream resources and custom panels only.</td>
 </tr>
 <tr>
 <td>Browser-style tabbed navigation</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Every page open by default, New tab catalog, close and reopen; seen working (<code>docs/features/interface/navigation-pane-and-tool-pill.md</code>).</td>
 </tr>
 <tr>
 <td>Regex builder on every search surface</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Pattern workbench on every search field; seen working. Full parity with the reference workbench is missing.</td>
 </tr>
 <tr>
 <td><code>Ctrl+Shift+F</code> command palette</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026 in a development build against a real Core: Ctrl+Shift+F opens it on any page with Navigate, Commands, Settings, Entities, Devices and Areas, the pattern workbench and the keyboard help (move, open, switch a row, open in a new tab, pin). Searching "dark" or "theme" now finds Theme and dark mode.</td>
 </tr>
 <tr>
 <td>A context menu on every element</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The menu, its filter and page tools are in; entries specific to what was clicked are built and not yet seen. Seen on 11 December 2026 in a development build against a real Core at 1280 px: right-clicking a Settings tile opens the menu with its filter field, Open, Edit appearance, Read aloud, Copy, Lock this element, Export and History, each with its key.</td>
 </tr>
 <tr>
 <td>Context menus show working shortcuts</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Shown where a menu exists; not checked against every registered shortcut. Seen on 11 December 2026 in a development build against a real Core at 1280 px: every entry of the menu shows its key.</td>
 </tr>
 <tr>
 <td>Rich controls wherever a value is shown</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not checked</td>
+<td>Not compared against the contract page by page.</td>
 </tr>
 <tr>
 <td>Guided forms</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The worked example and practise control are seen working on Personal settings (Remind me every: three examples and a 3 to 24 hour sandbox that pulls values into range and refuses text, saving nothing; <code>docs/features/interface/guided-form-example.md</code>). Other settings do not supply examples yet.</td>
 </tr>
 <tr>
 <td>Per-control info icon buttons</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026 beside every setting in Personal settings (<code>docs/features/interface/information-buttons-and-starting-points.md</code>).</td>
 </tr>
 <tr>
 <td>Settings that explain themselves</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Personal settings, the General page and, since 11 December 2026, the profile's Localization page (language, time zone, number, time and date format, first day of the week; English and Cantonese; seen in a running build) explain their settings with what each does, its default, where it takes effect and what holds it. Other pages do not yet.</td>
 </tr>
 <tr>
 <td>Quick add beside every Settings pointer</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not checked</td>
+<td>Not mapped page by page.</td>
 </tr>
 <tr>
 <td>Choose the profile folder and save folder; the profile folder is an repository</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>The product runs as a server with one configuration folder, kept as a Git repository for its records; there is no per-user profile folder to choose.</td>
 </tr>
 <tr>
 <td>A drop helper beside every folder and file path box</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Every path box of the Deploy Assistant (SSH key file, virtual disk file, parent and conversion target) has a drop helper built once as <code>dropHelp</code> (<code>deploy-assistant/src/renderer/parts/path-drop.js</code>): one item of the right kind, an extension check where the box has one, the real path from <code>webUtils.getPathForFile</code>, a main-process check that it exists and whether it is a folder, refusals in words with the box unchanged, and the window-wide drop target kept out. A test turns red when a path box has no helper. Seen on 11 December 2026 in the app's page in Chromium with a stand-in for the computer: two items, a folder, a missing path refused and a file accepted. Missing: a drag and drop in the built Electron app with real paths, and boards on the design canvas. The product's own pages run in a browser and type paths on the server, where a local drop cannot give the path.</td>
 </tr>
 <tr>
 <td>Presets for blank-slate editors</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Starting points for empty templates, dashboards, automations and scripts are built and not yet seen; other empty editors have none. Seen on 11 December 2026 in a development build against a real Core at 1280 px: six starting points in an empty automation.</td>
 </tr>
 </tbody></table>
 <h3 id="records-history-and-messages">Records, history, and messages</h3>
@@ -1918,48 +1918,48 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Local version history</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Appearance, accessibility and open tabs have local history with undo from every page with page tools, and since 11 December 2026 from every dialog: Recent changes in the dialog's tools lists the five newest changes that can be put back, each with Undo (seen: Undo in the Create automation dialog put pinned tabs back and recorded the undo as a change). Undo and the page's History tool share one restore (<code>frontend/src/common/history/restore-history.ts</code>), which never writes a listed-only subject such as locks. Nothing is kept on the server beyond the synced settings.</td>
 </tr>
 <tr>
 <td>Export everything, in every format</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>CSV, tab separated, Excel workbook (.xlsx, every table of the page as a sheet, numbers as numbers, header frozen; <code>frontend/src/common/page/xlsx.ts</code>), JSON, Markdown, text, HTML and print from page tools. The workbook was exported from Automations in a running build on 11 December 2026 and opened with openpyxl. No PDF file is written; printing to PDF goes through the browser's print. The Deploy Assistant exports eleven formats and a ZIP.</td>
 </tr>
 <tr>
 <td>Bulk actions everywhere</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The selection bar is built on ten tables and not yet seen; other tables do not have it. Seen on 11 December 2026 in a development build against a real Core at 1280 px: the selection bar on Automations with Enable, Disable, Export, Move to category, Add label, Move to area and Delete.</td>
 </tr>
 <tr>
 <td>Changelog viewer</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The Release notes page in Settings reads <code>frontend/src/data/changelog.json</code>, generated from <code>CHANGELOG.md</code> with a link to each commit.</td>
 </tr>
 <tr>
 <td>Offline documentation browser in every application</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Help opens bundled articles inside the interface without other hosts; seen in build 131. The Deploy Assistant has Help and Articles tabs.</td>
 </tr>
 <tr>
 <td>Provider-authored text is rendered</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Markdown is rendered in tools; release notes and changelog entries do not use one shared isolated renderer yet.</td>
 </tr>
 <tr>
 <td>Non-blocking notifications and their centre</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Seen on 11 December 2026 with five test notifications: severity from the id marker shown as a coloured edge, icon and word, most urgent first; the Error chip filtering to one row; dismissing with an Undo toast that puts it back; and the empty Dismissed history. Stacked toasts and a history holding a dismissed item were not seen.</td>
 </tr>
 <tr>
 <td>Workspaces use dockview</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>dockview is not a dependency of either app.</td>
 </tr>
 <tr>
 <td>Every rich text box uses TinyMCE</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>TinyMCE is not a dependency of either app.</td>
 </tr>
 </tbody></table>
 <h3 id="release-pipeline">Release pipeline</h3>
@@ -1973,43 +1973,43 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>A real release on every push</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Every push to <code>main</code> that touches the product builds the images, publishes the container image and moves the update feed (<code>.github/workflows/release.yml</code>). The GitHub release with its files is published only on a manual dispatch (the <code>publish</code> job's condition), so the newest release is <code>v2026.11.3.591</code> of 1 December.</td>
 </tr>
 <tr>
 <td>End-to-end workflow timing in release notes</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The release step writes the workflow start, release time and seconds end to end (<code>.github/workflows/release.yml</code>).</td>
 </tr>
 <tr>
 <td>Line counts counted by GitHub Actions</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The release workflow's Count lines step runs <code>scripts/count-lines.py</code>, a committed counter with one row per part and a catch-all row, and puts its table in the release notes. Until 11 December 2026 the step counted every line outside the upstream folders, fonts and generated pages included (584,148 against 257,497).</td>
 </tr>
 <tr>
 <td>Public dim-sum photo references in releases</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The Deploy Assistant workflow picks a dish whose photo is published in the public catalogue and names it in the release.</td>
 </tr>
 <tr>
 <td>Dim sum release code names</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Chosen once per release from the public catalogue (<code>.github/workflows/deploy-assistant.yml</code>).</td>
 </tr>
 <tr>
 <td>GitHub Actions dependency or prerequisite bootstrap and safe outputs</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The workflows install their own toolchains and write outputs through <code>GITHUB_OUTPUT</code> with <code>set -euo pipefail</code>.</td>
 </tr>
 <tr>
 <td>Live GitHub Actions runner selection</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Runners are chosen per architecture from a fixed matrix (x86 and ARM); there is no live selection.</td>
 </tr>
 <tr>
 <td>Encrypted public builder for private repositories</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>This repository is public and builds on its own runners.</td>
 </tr>
 </tbody></table>
 <h3 id="repository-records-and-readme">repository records and README</h3>
@@ -2023,73 +2023,73 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>A tabbed README, not a scroll</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>README.md</code> opens with what the project is, a table of where to go and the recording; running the container stays open, and every long reference section (operating system images, cloning on Windows, building, what is in the repository, updates, releases, size, screenshots, design) is a collapsible section under a descriptive summary. <code>CONTRIBUTING.md</code>, <code>LICENSE</code>, <code>SECURITY.md</code> and <code>CODE_OF_CONDUCT.md</code> exist, so GitHub shows them as tabs.</td>
 </tr>
 <tr>
 <td>How long a human would have taken</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td><code>scripts/count-lines.py</code> counts the hand-written lines by part and gives a range for how long they would take by hand, labelled as an estimate with its rate (50 to 150 finished lines a working day, 230 days a year) and arithmetic; on 11 December 2026 it gave 257,497 lines and 7.5 to 22.4 person-years. The release workflow puts the table and estimate in every release's notes, and <code>README.md</code> explains the method. Missing: the figure in <code>README.md</code>, which may only be copied from a published release, and none has been published with this count yet.</td>
 </tr>
 <tr>
 <td>Sanitized instruction mirror</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td><code>AGENTS.md</code> and <code>CLOSEOUT_PROMPT.md</code> carry the public form of the working rules; no complete mirror is kept.</td>
 </tr>
 <tr>
 <td>Sanitized vocabulary-discipline block in <code>AGENTS.md</code></td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The opening section of <code>AGENTS.md</code> says the conversation vocabulary never appears in anything published and how to scan for it.</td>
 </tr>
 <tr>
 <td>Vocabulary hash lock</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not built</td>
+<td>No hash of the vocabulary is recorded in this repository.</td>
 </tr>
 <tr>
 <td><code>ROADMAP.md</code> checklist</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>ROADMAP.md</code> marks <code>[x]</code> only for what was seen working.</td>
 </tr>
 <tr>
 <td>One Markdown file per feature</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>170 files under <code>docs/features/</code>.</td>
 </tr>
 <tr>
 <td>Postman collections for HTTP APIs</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly mapped</td>
+<td>The backup HTTP collection, master collection, category guide and generated guide pages are present. Both JSON collections parse, source routes were reviewed, and the docs build produced 174 pages. Other API categories, live Postman import and live request behavior remain unverified. See <code>docs/features/http-api/README.md</code>, <code>docs/features/backups/backup-api.postman_collection.json</code>, and <code>docs/postman/home-assistant-material.postman_collection.json</code>.</td>
 </tr>
 <tr>
 <td>Wiki and GitHub Pages source kept current</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>The site source in <code>docs/site</code> is rebuilt on every push, and the site's wiki page (<code>docs/wiki/README.md</code>) now points to the articles, the PDF, feature status, changes, the Deploy Assistant and Types and JSON. Checked on 11 December 2026: the GitHub wiki itself has three pages last changed on 4 December and lacks those links; its existing links still resolve. An update for it is written but could not be pushed from this session, which has no access to the wiki repository.</td>
 </tr>
 <tr>
 <td><code>HANDOFF.md</code> and the GitHub handoff section</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>HANDOFF.md</code>, newest section first.</td>
 </tr>
 <tr>
 <td>pushed <code>CLOSEOUT_PROMPT.md</code></td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>CLOSEOUT_PROMPT.md</code> is at the root.</td>
 </tr>
 <tr>
 <td>Discussions as the running record</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not checked</td>
+<td>Discussions are enabled; whether they hold a running record could not be read from here.</td>
 </tr>
 <tr>
 <td>GitHub Project linked to the repository</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not checked</td>
+<td>Projects could not be read from here.</td>
 </tr>
 <tr>
 <td>repository operational skill</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td><code>.agents/skills/home-assistant-material-operations/SKILL.md</code> records the real routes run on 11 December 2026: the frontend against a real Core, driving the interface through shadow roots with Playwright, the frontend checks, the Deploy Assistant and its Windows checks, the release and feed, the commit steps and recovery. It passes the skill-creator validator. It is the public, plain-English copy; the private catalogue copy has not been made.</td>
 </tr>
 </tbody></table>
 <h3 id="safety-locks-and-authentication">Safety, locks, and authentication</h3>
@@ -2103,43 +2103,43 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Two-key super confirmation</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Every destructive question asks for two keys and a slide; seen working.</td>
 </tr>
 <tr>
 <td>Toy locks on every element</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>A page, a dialog or one element can be locked. On 11 December 2026 an element lock with its own PIN was made through the seven-step wizard and opened with the PIN in a running build, with a wrong PIN refused and Locked on start covering the app until opened; a lock's own screens can no longer be locked (<code>docs/features/access/locks.md</code>). Not built: locks on tabs and appearance values, and the board's other unlock rungs.</td>
 </tr>
 <tr>
 <td>Support Tickets recovery desk</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td><code>docs/features/help-and-privacy/support-tickets.md</code>; built in the product and seen in the Deploy Assistant. Seen on 11 December 2026: the Support page with the ticket list, the form to open a ticket and the local support bundle.</td>
 </tr>
 <tr>
 <td>The unlock ladder</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Partly built</td>
+<td>Hold and PIN with growing waits are built; the other rungs of the board's ladder are not (<code>ROADMAP.md</code>). The full ladder is built in the Deploy Assistant.</td>
 </tr>
 <tr>
 <td>Built-in authenticator</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Driven end to end on 11 December 2026 in a development build against a real Core: Set up on the profile's Security tab showed the QR code and the hidden key, a code computed from that key turned it on ("On. Sign-in asks for a code from your app"), a fresh browser's sign-in then stopped at "One more step" and let the account in with a code, and Remove, through the two-key confirmation, turned it off again with no codes left in the server's storage. The Deploy Assistant's authenticator is built and seen.</td>
 </tr>
 <tr>
 <td>QR pairing for OTP registration</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>Seen on 11 December 2026: the setup dialog's QR code encodes <code>otpauth://totp/Home%20Assistant:&lt;user&gt;?secret=…&amp;issuer=Home%20Assistant</code> with the same key the dialog shows, and a code from that key completed the pairing (<code>docs/features/access/qr-pairing.md</code>).</td>
 </tr>
 <tr>
 <td>Free by default, honest when paid, never nagging</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The About page says it is free and independent; the paid cloud service is hidden in the interface (<code>ROADMAP.md</code>).</td>
 </tr>
 <tr>
 <td>The first account created becomes the owner</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Built</td>
+<td>The first account made in first-run setup is the owner, as in upstream onboarding; seen on the VMware image.</td>
 </tr>
 </tbody></table>
 <h3 id="status-hub">Status Hub</h3>
@@ -2153,23 +2153,23 @@ the section above.</p>
 </thead>
 <tbody><tr>
 <td>Status Hub registration and status surface</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>A duty of the working sessions and the Status Hub, not of this product (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Discord status bridge</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>Belongs to the Status Hub (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Verified panic dispatch</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>Belongs to the Status Hub (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 <tr>
 <td>Tidbyt status frames</td>
-<td>Crosswalk pending</td>
-<td>Map existing source and documentation, then record the required built evidence or the exact incomplete state.</td>
+<td>Not applicable</td>
+<td>Belongs to the Status Hub (<code>deploy-assistant/FEATURES.md</code>).</td>
 </tr>
 </tbody></table>
 <p class="guide-source"><a href="features/index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/feature-status.md">View source</a></p></article>

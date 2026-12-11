@@ -27,10 +27,14 @@ label and number, for example "Total 12 · Shown 4 · Selected 0".</li>
 <code>aria-expanded</code>, and is at least 44 px tall.</li>
 <li>The fold animates only when the system allows motion. With reduced motion
 the strip changes at once.</li>
+<li>When a number filters the list (Devices and Entities let you choose one),
+"Showing N of M" and Clear stay beside the folded line, so a fold never hides
+a filter that is in use.</li>
 </ul>
 <h2 id="remembering-the-choice">Remembering the choice</h2>
 <p>The open or folded choice is kept in this browser for each page, under a key
-built from the page's route. A page that has never been folded is expanded. A
+built from the page's route. The numbers only describe the list, so a page
+starts folded on every width until you open it; your choice then wins. A
 stored value that cannot be read is ignored and the strip stays expanded.
 When the browser blocks storage the choice lasts until the page is left.</p>
 <h2 id="for-pages-that-use-the-layout">For pages that use the layout</h2>
@@ -51,6 +55,11 @@ for the numbers, the stored choice and the summary line.</li>
 not kept.</li>
 <li>No statistics supplied: nothing is drawn.</li>
 </ul>
+<h2 id="seen-working">Seen working</h2>
+<p>On 11 December 2026, against a running Core: a fresh browser opened
+Automations and Entities folded; opening by mouse and by Enter, and the choice
+surviving a reload; choosing Unavailable on Entities and folding again kept
+"Showing 1 of 132" and Clear on the folded line.</p>
 <p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/collapsible-statistics.md">View source</a></p></article>
   </main>
 </body>

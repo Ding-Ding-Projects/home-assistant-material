@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&quot;Did you clean the mess yet?&quot; reminder | Home Assistant Material</title>
+  <link rel="stylesheet" href="../../../m3.css">
+  <link rel="stylesheet" href="../../../app.css">
+  <link rel="stylesheet" href="../../../guides.css">
+</head>
+<body class="m3">
+  <a class="skip" href="#article">Skip to content</a>
+  <main class="guide">
+    <nav aria-label="Documentation"><a href="../../../">Project home</a><a href="../index.html">Guides</a><a href="../../wiki/index.html">Wiki</a><a href="../../../demo/">Interactive demo</a></nav>
+    <article id="article"><h1 id="did-you-clean-the-mess-yet-reminder">"Did you clean the mess yet?" reminder</h1>
+<p>Now and then the interface asks "Did you clean the mess yet?", and always says why in full:
+"Your brother's expectations are sky high. Even an atom growing wrong will start a war!" In
+Cantonese it reads 「執咗啲嘢未？」 and 「你兄弟要求高到上天，連一粒原子生錯咗都會開戰！」.</p>
+<h2 id="how-it-behaves">How it behaves</h2>
+<ul>
+<li>At most one reminder every 3 hours. The first comes 3 hours after you start, and the next no
+sooner than 3 hours after the last, however that one ended. Missed reminders never pile up:
+after a long time away there is one at most.</li>
+<li>The time of the last reminder is a personal setting of your account, so a second tab, a second
+window, a restart or another device never adds a second reminder inside the interval.</li>
+<li>It is an ordinary toast at the bottom of the page. It never opens a dialog, never takes the
+keyboard focus and leaves by itself after 15 seconds. It waits while the page is hidden or in
+full screen.</li>
+<li>It offers <strong>Cleaned</strong>, <strong>Remind me in 3 hours</strong> and <strong>Turn off</strong>. None is required, and
+answering records nothing about anyone and sends nothing anywhere.</li>
+<li>In quiet hours it is skipped, not saved up, and it never appears while Low stimulation is on.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<p>Settings, Personal settings, Motion and attention:</p>
+<ul>
+<li><strong>Did you clean the mess yet?</strong> On by default.</li>
+<li><strong>Remind me every</strong> 3 to 24 hours. It cannot be shorter than 3 hours.</li>
+</ul>
+<p>The switch is also in the search of everything (Ctrl+Shift+F), where Space turns it on or off.</p>
+<h2 id="where-it-lives">Where it lives</h2>
+<ul>
+<li><code>frontend/src/common/reminders/clean-mess.ts</code>: the decision and the clock.</li>
+<li><code>frontend/src/common/preferences/personal-preferences.ts</code>: <code>cleanMessReminder</code>,
+<code>cleanMessHours</code> and <code>cleanMessLastAt</code>.</li>
+<li><code>frontend/src/managers/notification-manager.ts</code>: toasts can carry a third action.</li>
+<li><code>frontend/test/common/reminders/clean-mess.test.ts</code>: one reminder per interval, one after a
+long sleep, skipped in quiet hours, held while hidden, never shorter than 3 hours.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Seen on 11 December 2026 in a development build against a real Core at 1280 px: the reminder
+appeared after the interval with the full sentence and its three choices, the keyboard focus
+stayed on the page, and a second tab opened at the same time showed no reminder. The settings
+rows were seen in Personal settings.</p>
+<h2 id="not-done">Not done</h2>
+<ul>
+<li>The small animation (a grain of rice that turns) is not drawn.</li>
+<li>A household cannot yet put its own name in place of "Your brother".</li>
+<li>Not yet seen on a phone, in Cantonese mode, or under reduced motion.</li>
+</ul>
+<p class="guide-source"><a href="../index.html">Browse related guides</a> · <a href="https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/interface/clean-mess-reminder.md">View source</a></p></article>
+  </main>
+</body>
+</html>
