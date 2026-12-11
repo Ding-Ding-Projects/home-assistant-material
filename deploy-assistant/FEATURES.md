@@ -79,7 +79,7 @@ other kinds of project, are listed so nothing is silently skipped.
 | Rich controls wherever a value is shown | Not checked | |
 | Guided forms with a wizard above each element | Not checked | |
 | Presets for editors that open empty | Partly built | Presets exist for some editors; not checked for every empty editor. |
-| Job Experience Document wording | Not applicable | The app has no job-related workflows. |
+| Wording for job-related documents | Not applicable | The app has no job-related workflows. |
 | Download hand-off, Status Hub bridges, Tidbyt, panic webhooks | Not applicable | These belong to the browser extension and the Status Hub. |
 | Evidence duties (completeness parity, provenance, product evidence, design reference parity, clipping matrix, vendored fonts) | Not checked | Project-level evidence, kept outside this table. |
 | Full visual web app builder | Not started | The installed product and public website need the shared drag-and-drop studio, project/version manager, project import/export, and deployment targets. No builder source or matching design board exists. See [`visual-web-app-builder.md`](../docs/features/interface/visual-web-app-builder.md). |

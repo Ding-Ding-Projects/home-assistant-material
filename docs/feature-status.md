@@ -551,7 +551,7 @@ This inventory records every currently applicable requirement for the installed 
 
 | Required capability | State | Evidence or next action |
 | --- | --- | --- |
-| Job Experience Document default product wording | Not applicable | The product has no job-related workflows. |
+| Default wording for job-related documents | Not applicable | The product has no job-related workflows. |
 | Language modes | Built | English, Cantonese and both; seen in build 131 at three widths (`docs/features/language-and-voice/language-modes.md`). Cantonese for other pages is still partial. |
 | Funny-level sliders and the dialog emoji switch | Built, not yet seen | Playfulness per language and the emoji switch are built (`ROADMAP.md`, Language and voice); built and seen in the Deploy Assistant. |
 | Local personal-vocabulary JSON upload | Built | Choose a file, checked in full, replace and clear; seen working (`ROADMAP.md`, Shell and cross-cutting features). |
