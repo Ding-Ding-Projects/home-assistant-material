@@ -21,6 +21,7 @@
 - Web app builder: Push sends a version built here to a container registry, using this computer's own docker login.
 - Web app builder: every save is also kept as a version in a git history of its own, in this app's data folder (never in your project's folder). Compare lists the saved versions; compare with any of them or restore one, with undo. Without git installed, saving still works and says history is not kept.
 - Installer studio can also build an MSIX package (off until you turn it on). It needs MakeAppx from the Windows SDK, which is found on this computer and named in the log. The package is unsigned, so Windows installs it only with Add-AppxPackage -AllowUnsigned, where that is supported.
+- Docked layout, in Settings > The tab strip (off until you turn it on): every page opens as a panel you can put beside another, stack or float, and both stay live; the tab strip still switches pages, and Reset layout puts them back in one row.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

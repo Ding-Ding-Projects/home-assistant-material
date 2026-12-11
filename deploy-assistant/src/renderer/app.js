@@ -892,7 +892,8 @@
         srow('spotlight', 'Focus spotlight', 'Dims everything but the part with the keyboard focus.', 'Off', 'The window', sw('spotlight', 'Focus spotlight'), 'spotlight'),
         srow('axshow', 'Show accessibility button', 'The button at the top for text size, contrast, motion, focus, read aloud and keyboard help. Hiding it keeps what you set.', 'On', 'The top bar', sw2b(), 'axHidden')]],
       ['tabsSet', 'tabs', [srow('edge', 'Where the tabs sit', 'Any edge of the window.', 'Top', 'The tab strip', seg('edge', [['top', 'Top'], ['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], 'Tab strip edge'), 'edge'),
-        srow('openall', 'Open every tab', 'Reopens tabs you closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', '')]],
+        srow('openall', 'Open every tab', 'Reopens tabs you closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', ''),
+        srow('docklayout', 'Docked layout', 'Open pages as panels you can put side by side, stack or float. Reset layout puts them back in one row.', '', 'The tab strip', '<button class="sw' + (st.dockLayout ? ' on' : '') + '" role="switch" aria-checked="' + !!st.dockLayout + '" aria-label="Docked layout" data-act="docklayout"><i></i></button>' + (st.dockLayout ? ' <button class="btn text sm" data-act="docklayoutreset">Reset layout</button>' : ''), '')]],
       ['locks', 'locks', [Object.keys(st.locks).length ? Object.keys(st.locks).map(function (k) { var o = st.locks[k]; return '<div class="row-item"><span class="col grow"><span class="ll">' + esc(o.label) + '</span><span class="bs mu">' + (unlocked[k] ? 'Unlocked until the window closes' : 'Locked') + '</span></span><button class="btn text sm" data-rmlock="' + esc(k) + '">Remove</button></div>'; }).join('') : '<p class="bm mu">Nothing is locked. Right-click any card, for example an instance, and choose Lock this element, so it cannot be stopped or removed by accident.</p>', '<p class="bs mu">A lock is a speed bump for fun, not security.</p>']],
       ['resetAll', 'reset', [srow('welcome', 'Welcome again', 'The first-run setup: language, the check of every target, and your default.', '', 'This window', '<button class="btn tonal sm" data-act="welcome">Open it</button>', ''),
         srow('expset', 'Export your settings', 'This window\'s choices as JSON.', '', 'A file you save', '<button class="btn text sm" data-act="export-settings">JSON</button>', ''),
@@ -1092,14 +1093,16 @@
   function render() {
     if (st.tabs.open.indexOf(st.active) < 0) st.active = st.tabs.open[0] || 'deploy';
     if (!st.tabs.open.length) { st.tabs.open = ['deploy']; st.active = 'deploy'; }
+    pageDockSync();
     var a = document.activeElement, fid = a && a.id, pos = a && a.selectionStart, scroll = nativeContentScrollTop();
     var openDetails = $$('#p-' + st.active + ' details[open]').map(function (d) { return d.closest('[data-k]') ? d.closest('[data-k]').dataset.k : ''; });
     tabstrip(); var us = $('#updslot'); if (us) us.innerHTML = updBar() + adhdBar(); $('#app').classList.toggle('adhd-focus', adhd('focus'));
+    var shown = pageDockVisible() || {}; shown[st.active] = true;
     TABS.forEach(function (t) {
-      var p = $('#p-' + t); p.hidden = t !== st.active;
+      var p = pageSection(t); p.hidden = !shown[t];
       // quicktype Studio keeps working in its frame: never redrawn, kept while another tab shows.
       if (t === 'types' && p.querySelector('iframe')) return;
-      p.innerHTML = t === st.active ? R[t]() : '';
+      p.innerHTML = shown[t] ? R[t]() : '';
     });
     openDetails.forEach(function (k) { var d = $('[data-k="' + k + '"] details'); if (d) d.open = true; });
     decorate(); applyVocab($('#app'));
@@ -1261,6 +1264,8 @@
     if (a === 'refresh') { await API.refresh(); await reload(); render(); return; }
     if (a === 'wb') return workbench('');
     if (a === 'welcome') return welcome(true);
+    if (a === 'docklayout') { st.dockLayout = !st.dockLayout; save(); render(); toast(st.dockLayout ? 'Docked layout is on: drag a page tab to put it beside another.' : 'Docked layout is off.'); return; }
+    if (a === 'docklayoutreset') { if (pageDock) { pageDock.resetLayout(); soon(); } return; }
     if (a === 'openall') { var before = st.tabs.open.slice(); st.tabs.open = TABS.slice(); save(); render(); toast('Every tab is open.', { undo: function () { st.tabs.open = before; save(); render(); } }); return; }
     if (a === 'export-instances') { var rows = await API.exportList(); return exportDialog('Export the list of instances', 'instances', rows); }
     if (a === 'export-activity') return exportDialog('Export the activity', 'activity', activity.map(function (x) { return { at: new Date(x.t).toISOString(), instance: instName(x.id), kind: x.kind, line: x.line }; }));
@@ -3258,6 +3263,49 @@
     if (p) p.api.setActive(); else { wsAdd(host.dock.api, key, id); }
   }
   window.addEventListener('resize', function () { Object.keys(wsHosts).forEach(function (k) { var h = wsHosts[k], s = h && h.el.parentNode; if (s && s.isConnected) h.dock.api.layout(s.clientWidth, s.clientHeight); }); });
+  // Docked layout for the whole app (Settings > The tab strip): every open page is a dock
+  // panel holding its own page section, so pages can sit side by side or float. Off by
+  // default; the page sections are the same ones the tab strip shows.
+  var pageDock = null, pageDockSyncing = false, pageSections = {}, pageDockLast = '', pageAppLast = '';
+  // Page sections are kept by reference: a dock leaves pages in inactive tabs out of the document.
+  function pageSection(t) { return pageSections[t] || (pageSections[t] = document.getElementById('p-' + t)); }
+  function pageDockVisible() {
+    if (!pageDock) return null;
+    var out = {};
+    pageDock.api.panels.forEach(function (p) { if (p.api.isVisible) out[p.id] = true; });
+    return out;
+  }
+  function pageDockSync() {
+    var main = $('#main'), lib = wsLib();
+    TABS.forEach(pageSection);
+    if (!st.dockLayout || !lib) {
+      if (pageDock) { var old = pageDock; pageDock = null; TABS.forEach(function (t) { var s = pageSection(t); if (s) main.appendChild(s); }); old.dispose(); var h = $('#page-dock'); if (h) h.remove(); main.classList.remove('docked'); }
+      return;
+    }
+    if (!pageDock) {
+      var host = document.createElement('div'); host.id = 'page-dock'; host.className = 'ws-host page-dock';
+      main.appendChild(host); main.classList.add('docked');
+      pageDock = lib.createMaterialDockview(host, {
+        personId: 'deploy-assistant-pages', compactBreakpoint: 700,
+        locale: st.lang === 'yue' ? 'yue' : st.lang === 'both' ? 'en-yue' : 'en',
+        dockview: { createComponent: function (o) { var body = document.createElement('div'); body.className = 'ws-body page-body'; return { element: body, init: function (p) { var id = (p.params && p.params.tab) || o.id, sec = pageSection(id); if (sec) body.appendChild(sec); if (p.api && p.api.onDidVisibilityChange) p.api.onDidVisibilityChange(function () { if (pageDock && !pageDockSyncing) soon(); }); } }; } },
+        createDefaultLayout: function (api) { st.tabs.open.forEach(function (t) { if (!api.getPanel(t)) api.addPanel({ id: t, component: 'page', title: w(t), params: { tab: t } }); }); }
+      });
+      pageDock.api.onDidActivePanelChange(function (p) { if (pageDock && p && p.id !== st.active && TABS.indexOf(p.id) >= 0) { st.active = p.id; save(); soon(); } });
+      pageDock.api.onDidRemovePanel(function (p) { if (!pageDock || pageDockSyncing) return; var i = st.tabs.open.indexOf(p.id); if (i >= 0 && st.tabs.open.length > 1) { st.tabs.open.splice(i, 1); var s = pageSection(p.id); if (s) { s.hidden = true; main.appendChild(s); } save(); soon(); } });
+    }
+    var api = pageDock.api;
+    pageDockSyncing = true;
+    st.tabs.open.forEach(function (t) { if (!api.getPanel(t)) api.addPanel({ id: t, component: 'page', title: w(t), params: { tab: t } }); });
+    api.panels.slice().forEach(function (p) { if (st.tabs.open.indexOf(p.id) < 0) { var s = pageSection(p.id); if (s) main.appendChild(s); api.removePanel(p); } });
+    // Whichever side moved since the last sync wins: a tab picked in the dock, or a page opened another way.
+    var dockNow = api.activePanel ? api.activePanel.id : '';
+    if (dockNow && dockNow !== pageDockLast && st.active === pageAppLast && TABS.indexOf(dockNow) >= 0) { st.active = dockNow; save(); }
+    var act = api.getPanel(st.active); if (act && !act.api.isActive) act.api.setActive();
+    pageDockLast = api.activePanel ? api.activePanel.id : ''; pageAppLast = st.active;
+    pageDockSyncing = false;
+    api.layout(main.clientWidth, main.clientHeight);
+  }
   // ---------- Installer studio ----------
   // One project file (.isproj.json) builds every installer type. This app's own studio:
   // the project, its files and targets, the scripts each toolchain reads, and problems,

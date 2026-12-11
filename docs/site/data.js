@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:51:10-05:00",
- "commit": "3d7a7c75",
+ "updated": "2026-12-11T11:54:27-05:00",
+ "commit": "9b692953",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,18 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "9b692953",
+   "date": "2026-12-11T11:54:27-05:00",
+   "title": "Installer studio: MSIX packages",
+   "body": "An MSIX target (off by default) writes AppxManifest.xml, adds plain\nlogos when the project has none, and packs with MakeAppx from the\ninstalled Windows SDK, whose version is named in the log. The package\nis unsigned: its publisher uses the form Windows reserves for unsigned\npackages, so it installs only with Add-AppxPackage -AllowUnsigned. The\nWindows check builds it, checks it is unsigned, and tries that install."
+  },
+  {
+   "sha": "a1ae8b5b",
+   "date": "2026-12-11T11:52:59-05:00",
+   "title": "Web app builder: every save kept in a git history of its own",
+   "body": "Each save is also a commit in a per-project git repository in the app's\ndata folder, never in the project's own folder. Compare lists the saved\nversions; any one can be compared with the draft or restored, with\nundo. Without git, saving still works and says history is not kept."
+  },
+  {
    "sha": "3d7a7c75",
    "date": "2026-12-11T11:51:10-05:00",
    "title": "Installer studio: read an NSIS installer's name and version from its version information",
@@ -1027,21 +1039,19 @@ window.SITE = {
    "date": "2026-12-11T07:34:06-05:00",
    "title": "Quick pack: give DiskPart the two lines it needs to grow a disk",
    "body": "A comma binds tighter than + in PowerShell, so the select and expand lines\nwere run together. They are now built separately."
-  },
-  {
-   "sha": "f868c26d",
-   "date": "2026-12-11T07:18:27-05:00",
-   "title": "Quick pack: hash with .NET instead of Get-FileHash",
-   "body": "Windows PowerShell started from a PowerShell 7 session can fail to load the\nmodule that provides Get-FileHash, which left every file unchecked. SHA-256\nis now computed with System.Security.Cryptography directly."
-  },
-  {
-   "sha": "8c822f26",
-   "date": "2026-12-11T07:08:13-05:00",
-   "title": "Quick pack: match copied files to their sources from one resolved path",
-   "body": "A folder given by its short (8.3) path listed its files under their long\nnames, so the check could not find the copies. The folder is resolved once\nand both sides are built from it."
   }
  ],
  "latest": [
+  {
+   "sha": "9b692953",
+   "date": "2026-12-11T11:54:27-05:00",
+   "title": "Installer studio: MSIX packages"
+  },
+  {
+   "sha": "a1ae8b5b",
+   "date": "2026-12-11T11:52:59-05:00",
+   "title": "Web app builder: every save kept in a git history of its own"
+  },
   {
    "sha": "3d7a7c75",
    "date": "2026-12-11T11:51:10-05:00",
@@ -1051,16 +1061,6 @@ window.SITE = {
    "sha": "32c03ab2",
    "date": "2026-12-11T11:50:17-05:00",
    "title": "Web app builder: deploy over SSH and push to a registry"
-  },
-  {
-   "sha": "5b269849",
-   "date": "2026-12-11T11:45:09-05:00",
-   "title": "Installer studio: open an existing installer as a project"
-  },
-  {
-   "sha": "462667c4",
-   "date": "2026-12-11T11:42:25-05:00",
-   "title": "Web app builder: HTML import, side-by-side previews, compare, project list"
   }
  ],
  "hero": {},
@@ -2770,7 +2770,7 @@ window.SITE = {
     [
      "Workspaces use dockview",
      "Partly built",
-     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. Missing: the rest of the Deploy Assistant, the project site, and the frontend's tabs."
+     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. A Docked layout setting (off by default) makes every Deploy Assistant page a dock panel; seen with two pages side by side and both live, switching from the dock and from the tab strip, and turning it off again. The project site's Deploy Assistant demo carries all of this. Missing: the project site's own pages and the frontend's tabs."
     ],
     [
      "Every rich text box uses TinyMCE",

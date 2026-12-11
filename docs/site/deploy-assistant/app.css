@@ -529,3 +529,9 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 .wab-pv{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
 .wab-pv-frame{overflow:hidden;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.14);background:#fff}
 .wab-pv-frame .wb-canvas{transform-origin:0 0}
+/* Docked layout for the whole app */
+.main.docked{position:relative;min-height:calc(100dvh - 150px)}
+.main.docked > .page-dock{position:absolute;inset:0}
+.page-body{padding:0}
+.page-body > .pane{display:block}
+.page-body > .pane[hidden]{display:none}

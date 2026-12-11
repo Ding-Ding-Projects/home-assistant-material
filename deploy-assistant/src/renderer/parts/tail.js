@@ -319,7 +319,8 @@
         srow('spotlight', 'Focus spotlight', 'Dims everything but the part with the keyboard focus.', 'Off', 'The window', sw('spotlight', 'Focus spotlight'), 'spotlight'),
         srow('axshow', 'Show accessibility button', 'The button at the top for text size, contrast, motion, focus, read aloud and keyboard help. Hiding it keeps what you set.', 'On', 'The top bar', sw2b(), 'axHidden')]],
       ['tabsSet', 'tabs', [srow('edge', 'Where the tabs sit', 'Any edge of the window.', 'Top', 'The tab strip', seg('edge', [['top', 'Top'], ['left', 'Left'], ['right', 'Right'], ['bottom', 'Bottom']], 'Tab strip edge'), 'edge'),
-        srow('openall', 'Open every tab', 'Reopens tabs you closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', '')]],
+        srow('openall', 'Open every tab', 'Reopens tabs you closed.', '', 'The tab strip', '<button class="btn tonal sm" data-act="openall">' + L('openall') + '</button>', ''),
+        srow('docklayout', 'Docked layout', 'Open pages as panels you can put side by side, stack or float. Reset layout puts them back in one row.', '', 'The tab strip', '<button class="sw' + (st.dockLayout ? ' on' : '') + '" role="switch" aria-checked="' + !!st.dockLayout + '" aria-label="Docked layout" data-act="docklayout"><i></i></button>' + (st.dockLayout ? ' <button class="btn text sm" data-act="docklayoutreset">Reset layout</button>' : ''), '')]],
       ['locks', 'locks', [Object.keys(st.locks).length ? Object.keys(st.locks).map(function (k) { var o = st.locks[k]; return '<div class="row-item"><span class="col grow"><span class="ll">' + esc(o.label) + '</span><span class="bs mu">' + (unlocked[k] ? 'Unlocked until the window closes' : 'Locked') + '</span></span><button class="btn text sm" data-rmlock="' + esc(k) + '">Remove</button></div>'; }).join('') : '<p class="bm mu">Nothing is locked. Right-click any card, for example an instance, and choose Lock this element, so it cannot be stopped or removed by accident.</p>', '<p class="bs mu">A lock is a speed bump for fun, not security.</p>']],
       ['resetAll', 'reset', [srow('welcome', 'Welcome again', 'The first-run setup: language, the check of every target, and your default.', '', 'This window', '<button class="btn tonal sm" data-act="welcome">Open it</button>', ''),
         srow('expset', 'Export your settings', 'This window\'s choices as JSON.', '', 'A file you save', '<button class="btn text sm" data-act="export-settings">JSON</button>', ''),
@@ -519,14 +520,16 @@
   function render() {
     if (st.tabs.open.indexOf(st.active) < 0) st.active = st.tabs.open[0] || 'deploy';
     if (!st.tabs.open.length) { st.tabs.open = ['deploy']; st.active = 'deploy'; }
+    pageDockSync();
     var a = document.activeElement, fid = a && a.id, pos = a && a.selectionStart, scroll = nativeContentScrollTop();
     var openDetails = $$('#p-' + st.active + ' details[open]').map(function (d) { return d.closest('[data-k]') ? d.closest('[data-k]').dataset.k : ''; });
     tabstrip(); var us = $('#updslot'); if (us) us.innerHTML = updBar() + adhdBar(); $('#app').classList.toggle('adhd-focus', adhd('focus'));
+    var shown = pageDockVisible() || {}; shown[st.active] = true;
     TABS.forEach(function (t) {
-      var p = $('#p-' + t); p.hidden = t !== st.active;
+      var p = pageSection(t); p.hidden = !shown[t];
       // quicktype Studio keeps working in its frame: never redrawn, kept while another tab shows.
       if (t === 'types' && p.querySelector('iframe')) return;
-      p.innerHTML = t === st.active ? R[t]() : '';
+      p.innerHTML = shown[t] ? R[t]() : '';
     });
     openDetails.forEach(function (k) { var d = $('[data-k="' + k + '"] details'); if (d) d.open = true; });
     decorate(); applyVocab($('#app'));
@@ -688,6 +691,8 @@
     if (a === 'refresh') { await API.refresh(); await reload(); render(); return; }
     if (a === 'wb') return workbench('');
     if (a === 'welcome') return welcome(true);
+    if (a === 'docklayout') { st.dockLayout = !st.dockLayout; save(); render(); toast(st.dockLayout ? 'Docked layout is on: drag a page tab to put it beside another.' : 'Docked layout is off.'); return; }
+    if (a === 'docklayoutreset') { if (pageDock) { pageDock.resetLayout(); soon(); } return; }
     if (a === 'openall') { var before = st.tabs.open.slice(); st.tabs.open = TABS.slice(); save(); render(); toast('Every tab is open.', { undo: function () { st.tabs.open = before; save(); render(); } }); return; }
     if (a === 'export-instances') { var rows = await API.exportList(); return exportDialog('Export the list of instances', 'instances', rows); }
     if (a === 'export-activity') return exportDialog('Export the activity', 'activity', activity.map(function (x) { return { at: new Date(x.t).toISOString(), instance: instName(x.id), kind: x.kind, line: x.line }; }));

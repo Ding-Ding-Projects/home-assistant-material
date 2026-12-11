@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:45:09-05:00",
- "commit": "5b269849",
+ "updated": "2026-12-11T11:51:10-05:00",
+ "commit": "3d7a7c75",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -801,6 +801,18 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "3d7a7c75",
+   "date": "2026-12-11T11:51:10-05:00",
+   "title": "Installer studio: read an NSIS installer's name and version from its version information",
+   "body": "When an NSIS installer carries no readable script, the product name,\nversion and publisher come from the program's Windows version\ninformation. Unnamed MSI custom actions are counted instead of listed\nas an empty name."
+  },
+  {
+   "sha": "32c03ab2",
+   "date": "2026-12-11T11:50:17-05:00",
+   "title": "Web app builder: deploy over SSH and push to a registry",
+   "body": "The deployer now works with any Docker it can reach. A saved SSH host\n(whose key must already be approved) receives the build files, builds\nand runs them, and is health-checked from this computer; a changed key\nstops the deploy before anything is sent. Each target keeps its own\nversions, rollback and stop. Push tags a version built here and pushes\nit with this computer's docker login.\n\nChecked for real: a deploy over SSH to a server running Docker (served,\na row posted, a wrong host key refused) and a push to a registry."
+  },
+  {
    "sha": "5b269849",
    "date": "2026-12-11T11:45:09-05:00",
    "title": "Installer studio: open an existing installer as a project",
@@ -1027,21 +1039,19 @@ window.SITE = {
    "date": "2026-12-11T07:08:13-05:00",
    "title": "Quick pack: match copied files to their sources from one resolved path",
    "body": "A folder given by its short (8.3) path listed its files under their long\nnames, so the check could not find the copies. The folder is resolved once\nand both sides are built from it."
-  },
-  {
-   "sha": "a5488f9c",
-   "date": "2026-12-11T06:58:29-05:00",
-   "title": "Quick pack: read an empty control file safely, and make the disk under a working name",
-   "body": "DiskPart refuses some characters, such as an apostrophe, in a file name, so\nthe disk is made as a hidden working file in the same folder and renamed to\nits real name once it is detached. A name taken meanwhile is never overwritten."
-  },
-  {
-   "sha": "b21c4575",
-   "date": "2026-12-11T06:54:02-05:00",
-   "title": "Quick pack: name the DiskPart command in its error, and test a plain pack first",
-   "body": ""
   }
  ],
  "latest": [
+  {
+   "sha": "3d7a7c75",
+   "date": "2026-12-11T11:51:10-05:00",
+   "title": "Installer studio: read an NSIS installer's name and version from its version information"
+  },
+  {
+   "sha": "32c03ab2",
+   "date": "2026-12-11T11:50:17-05:00",
+   "title": "Web app builder: deploy over SSH and push to a registry"
+  },
   {
    "sha": "5b269849",
    "date": "2026-12-11T11:45:09-05:00",
@@ -1051,16 +1061,6 @@ window.SITE = {
    "sha": "462667c4",
    "date": "2026-12-11T11:42:25-05:00",
    "title": "Web app builder: HTML import, side-by-side previews, compare, project list"
-  },
-  {
-   "sha": "cea93029",
-   "date": "2026-12-11T11:36:46-05:00",
-   "title": "Installer studio: Test install from the app"
-  },
-  {
-   "sha": "4e0fc4aa",
-   "date": "2026-12-11T11:32:59-05:00",
-   "title": "Status: the installer studio seen building and installing on Windows"
   }
  ],
  "hero": {},
@@ -2360,7 +2360,7 @@ window.SITE = {
     [
      "Universal Docker-hosted web app builder studio",
      "Partly built",
-     "The Deploy Assistant's Web app builder builds each project into a Dockerfile, compose.yaml and a dependency-free Node server, and deploys it to Docker on the same computer as numbered versions with a health check and rollback. Seen with a real Docker daemon: two versions deployed, data kept across them, and a rollback. Also deploys to a server over SSH (seen against a real SSH server with Docker: built and served there, a row posted, and a wrong host key refused before anything was sent) and pushes a version to a container registry (seen against a local registry). The studio also runs on the project site. Missing: Fly.io (needs an account and accepting its billing), git history per project."
+     "The Deploy Assistant's Web app builder builds each project into a Dockerfile, compose.yaml and a dependency-free Node server, and deploys it to Docker on the same computer as numbered versions with a health check and rollback. Seen with a real Docker daemon: two versions deployed, data kept across them, and a rollback. Also deploys to a server over SSH (seen against a real SSH server with Docker: built and served there, a row posted, and a wrong host key refused before anything was sent) and pushes a version to a container registry (seen against a local registry). The studio also runs on the project site. Every save is also a commit in a per-project git history in the app's data folder, which can be compared with or restored (seen in the renderer against real git). Missing: Fly.io (needs an account and accepting its billing)."
     ],
     [
      "Full Minecraft server creator and manager",
