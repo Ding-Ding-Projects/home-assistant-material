@@ -35,7 +35,7 @@ const EXPECTED: Record<string, string[]> = {
     "start",
     "end",
   ],
-  "ebusd.write": ["call"],
+  "ebusd.ebusd_write": ["name", "value"],
   "ecobee.create_vacation": [
     "entity_id",
     "vacation_name",

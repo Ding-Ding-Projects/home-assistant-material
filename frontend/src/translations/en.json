@@ -2538,7 +2538,6 @@
           "easyenergy__incl_vat": "Include VAT",
           "easyenergy__price_type": "Price type",
           "easyenergy__start": "Start",
-          "ebusd__call": "Write request",
           "ebusd__name": "Property name",
           "ebusd__value": "Value",
           "ecobee__auto_away": "Auto away",

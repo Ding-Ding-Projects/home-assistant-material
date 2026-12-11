@@ -473,14 +473,7 @@ export const INTEGRATION_EDITORS_B: Record<string, DomainEditor> = {
     { siblings: true }
   ),
   ebusd: editor("ebusd", {
-    write: [
-      object("call", {
-        fields: {
-          name: { label: "Name", required: true, selector: { text: {} } },
-          value: { label: "Value", required: false, selector: { text: {} } },
-        },
-      }),
-    ],
+    ebusd_write: [text("name"), text("value")],
   }),
   ecobee: editor(
     "ecobee",

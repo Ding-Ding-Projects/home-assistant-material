@@ -175,6 +175,7 @@ export const SYSTEM_EDITORS: Record<string, DomainEditor> = {
             "day",
             "week",
             "month",
+            "year",
           ]),
         ]),
       get_history: (ctx) =>

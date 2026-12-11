@@ -39,6 +39,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   now covers 71 more labels (cover controls, log levels, integration health, the integration
   search and bulk delete for automations and scripts), and six Cantonese labels left over from
   removed screens are gone. The new Timer list entities are known to the detail sheet.
+- Fixed: the eBUSd write action in the automation editor asked for a "Write request" that
+  the integration does not take, so the step could never run. It now asks for the property
+  name and value. The recorder's statistics action can now ask for yearly figures.
 
 ## 2026-12-09
 
