@@ -92,10 +92,15 @@
           "commit": "95bde9d41bc1"
         },
         {
-          "text": "Changed: the release notes count hand-written lines with `scripts/count-lines.py`, which leaves out the upstream projects, generated files, third-party code and fonts, and give a range for how long the code would take to write by hand. The earlier count included fonts and generated pages and overstated the size more than twice over."
+          "text": "Changed: the release notes count hand-written lines with `scripts/count-lines.py`, which leaves out the upstream projects, generated files, third-party code and fonts, and give a range for how long the code would take to write by hand. The earlier count included fonts and generated pages and overstated the size more than twice over.",
+          "commit": "1106ec6cd208"
         },
         {
-          "text": "Fixed: the README said every push makes a GitHub release. A push moves the update feed and publishes the container image; a release with files is made when the workflow is run by hand."
+          "text": "Fixed: the README said every push makes a GitHub release. A push moves the update feed and publishes the container image; a release with files is made when the workflow is run by hand.",
+          "commit": "1106ec6cd208"
+        },
+        {
+          "text": "New: every file and folder path box in the Deploy Assistant has a drop helper beside it that fills the box from one dropped item, and refuses a wrong one with the reason."
         }
       ]
     },

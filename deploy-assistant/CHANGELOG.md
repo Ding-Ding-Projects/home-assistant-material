@@ -1,5 +1,10 @@
 # Deploy Assistant changes
 
+## 1.6
+
+- Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.
+- Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.
+
 ## 1.5
 
 - With your wording file in use, a new deployment's container, Compose project or virtual machine is named with your file's word for that kind of deployment, in lower case with dashes. Without a file, and for deployments made earlier, the name is unchanged.

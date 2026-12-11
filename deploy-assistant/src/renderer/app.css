@@ -484,3 +484,14 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 }
 /* The current step's number stands out from its pill. */
 .stepper li.cur .sq{background:var(--p);color:var(--on-p)}
+
+/* Path drop helper: dashed when idle, accent while dragging over, green or red
+   with words after a drop. It sits under its box so it never hides it. */
+.drop-help{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;padding:8px 12px;border:1.5px dashed var(--outv);border-radius:12px;color:var(--onv);min-height:40px}
+.drop-help.over{border-style:solid;border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent);color:var(--on);transform:translateY(-1px)}
+.drop-help.good{border-style:solid;border-color:var(--green);color:var(--on)}
+.drop-help.bad{border-style:solid;border-color:var(--err);color:var(--on)}
+.drop-help .drop-msg:empty{display:none}
+.drop-help .drop-msg{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.drop-help{transition:border-color .15s,background .15s,transform .15s}}
+.reduce .drop-help{transition:none;transform:none}

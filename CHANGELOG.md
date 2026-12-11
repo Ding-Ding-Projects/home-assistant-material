@@ -74,6 +74,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
   and overstated the size more than twice over.
 - Fixed: the README said every push makes a GitHub release. A push moves the update feed and
   publishes the container image; a release with files is made when the workflow is run by hand.
+- New: every file and folder path box in the Deploy Assistant has a drop helper beside it that fills
+  the box from one dropped item, and refuses a wrong one with the reason.
 
 ## 2026-12-09
 

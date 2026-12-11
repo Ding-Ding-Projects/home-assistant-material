@@ -205,6 +205,12 @@ app.whenReady().then(() => {
   h('extRemove', (id) => ext.remove(id));
   h('extMaster', (on) => ext.setMaster(on));
   h('extRuns', () => ext.runs());
+  // Whether a dropped path exists and is a folder, before a path box takes it.
+  h('pathKind', async (p) => {
+    if (typeof p !== 'string' || !p || p.length > 4096) throw new Error('That is not a path.');
+    const st = await fs.promises.stat(p).catch(() => null);
+    return st ? { exists: true, dir: st.isDirectory() } : { exists: false };
+  });
   h('pickFolder', async (title) => { const r = await dialog.showOpenDialog(win, { title: title || 'Choose where to save', properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return ''; pickedDirs.add(r.filePaths[0]); return r.filePaths[0]; });
   h('writeInto', (dir, name, bytes) => { if (!pickedDirs.has(dir)) throw new Error('Choose the folder first.'); return writeAtomic(dir, name, bytes); });
   h('writeBeside', (source, name, bytes) => { if (!path.isAbsolute(source) || !fs.existsSync(source)) throw new Error('The source file is no longer there.'); return writeAtomic(path.dirname(source), name, bytes); });
