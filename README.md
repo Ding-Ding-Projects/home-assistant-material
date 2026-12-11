@@ -45,6 +45,18 @@ desktop app has its own [folder](deploy-assistant/README.md).
 | Know what changed from upstream | [`docs/material-changes.md`](docs/material-changes.md) |
 | See what is planned | [`ROADMAP.md`](ROADMAP.md) |
 
+
+## See it move
+
+[![A 36-second recording of Home Assistant Material: searching everything for the theme setting, opening Settings and Automations, and creating an automation from a starting point](docs/recordings/walkthrough-poster.webp)](docs/recordings/walkthrough.webm)
+
+[Watch the recording](docs/recordings/walkthrough.webm) (WebM, 36 seconds, 285 KB, no sound). It
+was recorded on 11 December 2026 from commit `5d196a8d1`: a development build of the frontend
+served by a real Core with the demo integration, driven by `scripts/record-walkthrough.mjs` in
+headless Chromium, which records only the app's own page. It searches everything (Ctrl+Shift+F)
+for the theme setting, opens Settings and Automations, creates an automation from a starting
+point, saves it and finds it in the list.
+
 ## Try the interactive demo
 
 The [History comparison guide](docs/features/history/README.md) describes the earlier-period
@@ -119,6 +131,9 @@ SSH with your own public key, no passwords, is managed on Settings > System > SS
 
 ## Operating system images
 
+<details>
+<summary><strong>Raspberry Pi, VirtualBox and VMware images, and how to check them</strong></summary>
+
 Each [release](https://github.com/Ding-Ding-Projects/home-assistant-material/releases) that
 rebuilt the product attaches operating system images when its build jobs finish:
 
@@ -152,7 +167,12 @@ does not match the manifest, although both digests in the manifest are correct. 
 not yet found. Give the machine 4 GB of memory in its `.vmx` file (`memsize = "4096"`) if you
 can; it is created with 2 GB.
 
+</details>
+
 ## Cloning on Windows
+
+<details>
+<summary><strong>The Git settings a Windows clone needs</strong></summary>
 
 A plain clone works on Windows:
 
@@ -179,7 +199,12 @@ never finished checking out. If the error still appears, the copy of Git is refu
 old history: run `git config core.protectNTFS false` in the clone and repeat the last
 command.
 
+</details>
+
 ## Build
+
+<details>
+<summary><strong>Building the images, the demo and the desktop app yourself</strong></summary>
 
 The only requirement is Docker.
 
@@ -209,6 +234,9 @@ build with fewer processors:
 ```
 docker build -f build/frontend.Dockerfile --build-arg BUILD_WORKERS=2 --output type=local,dest=core frontend
 ```
+
+
+</details>
 
 <details>
 <summary><strong>What is in this repository</strong></summary>

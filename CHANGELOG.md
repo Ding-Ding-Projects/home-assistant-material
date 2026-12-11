@@ -76,6 +76,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
   publishes the container image; a release with files is made when the workflow is run by hand.
 - New: every file and folder path box in the Deploy Assistant has a drop helper beside it that fills
   the box from one dropped item, and refuses a wrong one with the reason.
+- New: the README shows a short recording of the interface (searching, Settings, creating an
+  automation), and folds its long reference sections so the page starts with what a first-time
+  reader needs.
 
 ## 2026-12-09
 
