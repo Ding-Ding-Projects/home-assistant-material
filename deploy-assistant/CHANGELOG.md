@@ -19,6 +19,7 @@
 - Open an installer, in Installer studio: turns an existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project. It is unpacked with pinned tools (lessmsi 2.10.3 and 7-Zip 24.09), never run; product details, shortcuts and files are read back, and what is not (custom actions, launch conditions, script commands) is listed by name. Inno Setup 6.4 installers are refused with the reason, because no pinned tool can unpack them.
 - Web app builder: deploy to a server over SSH as well as to this computer. The build files are copied to the host, Docker builds and runs it there, and the health check is made from this computer; the host's key must already be approved, and a changed key stops the deploy before anything is sent. Each target keeps its own versions, rollback and stop.
 - Web app builder: Push sends a version built here to a container registry, using this computer's own docker login.
+- Web app builder: every save is also kept as a version in a git history of its own, in this app's data folder (never in your project's folder). Compare lists the saved versions; compare with any of them or restore one, with undo. Without git installed, saving still works and says history is not kept.
 - Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes.
 
 ## 1.5

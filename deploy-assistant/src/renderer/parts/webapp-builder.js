@@ -2,7 +2,7 @@
   // Pages of parts, design tokens and data tables in one project file (.webapp.json). The
   // canvas shows the real page; the deploy builds one container image and runs it in
   // Docker here, each deploy a numbered version that can be rolled back.
-  var wab = { hostId: '', repo: '', base: null, baseLabel: '', against: 0, previews: null, recent: null, apps: null, p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
+  var wab = { history: null, hostId: '', repo: '', base: null, baseLabel: '', against: 0, previews: null, recent: null, apps: null, p: null, file: '', page: 'home', sel: '', undo: [], redo: [], problems: [], canvas: null, width: 'wide', docker: null, versions: null, steps: [], log: [], busy: false, result: null };
   var WAB_PARTS = [['Layout', [['section', 'Section'], ['columns', 'Columns'], ['nav', 'Navigation']]], ['Content', [['heading', 'Heading'], ['text', 'Text'], ['image', 'Image'], ['button', 'Button']]], ['Data', [['cardlist', 'Card list'], ['table', 'Table'], ['form', 'Form']]]];
   var WAB_LABEL = {}; WAB_PARTS.forEach(function (g) { g[1].forEach(function (x) { WAB_LABEL[x[0]] = x[1]; }); });
   var WAB_WIDTHS = [['wide', 'Wide', '100%'], ['tablet', 'Tablet', '834px'], ['phone', 'Phone', '390px']];
@@ -118,17 +118,23 @@
       return '<figure class="wab-pv"><div class="wab-pv-frame" style="width:' + Math.round(x[1] * sc) + 'px;height:' + Math.round(560 * sc) + 'px"><div class="wb-canvas" inert style="width:' + x[1] + 'px;transform:scale(' + sc + ')">' + wab.previews.html + '</div></div><figcaption class="ll">' + x[0] + ' · ' + x[1] + ' px</figcaption></figure>';
     }).join('') + '</div>';
   }
+  function wabHistoryHtml() {
+    if (WAB_PAGE) return '';
+    if (wab.history == null) { wab.history = []; API.wabHistory(wab.p.slug).then(function (r) { wab.history = r; wsFill('webapp', 'compare'); }, function () {}); }
+    if (!wab.history.length) return '<p class="bs mu" style="margin-top:12px">Each save is kept as a version here.</p>';
+    return '<p class="ll" style="margin-top:14px">Saved versions</p><ul class="ins-list">' + wab.history.slice(0, 30).map(function (x) { return '<li><span class="grow"><b>' + esc(x.message) + '</b> <span class="bs mu">' + esc(new Date(x.at).toLocaleString()) + '</span></span><button class="btn text sm" data-wab-hcompare="' + esc(x.id) + '">Compare</button><button class="btn text sm" data-wab-hrestore="' + esc(x.id) + '">Restore</button></li>'; }).join('') + '</ul>';
+  }
   function wabPanelCompare() {
     if (!wab.p) return '';
     var vs = (wab.versions && wab.versions.versions || []).filter(function (v) { return v.state !== 'failed' && v.state !== 'building'; });
     var pick = WAB_PAGE ? '<p class="bs mu">Comparing with the project as you last opened or saved it.</p>' : (vs.length ? '<div class="chipline"><span class="ll">Compare with</span>' + seg2('wabagainst', String(wab.against || ''), vs.map(function (v) { return [String(v.n), 'Version ' + v.n + (v.state === 'live' ? ' (live)' : '')]; }), 'Version') + '</div>' : '<p class="bs mu">Deploy a version to compare the draft with it.</p>');
-    if (!wab.base) return pick;
+    if (!wab.base) return pick + wabHistoryHtml();
     var ch = wab.changes;
     if (!ch) { wabCall('compare', wab.base, wab.p).then(function (r) { wab.changes = r; wsFill('webapp', 'compare'); }, function (e) { toast(e.message); }); return pick + '<p class="bs mu" role="status">Comparing…</p>'; }
     var word = { added: 'Added', removed: 'Removed', changed: 'Changed', moved: 'Moved' };
     return pick + (ch.length ? '<p class="bm" role="status">' + ch.length + ' change' + (ch.length === 1 ? '' : 's') + ' from ' + esc(wab.baseLabel) + '.</p><ul class="ins-list">' + ch.map(function (c, i) {
       return '<li><span class="tag ' + (c.kind === 'removed' ? 'e' : c.kind === 'added' ? 'g' : '') + '">' + word[c.kind] + '</span><span class="grow">' + esc(c.page + ': ' + c.what) + (c.prop ? ' · ' + esc(c.prop) + ': <s>' + esc(JSON.stringify(c.from)) + '</s> → ' + esc(JSON.stringify(c.to)) : '') + '</span>' + (c.id !== 'tokens' && c.kind !== 'removed' ? '<button class="btn text sm" data-wab-sel="' + esc(c.id) + '">Show</button>' : '') + '<button class="btn text sm" data-wab-restore="' + i + '">Put back</button></li>';
-    }).join('') + '</ul>' : '<p class="bs" role="status">The draft is the same as ' + esc(wab.baseLabel) + '.</p>');
+    }).join('') + '</ul>' : '<p class="bs" role="status">The draft is the same as ' + esc(wab.baseLabel) + '.</p>') + wabHistoryHtml();
   }
   function wabRecent() { try { return JSON.parse(localStorage.getItem('wab.recent') || '[]'); } catch (e) { return []; } }
   function wabRemember(file, name) { try { var r = wabRecent().filter(function (x) { return x.file !== file; }); r.unshift({ file: file, name: name, at: new Date().toISOString() }); localStorage.setItem('wab.recent', JSON.stringify(r.slice(0, 12))); } catch (e) { /* storage may be unavailable */ } }
@@ -193,10 +199,18 @@
   document.addEventListener('click', function (e) {
     var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
     if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
-    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push], [data-wab-hcompare], [data-wab-hrestore]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
     if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
     if (d.wabSel) { wabSelect(d.wabSel); return; }
+    if (d.wabHcompare || d.wabHrestore) {
+      var hid = d.wabHcompare || d.wabHrestore, hx = (wab.history || []).filter(function (x) { return x.id === hid; })[0];
+      API.wabHistoryGet(wab.p.slug, hid).then(function (hp) {
+        if (d.wabHcompare) { wabSetBase(hp, 'the save "' + (hx ? hx.message : '') + '"'); wsFill('webapp', 'compare'); }
+        else { wab.page = hp.pages[0].id; wab.sel = ''; wabApply(Promise.resolve(hp)); toast('Restored. Undo puts the draft back.'); }
+      }, function (er) { toast(er.message); });
+      return;
+    }
     if (d.wabtarget != null) { wab.hostId = d.wabtarget; wab.versions = null; wab.result = null; wab.steps = []; wsFill('webapp', 'deploy'); return; }
     if (d.wabPush) { var repo = (($('#wab-repo') || {}).value || '').trim(); wab.repo = repo; if (!repo) { toast('Name the image first, such as ghcr.io/you/' + wab.p.slug + '.'); return; } API.wabPush(wab.p.slug, +d.wabPush, repo).then(function (r) { toast('Pushed ' + r.image + '.'); }, function (er) { toast(er.message); }); return; }
     if (d.wabRestore != null) { var c0 = (wab.changes || [])[+d.wabRestore]; if (!c0) return; wabApply(wabCall('restore', wab.base, wab.p, c0), true); return; }
@@ -216,7 +230,7 @@
     else if (a === 'wabopen' && WAB_PAGE) { wabPickFile().then(function (f) { if (!f) return; var p = window.WebappCore.parse(f.text); wabSetBase(p, f.name); wab.p = p; wab.file = f.name; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.dirty = false; render(); wabRefresh(); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabopen') { API.pickFiles('Open a web app project').then(function (f) { if (!f.length) return; return wabCall('open', f[0]).then(function (p) { wabSetBase(p, 'the saved project'); wabRemember(f[0], p.name); wab.p = p; wab.file = f[0]; wab.page = p.pages[0].id; wab.sel = ''; wab.undo = []; wab.redo = []; wab.versions = null; wab.dirty = false; render(); wabRefresh(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabsave' && WAB_PAGE) { wabDownload((wab.p.slug || 'web-app') + '.webapp.json', JSON.stringify(wab.p, null, 2) + '\n', 'application/json'); wabSetBase(wab.p, 'the saved project'); wab.dirty = false; render(); toast('Downloaded. Open it here or in Deploy Assistant.'); }
-    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; return wabCall('save', file, wab.p).then(function () { wabSetBase(wab.p, 'the saved project'); wabRemember(file, wab.p.name); wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
+    else if (a === 'wabsave') { (wab.file ? Promise.resolve(wab.file) : API.saveAs('Save the web app project', wab.p.slug + '.webapp.json')).then(function (file) { if (!file) return; var n0 = (wab.changes || []).length; return API.wabSave(file, wab.p, n0 ? 'Saved ' + n0 + ' change' + (n0 === 1 ? '' : 's') : 'Saved').then(function (r) { if (r.historyError) toast(r.historyError); wab.history = null; wabSetBase(wab.p, 'the saved project'); wabRemember(file, wab.p.name); wab.file = file; wab.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'wabundo' && wab.undo.length) { wab.redo.push(wab.p); wab.p = wab.undo.pop(); if (wab.sel && !wabNode(wab.sel)) wab.sel = ''; render(); wabRefresh(); }
     else if (a === 'wabredo' && wab.redo.length) { wab.undo.push(wab.p); wab.p = wab.redo.pop(); render(); wabRefresh(); }
     else if (a === 'wabreset') wsReset('webapp');

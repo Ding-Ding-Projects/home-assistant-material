@@ -210,10 +210,19 @@ app.whenReady().then(() => {
     return installerStudio.host[fn](...args);
   });
   // Web app builder: only the listed calls reach the file side; deploys go to Docker here.
+  const wabHistory = new (require('./backend/webapp-history').WebappHistory)(path.join(app.getPath('userData'), 'web-apps'));
   h('wab', async (fn, ...args) => {
     if (!webapp.HOST_CALLS.includes(fn)) throw new Error('The web app builder has no call named ' + fn + '.');
     return webapp.host[fn](...args);
   });
+  // Saving also keeps the project as a commit in its own history; a missing git does not stop the save.
+  h('wabSave', async (file, project, message) => {
+    const r = webapp.host.save(file, project);
+    try { r.history = await wabHistory.record(project, message); } catch (e) { r.historyError = e.message; }
+    return r;
+  });
+  h('wabHistory', (slug) => wabHistory.list(slug));
+  h('wabHistoryGet', (slug, id) => wabHistory.get(slug, id));
   const wabDeploy = new WebappDeployer(path.join(app.getPath('userData'), 'web-apps'));
   let wabBusy = false;
   h('wabDocker', () => wabDeploy.dockerVersion());
