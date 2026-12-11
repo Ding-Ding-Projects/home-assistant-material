@@ -5,6 +5,9 @@
 #   ./host.sh --detached  pull, start, wait until it answers, print the address, return
 #   ./host.sh --logs      the same, then stay in a live status and log view
 #   ./host.sh --stop      stop the container (data in ./config is kept)
+#   ./host.sh --setup     choose the mode, port, time zone, image tag and cloud host; they are
+#                         saved in .env (only you can read it). The first run asks this by itself.
+#   ./host.sh --setup --yes  the same with no questions, from the environment and .env
 #
 # Add --full to any of these to use the full hosting mode instead (compose.full.yaml): one
 # container that runs its own Docker engine, so apps, the app store, backups with apps and real
@@ -17,7 +20,6 @@
 # Leaving the log view does not stop anything. Existing data and other containers are left alone.
 set -u
 cd "$(dirname "$0")"
-PORT="${HA_MATERIAL_PORT:-8123}"
 SERVICE=homeassistant
 CONTAINER=home-assistant-material
 DATA_NOTE="$(pwd)/config"
@@ -25,14 +27,31 @@ MAX_TRIES=60
 
 FULL=0
 CLOUD=0
+SETUP=0
+YES=""
 mode=""
 for arg in "$@"; do
   case "$arg" in
     --full) FULL=1 ;;
     --cloud) CLOUD=1 ;;
+    --setup) SETUP=1 ;;
+    --yes) YES=--yes ;;
     *) mode="$arg" ;;
   esac
 done
+
+# shellcheck source=hosting/setup.sh
+. hosting/setup.sh
+# The first interactive run sets up before anything starts; --setup does it again.
+if [ "$SETUP" = 1 ] || { [ -z "$mode" ] && [ ! -f "$SETUP_ENV_FILE" ] && [ -t 0 ]; }; then
+  host_setup "$YES" || exit 1
+  [ -z "$mode" ] && [ "$SETUP" = 1 ] && [ ! -t 0 ] && exit 0
+fi
+# What setup saved applies unless a flag or the environment says otherwise.
+[ "${HA_MATERIAL_MODE:-$(setup_env_get HA_MATERIAL_MODE)}" = full ] && FULL=1
+PORT="${HA_MATERIAL_PORT:-$(setup_env_get HA_MATERIAL_PORT)}"
+PORT="${PORT:-8123}"
+if [ "$FULL" = 0 ] && [ -n "$(setup_env_get HA_MATERIAL_TUNNEL_TOKEN)" ]; then CLOUD=1; fi
 if [ "$FULL" = 1 ]; then
   export COMPOSE_FILE=compose.full.yaml
   SERVICE=homeassistant-full
@@ -48,7 +67,7 @@ if [ "$CLOUD" = 1 ]; then
   token_set=0
   [ -n "${HA_MATERIAL_TUNNEL_TOKEN:-}" ] && token_set=1
   if [ "$token_set" = 0 ] && [ -f .env ] && grep -Eq "^[[:space:]]*HA_MATERIAL_TUNNEL_TOKEN=[^[:space:]]" .env; then token_set=1; fi
-  [ "$token_set" = 1 ] || fail "HA_MATERIAL_TUNNEL_TOKEN is empty. Create a tunnel in your provider account, then set HA_MATERIAL_TUNNEL_TOKEN in your environment or in an untracked .env file next to compose.yaml (never in a tracked file), and run this again. See docs/features/hosting/cloud-host.md."
+  [ "$token_set" = 1 ] || fail "HA_MATERIAL_TUNNEL_TOKEN is empty. Create a tunnel in your provider account, then run ./host.sh --setup and give it the tunnel token, or set HA_MATERIAL_TUNNEL_TOKEN in your environment. See docs/features/hosting/cloud-host.md."
   export COMPOSE_PROFILES=cloud
 fi
 
@@ -74,7 +93,7 @@ start() {
   echo "Pulling the published image..."
   docker compose pull || fail "The image could not be pulled. Check the network and the tag in compose.yaml."
   echo "Starting..."
-  docker compose up -d || fail "The container did not start. Port $PORT may be in use; set HA_MATERIAL_PORT to another port."
+  docker compose up -d || fail "The container did not start. Port $PORT may be in use; run ./host.sh --setup to choose another port."
   printf 'Waiting until it answers on port %s' "$PORT"
   local tries=0
   until curl --fail --silent --max-time 5 "http://127.0.0.1:$PORT/manifest.json" >/dev/null 2>&1; do

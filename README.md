@@ -100,7 +100,7 @@ to your network and keeps settings in `./config`.
 | On | Run | What it does |
 | --- | --- | --- |
 | Windows | `host.bat` | Asks which mode to use. `host.bat --detached` starts it in the background; `host.bat --logs` starts it and stays in a live status and log view; `host.bat --stop` stops it. |
-| Linux, macOS | `./host.sh` | The same modes: `--detached`, `--logs`, `--stop`. |
+| Linux, macOS | `./host.sh` | The first run asks for the mode, port, time zone, image tag and cloud host with an arrow-key menu, suggests a free port and this computer's time zone, shows a review and saves them in `.env` (only you can read it). Then the same modes: `--detached`, `--logs`, `--stop`. `./host.sh --setup` changes the values; `--setup --yes` takes them from the environment with no questions. |
 
 Each start pulls the image, starts the container, waits until it answers, and prints the address
 for this machine and for your network. If Docker is missing or not running, the pull fails, the

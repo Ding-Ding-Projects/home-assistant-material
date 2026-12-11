@@ -38,10 +38,11 @@ feature does not edit a configuration file for you.
 1. In the provider account, create a tunnel and copy its credential (a token).
 2. In the tunnel settings, add a public hostname such as `ha.example.com` and point it at
    `http://homeassistant:8123` (the service name on the compose network).
-3. Put the credential in the environment variable `HA_MATERIAL_TUNNEL_TOKEN`, either in your own
-   shell environment or in an untracked `.env` file next to `compose.yaml`
-   (`HA_MATERIAL_TUNNEL_TOKEN=...`). Never put it in a tracked file.
-4. Start with the flag:
+3. On Linux or macOS, run `./host.sh --setup` and paste the credential when it asks for the cloud
+   host tunnel token. It is typed without showing, saved in `.env` next to `compose.yaml`, which
+   only you can read and Git ignores, and never printed. On Windows, set the environment variable
+   `HA_MATERIAL_TUNNEL_TOKEN` for now. Never put it in a tracked file.
+4. Start with the flag (`host.sh` adds it by itself once a token is saved):
 
    ```
    host.bat --cloud --detached        (Windows)

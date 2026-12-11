@@ -84,6 +84,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Changed: `build-installer.bat` publishes what it built as a GitHub release, after checking before the
   build that the GitHub CLI is signed in. It refuses, publishing nothing, when files have changes,
   the commit is not on the default branch, the tag exists or a file is missing.
+- New: on Linux and macOS, the first run of `./host.sh` sets up with an arrow-key menu (mode, port,
+  time zone, image tag, cloud host), suggests a free port and the time zone, and saves `.env` so
+  only you can read it. `./host.sh --setup` changes the values. `.env` is now ignored by Git.
 
 ## 2026-12-09
 

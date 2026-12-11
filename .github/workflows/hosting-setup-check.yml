@@ -1,0 +1,39 @@
+name: Hosting setup check
+
+# Runs hosting/tests/test-setup.sh, which drives ./host.sh --setup's questions
+# (no questions, line by line, and the arrow-key menu in a terminal) in a
+# scratch folder, on Linux and on macOS with its own bash.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "host.sh"
+      - "hosting/setup.sh"
+      - "hosting/tests/**"
+      - ".github/workflows/hosting-setup-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Setup on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            host.sh
+            hosting
+      - name: Check the setup
+        run: |
+          bash --version | head -n 1
+          bash -n host.sh
+          bash hosting/tests/test-setup.sh

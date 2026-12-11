@@ -17,3 +17,7 @@ __pycache__/
 # Built in the workflows: the phone PDF edition of the documentation.
 docs/site/home-assistant-material-docs.pdf
 dist/home-assistant-material-docs.*
+
+# Written by ./host.sh --setup; it can hold the cloud tunnel token.
+.env
+.env.??????
