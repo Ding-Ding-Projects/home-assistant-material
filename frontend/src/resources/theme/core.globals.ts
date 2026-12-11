@@ -60,6 +60,47 @@ export const coreStyles = css`
        and a smooth deceleration for state changes. */
     --ha-motion-spring: cubic-bezier(0.2, 1.25, 0.32, 1);
     --ha-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Material 3 motion tokens. Durations and easings follow the Material 3
+       specification; the Expressive springs are its published CSS
+       approximations (a curve and a duration per spring). The ha- curves above
+       are kept as they are. */
+    --md-sys-motion-duration-short1: 50ms;
+    --md-sys-motion-duration-short2: 100ms;
+    --md-sys-motion-duration-short3: 150ms;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium1: 250ms;
+    --md-sys-motion-duration-medium2: 300ms;
+    --md-sys-motion-duration-medium3: 350ms;
+    --md-sys-motion-duration-medium4: 400ms;
+    --md-sys-motion-duration-long1: 450ms;
+    --md-sys-motion-duration-long2: 500ms;
+    --md-sys-motion-duration-long3: 550ms;
+    --md-sys-motion-duration-long4: 600ms;
+    --md-sys-motion-duration-extra-long1: 700ms;
+    --md-sys-motion-duration-extra-long2: 800ms;
+    --md-sys-motion-duration-extra-long3: 900ms;
+    --md-sys-motion-duration-extra-long4: 1000ms;
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-legacy: cubic-bezier(0.4, 0, 0.2, 1);
+    --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+    --md-sys-motion-spring-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+    --md-sys-motion-spring-fast-spatial-duration: 350ms;
+    --md-sys-motion-spring-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+    --md-sys-motion-spring-default-spatial-duration: 500ms;
+    --md-sys-motion-spring-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    --md-sys-motion-spring-slow-spatial-duration: 650ms;
+    --md-sys-motion-spring-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+    --md-sys-motion-spring-fast-effects-duration: 150ms;
+    --md-sys-motion-spring-default-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+    --md-sys-motion-spring-default-effects-duration: 200ms;
+    --md-sys-motion-spring-slow-effects: cubic-bezier(0.34, 0.88, 0.34, 1);
+    --md-sys-motion-spring-slow-effects-duration: 300ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -70,6 +111,28 @@ export const coreStyles = css`
       --ha-animation-duration-fast: 1ms;
       --ha-animation-duration-normal: 1ms;
       --ha-animation-duration-slow: 1ms;
+      --md-sys-motion-duration-short1: 1ms;
+      --md-sys-motion-duration-short2: 1ms;
+      --md-sys-motion-duration-short3: 1ms;
+      --md-sys-motion-duration-short4: 1ms;
+      --md-sys-motion-duration-medium1: 1ms;
+      --md-sys-motion-duration-medium2: 1ms;
+      --md-sys-motion-duration-medium3: 1ms;
+      --md-sys-motion-duration-medium4: 1ms;
+      --md-sys-motion-duration-long1: 1ms;
+      --md-sys-motion-duration-long2: 1ms;
+      --md-sys-motion-duration-long3: 1ms;
+      --md-sys-motion-duration-long4: 1ms;
+      --md-sys-motion-duration-extra-long1: 1ms;
+      --md-sys-motion-duration-extra-long2: 1ms;
+      --md-sys-motion-duration-extra-long3: 1ms;
+      --md-sys-motion-duration-extra-long4: 1ms;
+      --md-sys-motion-spring-fast-spatial-duration: 1ms;
+      --md-sys-motion-spring-default-spatial-duration: 1ms;
+      --md-sys-motion-spring-slow-spatial-duration: 1ms;
+      --md-sys-motion-spring-fast-effects-duration: 1ms;
+      --md-sys-motion-spring-default-effects-duration: 1ms;
+      --md-sys-motion-spring-slow-effects-duration: 1ms;
     }
   }
 `;

@@ -8,6 +8,8 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-11
 
+- The Material 3 motion tokens (durations, easings and the Expressive springs) are part of the theme,
+  and all of them drop to almost nothing when the system asks for reduced motion.
 - The information button beside Remind me every, in Personal settings, shows worked examples and a
   practice control that follows the real 3 to 24 hour rule without saving anything.
 - The pick-up bar no longer moves up for a page's own side column, only for something floating

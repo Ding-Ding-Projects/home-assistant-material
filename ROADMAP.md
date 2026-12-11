@@ -879,7 +879,8 @@ was dispatched and is not yet verified or live. Feature documentation:
 ## Shell and cross-cutting features
 
 - [ ] Tokens: colour, type and shape are in, and the new pages were checked in the dark scheme;
-      motion tokens are not
+      the Material 3 motion tokens are in (11 December 2026) and drop to 1 ms with reduced
+      motion; components still use the app's own motion variables
 - [x] Rail, floating pane and pill tabs; the rail is compact unless opened
 - [ ] Top bar: search, edit appearance, language, accessibility and the user's picture. Built;
       the language and picture buttons are not yet seen in a running build
@@ -1180,8 +1181,9 @@ Design canvases 23 to 31. Details and the state of each feature are in
 - [ ] Per-entity storage view and recording rules. The server calls were run for real on a
       throwaway instance (batches 48, 49); the per-entity view and rules are not seen in the
       page. pytest for the new server code has not run on this machine
-- [ ] Motion editor. The page was seen in build 371; the effect on the seven components is built
-      and not watched
+- [ ] Motion editor. The page was seen in build 371; on 11 December 2026 its profiles were seen
+      writing the per-component values and a running transition following them; the effect on
+      each of the seven components is not watched one by one
 - [ ] Help page, guidance notes, progress with recovery for app jobs, Extensions page with
       consent. Built in batch 48; not yet seen
 - [ ] Resuming an app job part way. Not built (the Supervisor cannot)
