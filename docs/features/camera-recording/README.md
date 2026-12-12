@@ -115,8 +115,16 @@ of Backups links to it.
 - Search the camera's name, entity ID, time, kind, place or file name; a `/pattern/flags` search
   and the pattern builder work as in other lists.
 - Filters: cameras, kind, where it is kept, time of day, length, size and only recordings with events.
-- Views: Grid, List and Timeline (one lane a camera for one day, events marked). The view is
-  remembered on this device.
+- Views: Grid, List and Timeline. The view is remembered on this device.
+- Every card and list row shows a small still, also for a recording kept only at the destination.
+  The system keeps a still on this machine before it removes the copy here, and for an older
+  recording it fetches the file once, makes the still and removes the fetched copy. Browsing never
+  downloads a whole recording; stills are in `camera_recording/<entry>/.previews` and go with their
+  recording when it is deleted. The address is `/api/camera_recording/preview/<entry>/<camera>/<file>`.
+- The timeline has one lane a camera with events marked. One day shows a single day picked with the
+  day chips. Every day puts each loaded day side by side as its own column, empty days too, with
+  Fit, 1 day and 6 h zoom; pick a day's name to open it on its own. Both choices are remembered on
+  this device.
 - The player has scrubbing with events marked, back and forward 10 seconds, previous and next
   recording, speed from 0.25x to 16x, next frame, picture in picture, full screen and Play on into the
   next recording. Keys: space or K, J, L, the arrow keys, comma, full stop, F, M and Escape.

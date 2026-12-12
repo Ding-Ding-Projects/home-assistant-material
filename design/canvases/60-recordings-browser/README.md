@@ -90,3 +90,11 @@ Differences from the boards:
 - The time of day filter picks a first and a last hour; a window such as 22 to 6 runs over midnight.
 - The arrow keys move 5 seconds; up and down change the speed; Escape closes the player.
 - At most 25 files download at once; the page says so when more are chosen.
+
+Destination previews and the timeline across days were built on 12 December 2026 from the
+DestinationPreviews and TimelineRange boards. Differences from those boards:
+
+- A still of a recording kept here loads a few at a time; stills from the destination load one at a
+  time, so the player keeps its connections.
+- List rows show the still at 80 px wide (64 px on a phone) with no words on it.
+- Zooming or switching to Every day scrolls to the newest day.

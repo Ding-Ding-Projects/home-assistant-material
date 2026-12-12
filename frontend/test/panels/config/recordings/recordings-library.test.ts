@@ -14,6 +14,8 @@ import {
   nextOfCamera,
   presetWindow,
   recordingKey,
+  stepZoom,
+  timelineRange,
 } from "../../../../src/panels/config/recordings/recordings-library";
 
 const TZ = "America/Toronto";
@@ -200,5 +202,58 @@ describe("recordings library", () => {
         withEvents: true,
       })
     ).toBe(3);
+  });
+});
+
+describe("timelineRange", () => {
+  it("has a column for every day, also the empty ones", () => {
+    const range = timelineRange(
+      [item({ start: AT_TEN }), item({ start: AT_TEN - 3 * 86400 })],
+      TZ
+    )!;
+    expect(range.days.map((entry) => entry.day)).toEqual([
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+    ]);
+    expect(range.start).toBe(range.days[0].start);
+    expect(range.end).toBe(range.days[3].end);
+    expect(range.days[1].start).toBe(range.days[0].end);
+  });
+
+  it("spans the whole loaded window", () => {
+    const loaded = presetWindow("week", new Date(AT_TEN * 1000), TZ);
+    const range = timelineRange([item()], TZ, loaded)!;
+    expect(range.days).toHaveLength(7);
+    expect(range.days[0].day).toBe("2026-12-06");
+    expect(range.start).toBe(loaded.start.getTime() / 1000);
+    expect(range.end).toBe(loaded.end.getTime() / 1000);
+  });
+
+  it("keeps a day with a clock change as one day", () => {
+    // Clocks in Toronto went back an hour on 1 November 2026.
+    const loaded = customWindow("2026-10-31", "2026-11-02", TZ)!;
+    const range = timelineRange([], TZ, loaded)!;
+    expect(range.days.map((entry) => entry.day)).toEqual([
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-02",
+    ]);
+    expect(range.days[1].end - range.days[1].start).toBe(25 * 3600);
+  });
+
+  it("is empty with nothing to show", () => {
+    expect(timelineRange([], TZ)).toBeUndefined();
+  });
+});
+
+describe("stepZoom", () => {
+  it("steps in and out and stays at the ends", () => {
+    expect(stepZoom("fit", 1)).toBe("day");
+    expect(stepZoom("day", 1)).toBe("6h");
+    expect(stepZoom("6h", 1)).toBe("6h");
+    expect(stepZoom("day", -1)).toBe("fit");
+    expect(stepZoom("fit", -1)).toBe("fit");
   });
 });

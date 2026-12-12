@@ -686,3 +686,11 @@ export const deleteRecordings = (
 /** The address that plays or downloads one recording, before it is signed. */
 export const libraryItemPath = (item: RecordingLibraryItem) =>
   `/api/camera_recording/segment/${item.entry_id}/${item.entity_id}/${item.name}`;
+
+/**
+ * The address of a recording's small still, before it is signed. The server
+ * keeps one on this machine for every recording, also for one kept only at the
+ * destination, so a preview never downloads the whole file.
+ */
+export const libraryPreviewPath = (item: RecordingLibraryItem) =>
+  `/api/camera_recording/preview/${item.entry_id}/${item.entity_id}/${item.name}`;

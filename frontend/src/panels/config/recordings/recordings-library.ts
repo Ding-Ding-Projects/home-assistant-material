@@ -354,3 +354,87 @@ export const nextOfCamera = (
 
 /** Speeds the player offers, slowest first. */
 export const PLAYER_SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4, 8, 16];
+
+/** How much of the timeline is shown: one day, or every loaded day side by side. */
+export type TimelineSpan = "day" | "range";
+
+/** How close the every-day timeline is: all days fit, a day per screen, 6 hours. */
+export type TimelineZoom = "fit" | "day" | "6h";
+
+export const TIMELINE_ZOOMS: TimelineZoom[] = ["fit", "day", "6h"];
+
+/** Pixels for one day at each zoom; Fit leaves the days to share the width. */
+export const TIMELINE_DAY_WIDTH: Record<TimelineZoom, number> = {
+  fit: 0,
+  day: 360,
+  "6h": 1440,
+};
+
+/** The next zoom in (1) or out (-1), staying at the ends. */
+export const stepZoom = (zoom: TimelineZoom, step: 1 | -1): TimelineZoom =>
+  TIMELINE_ZOOMS[
+    Math.min(
+      TIMELINE_ZOOMS.length - 1,
+      Math.max(0, TIMELINE_ZOOMS.indexOf(zoom) + step)
+    )
+  ];
+
+export interface TimelineDay {
+  /** YYYY-MM-DD */
+  day: string;
+  /** UNIX seconds */
+  start: number;
+  /** UNIX seconds */
+  end: number;
+}
+
+export interface TimelineRange {
+  /** UNIX seconds */
+  start: number;
+  /** UNIX seconds */
+  end: number;
+  /** Every day from the first to the last, oldest first, empty days too */
+  days: TimelineDay[];
+}
+
+/**
+ * Every day the every-day timeline shows, side by side. It spans the loaded
+ * window and every recording in it, so a day with nothing recorded is an
+ * empty column rather than missing. Days are counted in the given time zone,
+ * so a day with a clock change is an hour longer or shorter.
+ */
+export const timelineRange = (
+  items: readonly Pick<RecordingLibraryItem, "start">[],
+  timeZone: string,
+  loaded?: { start: Date; end: Date }
+): TimelineRange | undefined => {
+  const keys = items.map((entry) => dayKey(entry.start, timeZone));
+  if (loaded && loaded.end > loaded.start) {
+    keys.push(
+      dayKey(loaded.start.getTime() / 1000, timeZone),
+      dayKey(loaded.end.getTime() / 1000 - 1, timeZone)
+    );
+  }
+  if (!keys.length) {
+    return undefined;
+  }
+  keys.sort();
+  const whole = customWindow(keys[0], keys[keys.length - 1], timeZone);
+  if (!whole) {
+    return undefined;
+  }
+  const start = whole.start.getTime() / 1000;
+  const end = whole.end.getTime() / 1000;
+  const days: TimelineDay[] = [];
+  // Noon of each day is never moved off its day by a clock change.
+  for (let at = start + 43200; at < end; at += 86400) {
+    const day = dayKey(at, timeZone);
+    const bounds = customWindow(day, day, timeZone)!;
+    days.push({
+      day,
+      start: bounds.start.getTime() / 1000,
+      end: bounds.end.getTime() / 1000,
+    });
+  }
+  return { start, end, days };
+};

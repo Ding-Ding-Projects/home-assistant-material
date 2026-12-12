@@ -14347,7 +14347,19 @@
           "events": "{count, plural, one {# event} other {# events}}",
           "timeline": {
             "day": "Day",
-            "event": "Event"
+            "event": "Event",
+            "span": "Span",
+            "one_day": "One day",
+            "every_day": "Every day",
+            "range": "{from} to {to} · {count, plural, one {# day} other {# days}}",
+            "range_hint": "Each column is a day. Pick a day's name to open it on its own.",
+            "open_day": "Open {day} on its own",
+            "zoom": "Zoom",
+            "zoom_in": "Zoom in",
+            "zoom_out": "Zoom out",
+            "zoom_fit": "Fit",
+            "zoom_day": "1 day",
+            "zoom_6h": "6 h"
           },
           "details": {
             "start": "Started",
@@ -14422,7 +14434,10 @@
             "exit_full_screen": "Leave full screen"
           },
           "preview": {
-            "show": "Show preview"
+            "making": "Making a still from {place}",
+            "making_away": "Making a still from the destination",
+            "kept_here": "Still kept on this system",
+            "failed": "No still yet. Try again"
           }
         },
         "camera_recording": {

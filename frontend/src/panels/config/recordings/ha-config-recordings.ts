@@ -9,7 +9,8 @@ import {
   mdiFilterVariant,
   mdiFilterVariantRemove,
   mdiFormatListBulleted,
-  mdiImageOutline,
+  mdiMagnifyMinusOutline,
+  mdiMagnifyPlusOutline,
   mdiMovieOpenOutline,
   mdiRefresh,
   mdiTimelineClockOutline,
@@ -77,6 +78,9 @@ import type {
   LibraryKind,
   LibraryView,
   LibraryWhere,
+  TimelineRange,
+  TimelineSpan,
+  TimelineZoom,
 } from "./recordings-library";
 import {
   canBackUpAlone,
@@ -93,6 +97,10 @@ import {
   nextOfCamera,
   presetWindow,
   recordingKey,
+  stepZoom,
+  TIMELINE_DAY_WIDTH,
+  TIMELINE_ZOOMS,
+  timelineRange,
 } from "./recordings-library";
 
 /** Cards shown before Show more. */
@@ -169,6 +177,8 @@ class HaConfigRecordings extends LitElement {
 
   @query(".main") private _main?: HTMLElement;
 
+  @query(".timeline.range") private _rangeTimeline?: HTMLElement;
+
   private _mainObserver?: ResizeObserver;
 
   @storage({ key: "recordings-browser-view", state: true, subscribe: false })
@@ -176,6 +186,23 @@ class HaConfigRecordings extends LitElement {
 
   @storage({ key: "recordings-browser-play-on", state: true, subscribe: false })
   private _playOn = true;
+
+  @storage({
+    key: "recordings-browser-timeline-span",
+    state: true,
+    subscribe: false,
+  })
+  private _timelineSpan: TimelineSpan = "range";
+
+  @storage({
+    key: "recordings-browser-timeline-zoom",
+    state: true,
+    subscribe: false,
+  })
+  private _timelineZoom: TimelineZoom = "fit";
+
+  /** Set when the every-day timeline should show its newest day next. */
+  private _timelineToEnd = false;
 
   private _request = 0;
 
@@ -213,6 +240,13 @@ class HaConfigRecordings extends LitElement {
     this._watchMain();
     if (changed.has("_selected")) {
       this._placeSelection();
+    }
+    if (this._timelineToEnd) {
+      const scroller = this._rangeTimeline;
+      if (scroller) {
+        this._timelineToEnd = false;
+        scroller.scrollLeft = scroller.scrollWidth;
+      }
     }
   }
 
@@ -818,6 +852,30 @@ class HaConfigRecordings extends LitElement {
     return html`${parts}`;
   }
 
+  /** A short day name, such as Sun, Dec 6, for the timeline. */
+  private _dayShort(day: string): string {
+    const [year, month, date] = day.split("-").map(Number);
+    return new Intl.DateTimeFormat(this.hass.locale.language, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, date, 12)));
+  }
+
+  /** A day's name over its column, shorter when many days share the width. */
+  private _dayLabel(day: string, count: number, zoomed: boolean): string {
+    if (zoomed || count <= 10) {
+      return this._dayShort(day);
+    }
+    const [year, month, date] = day.split("-").map(Number);
+    return new Intl.DateTimeFormat(this.hass.locale.language, {
+      ...(count <= 21 ? { weekday: "narrow" } : {}),
+      day: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, date, 12)));
+  }
+
   private _dayTitle(day: string): string {
     const [year, month, date] = day.split("-").map(Number);
     // The day is already in the home time zone, so it is read back in UTC.
@@ -911,6 +969,7 @@ class HaConfigRecordings extends LitElement {
       <ha-recording-preview
         .hass=${this.hass}
         .item=${item}
+        .place=${this._placeLabel(item.entry_id)}
       ></ha-recording-preview>
       <ha-checkbox
         class="pick"
@@ -983,10 +1042,13 @@ class HaConfigRecordings extends LitElement {
                     @click=${this._stop}
                     @change=${this._checkChanged}
                   ></ha-checkbox>
-                  <ha-svg-icon
-                    class="row-icon"
-                    .path=${item.kind === "event_image" ? mdiImageOutline : mdiMovieOpenOutline}
-                  ></ha-svg-icon>
+                  <ha-recording-preview
+                    class="row-still"
+                    compact
+                    .hass=${this.hass}
+                    .item=${item}
+                    .place=${this._placeLabel(item.entry_id)}
+                  ></ha-recording-preview>
                   <span class="row-main">
                     <span class="name"
                       >${this._highlight(this._cameraName(item.entity_id))}</span
@@ -1021,6 +1083,173 @@ class HaConfigRecordings extends LitElement {
   }
 
   private _renderTimeline(shown: RecordingLibraryItem[]): TemplateResult {
+    const range =
+      this._timelineSpan === "range"
+        ? timelineRange(shown, this._timeZone, this._window())
+        : undefined;
+    const spanButtons: ToggleButton[] = [
+      { label: this._l("timeline.one_day"), value: "day" },
+      { label: this._l("timeline.every_day"), value: "range" },
+    ];
+    const span = html`<ha-button-toggle-group
+      class="span-toggle"
+      size="s"
+      .buttons=${spanButtons}
+      .active=${range ? "range" : "day"}
+      aria-label=${this._l("timeline.span")}
+      @value-changed=${this._spanChanged}
+    ></ha-button-toggle-group>`;
+    return range
+      ? this._renderTimelineRange(shown, range, span)
+      : this._renderTimelineDay(shown, span);
+  }
+
+  private _renderTimelineRange(
+    shown: RecordingLibraryItem[],
+    range: TimelineRange,
+    span: TemplateResult
+  ): TemplateResult {
+    const zoom = this._timelineZoom;
+    const count = range.days.length;
+    const dayWidth = TIMELINE_DAY_WIDTH[zoom];
+    const total = range.end - range.start;
+    const pos = (seconds: number) =>
+      Math.min(100, Math.max(0, ((seconds - range.start) / total) * 100));
+    const cameras = [...new Set(shown.map((item) => item.entity_id))].sort(
+      (a, b) =>
+        this._cameraName(a).localeCompare(
+          this._cameraName(b),
+          this.hass.language
+        )
+    );
+    const events = this._events(this._library);
+    const zoomButtons: ToggleButton[] = TIMELINE_ZOOMS.map((value) => ({
+      label: this._l(`timeline.zoom_${value}`),
+      value,
+    }));
+    const style = dayWidth ? `--track-width:${dayWidth * count}px` : "";
+    return html`
+      <div class="timeline-bar">
+        ${span}
+        <span class="range-summary">
+          ${this._l("timeline.range", {
+            from: this._dayShort(range.days[0].day),
+            to: this._dayShort(range.days[count - 1].day),
+            count,
+          })}
+        </span>
+        <span class="zoom-tools">
+          <ha-icon-button
+            .path=${mdiMagnifyMinusOutline}
+            .label=${this._l("timeline.zoom_out")}
+            .disabled=${zoom === TIMELINE_ZOOMS[0]}
+            data-step="-1"
+            @click=${this._zoomStepped}
+          ></ha-icon-button>
+          <ha-button-toggle-group
+            size="s"
+            .buttons=${zoomButtons}
+            .active=${zoom}
+            aria-label=${this._l("timeline.zoom")}
+            @value-changed=${this._zoomChanged}
+          ></ha-button-toggle-group>
+          <ha-icon-button
+            .path=${mdiMagnifyPlusOutline}
+            .label=${this._l("timeline.zoom_in")}
+            .disabled=${zoom === TIMELINE_ZOOMS[TIMELINE_ZOOMS.length - 1]}
+            data-step="1"
+            @click=${this._zoomStepped}
+          ></ha-icon-button>
+        </span>
+      </div>
+      <div class="timeline range ${dayWidth ? "zoomed" : ""}" style=${style}>
+        <div class="axis">
+          <span class="lane-name"></span>
+          <div class="day-heads">
+            ${range.days.map(
+              (day, index) =>
+                html`<button
+                  class="day-head ${index % 2 ? "odd" : ""}"
+                  style="left:${pos(day.start)}%;width:${pos(day.end) - pos(day.start)}%"
+                  title=${this._l("timeline.open_day", {
+                    day: this._dayTitle(day.day),
+                  })}
+                  aria-label=${this._l("timeline.open_day", {
+                    day: this._dayTitle(day.day),
+                  })}
+                  data-day=${day.day}
+                  @click=${this._rangeDayPicked}
+                >
+                  <span class="day-name"
+                    >${this._dayLabel(day.day, count, !!dayWidth)}</span
+                  >
+                  ${
+                    dayWidth
+                      ? html`<span class="day-hours">
+                          ${[6, 12, 18].map(
+                            (hour) =>
+                              html`<i style="left:${(hour / 24) * 100}%"
+                                >${this._hourLabel(hour)}</i
+                              >`
+                          )}
+                        </span>`
+                      : nothing
+                  }
+                </button>`
+            )}
+          </div>
+        </div>
+        ${cameras.map((entityId) => {
+          const lane = shown.filter((item) => item.entity_id === entityId);
+          const marks = (events.get(entityId) ?? []).filter(
+            (at) => at >= range.start && at < range.end
+          );
+          return html`<div class="lane">
+            <span class="lane-name"
+              >${this._highlight(this._cameraName(entityId))}</span
+            >
+            <div class="track range-track">
+              ${range.days
+                .slice(1)
+                .map(
+                  (day) =>
+                    html`<span
+                      class="day-line"
+                      style="left:${pos(day.start)}%"
+                    ></span>`
+                )}
+              ${lane.map(
+                (item) =>
+                  html`<button
+                    class="lane-item ${item.here ? "" : "away"} ${item.kind} ${this._selected.has(recordingKey(item)) ? "selected" : ""}"
+                    style="left:${pos(item.start)}%;width:max(3px, ${pos(item.end) - pos(item.start)}%)"
+                    title=${`${this._dayShort(dayKey(item.start, this._timeZone))} ${this._timeLabel(item.start)} · ${length(item.end - item.start)} · ${this._kindLabel(item.kind)}`}
+                    aria-label=${this._l("play_named", {
+                      camera: this._cameraName(entityId),
+                      time: `${this._dayShort(dayKey(item.start, this._timeZone))} ${this._timeLabel(item.start)}`,
+                    })}
+                    .item=${item}
+                    @click=${this._cardClicked}
+                  ></button>`
+              )}
+              ${marks.map((at) => html`<span class="lane-tick" style="left:${pos(at)}%"></span>`)}
+            </div>
+          </div>`;
+        })}
+      </div>
+      <div class="legend range-legend">
+        <span><i class="swatch here"></i>${this._l("where.here")}</span>
+        <span><i class="swatch away"></i>${this._l("where.away_only")}</span>
+        <span><i class="swatch event"></i>${this._l("timeline.event")}</span>
+        <span class="legend-hint">${this._l("timeline.range_hint")}</span>
+      </div>
+    `;
+  }
+
+  private _renderTimelineDay(
+    shown: RecordingLibraryItem[],
+    spanToggle: TemplateResult
+  ): TemplateResult {
     const tz = this._timeZone;
     const dayList = [...new Set(shown.map((item) => dayKey(item.start, tz)))];
     const day =
@@ -1042,12 +1271,13 @@ class HaConfigRecordings extends LitElement {
     const pos = (seconds: number) =>
       Math.min(100, Math.max(0, ((seconds - begin) / span) * 100));
     return html`
-      <div
-        class="timeline-days"
-        role="group"
-        aria-label=${this._l("timeline.day")}
-      >
-        <ha-chip-set>
+      <div class="timeline-bar">
+        ${spanToggle}
+        <ha-chip-set
+          class="timeline-days"
+          role="group"
+          aria-label=${this._l("timeline.day")}
+        >
           ${dayList.map(
             (entry) =>
               html`<ha-filter-chip
@@ -1411,6 +1641,34 @@ class HaConfigRecordings extends LitElement {
 
   private _timelineDayPicked(ev: Event) {
     this._timelineDay = (ev.currentTarget as HTMLElement).dataset.day;
+  }
+
+  private _rangeDayPicked(ev: Event) {
+    this._timelineDay = (ev.currentTarget as HTMLElement).dataset.day;
+    this._timelineSpan = "day";
+  }
+
+  private _spanChanged(ev: CustomEvent<{ value?: string }>) {
+    const value = ev.detail.value as TimelineSpan | undefined;
+    if (value && value !== this._timelineSpan) {
+      this._timelineSpan = value;
+      this._timelineToEnd = value === "range";
+    }
+  }
+
+  private _zoomChanged(ev: CustomEvent<{ value?: string }>) {
+    const value = ev.detail.value as TimelineZoom | undefined;
+    if (value && TIMELINE_ZOOMS.includes(value)) {
+      this._timelineZoom = value;
+      this._timelineToEnd = true;
+    }
+  }
+
+  private _zoomStepped(ev: Event) {
+    const step = Number((ev.currentTarget as HTMLElement).dataset.step) as
+      1 | -1;
+    this._timelineZoom = stepZoom(this._timelineZoom, step);
+    this._timelineToEnd = true;
   }
 
   private _cardClicked(ev: Event) {
@@ -1988,7 +2246,10 @@ class HaConfigRecordings extends LitElement {
             rgba(3, 169, 244, 0.08)
           );
         }
-        .row-icon,
+        .row-still {
+          width: 80px;
+          flex: none;
+        }
         .where {
           color: var(--secondary-text-color);
           --mdc-icon-size: 20px;
@@ -2102,6 +2363,117 @@ class HaConfigRecordings extends LitElement {
           margin-left: -1px;
           background: var(--warning-color, #ffb300);
           pointer-events: none;
+        }
+        .timeline-bar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--ha-space-2);
+          margin-bottom: var(--ha-space-2);
+        }
+        .timeline-days {
+          flex: 1;
+          min-width: 0;
+        }
+        .range-summary {
+          flex: 1;
+          min-width: 160px;
+          text-align: center;
+          color: var(--secondary-text-color);
+          font-size: var(--ha-font-size-s, 13px);
+        }
+        .zoom-tools {
+          display: inline-flex;
+          align-items: center;
+          gap: 2px;
+        }
+        .timeline.range .axis,
+        .timeline.range .lane {
+          grid-template-columns: 140px var(--track-width, minmax(480px, 1fr));
+        }
+        .timeline.range .lane-name {
+          position: sticky;
+          left: 0;
+          z-index: 3;
+          align-self: stretch;
+          line-height: 28px;
+          background: var(--ha-card-background, var(--card-background-color));
+          box-shadow: calc(-1 * var(--ha-space-3)) 0 0
+            var(--ha-card-background, var(--card-background-color));
+        }
+        .day-heads {
+          position: relative;
+          height: 22px;
+        }
+        .timeline.range.zoomed .day-heads {
+          height: 38px;
+        }
+        .day-head {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          margin: 0;
+          padding: 0 4px;
+          border: none;
+          border-left: 1px solid var(--divider-color);
+          border-radius: 0;
+          background: none;
+          color: var(--primary-text-color);
+          font: inherit;
+          font-size: var(--ha-font-size-xs, 12px);
+          text-align: left;
+          white-space: nowrap;
+          overflow: hidden;
+          cursor: pointer;
+          box-sizing: border-box;
+        }
+        .day-head:first-child {
+          border-left: none;
+        }
+        .day-head.odd {
+          background: var(
+            --ha-color-fill-neutral-quiet-resting,
+            rgba(127, 127, 127, 0.06)
+          );
+        }
+        .day-head:hover,
+        .day-head:focus-visible {
+          background: var(--secondary-background-color);
+          color: var(--primary-color);
+          outline: none;
+        }
+        .day-name {
+          display: block;
+          font-weight: 500;
+          line-height: 20px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .day-hours {
+          position: relative;
+          display: block;
+          height: 16px;
+          color: var(--secondary-text-color);
+        }
+        .day-hours i {
+          position: absolute;
+          font-style: normal;
+          font-size: 11px;
+          transform: translateX(-50%);
+        }
+        .lane .range-track {
+          background: var(--secondary-background-color);
+        }
+        .day-line {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 1px;
+          background: var(--divider-color);
+          pointer-events: none;
+        }
+        .range-legend {
+          margin-top: var(--ha-space-2);
         }
         .legend {
           display: flex;
@@ -2237,9 +2609,21 @@ class HaConfigRecordings extends LitElement {
           .num:last-of-type {
             display: none;
           }
+          .row-still {
+            width: 64px;
+          }
           .axis,
           .lane {
             grid-template-columns: 88px minmax(480px, 1fr);
+          }
+          .timeline.range .axis,
+          .timeline.range .lane {
+            grid-template-columns: 88px var(--track-width, minmax(480px, 1fr));
+          }
+          .range-summary {
+            flex-basis: 100%;
+            order: 3;
+            text-align: left;
           }
         }
       `,

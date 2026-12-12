@@ -331,7 +331,11 @@ export const mockCameraRecording = (hass: MockHomeAssistant) => {
       ? msg.path.endsWith(".jpg")
         ? demoAssetUrl("recordings/event.jpg")
         : demoAssetUrl("recordings/sample.mp4")
-      : msg.path,
+      : msg.path.startsWith("/api/camera_recording/preview/")
+        ? msg.path.endsWith(".jpg")
+          ? demoAssetUrl("recordings/event.jpg")
+          : demoAssetUrl(`recordings/still-${demoStill(msg.path)}.jpg`)
+        : msg.path,
   }));
   hass.mockWS("camera_recording/status", destinations);
   hass.mockWS("camera_recording/cloud/status", cloudStatus);
@@ -375,4 +379,13 @@ export const mockCameraRecording = (hass: MockHomeAssistant) => {
     duration: 10,
     size: 3 * 1024 ** 2,
   }));
+};
+
+/** Picks one of the demo stills for a recording, the same one every time. */
+const demoStill = (path: string) => {
+  let hash = 0;
+  for (const char of path) {
+    hash = (hash * 31 + char.charCodeAt(0)) % 9973;
+  }
+  return hash % 4;
 };
