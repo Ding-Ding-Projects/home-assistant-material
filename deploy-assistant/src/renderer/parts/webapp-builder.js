@@ -94,21 +94,58 @@
   function wabPanelDeploy() {
     if (!wab.p) return '';
     if (WAB_PAGE) return '<div class="note"><span><b>Deploying needs Deploy Assistant</b> on a computer with Docker. Here you can download the build (pages, server, Dockerfile and compose.yaml) and run it anywhere Docker runs, or save the project and open it in Deploy Assistant.</span></div><div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="wabwrite">Download the build</button><button class="btn tonal sm" data-act="wabsave">Download the project</button></div>';
+    var targets = [['', 'This computer']].concat((D.hosts || []).map(function (h) { return [h.id, h.name + ' (SSH)']; })).concat([['fly', 'Fly.io (costs money)']]);
+    if (wab.hostId === 'fly') return '<div class="chipline"><span class="ll">Deploy to</span>' + seg2('wabtarget', wab.hostId, targets, 'Deploy to') + '</div>' + wabFlyPanel();
     if (wab.docker == null && !DEMO) { wab.docker = ''; API.wabDocker().then(function (v) { wab.docker = v; wsFill('webapp', 'deploy'); }, function (e) { wab.docker = { error: e.message }; wsFill('webapp', 'deploy'); }); }
     if (wab.versions == null && !DEMO) { wab.versions = { live: 0, versions: [] }; API.wabVersions(wab.p.slug, wab.hostId).then(function (r) { wab.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
     var dk = wab.docker, host = wab.hostId && (D.hosts || []).filter(function (h) { return h.id === wab.hostId; })[0], ready = host ? true : typeof dk === 'string' && dk;
-    var targets = [['', 'This computer']].concat((D.hosts || []).map(function (h) { return [h.id, h.name + ' (SSH)']; }));
     return '<div class="chipline"><span class="ll">Deploy to</span>' + seg2('wabtarget', wab.hostId, targets, 'Deploy to') + '</div>' +
       (host ? '<div class="setting"><span class="col grow"><span class="ll">' + esc(host.name) + '</span><span class="bs mu">' + esc(host.user + '@' + host.address) + ' · the build files are copied there and Docker builds and runs it · http://' + esc(host.address) + ':' + wab.p.deploy.port + ' on that network. The host\'s key must be approved in SSH hosts.</span></span></div>' :
       '<div class="setting"><span class="col grow"><span class="ll">This computer (Docker)</span><span class="bs mu">' + (DEMO ? 'In the app this shows the Docker version found.' : ready ? 'Docker ' + esc(dk) + ' is running · http://localhost:' + wab.p.deploy.port : dk && dk.error ? esc(dk.error) + ' Start Docker Desktop, then check again.' : 'Looking for Docker…') + '</span></span>' + (dk && dk.error ? '<button class="btn text sm" data-act="wabdockeragain">Check again</button>' : '') + '</div>') +
       ((D.hosts || []).length ? '' : '<p class="bs mu">Add an SSH host in SSH hosts to deploy to a server.</p>') +
       '<div class="chipline"><button class="btn fill sm" data-act="wabdeploy"' + (wab.busy || !ready ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy version ' + (((wab.versions && wab.versions.versions) || []).reduce(function (m, v) { return Math.max(m, v.n); }, 0) + 1)) + '</button><button class="btn tonal sm" data-act="wabwrite">Save the build to a folder…</button></div>' +
-      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. A version built here can also be pushed to a container registry. Fly.io is not offered.</p>' +
-      (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
-      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
-      (wab.log.length ? '<details><summary class="ll">Docker output</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '') +
+      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. A version built here can also be pushed to a container registry. Fly.io is offered too, as a target that costs money: it shows the cost and asks you to confirm it first.</p>' +
+      wabRunHtml('Docker output') +
       (wab.versions && wab.versions.versions.length ? '<p class="ll" style="margin-top:12px">Versions</p><ul class="ins-list">' + wab.versions.versions.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-rollback="' + v.n + '">Restore</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabstop">Stop</button>' : '') + (!wab.hostId && (v.state === 'kept' || v.state === 'live') ? '<button class="btn text sm" data-wab-push="' + v.n + '">Push…</button>' : '') + '</li>'; }).join('') + '</ul>' +
         (!wab.hostId ? '<label class="fld" style="margin-top:8px"><span class="ll">Registry image name, for Push</span><input class="field mono" id="wab-repo" placeholder="ghcr.io/you/' + esc(wab.p.slug) + '" value="' + esc(wab.repo) + '"><span class="bs mu">Uses this computer\'s docker login for that registry; nothing is signed in from here.</span></label>' : '') : '');
+  }
+  // The steps, result and output of the deploy running or last run, for any target.
+  function wabRunHtml(outputTitle) {
+    return (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
+      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
+      (wab.log.length ? '<details><summary class="ll">' + esc(outputTitle) + '</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '');
+  }
+  // Fly.io: a target that costs money. Nothing billable runs until the person has seen the cost
+  // and ticked that they understand; the main process checks the one-time confirmation again.
+  var fly = { app: '', region: '', estimate: null, quote: null, versions: null, cred: null, tool: null };
+  function wabFlyMoney(n) { return '$' + Number(n).toFixed(2); }
+  function wabFlyPanel() {
+    if (DEMO) return '<div class="note"><span><b>Fly.io costs money.</b> In the app this shows the monthly estimate, asks you to confirm it, then deploys with your own Fly.io token.</span></div>';
+    if (!fly.app) fly.app = wab.p.slug;
+    if (fly.estimate == null) { fly.estimate = {}; API.wabPaidEstimate('fly').then(function (e) { fly.estimate = e; wsFill('webapp', 'deploy'); }, function () {}); }
+    if (fly.cred == null) { fly.cred = {}; credLoad(function () { wsFill('webapp', 'deploy'); }); }
+    if (fly.tool == null) { fly.tool = ''; API.wabPaidCheck('fly').then(function (v) { fly.tool = v; wsFill('webapp', 'deploy'); }, function (e) { fly.tool = { error: e.message }; wsFill('webapp', 'deploy'); }); }
+    if (fly.versions == null && fly.app) { fly.versions = { live: 0, versions: [] }; API.wabPaidVersions('fly', wab.p.slug, fly.app).then(function (r) { fly.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
+    var e = fly.estimate || {}, tool = fly.tool, held = credHeld('fly');
+    var head = '<div class="setting"><span class="col grow"><span class="ll">Fly.io <span class="tag a">Costs money</span></span><span class="bs mu">' + (e.usdMonth != null ? 'About ' + wabFlyMoney(e.usdMonth) + ' a month on your Fly.io account, ' + esc(e.plus || '') + '. ' : '') + 'Runs at https://' + esc(fly.app || 'your-app') + '.fly.dev.</span>' +
+      '<span class="bs mu">' + (tool && tool.error ? esc(tool.error) : tool ? 'flyctl ' + esc(tool) + ' found. It builds the image with this computer\'s Docker and pushes it to Fly.io.' : 'Looking for flyctl…') + '</span></span></div>';
+    var fields = '<div class="ins-grid"><label class="fld"><span class="ll">Fly.io app name</span><input class="field mono" id="wabfly-app" value="' + esc(fly.app) + '" autocomplete="off" spellcheck="false"><span class="bs mu">Lower-case letters, numbers and dashes. Made on Fly.io if it is not there yet.</span></label>' +
+      '<label class="fld"><span class="ll">Region</span><input class="field mono" id="wabfly-region" value="' + esc(fly.region) + '" placeholder="ams, iad, syd…" maxlength="3" autocomplete="off" spellcheck="false"><span class="bs mu">The three-letter Fly.io region code nearest the people who use it.</span></label></div>' +
+      credBlock('fly', 'Fly.io token', 'An access token from your Fly.io account. It is given to flyctl only, never shown again or written to a log.');
+    var q = fly.quote, confirm = '';
+    if (q) {
+      confirm = '<section class="card" role="group" aria-labelledby="wabfly-costh" style="padding:16px;margin-top:12px;border:2px solid var(--amber)"><h3 class="tm" id="wabfly-costh" style="margin:0 0 6px">This target costs money</h3>' +
+        '<p class="bm">' + esc(q.billedBy) + '</p><table class="t"><tbody>' + q.lines.map(function (l) { return '<tr><td class="bs">' + esc(l.what) + '</td><td class="bs mono" style="text-align:right">' + wabFlyMoney(l.usdMonth) + ' a month</td></tr>'; }).join('') +
+        '<tr><td class="ll">About, in all</td><td class="ll mono" style="text-align:right">' + wabFlyMoney(q.usdMonth) + ' a month</td></tr></tbody></table>' +
+        '<p class="bs mu">' + esc(q.plus.charAt(0).toUpperCase() + q.plus.slice(1)) + '. ' + esc(q.note) + ' <a href="' + esc(q.pricingUrl) + '" target="_blank" rel="noopener">Fly.io pricing</a>. This confirmation lasts ' + q.expiresInMinutes + ' minutes and is used once.</p>' +
+        '<label class="row bm" style="gap:10px;min-height:48px"><input type="checkbox" id="wabfly-ok" style="width:20px;height:20px"> I understand Fly.io will bill me</label>' +
+        '<div class="chipline"><button class="btn fill sm" id="wabfly-go" data-act="wabflygo" disabled>' + (q.rollback ? 'Restore version ' + q.rollback + ' on Fly.io' : 'Deploy to Fly.io') + '</button><button class="btn text sm" data-act="wabflycancel">Choose another target</button></div></section>';
+    }
+    var vs = fly.versions && fly.versions.versions || [];
+    return head + fields +
+      (q ? confirm : '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="wabflyquote"' + (wab.busy || !held || (tool && tool.error) ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy to Fly.io…') + '</button></div><p class="bs mu">Nothing is created on Fly.io and nothing is billed until you have seen the cost and confirmed it.</p>') +
+      wabRunHtml('flyctl output') +
+      (vs.length ? '<p class="ll" style="margin-top:12px">Versions on Fly.io</p><ul class="ins-list">' + vs.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-flyrb="' + v.n + '">Restore…</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabflystop">Stop on Fly.io</button>' : '') + '</li>'; }).join('') + '</ul><p class="bs mu">Stop on Fly.io stops the machine, which ends its bill. The data volume stays on Fly.io, and is billed, until you remove it there.</p>' : '');
   }
   function wabPanelPreview() {
     if (!wab.p) return '';
@@ -199,7 +236,7 @@
   document.addEventListener('click', function (e) {
     var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
     if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
-    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push], [data-wab-hcompare], [data-wab-hrestore]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push], [data-wab-hcompare], [data-wab-hrestore], [data-wab-flyrb]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
     if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
     if (d.wabSel) { wabSelect(d.wabSel); return; }
@@ -211,7 +248,8 @@
       }, function (er) { toast(er.message); });
       return;
     }
-    if (d.wabtarget != null) { wab.hostId = d.wabtarget; wab.versions = null; wab.result = null; wab.steps = []; wsFill('webapp', 'deploy'); return; }
+    if (d.wabtarget != null) { wab.hostId = d.wabtarget; wab.versions = null; wab.result = null; wab.steps = []; fly.quote = null; wsFill('webapp', 'deploy'); return; }
+    if (d.wabFlyrb) { wabFlyQuote(+d.wabFlyrb); return; }
     if (d.wabPush) { var repo = (($('#wab-repo') || {}).value || '').trim(); wab.repo = repo; if (!repo) { toast('Name the image first, such as ghcr.io/you/' + wab.p.slug + '.'); return; } API.wabPush(wab.p.slug, +d.wabPush, repo).then(function (r) { toast('Pushed ' + r.image + '.'); }, function (er) { toast(er.message); }); return; }
     if (d.wabRestore != null) { var c0 = (wab.changes || [])[+d.wabRestore]; if (!c0) return; wabApply(wabCall('restore', wab.base, wab.p, c0), true); return; }
     if (d.wabagainst) { wab.against = +d.wabagainst; API.wabVersionProject(wab.p.slug, wab.against, wab.hostId).then(function (vp) { wabSetBase(vp, 'version ' + wab.against); wsFill('webapp', 'compare'); }, function (er) { toast(er.message); }); return; }
@@ -252,6 +290,18 @@
     else if (a === 'wabaddpage') { var p6 = JSON.parse(JSON.stringify(wab.p)), k = p6.pages.length + 1; wabCall('part', 'section').then(function (root) { p6.pages.push({ id: 'page' + k, title: 'Page ' + k, path: '/page-' + k, root: root }); wab.page = 'page' + k; wab.sel = ''; wabApply(Promise.resolve(p6)); }); }
     else if (a === 'wabaddtable') { var nm = ($('#wab-newtable') || {}).value || ''; nm = nm.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (!nm) { toast('Name the table first.'); return; } var p7 = JSON.parse(JSON.stringify(wab.p)); if (p7.tables.some(function (t) { return t.name === nm; })) { toast('There is already a table called ' + nm + '.'); return; } p7.tables.push({ name: nm, fields: [{ name: 'title', type: 'text' }], rows: [] }); wabApply(Promise.resolve(p7), true); }
     else if (a === 'wabdockeragain') { wab.docker = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabflyquote') wabFlyQuote(0);
+    else if (a === 'wabflycancel') { fly.quote = null; wab.hostId = ''; wab.versions = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabflygo') {
+      var fq = fly.quote, ok = !!($('#wabfly-ok') || {}).checked; if (!fq) return;
+      if (!ok) { toast('Tick that you understand Fly.io will bill you first.'); return; }
+      fly.quote = null; wab.busy = true; wab.steps = []; wab.log = []; wab.result = null; wsFill('webapp', 'deploy');
+      var o = { app: fly.app, region: fly.region }, conf = { id: fq.confirmId, understood: ok };
+      (fq.rollback ? API.wabPaidRollback('fly', wab.p.slug, fq.rollback, o, conf).then(function (r) { toast('Version ' + r.live + ' is live on Fly.io again.'); return null; }) : API.wabPaidDeploy('fly', wab.p, o, conf))
+        .then(function (r) { if (r) { wab.result = r; narrate('webapp', r.state === 'live' ? 'Version ' + r.version + ' is live on Fly.io.' : 'The deploy stopped.', r.state === 'live' ? '第 ' + r.version + ' 版喺 Fly.io 上咗線。' : '部署停咗。'); } }, function (er) { wab.result = { state: 'failed', error: er.message }; })
+        .then(function () { wab.busy = false; fly.versions = null; wsFill('webapp', 'deploy'); });
+    }
+    else if (a === 'wabflystop') API.wabPaidStop('fly', wab.p.slug, { app: fly.app, region: fly.region }).then(function () { fly.versions = null; wab.result = null; toast('Stopped on Fly.io. The machine is no longer billed; the data volume is.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
     else if (a === 'wabstop') API.wabStop(wab.p.slug, wab.hostId).then(function () { wab.versions = null; wab.result = null; toast('Stopped.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
     else if (a === 'wabwrite' && WAB_PAGE) {
       try { var files = window.WebappCore.build(wab.p), zip = {}; Object.keys(files).forEach(function (k) { zip[k] = new TextEncoder().encode(files[k]); }); wabDownload(wab.p.slug + '-build.zip', window.fflate ? window.fflate.zipSync(zip) : '', 'application/zip'); toast('The build is downloading: pages, server, Dockerfile and compose.yaml.'); } catch (er) { toast(er.message); }
@@ -263,6 +313,22 @@
       API.wabDeploy(wab.p, wab.hostId).then(function (r) { wab.result = r; wab.versions = null; narrate('webapp', r.state === 'live' ? 'Version ' + r.version + ' is live.' : 'The deploy stopped.', r.state === 'live' ? '第 ' + r.version + ' 版上咗線。' : '部署停咗。'); }, function (er) { wab.result = { state: 'failed', error: er.message }; })
         .then(function () { wab.busy = false; wsFill('webapp', 'deploy'); });
     }
+  });
+  // Asks the main process for the cost and a one-time confirmation id, then shows the confirmation.
+  function wabFlyQuote(rollback) {
+    fly.app = ((($('#wabfly-app') || {}).value) || fly.app).trim(); fly.region = ((($('#wabfly-region') || {}).value) || fly.region).trim().toLowerCase();
+    if (!rollback && wab.problems.length) { toast('Fix the problems first.'); wsFocusPanel('webapp', 'inspector'); return; }
+    if (!/^[a-z][a-z0-9-]{1,61}[a-z0-9]$/.test(fly.app)) { toast('Name the Fly.io app with lower-case letters, numbers and dashes.'); return; }
+    if (!/^[a-z]{3}$/.test(fly.region)) { toast('Give a three-letter Fly.io region, such as ams.'); return; }
+    API.wabPaidQuote('fly', fly.app).then(function (q) { q.rollback = rollback || 0; fly.quote = q; wsFill('webapp', 'deploy'); var c = $('#wabfly-ok'); if (c) c.focus(); }, function (er) { toast(er.message); });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'wabfly-app') { fly.app = e.target.value.trim(); fly.versions = null; fly.quote = null; }
+    if (e.target.id === 'wabfly-region') { fly.region = e.target.value.trim().toLowerCase(); fly.quote = null; }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'wabfly-ok') { var g = $('#wabfly-go'); if (g) g.disabled = !e.target.checked; }
+    if (e.target.id === 'wabfly-app' || e.target.id === 'wabfly-region') wsFill('webapp', 'deploy');
   });
   function wabStep(s) { wab.steps.push(s); wsFill('webapp', 'deploy'); }
   function wabLog(l) { wab.log.push(String(l)); if (wab.log.length > 2000) wab.log.splice(0, 500); }

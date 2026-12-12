@@ -156,7 +156,7 @@
    "w": 360,
    "page": "installer",
    "fill": "blue",
-   "text": "Shows: one installer project (Weather Board) with every section on the left, the Product and identity editor in the middle and every installer type on the right, each with its pinned toolchain.\n\nTry: Tweaks > stage (editing, empty, toolchain missing), accent, dark, motion. Click a section on the left.\n\nStands for: the installer studio inside Deploy Assistant, written for this project alone; it shares no code with any other installer studio.\n\nNot built yet: everything here. MSIX stays off until MakeAppx is present."
+   "text": "Shows: one installer project (Weather Board) with every section on the left, the Product and identity editor in the middle and every installer type on the right, each with its pinned toolchain.\n\nTry: Tweaks > stage (editing, empty, toolchain missing), accent, dark, motion. Click a section on the left.\n\nStands for: the installer studio inside Deploy Assistant, written for this project alone; it shares no code with any other installer studio.\n\nBuilt: the studio in Deploy Assistant's Installer studio tab (deploy-assistant/src/backend/installer-studio.js, deploy-assistant/src/renderer/parts/installer-studio.js): every section, the project file (.isproj.json), and a script for each installer type, with each toolchain pinned and checked by SHA-256 (deploy-assistant/src/backend/installer-toolchains.js). MSIX is a type of its own, off until turned on, and needs the Windows SDK's MakeAppx.\n\nNot built: signing. A certificate can be named in the project and is checked for, but no build signs anything yet, so every output is unsigned."
   },
   "n-InstallerFiles": {
    "x": 1520,
@@ -164,7 +164,7 @@
    "w": 360,
    "page": "installer",
    "fill": "blue",
-   "text": "Shows: the files an installer carries, with the main program marked; filling the list from a virtual disk opened in File Explorer; and two sources that would land on the same path.\n\nTry: Tweaks > stage (files, dragging in, virtual disk attached, clash).\n\nStands for: the payload editor. Attaching a VHDX needs Windows' own approval once; a staging folder needs none.\n\nNot built yet: the editor. Virtual disks already work in Deploy Assistant's Quick pack."
+   "text": "Shows: the files an installer carries, with the main program marked; filling the list from a virtual disk opened in File Explorer; and two sources that would land on the same path.\n\nTry: Tweaks > stage (files, dragging in, virtual disk attached, clash).\n\nStands for: the payload editor. Attaching a VHDX needs Windows' own approval once; a staging folder needs none.\n\nBuilt: the file list with the main program marked, a filter that takes a pattern (with the pattern workbench), and a clash note for two entries going to the same place, with Keep, Keep the other and Change its folder (deploy-assistant/src/renderer/parts/installer-studio.js). Fill from a virtual disk copies an ISO, VHD or VHDX into a staging folder you choose and lists its files (deploy-assistant/src/backend/disk-listing.js): ISO images are read directly on any system; VHD and VHDX are attached read-only through one Windows administrator prompt, copied, and detached.\n\nNot built: a disk you already attached in File Explorer is not picked up by itself; choose its image file instead. The VHD and VHDX path has only been tested with fakes, not yet on Windows."
   },
   "n-InstallerBuild": {
    "x": 1520,
@@ -172,7 +172,7 @@
    "w": 360,
    "page": "installer",
    "fill": "blue",
-   "text": "Shows: six installers built from one project, each with its size, time and SHA-256, the live log, a toolchain refused because its hash did not match, and builds sent to GitHub Actions.\n\nTry: Tweaks > stage (building, done, failed, remote).\n\nStands for: Build every target. Outputs are unsigned unless a certificate is chosen, and each says so from a real check.\n\nNot built yet: all of it."
+   "text": "Shows: six installers built from one project, each with its size, time and SHA-256, the live log, a toolchain refused because its hash did not match, and builds sent to GitHub Actions.\n\nTry: Tweaks > stage (building, done, failed, remote).\n\nStands for: Build every target. Outputs are unsigned unless a certificate is chosen, and each says so from a real check.\n\nBuilt: Build every type, with each output's size, time and SHA-256, the live log, and a toolchain refused when its hash does not match (deploy-assistant/src/backend/installer-toolchains.js). Remote builds (deploy-assistant/src/backend/remote-builds.js, Remote builds panel in deploy-assistant/src/renderer/parts/installer-studio.js): the app writes the scripts and a GitHub Actions workflow into a repository folder you choose; after you push, it starts the workflow with your own GitHub token, follows each job and lists the outputs with their SHA-256 sums. The token stays on this computer (deploy-assistant/src/backend/credentials.js) and the app never pushes.\n\nNot built: remote builds cover Inno Setup, NSIS, WiX MSI and the portable zip only; Squirrel, the 7-Zip self-extractor and MSIX still build only on this computer. Signing is not built (see the project board). Remote builds have only been run against a fake GitHub in tests, not against a real account."
   },
   "n-InstallerTest": {
    "x": 1520,
@@ -180,7 +180,7 @@
    "w": 360,
    "page": "installer",
    "fill": "blue",
-   "text": "Shows: an installer installed, checked and uninstalled for the current user; a failed test naming its two failed checks; and an MSI turned into a project, listing what could not be read back.\n\nTry: Tweaks > stage (install test, test failed, converted).\n\nStands for: proof that each output really installs and removes itself, and the converters.\n\nNot built yet: all of it."
+   "text": "Shows: an installer installed, checked and uninstalled for the current user; a failed test naming its two failed checks; and an MSI turned into a project, listing what could not be read back.\n\nTry: Tweaks > stage (install test, test failed, converted).\n\nStands for: proof that each output really installs and removes itself, and the converters.\n\nBuilt: Test install for Inno Setup, NSIS and MSI (deploy-assistant/src/backend/installer-test.js), which refuses to run when the app is already installed, and opening an existing MSI, NSIS, Squirrel, 7-Zip or zip installer as a project with what could not be read back listed by name (deploy-assistant/src/backend/installer-convert.js).\n\nNot built: Inno Setup installers cannot be opened as a project, because no pinned tool unpacks them."
   },
   "n-BuilderStudio": {
    "x": 1520,
@@ -188,7 +188,7 @@
    "w": 360,
    "page": "webbuilder",
    "fill": "green",
-   "text": "Shows: parts to add, the layers, a live canvas with the selected section, its inspector, and a list bound to a table.\n\nTry: Tweaks > stage (selected, empty, drag, responsive, data). The width buttons switch the canvas between 1280, 834 and 390.\n\nStands for: the web app builder in Deploy Assistant and on the website, opening the same project file.\n\nNot built yet: all of it."
+   "text": "Shows: parts to add, the layers, a live canvas with the selected section, its inspector, and a list bound to a table.\n\nTry: Tweaks > stage (selected, empty, drag, responsive, data). The width buttons switch the canvas between 1280, 834 and 390.\n\nStands for: the web app builder in Deploy Assistant and on the website, opening the same project file.\n\nBuilt: all of it, in the Web app builder tab (deploy-assistant/src/backend/webapp-builder.js, deploy-assistant/src/renderer/parts/webapp-builder.js), and on the project page, which opens the same .webapp.json files."
   },
   "n-BuilderPreview": {
    "x": 1520,
@@ -196,7 +196,7 @@
    "w": 360,
    "page": "webbuilder",
    "fill": "green",
-   "text": "Shows: the built app at three widths, the draft compared with the live version with the change outlined, and the history after restoring one change.\n\nTry: Tweaks > stage (preview, compare, restored).\n\nStands for: previews of the real built app, and versions you can restore part by part.\n\nNot built yet: all of it."
+   "text": "Shows: the built app at three widths, the draft compared with the live version with the change outlined, and the history after restoring one change.\n\nTry: Tweaks > stage (preview, compare, restored).\n\nStands for: previews of the real built app, and versions you can restore part by part.\n\nBuilt: the Preview panel at three widths, Compare against a deployed version with Put back, and every save kept in a git history of its own (deploy-assistant/src/backend/webapp-history.js, deploy-assistant/src/renderer/parts/webapp-builder.js)."
   },
   "n-BuilderDeploy": {
    "x": 1520,
@@ -204,7 +204,7 @@
    "w": 360,
    "page": "webbuilder",
    "fill": "green",
-   "text": "Shows: the targets for one container image, the confirmation a paid target needs first, each deploy step, a failed health check that leaves the old version serving, and a rollback.\n\nTry: Tweaks > stage (deploying, targets, billable, deployed, failed, rolled back).\n\nStands for: Deploy, which always builds a Dockerfile and Compose file and keeps every version.\n\nNot built yet: all of it. The Fly.io price is an example; the app reads it at the time."
+   "text": "Shows: the targets for one container image, the confirmation a paid target needs first, each deploy step, a failed health check that leaves the old version serving, and a rollback.\n\nTry: Tweaks > stage (deploying, targets, billable, deployed, failed, rolled back).\n\nStands for: Deploy, which always builds a Dockerfile and Compose file and keeps every version.\n\nBuilt: Docker on this computer and over SSH, pushing to a registry such as GHCR, numbered versions, a failed health check that keeps the old version serving, and rollback (deploy-assistant/src/backend/webapp-deploy.js). Fly.io as a target that costs money (deploy-assistant/src/backend/paid-targets.js, Fly.io panel in deploy-assistant/src/renderer/parts/webapp-builder.js): it shows a monthly estimate and Fly.io's price page, and nothing that could cost money runs until you tick \"I understand Fly.io will bill me\" and press Deploy to Fly.io. The app itself checks that confirmation again (used once, 15 minutes). Stop asks no confirmation because it lowers the bill.\n\nNot built: the Home Assistant app target. The Fly.io price is a fixed estimate (as of 2026-12) with a link to Fly.io's prices; the app does not read the live price. Fly.io needs flyctl installed and your own token, and has only been run against a fake flyctl in tests, never against a real account."
   },
   "n-BuilderProjects": {
    "x": 1520,
@@ -212,7 +212,7 @@
    "w": 360,
    "page": "webbuilder",
    "fill": "green",
-   "text": "Shows: every web app project with what is running where, and an HTML page imported as editable parts, with the parts kept as code listed by name.\n\nTry: Tweaks > stage (projects, import).\n\nStands for: the project list and Import HTML. Nothing from an imported page runs while importing.\n\nNot built yet: all of it."
+   "text": "Shows: every web app project with what is running where, and an HTML page imported as editable parts, with the parts kept as code listed by name.\n\nTry: Tweaks > stage (projects, import).\n\nStands for: the project list and Import HTML. Nothing from an imported page runs while importing.\n\nBuilt: the project list with what is deployed where, and Import HTML with what it did not import listed by name (deploy-assistant/src/renderer/parts/webapp-builder.js)."
   },
   "n-WorkspaceDock": {
    "x": 1520,
@@ -220,7 +220,7 @@
    "w": 360,
    "page": "workspaces",
    "fill": "yellow",
-   "text": "Shows: the installer studio's panels docked in a saved layout; dragging a tab with the drop targets shown; a panel floating; and the same panels stacked at phone width.\n\nTry: Tweaks > stage (normal, dragging, floating, phone).\n\nStands for: the dockview layer every builder uses, themed with the app's own colours, with Reset layout and keyboard moves.\n\nNot built yet: all of it. dockview comes from the project's public fork, pinned by commit."
+   "text": "Shows: the installer studio's panels docked in a saved layout; dragging a tab with the drop targets shown; a panel floating; and the same panels stacked at phone width.\n\nTry: Tweaks > stage (normal, dragging, floating, phone).\n\nStands for: the dockview layer every builder uses, themed with the app's own colours, with Reset layout and keyboard moves.\n\nBuilt: the dockview layer (deploy-assistant/src/renderer/parts/workspace-dock.js, dockview-core 8.9.1 vendored in deploy-assistant/src/renderer/vendor/, pinned by commit), themed with the app's colours, with saved layouts, Reset layout, floating panels and one stacked group on a narrow window; the installer studio and web app builder use it, and Settings can dock every page."
   },
   "n-WorkspaceTabs": {
    "x": 1520,
@@ -228,7 +228,7 @@
    "w": 360,
    "page": "workspaces",
    "fill": "yellow",
-   "text": "Shows: tabs in groups with pinned tabs, the tab menu, finding and closing tabs by pattern, and the New tab list that reopens closed tabs.\n\nTry: Tweaks > stage (groups, context menu, tab search, catalog).\n\nStands for: the tab rules every part of the app follows: everything opens on a fresh install, and a closed tab stays closed.\n\nNot built yet: groups and the context menu in Deploy Assistant; the rest is partly built."
+   "text": "Shows: tabs in groups with pinned tabs, the tab menu, finding and closing tabs by pattern, and the New tab list that reopens closed tabs.\n\nTry: Tweaks > stage (groups, context menu, tab search, catalog).\n\nStands for: the tab rules every part of the app follows: everything opens on a fresh install, and a closed tab stays closed.\n\nBuilt in Deploy Assistant (deploy-assistant/src/renderer/parts/tab-groups.js, wired in deploy-assistant/src/renderer/parts/tail.js): tab groups with a name and colour that fold to their label (drag a tab onto a label to add it), pin and unpin, the tab menu on right-click, Shift F10 or the Menu key (Close, Close others, Close to the right, Add to a new group, Move to group, Remove from group, Reopen closed tab, Find tabs, and the tab's appearance and locks), Find and close tabs by pattern with the pattern workbench (Go to, Close, and Close all matches, which asks first and can be undone), Ctrl Tab, Ctrl Shift Tab, Ctrl W, Ctrl Shift T and middle-click to close. The New tab list was built before.\n\nNot built: Move to a new window, because Deploy Assistant has one window and its tabs share one page; making a second window is a larger change of its own."
   }
  },
  "order": [

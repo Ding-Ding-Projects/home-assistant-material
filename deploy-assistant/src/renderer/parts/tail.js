@@ -499,13 +499,8 @@
     nativeViewportInit(); tabstrip(); bell();
   }
   function tabstrip() {
-    var nav = $('.tabstrip'); var order = st.tabs.open.slice().sort(function (a, b) { return (st.tabs.pinned.indexOf(b) >= 0) - (st.tabs.pinned.indexOf(a) >= 0); });
-    var badge = { instances: D.instances.length, hosts: D.hosts.length };
-    nav.innerHTML = order.map(function (t) {
-      var sel = t === st.active, pin = st.tabs.pinned.indexOf(t) >= 0;
-      return '<button class="pt' + (sel ? ' sel' : '') + '" role="tab" id="t-' + t + '" aria-selected="' + sel + '" aria-controls="p-' + t + '" tabindex="' + (sel ? 0 : -1) + '" draggable="true" data-tab="' + t + '" data-k="tab-' + t + '">' + (pin ? icon('Pin', 'pin') : '') + L(t) + (badge[t] ? '<span class="count">' + badge[t] + '</span>' : '') +
-        (pin ? '' : '<span class="x" role="button" tabindex="-1" data-closetab="' + t + '" aria-label="' + esc(w('close')) + ' ' + esc(w(t)) + '">' + icon('Close', 's') + '</span>') + '</button>';
-    }).join('') + '<button class="ib" style="width:44px;height:44px;flex:none" data-act="newtab" aria-label="' + esc(w('newtab')) + '">' + icon('Plus') + '</button>';
+    var nav = $('.tabstrip');
+    nav.innerHTML = tabStripHtml(); // parts/tab-groups.js: pinned first, then tabs and their groups
     if (!nav._fade) { nav._fade = true; nav.addEventListener('scroll', function () { stripFade(nav); }, { passive: true }); window.addEventListener('resize', function () { stripFade(nav); }); }
     var cur = nav.querySelector('.pt.sel'); if (cur && nav.scrollWidth > nav.clientWidth && nav._last !== st.active) { nav._last = st.active; cur.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     stripFade(nav);
@@ -936,6 +931,7 @@
     var dragged = null;
     app.addEventListener('dragstart', function (e) { var tb = e.target.closest && e.target.closest('[data-tab]'); if (tb) dragged = tb.dataset.tab; });
     app.addEventListener('dragover', function (e) { if (dragged && e.target.closest && e.target.closest('[data-tab]')) e.preventDefault(); });
+    app.addEventListener('dragend', function () { dragged = null; });
     app.addEventListener('drop', function (e) { var tb = e.target.closest && e.target.closest('[data-tab]'); if (!dragged || !tb) return; e.preventDefault(); var o = st.tabs.open; o.splice(o.indexOf(dragged), 1); o.splice(o.indexOf(tb.dataset.tab), 0, dragged); dragged = null; save(); render(); });
     document.addEventListener('contextmenu', function (e) { if (e.target.closest('.popover,.dialog,input,textarea')) return; var card = e.target.closest('.icard'); if (card && !e.shiftKey) { e.preventDefault(); instMenu(card.id.slice(5), e.clientX, e.clientY); return; } var el = e.target.closest('[data-k]'); if (!el) return; e.preventDefault(); menuFor(el, e.clientX, e.clientY); });
     document.addEventListener('keydown', function (e) {
@@ -971,8 +967,7 @@
   }
   function closeTab(t) {
     if (st.tabs.pinned.indexOf(t) >= 0) return;
-    var before = st.tabs.open.slice(); st.tabs.open = st.tabs.open.filter(function (x) { return x !== t; }); if (st.active === t) st.active = st.tabs.open[Math.max(0, before.indexOf(t) - 1)] || 'deploy';
-    save(); render(); toast(w(t) + ' closed. New tab reopens it.', { undo: function () { st.tabs.open = before; save(); render(); } });
+    closeTabs([t]); // parts/tab-groups.js: keeps it on the closed list for Ctrl Shift T, with Undo
   }
   function newTab() {
     var closed = TABS.filter(function (t) { return st.tabs.open.indexOf(t) < 0; });

@@ -338,6 +338,9 @@ const host = {
   validate: (p) => validate(p),
   generate: (p, projectFile) => generate(p, { projectFile: projectFile ? path.basename(projectFile) : '' }),
   addFolder: (dir, to) => listFolder(dir, to),
+  // Fill from a virtual disk image: read on this computer only (see disk-listing.js).
+  diskPreview: (image) => require('./disk-listing').preview(image),
+  fillFromDisk: (image, stagingDir, to) => require('./disk-listing').fill(image, stagingDir, to),
   writeScripts: (p, dir, projectFile) => {
     fs.mkdirSync(dir, { recursive: true });
     const g = generate(p, { projectFile: projectFile ? path.basename(projectFile) : '' });

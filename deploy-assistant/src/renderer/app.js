@@ -20,7 +20,7 @@
     lang: 'en', funEn: 5, funYue: 5, emoji: true, vocab: null, school: false, dimsum: true, tickets: [], otp: [], lowStim: false, spotlight: false,
     theme: 'system', seed: '#00639B', density: 'comfortable', textScale: 1, reduceMotion: false, contrast: false, focusRing: true, bigTargets: false,
     sounds: true, volume: 40, voice: '', schedule: { on: false, from: '20:00', to: '07:00' }, name: 'Deploy Assistant', logo: { shape: 'rounded', color: '' },
-    tabs: { open: TABS.slice(), pinned: [], offered: TABS.slice() }, active: 'deploy', edge: 'top', paletteFull: false, openAfter: true, defaultTarget: 'docker',
+    tabs: { open: TABS.slice(), pinned: [], offered: TABS.slice(), groups: [], closed: [] }, active: 'deploy', edge: 'top', paletteFull: false, openAfter: true, defaultTarget: 'docker',
     look: {}, locks: {}, folds: {}, wizTarget: '', axHidden: false, adhd: { focus: false, time: false, one: false, momentum: false }, nextStep: '', doneToday: null, narrator: { on: false, lang: 'en', voiceEn: '', voiceYue: '', rate: 1, pitch: 1 }, rules: [], history: [], notes: [], welcomed: false, welcomeStep: 0, view: 'cards'
   };
   var st = load();
@@ -31,6 +31,7 @@
     if (raw && typeof raw === 'object') { Object.keys(DEF).forEach(function (k) { if (k in raw) s[k] = raw[k]; }); }
     TABS.forEach(function (t) { if (s.tabs.offered.indexOf(t) < 0) { s.tabs.offered.push(t); s.tabs.open.push(t); } });
     s.tabs.open = s.tabs.open.filter(function (t) { return TABS.indexOf(t) >= 0; });
+    ['pinned', 'groups', 'closed'].forEach(function (k) { if (!Array.isArray(s.tabs[k])) s.tabs[k] = []; });
     return s;
   }
   // Scheduled rules change settings only in memory: what is saved is always your own base value.
@@ -84,7 +85,7 @@
     return st.lang === 'yue' ? yue : st.lang === 'both' ? en + ' ' + yue : en;
   }
 
-  var CHANGES = [{"version":"1.6","commit":"5d196a8d10f17b8482afc58580f0f45e13b734d1","items":["Quick pack, in Virtual disks: drop or pick files and folders to make one new VHDX beside them. It is sized for you, grows by itself if it runs short, and checks every file by SHA-256. Express mode starts at once; turn it off to see the plan first. Your files are only read, and nothing is overwritten.","Quick pack can also add files to a disk already in the library (files on it are kept), copy permissions, and fit the disk tightly afterwards.","A Types and JSON tab runs quicktype Studio: paste JSON, JSON Schema or GraphQL and get typed models in 27 languages with every option, or edit JSON in tree, code, split and table views with undo, find, JSONPath and schema validation. Everything stays on your computer.","Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.","Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.","An Installer studio tab: one project file (.isproj.json) describes an app's installer, and the studio writes the script for each installer type from it: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip. It installs per user without an administrator prompt by default, adds PATH entries once and removes them on uninstall, and finds problems such as two files going to the same place. Nothing is signed.","Build every type, in Installer studio, fetches each toolchain the first time (Inno Setup 6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1, and 7-Zip 24.09), each pinned to one official download and checked by SHA-256 before anything in it runs. The installers go into a folder you choose, are never overwritten, and are listed with their hashes in SHA256SUMS.txt.","A Web app builder tab: make a small web app from pages of parts (sections, columns, navigation, headings, text, images, buttons, card lists, tables and forms), colours and data tables, on a canvas that shows the real page at wide, tablet and phone widths, with undo and redo. Lists, tables and forms read and write the app's own tables.","The web app builder deploys to Docker on this computer: the build has the pages, a dependency-free Node server, a Dockerfile and compose.yaml. Each deploy is a numbered version that replaces the live one only after its health check passes; if it fails, the previous version keeps serving. Earlier versions can be restored, and data is kept across versions. Save the build to a folder to run it anywhere Docker runs.","The web app builder also works on the project page: the same project files open and save there, and the build downloads as a zip that runs anywhere Docker runs. Deploying needs the app.","Test install, beside each built Inno Setup, NSIS and MSI installer: installs it for you, checks every file, the PATH entries and the Apps and Features entry, uninstalls it, and checks everything is gone and PATH is as it was. It refuses to run if the app is already installed, so it never touches an install you use.","Web app builder: Import HTML turns a page into parts on a new page (headings, text, images, links, buttons, navigation, sections, column rows and forms) and lists by name what it did not import, such as scripts, embedded pages and tables; nothing from the page is run.","Web app builder: a Preview panel shows the page at phone, tablet and wide widths side by side, and Compare lists every part added, removed, changed or moved since a deployed version (or, on the project page, since you opened or saved it), each with Put back.","Web app builder: the start screen lists recent projects and every web app deployed from this computer.","Open an installer, in Installer studio: turns an existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project. It is unpacked with pinned tools (lessmsi 2.10.3 and 7-Zip 24.09), never run; product details, shortcuts and files are read back, and what is not (custom actions, launch conditions, script commands) is listed by name. Inno Setup 6.4 installers are refused with the reason, because no pinned tool can unpack them.","Web app builder: deploy to a server over SSH as well as to this computer. The build files are copied to the host, Docker builds and runs it there, and the health check is made from this computer; the host's key must already be approved, and a changed key stops the deploy before anything is sent. Each target keeps its own versions, rollback and stop.","Web app builder: Push sends a version built here to a container registry, using this computer's own docker login.","Web app builder: every save is also kept as a version in a git history of its own, in this app's data folder (never in your project's folder). Compare lists the saved versions; compare with any of them or restore one, with undo. Without git installed, saving still works and says history is not kept.","Installer studio can also build an MSIX package (off until you turn it on). It needs MakeAppx from the Windows SDK, which is found on this computer and named in the log. The package is unsigned, so Windows installs it only with Add-AppxPackage -AllowUnsigned, where that is supported.","Docked layout, in Settings > The tab strip (off until you turn it on): every page opens as a panel you can put beside another, stack or float, and both stay live; the tab strip still switches pages, and Reset layout puts them back in one row.","Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes."]},{"version":"1.5","commit":"236ce3bb8cc6e1bc6fbfd418e65dc1981579080b","items":["With your wording file in use, a new deployment's container, Compose project or virtual machine is named with your file's word for that kind of deployment, in lower case with dashes. Without a file, and for deployments made earlier, the name is unchanged.","A small terminal shows every running job as it happens: deploys, Raspberry Pi cards, Minecraft consoles, the world generator and Chocolatey. Coloured lines, it follows new output unless you scroll up, and you can filter it, copy it, unwrap long lines or fill the window with it.","The Minecraft overview is a dashboard: who is playing (with message and kick), ticks per second, processor and memory, world size, backups, a live load chart, quick actions, the last console lines with a command line, and the address as a QR code.","Every tab has a header with an icon and its key facts.","A polish pass: the Name, Port and Image fields line up, the current wizard step is a rounded pill with its name kept on a phone, drop-down lists match the text fields, long status tags wrap inside their card, page actions sit under the title on a phone, and the live chart centres its waiting message."]},{"version":"1.4","commit":"915595cc9b3a2b10f6bb78c533e150568c029f31","items":["Minecraft servers: create Vanilla, Paper, Purpur, Fabric, Quilt, Forge, NeoForge or Bedrock servers from the official catalogues (every Mojang version, with channel filters), on Java or Docker, here or on an SSH host. Start, stop, restart, a live console with history, every server setting with its own control, game rules, operators, allowlist and bans, plugins and mods from Modrinth checked by SHA-512, backups and restore, version changes with a backup first, a daily schedule, and a world generator with a chunk grid you draw on, writing to a folder or a ZIP.","AI models: install Ollama from its official release (checked by SHA-256) or with Chocolatey, start and stop it, the full ollama.com library with every variant, a careful fit verdict for this computer, a pull list with progress and cancel, model details, copy, unload, delete, and a local chat.","Virtual disks (Windows): VHD, VHDX, VHD Set and ISO. A library with formats, sizes, partitions and attach state; create (with partitioning and formatting), attach and detach (also at every sign-in), grow and shrink, compact in every mode, convert, merge, child disks, online and read-only, and VHD Set checkpoints. Every operation shows its PowerShell and DiskPart script first and runs through one administrator prompt.","Chocolatey: anything missing (Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code) installs in one click, and Chocolatey itself is installed first when needed. build.bat does the same for building.","Convert, Base64 and Draw tabs, QR codes, ZIP exports, a shared School mode with a PIN, the unlock ladder, Windows Snap layouts, and a fuller extension manager."]},{"version":"1.3","commit":"847f8541063a05e978830f9cde8aa8ba79a73625","items":["ADHD modes, each off by default: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.","A narrator for what happens, off by default, in English, Cantonese or both, with a voice picker per language, speed and pitch.","Schedule rules: change the theme, language, density, motion or colour by days, times and dates, or while a Home Assistant switch is on; your own settings come back afterwards.","The dim sum surprise shows a photo from the public dim sum catalog, 1 time in 10 at start; its switch stays on. Each release has a dim sum code name.","Deleting now takes two keys and a slider, with an emergency exit.","The accessibility button gains read-aloud pause and stop, keyboard help, reset and a way to hide it.","Your own logo from a picture, export in eleven text formats with Open in VS Code, bulk actions on backups and hosts, a history of your records with restore, a clear button in every text box, a live processor chart, and changelog links to each commit.","FEATURES.md lists every feature the interface contract asks for and where the app stands."]},{"version":"1.2","commit":"1c3cc844825a106bbaa37f4497692e839b39309b","items":["New tabs that work offline: Run it, Features, Articles, Status, and Design, which shows every board of this app's design full size.","Tools, Authenticator: scan a one-time code's QR code from an image, a pasted screenshot or the camera.","Settings, Updates: an update self-test walks the releases, the feed, the package and its checksums, the installer, and whether an update was seen applied after a restart, and lets you copy the result.","After an update is applied, the app says so on its next start and keeps a record.","Only the camera and clipboard writing are allowed to the window; every other permission is refused."]},{"version":"1.1","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["The Deploy tab is a two-pane app: pick where it runs on the left, see and change everything it will do on the right, and deploy with one button or Ctrl Enter.","New tabs: Extensions, Tools, Support and Changes.","Extensions: add small helpers in their own folder. Each one says what it may see, asks before it starts and again when that changes, runs in its own process, and never receives passwords or keys. Health report and Link sheet come built in.","Updates: on Windows the app updates itself in the background and asks you to restart. The update is not code-signed, and the banner says so. On macOS and Linux it tells you a new version is out.","Settings: school mode, a reading voice, a dark theme on a schedule, your own name and logo, and the dim sum surprise (names only).","The version and build time show on the first screen and in About.","Open an instance's Compose file in VS Code, or its folder, from its menu.","The filters and totals on Instances fold away."]},{"version":"1.0","commit":"6271ef36ece5a1e10c6745f57e9f33a129547ea7","items":["One-click deploys to Docker on this computer, an SSH host, VirtualBox and VMware, with a free port and name chosen for you and the link at the end.","Raspberry Pi card writer for the Pi 3, 4 and 5, with a read-back check.","Instance manager with start, stop, restart, update, logs, live processor use and backups on a schedule.","Every image downloaded and checked automatically, here and on your SSH hosts."]}];
+  var CHANGES = [{"version":"1.6","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["Quick pack, in Virtual disks: drop or pick files and folders to make one new VHDX beside them. It is sized for you, grows by itself if it runs short, and checks every file by SHA-256. Express mode starts at once; turn it off to see the plan first. Your files are only read, and nothing is overwritten.","Quick pack can also add files to a disk already in the library (files on it are kept), copy permissions, and fit the disk tightly afterwards.","A Types and JSON tab runs quicktype Studio: paste JSON, JSON Schema or GraphQL and get typed models in 27 languages with every option, or edit JSON in tree, code, split and table views with undo, find, JSONPath and schema validation. Everything stays on your computer.","Installing on Windows puts `ham-deploy-assistant` on your PATH, so a new terminal can start it. Updates keep the same single entry, every other PATH entry stays as it was, and uninstalling removes only its own.","Every file and folder path box has a drop helper beside it: drop one file or folder on it to fill the box. A wrong kind, a missing path, several items or a wrong file type are refused with the reason, and the box keeps its value. Choose and typing still work.","An Installer studio tab: one project file (.isproj.json) describes an app's installer, and the studio writes the script for each installer type from it: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip. It installs per user without an administrator prompt by default, adds PATH entries once and removes them on uninstall, and finds problems such as two files going to the same place. Nothing is signed.","Build every type, in Installer studio, fetches each toolchain the first time (Inno Setup 6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1, and 7-Zip 24.09), each pinned to one official download and checked by SHA-256 before anything in it runs. The installers go into a folder you choose, are never overwritten, and are listed with their hashes in SHA256SUMS.txt.","A Web app builder tab: make a small web app from pages of parts (sections, columns, navigation, headings, text, images, buttons, card lists, tables and forms), colours and data tables, on a canvas that shows the real page at wide, tablet and phone widths, with undo and redo. Lists, tables and forms read and write the app's own tables.","The web app builder deploys to Docker on this computer: the build has the pages, a dependency-free Node server, a Dockerfile and compose.yaml. Each deploy is a numbered version that replaces the live one only after its health check passes; if it fails, the previous version keeps serving. Earlier versions can be restored, and data is kept across versions. Save the build to a folder to run it anywhere Docker runs.","The web app builder also works on the project page: the same project files open and save there, and the build downloads as a zip that runs anywhere Docker runs. Deploying needs the app.","Test install, beside each built Inno Setup, NSIS and MSI installer: installs it for you, checks every file, the PATH entries and the Apps and Features entry, uninstalls it, and checks everything is gone and PATH is as it was. It refuses to run if the app is already installed, so it never touches an install you use.","Web app builder: Import HTML turns a page into parts on a new page (headings, text, images, links, buttons, navigation, sections, column rows and forms) and lists by name what it did not import, such as scripts, embedded pages and tables; nothing from the page is run.","Web app builder: a Preview panel shows the page at phone, tablet and wide widths side by side, and Compare lists every part added, removed, changed or moved since a deployed version (or, on the project page, since you opened or saved it), each with Put back.","Web app builder: the start screen lists recent projects and every web app deployed from this computer.","Open an installer, in Installer studio: turns an existing MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project. It is unpacked with pinned tools (lessmsi 2.10.3 and 7-Zip 24.09), never run; product details, shortcuts and files are read back, and what is not (custom actions, launch conditions, script commands) is listed by name. Inno Setup 6.4 installers are refused with the reason, because no pinned tool can unpack them.","Web app builder: deploy to a server over SSH as well as to this computer. The build files are copied to the host, Docker builds and runs it there, and the health check is made from this computer; the host's key must already be approved, and a changed key stops the deploy before anything is sent. Each target keeps its own versions, rollback and stop.","Web app builder: Push sends a version built here to a container registry, using this computer's own docker login.","Web app builder: every save is also kept as a version in a git history of its own, in this app's data folder (never in your project's folder). Compare lists the saved versions; compare with any of them or restore one, with undo. Without git installed, saving still works and says history is not kept.","Installer studio can also build an MSIX package (off until you turn it on). It needs MakeAppx from the Windows SDK, which is found on this computer and named in the log. The package is unsigned, so Windows installs it only with Add-AppxPackage -AllowUnsigned, where that is supported.","Docked layout, in Settings > The tab strip (off until you turn it on): every page opens as a panel you can put beside another, stack or float, and both stay live; the tab strip still switches pages, and Reset layout puts them back in one row.","Installer studio's panels dock, split, float and come back where you left them, with Reset layout, and fold into one group on a narrow window. They use dockview-core, pinned by commit with its licence and hashes."]},{"version":"1.5","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["With your wording file in use, a new deployment's container, Compose project or virtual machine is named with your file's word for that kind of deployment, in lower case with dashes. Without a file, and for deployments made earlier, the name is unchanged.","A small terminal shows every running job as it happens: deploys, Raspberry Pi cards, Minecraft consoles, the world generator and Chocolatey. Coloured lines, it follows new output unless you scroll up, and you can filter it, copy it, unwrap long lines or fill the window with it.","The Minecraft overview is a dashboard: who is playing (with message and kick), ticks per second, processor and memory, world size, backups, a live load chart, quick actions, the last console lines with a command line, and the address as a QR code.","Every tab has a header with an icon and its key facts.","A polish pass: the Name, Port and Image fields line up, the current wizard step is a rounded pill with its name kept on a phone, drop-down lists match the text fields, long status tags wrap inside their card, page actions sit under the title on a phone, and the live chart centres its waiting message."]},{"version":"1.4","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["Minecraft servers: create Vanilla, Paper, Purpur, Fabric, Quilt, Forge, NeoForge or Bedrock servers from the official catalogues (every Mojang version, with channel filters), on Java or Docker, here or on an SSH host. Start, stop, restart, a live console with history, every server setting with its own control, game rules, operators, allowlist and bans, plugins and mods from Modrinth checked by SHA-512, backups and restore, version changes with a backup first, a daily schedule, and a world generator with a chunk grid you draw on, writing to a folder or a ZIP.","AI models: install Ollama from its official release (checked by SHA-256) or with Chocolatey, start and stop it, the full ollama.com library with every variant, a careful fit verdict for this computer, a pull list with progress and cancel, model details, copy, unload, delete, and a local chat.","Virtual disks (Windows): VHD, VHDX, VHD Set and ISO. A library with formats, sizes, partitions and attach state; create (with partitioning and formatting), attach and detach (also at every sign-in), grow and shrink, compact in every mode, convert, merge, child disks, online and read-only, and VHD Set checkpoints. Every operation shows its PowerShell and DiskPart script first and runs through one administrator prompt.","Chocolatey: anything missing (Docker Desktop, VirtualBox, VMware, Java, Git, Python, Node.js, Ollama, VS Code) installs in one click, and Chocolatey itself is installed first when needed. build.bat does the same for building.","Convert, Base64 and Draw tabs, QR codes, ZIP exports, a shared School mode with a PIN, the unlock ladder, Windows Snap layouts, and a fuller extension manager."]},{"version":"1.3","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["ADHD modes, each off by default: Focus, Low stimulation, Time awareness, One thing at a time and Momentum.","A narrator for what happens, off by default, in English, Cantonese or both, with a voice picker per language, speed and pitch.","Schedule rules: change the theme, language, density, motion or colour by days, times and dates, or while a Home Assistant switch is on; your own settings come back afterwards.","The dim sum surprise shows a photo from the public dim sum catalog, 1 time in 10 at start; its switch stays on. Each release has a dim sum code name.","Deleting now takes two keys and a slider, with an emergency exit.","The accessibility button gains read-aloud pause and stop, keyboard help, reset and a way to hide it.","Your own logo from a picture, export in eleven text formats with Open in VS Code, bulk actions on backups and hosts, a history of your records with restore, a clear button in every text box, a live processor chart, and changelog links to each commit.","FEATURES.md lists every feature the interface contract asks for and where the app stands."]},{"version":"1.2","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["New tabs that work offline: Run it, Features, Articles, Status, and Design, which shows every board of this app's design full size.","Tools, Authenticator: scan a one-time code's QR code from an image, a pasted screenshot or the camera.","Settings, Updates: an update self-test walks the releases, the feed, the package and its checksums, the installer, and whether an update was seen applied after a restart, and lets you copy the result.","After an update is applied, the app says so on its next start and keeps a record.","Only the camera and clipboard writing are allowed to the window; every other permission is refused."]},{"version":"1.1","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["The Deploy tab is a two-pane app: pick where it runs on the left, see and change everything it will do on the right, and deploy with one button or Ctrl Enter.","New tabs: Extensions, Tools, Support and Changes.","Extensions: add small helpers in their own folder. Each one says what it may see, asks before it starts and again when that changes, runs in its own process, and never receives passwords or keys. Health report and Link sheet come built in.","Updates: on Windows the app updates itself in the background and asks you to restart. The update is not code-signed, and the banner says so. On macOS and Linux it tells you a new version is out.","Settings: school mode, a reading voice, a dark theme on a schedule, your own name and logo, and the dim sum surprise (names only).","The version and build time show on the first screen and in About.","Open an instance's Compose file in VS Code, or its folder, from its menu.","The filters and totals on Instances fold away."]},{"version":"1.0","commit":"8c822f262ebf565f984e52550f7855f3c1bce86b","items":["One-click deploys to Docker on this computer, an SSH host, VirtualBox and VMware, with a free port and name chosen for you and the link at the end.","Raspberry Pi card writer for the Pi 3, 4 and 5, with a read-back check.","Instance manager with start, stop, restart, update, logs, live processor use and backups on a schedule.","Every image downloaded and checked automatically, here and on your SSH hosts."]}];
   // ---------- Personal wording (same checks as the product) ----------
   var VL = { bytes: 262144, depth: 8, key: 160, value: 1000 };
   function parseVocab(text) {
@@ -1072,13 +1073,8 @@
     nativeViewportInit(); tabstrip(); bell();
   }
   function tabstrip() {
-    var nav = $('.tabstrip'); var order = st.tabs.open.slice().sort(function (a, b) { return (st.tabs.pinned.indexOf(b) >= 0) - (st.tabs.pinned.indexOf(a) >= 0); });
-    var badge = { instances: D.instances.length, hosts: D.hosts.length };
-    nav.innerHTML = order.map(function (t) {
-      var sel = t === st.active, pin = st.tabs.pinned.indexOf(t) >= 0;
-      return '<button class="pt' + (sel ? ' sel' : '') + '" role="tab" id="t-' + t + '" aria-selected="' + sel + '" aria-controls="p-' + t + '" tabindex="' + (sel ? 0 : -1) + '" draggable="true" data-tab="' + t + '" data-k="tab-' + t + '">' + (pin ? icon('Pin', 'pin') : '') + L(t) + (badge[t] ? '<span class="count">' + badge[t] + '</span>' : '') +
-        (pin ? '' : '<span class="x" role="button" tabindex="-1" data-closetab="' + t + '" aria-label="' + esc(w('close')) + ' ' + esc(w(t)) + '">' + icon('Close', 's') + '</span>') + '</button>';
-    }).join('') + '<button class="ib" style="width:44px;height:44px;flex:none" data-act="newtab" aria-label="' + esc(w('newtab')) + '">' + icon('Plus') + '</button>';
+    var nav = $('.tabstrip');
+    nav.innerHTML = tabStripHtml(); // parts/tab-groups.js: pinned first, then tabs and their groups
     if (!nav._fade) { nav._fade = true; nav.addEventListener('scroll', function () { stripFade(nav); }, { passive: true }); window.addEventListener('resize', function () { stripFade(nav); }); }
     var cur = nav.querySelector('.pt.sel'); if (cur && nav.scrollWidth > nav.clientWidth && nav._last !== st.active) { nav._last = st.active; cur.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     stripFade(nav);
@@ -1509,6 +1505,7 @@
     var dragged = null;
     app.addEventListener('dragstart', function (e) { var tb = e.target.closest && e.target.closest('[data-tab]'); if (tb) dragged = tb.dataset.tab; });
     app.addEventListener('dragover', function (e) { if (dragged && e.target.closest && e.target.closest('[data-tab]')) e.preventDefault(); });
+    app.addEventListener('dragend', function () { dragged = null; });
     app.addEventListener('drop', function (e) { var tb = e.target.closest && e.target.closest('[data-tab]'); if (!dragged || !tb) return; e.preventDefault(); var o = st.tabs.open; o.splice(o.indexOf(dragged), 1); o.splice(o.indexOf(tb.dataset.tab), 0, dragged); dragged = null; save(); render(); });
     document.addEventListener('contextmenu', function (e) { if (e.target.closest('.popover,.dialog,input,textarea')) return; var card = e.target.closest('.icard'); if (card && !e.shiftKey) { e.preventDefault(); instMenu(card.id.slice(5), e.clientX, e.clientY); return; } var el = e.target.closest('[data-k]'); if (!el) return; e.preventDefault(); menuFor(el, e.clientX, e.clientY); });
     document.addEventListener('keydown', function (e) {
@@ -1544,8 +1541,7 @@
   }
   function closeTab(t) {
     if (st.tabs.pinned.indexOf(t) >= 0) return;
-    var before = st.tabs.open.slice(); st.tabs.open = st.tabs.open.filter(function (x) { return x !== t; }); if (st.active === t) st.active = st.tabs.open[Math.max(0, before.indexOf(t) - 1)] || 'deploy';
-    save(); render(); toast(w(t) + ' closed. New tab reopens it.', { undo: function () { st.tabs.open = before; save(); render(); } });
+    closeTabs([t]); // parts/tab-groups.js: keeps it on the closed list for Ctrl Shift T, with Undo
   }
   function newTab() {
     var closed = TABS.filter(function (t) { return st.tabs.open.indexOf(t) < 0; });
@@ -3357,8 +3353,7 @@
     var s = ins.sec, h = '';
     if (s === 'product') h = '<div class="ins-grid">' + insField('Product name', 'product.name', 'Shown in Apps and Features and on every setup page.') + insField('Version', 'product.version', 'Numbers and dots, such as 2.4.0.') + insField('Publisher', 'product.publisher') + insField('Support link', 'product.supportUrl') + insField('Main program', 'product.mainProgram', 'Where it is installed, such as {app}\\MyApp.exe.', true) + insField('Icon file', 'product.icon', '', true) + insField('Product code', 'product.productCode', 'Made once for this project.', true) + insField('Upgrade code', 'product.upgradeCode', 'Never changes between versions; it is how an upgrade finds the old one.', true) + '</div>';
     else if (s === 'install') h = '<p class="ll">Install for</p>' + seg2('insscope', ins.p.install.scope, [['user', 'This user, no administrator prompt'], ['machine', 'Everyone on this computer'], ['choose', 'Let the person choose']], 'Install for') + insField('Install folder', 'install.folder', 'Folder constants: {programs}, {localappdata}, {userappdata}, {desktop}. Each installer type spells them its own way.', true);
-    else if (s === 'files') h = '<div class="chipline"><button class="btn tonal sm" data-act="insaddfiles">Add files…</button><button class="btn tonal sm" data-act="insaddfolder">Add a folder…</button></div>' +
-      (ins.p.files.length ? '<ul class="ins-list">' + ins.p.files.map(function (f, i) { var main = ins.p.product.mainProgram && ins.p.product.mainProgram.split('\\').pop() === f.source.split('\\').pop(); return '<li><span class="grow mono" style="overflow-wrap:anywhere">' + esc(f.source) + '</span><span class="tag">' + esc(f.to || '{app}') + '</span>' + (main ? '<span class="tag g">Main program</span>' : /\.exe$/i.test(f.source) ? '<button class="btn text sm" data-ins-main="' + i + '">Mark as main</button>' : '') + '<button class="btn text sm" data-ins-rmfile="' + i + '" aria-label="Remove ' + esc(f.source) + '">Remove</button></li>'; }).join('') + '</ul>' : '<p class="bs mu">No files yet. Add the folder your app was published to.</p>');
+    else if (s === 'files') h = insFilesHtml();
     else if (s === 'shortcuts') h = insRows('shortcuts', ['name'], 'Shortcut name') + '<p class="bs mu">Each shortcut opens the main program from the Start menu.</p>';
     else if (s === 'path') h = insRows('path', null, 'Folder, such as {app}\\bin') + '<p class="bs mu">Each folder is added to PATH once and taken out again on uninstall; the rest of PATH is left as it was.</p>';
     else if (s === 'registry') h = insRows('registry', ['key', 'name', 'value'], 'Key') + '<p class="bs mu">Values are written under the current user for a per-user install, and removed on uninstall.</p>';
@@ -3367,6 +3362,126 @@
     var title = INS_SECTIONS.reduce(function (a, g) { return a.concat(g[1]); }, []).filter(function (x) { return x[0] === s; })[0][1];
     return '<h2 class="tl" style="margin:0 0 12px">' + esc(title) + '</h2>' + h;
   }
+  // Files and folders: add files, a folder, or every file on a virtual disk image; filter the
+  // list (with the pattern workbench); and settle two entries that would land on one path.
+  function insDest(f) { return ((f.to || '{app}').replace(/[\\/]+$/, '') + '\\' + f.source.split(/[\\/]/).pop()).toLowerCase(); }
+  function insClashes() {
+    var seen = {}, out = [];
+    ins.p.files.forEach(function (f, i) { var k = insDest(f); if (seen[k] != null) out.push({ dest: k, a: seen[k], b: i }); else seen[k] = i; });
+    return out;
+  }
+  function insFileRows() {
+    var m = matcher(ins.fq || ''), rows = [];
+    if (!m.ok) return '<p class="field-err" role="alert">This pattern does not work: ' + esc(m.error) + '</p>';
+    ins.p.files.forEach(function (f, i) {
+      if (!m.test(f.source + ' ' + (f.to || '{app}'))) return;
+      var main = ins.p.product.mainProgram && ins.p.product.mainProgram.split('\\').pop() === f.source.split(/[\\/]/).pop();
+      rows.push('<li><span class="grow mono" style="overflow-wrap:anywhere">' + esc(f.source) + '</span><span class="tag">' + esc(f.to || '{app}') + '</span>' + (main ? '<span class="tag g">Main program</span>' : /\.exe$/i.test(f.source) ? '<button class="btn text sm" data-ins-main="' + i + '">Mark as main</button>' : '') + '<button class="btn text sm" data-ins-rmfile="' + i + '" aria-label="Remove ' + esc(f.source) + '">Remove</button></li>');
+    });
+    if (!ins.p.files.length) return '<p class="bs mu">No files yet. Add the folder your app was published to, or fill the list from a virtual disk.</p>';
+    return '<p class="bs mu" role="status">' + (ins.fq ? rows.length + ' of ' : '') + ins.p.files.length + ' file' + (ins.p.files.length === 1 ? '' : 's') + '</p>' + (rows.length ? '<ul class="ins-list">' + rows.join('') + '</ul>' : '<p class="bm mu">' + L('noMatch') + '</p>');
+  }
+  function insFilesHtml() {
+    var d = ins.disk, clashes = insClashes();
+    return '<div class="chipline"><button class="btn tonal sm" data-act="insaddfiles">Add files…</button><button class="btn tonal sm" data-act="insaddfolder">Add a folder…</button><button class="btn tonal sm" data-act="insfilldisk">Fill from a virtual disk…</button></div>' +
+      (d ? '<div class="note" role="status" style="margin-top:8px"><span><b>Filled from ' + esc(d.name) + ':</b> ' + d.count + ' file' + (d.count === 1 ? '' : 's') + ', ' + fmtSize(d.bytes) + ', copied into <span class="mono" style="overflow-wrap:anywhere">' + esc(d.stagedTo) + '</span>. The installer reads them there, so the disk can be detached or moved.' + (d.skipped && d.skipped.length ? ' Not copied, listed by name: ' + esc(d.skipped.map(function (x) { return x.path + ' (' + x.reason + ')'; }).join('; ')) + '.' : '') + '</span></div>' : '') +
+      clashes.map(function (c) {
+        var A = ins.p.files[c.a], B = ins.p.files[c.b];
+        return '<div class="note e" role="alert" style="margin-top:8px"><span><b>Two entries go to the same place.</b> <span class="mono">' + esc(c.dest) + '</span> comes from both <span class="mono">' + esc(A.source) + '</span> and <span class="mono">' + esc(B.source) + '</span>. Keep one, or send one to a different folder.</span></div>' +
+          '<div class="chipline"><button class="btn tonal sm" data-ins-keep="' + c.a + ':' + c.b + '">Keep ' + esc(A.source.split(/[\\/]/).pop()) + ' from ' + esc(A.source.split(/[\\/]/).slice(-2, -1)[0] || '') + '</button><button class="btn tonal sm" data-ins-keep="' + c.b + ':' + c.a + '">Keep the other</button><button class="btn text sm" data-ins-refolder="' + c.b + '">Change its folder…</button></div>';
+      }).join('') +
+      '<div style="margin-top:10px">' + findField('insfq', 'Filter files', ins.fq || '') + '</div><div id="ins-filelist">' + insFileRows() + '</div>';
+  }
+  function insDiskDialog(image, pv) {
+    var name = image.split(/[\\/]/).pop(), iso = pv.kind === 'iso';
+    dialog('Fill from a virtual disk', (iso
+      ? '<p class="bm"><b>' + esc(name) + '</b>' + (pv.label ? ' (' + esc(pv.label) + ')' : '') + ' holds ' + pv.count + ' file' + (pv.count === 1 ? '' : 's') + ' in ' + pv.folders + ' folder' + (pv.folders === 1 ? '' : 's') + ', ' + fmtSize(pv.bytes) + '. It was read on this computer and is not changed.</p>' +
+        (pv.sample.length ? '<div class="scrollbox" style="max-height:220px"><ul class="ins-list" aria-label="Files on the disk">' + pv.sample.slice(0, 60).map(function (f) { return '<li><span class="grow mono" style="overflow-wrap:anywhere">' + esc(f.path) + '</span><span class="bs mu">' + fmtSize(f.size) + '</span></li>'; }).join('') + (pv.count > 60 ? '<li class="bs mu">and ' + (pv.count - 60) + ' more</li>' : '') + '</ul></div>' : '') +
+        (pv.skipped.length ? '<p class="bs mu">Not copied, listed by name: ' + esc(pv.skipped.map(function (x) { return x.path; }).join('; ')) + '.</p>' : '')
+      : '<p class="bm"><b>' + esc(name) + '</b> (' + fmtSize(pv.bytes) + ') is a Windows virtual disk. Windows attaches it read-only for a moment to copy its files, which needs your approval once in Windows\' own prompt, then detaches it. The disk is never written to.</p>' +
+        (API.platform && API.platform !== 'win32' ? '<div class="note e" role="alert"><span>This computer is not running Windows, so it cannot attach a VHD or VHDX. An ISO can be read here.</span></div>' : '')) +
+      '<label class="fld"><span class="ll">Install them under</span><input class="input mono" id="insdisk-to" value="{app}" autocomplete="off" spellcheck="false"><span class="bs mu">The disk\'s folders are kept below this one.</span></label>' +
+      '<p class="bs mu">The files are copied into a new folder inside the staging folder you choose next, so a build still works after the disk is detached or moved. Nothing there is overwritten.</p>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><span class="grow"></span><button class="btn text" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="insdisk-go">Choose the staging folder and copy…</button></div>', { focus: '#insdisk-go' });
+    $('#insdisk-go').addEventListener('click', function () {
+      var to = ($('#insdisk-to').value || '{app}').trim().replace(/[\\/]+$/, '') || '{app}';
+      if (!/^\{[a-z]+\}/.test(to) || /(^|\\)\.\.(\\|$)/.test(to)) { toast('Start the folder with a folder constant, such as {app}.'); return; }
+      API.pickFolder('Where to keep the files copied from ' + name).then(function (staging) {
+        if (!staging) return;
+        closeDialog(); ins.busy = true; toast(iso ? 'Copying the files from ' + name + '…' : 'Windows asks for approval to attach ' + name + '…');
+        return insCall('fillFromDisk', image, staging, to).then(function (r) {
+          ins.p.files = ins.p.files.concat(r.files);
+          if (!ins.p.product.mainProgram) { var exes = r.files.filter(function (f) { return !f.to && /\.exe$/i.test(f.source); }); if (exes.length === 1) ins.p.product.mainProgram = '{app}\\' + exes[0].source.split(/[\\/]/).pop(); }
+          ins.disk = { name: name, count: r.count, bytes: r.bytes, stagedTo: r.stagedTo, skipped: r.skipped };
+          ins.sec = 'files'; insChanged(); wsRefill('installer', ['sections', 'editor']);
+          toast(r.count + ' files copied from ' + name + ' and added.');
+        });
+      }).catch(function (er) { toast(er.message); }).then(function () { ins.busy = false; });
+    });
+  }
+  // Tokens the person pastes (GitHub, Fly.io). The page gives one to the main process and can
+  // only ask whether one is held; it never reads one back.
+  var credState = null;
+  function credLoad(cb) { if (DEMO || !API.credStatus) return; API.credStatus().then(function (s) { credState = s; if (cb) cb(); }, function () {}); }
+  function credHeld(kind) { return !!(credState && credState[kind] && credState[kind].held); }
+  function credBlock(kind, label, help) {
+    if (DEMO) return '';
+    var c = credState && credState[kind];
+    if (c && c.held) return '<div class="setting"><span class="col grow"><span class="ll">' + esc(label) + '</span><span class="bs mu">' + (c.remembered ? 'Remembered on this computer, encrypted by the system.' : 'Held for this session only.') + ' It is never shown again.</span></span><button class="btn text sm" data-cred-forget="' + kind + '">Forget it</button></div>';
+    return '<div class="fld"><label class="ll" for="cred-' + kind + '">' + esc(label) + '</label><input class="field mono" type="password" id="cred-' + kind + '" autocomplete="off" spellcheck="false"><span class="bs mu">' + esc(help) + '</span>' +
+      '<label class="row bs" style="gap:8px;min-height:48px"><input type="checkbox" id="cred-' + kind + '-keep" style="width:20px;height:20px"> Remember it on this computer, encrypted by the system</label><div class="chipline"><button class="btn tonal sm" data-cred-save="' + kind + '">Use this token</button></div></div>';
+  }
+  function credRefill() { wsFill('installer', 'remote'); wsFill('webapp', 'deploy'); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cred-save], [data-cred-forget]'); if (!b) return;
+    if (b.dataset.credForget) { API.credForget(b.dataset.credForget).then(function (s) { credState = s; credRefill(); toast('Forgotten.'); }, function (er) { toast(er.message); }); return; }
+    var k = b.dataset.credSave, inp = $('#cred-' + k), keep = $('#cred-' + k + '-keep');
+    if (!inp || !inp.value.trim()) { toast('Paste the token first.'); return; }
+    API.credSet(k, inp.value.trim(), !!(keep && keep.checked)).then(function (s) { inp.value = ''; credState = s; credRefill(); toast(s[k].remembered ? 'Token kept, encrypted, on this computer.' : 'Token held for this session.'); }, function (er) { inp.value = ''; toast(er.message); });
+  });
+  // Remote builds on GitHub Actions: write the scripts and workflow into the repository folder,
+  // the person commits and pushes them, then a build starts with their token and is followed here.
+  var insR = (function () { try { return Object.assign({ repo: '', ref: 'main', run: null, artifacts: null, got: {}, ack: false }, JSON.parse(localStorage.getItem('ins.remote') || '{}'), { run: null, artifacts: null, got: {}, ack: false }); } catch (e) { return { repo: '', ref: 'main', run: null, artifacts: null, got: {}, ack: false }; } })();
+  function insRSave() { try { localStorage.setItem('ins.remote', JSON.stringify({ repo: insR.repo, ref: insR.ref })); } catch (e) { /* storage may be unavailable */ } }
+  var INS_REMOTE = ['inno', 'nsis', 'wix', 'zip'];
+  function insPanelRemote() {
+    if (!ins.p) return '';
+    if (DEMO) return '<p class="bs mu">In the app, Inno Setup, NSIS, WiX and the portable zip can also be built on GitHub Actions in your own repository, with your own token.</p>';
+    if (credState == null) { credState = {}; credLoad(function () { wsFill('installer', 'remote'); }); }
+    var on = INS_REMOTE.filter(function (t) { return ins.p.targets[t]; }), run = insR.run;
+    var jobs = run ? run.jobs.map(function (j) {
+      var st = j.status !== 'completed' ? (j.status === 'in_progress' ? ['p', 'Building'] : ['', 'Waiting']) : j.conclusion === 'success' ? ['g', 'Built'] : ['e', j.conclusion === 'cancelled' ? 'Cancelled' : 'Failed'];
+      return '<li><span class="grow">' + esc(j.name) + (j.failedSteps.length ? '<span class="bs" style="color:var(--err)"> · stopped at ' + esc(j.failedSteps.join(', ')) + '</span>' : '') + '</span><span class="tag ' + st[0] + '">' + st[1] + '</span></li>';
+    }).join('') : '';
+    return '<p class="bs mu">Inno Setup, NSIS, WiX and the portable zip can build on GitHub Actions in your own repository. Remote builds keep going if you close this app.</p>' +
+      '<div class="ins-grid"><label class="fld"><span class="ll">Repository</span><input class="field mono" id="insr-repo" value="' + esc(insR.repo) + '" placeholder="you/weather-board" autocomplete="off" spellcheck="false"></label><label class="fld"><span class="ll">Branch</span><input class="field mono" id="insr-ref" value="' + esc(insR.ref) + '" autocomplete="off" spellcheck="false"></label></div>' +
+      credBlock('github', 'GitHub token', 'A fine-grained token for this repository with Actions: read and write. It goes to GitHub only.') +
+      '<p class="ll" style="margin:12px 0 4px">1. Put the build into the repository</p><p class="bs mu">Writes the scripts into installer-studio/ and the workflow into .github/workflows/installer-studio.yml of the folder you choose. Every file must be inside that repository. Nothing is committed or pushed from here: commit and push them yourself.</p>' +
+      '<div class="chipline"><button class="btn tonal sm" data-act="insrwrite">Write into the repository folder…</button></div>' +
+      '<p class="ll" style="margin:12px 0 4px">2. Start the build</p>' +
+      '<div class="note"><span><b>GitHub Actions minutes.</b> Builds in a public repository are free. In a private one, each minute on a Windows runner counts twice against your account\'s monthly allowance, and GitHub bills minutes beyond it if your account allows spending.</span></div>' +
+      '<label class="row bs" style="gap:8px;min-height:48px"><input type="checkbox" id="insr-ack"' + (insR.ack ? ' checked' : '') + ' style="width:20px;height:20px"> I understand this build uses my GitHub Actions minutes</label>' +
+      '<div class="chipline"><button class="btn fill sm" data-act="insrstart"' + (!on.length || !credHeld('github') || insR.busy ? ' disabled' : '') + '>' + (insR.busy ? 'Starting…' : 'Start on GitHub: ' + (on.length ? on.join(', ') : 'nothing on')) + '</button></div>' +
+      (on.length ? '' : '<p class="bs mu">Turn on Inno Setup, NSIS, WiX or the portable zip under Installer types.</p>') +
+      (run ? '<p class="ll" style="margin:12px 0 4px">Run ' + esc(String(run.id)) + ': ' + esc(run.status === 'completed' ? (run.conclusion === 'success' ? 'finished' : 'finished, ' + run.conclusion) : run.status.replace('_', ' ')) + '</p><ul class="ins-list" aria-live="polite">' + (jobs || '<li class="bs mu">Waiting for GitHub to start the jobs…</li>') + '</ul>' +
+        (/^https:\/\/github\.com\//.test(run.url || '') ? '<p class="bs"><a href="' + esc(run.url) + '" target="_blank" rel="noopener">Open the run on GitHub</a></p>' : '') : '') +
+      (insR.artifacts ? '<p class="ll" style="margin:12px 0 4px">Outputs</p><ul class="ins-list">' + (insR.artifacts.length ? insR.artifacts.map(function (a) { var g = insR.got[a.id]; return '<li><span class="grow mono">' + esc(a.name) + '</span><span class="bs mu">' + fmtSize(a.size) + '</span>' + (g ? '<span class="bs mono" title="SHA-256">SHA-256 ' + esc(g.sha256.slice(0, 12)) + '…</span><button class="btn text sm" data-insr-show="' + esc(a.id) + '">Show</button>' : a.expired ? '<span class="tag">Expired</span>' : '<button class="btn text sm" data-insr-get="' + esc(a.id) + '">Download and check</button>') + '</li>'; }).join('') : '<li class="bs mu">The run made no outputs.</li>') + '</ul>' : '');
+  }
+  function insRFollow(id) {
+    if (!insR.run || insR.run.id !== id) return;
+    API.insRemoteRun(insR.repo, id).then(function (r) {
+      if (!insR.run || insR.run.id !== id) return;
+      insR.run = r; wsFill('installer', 'remote');
+      if (r.status === 'completed') { toast('The remote build finished: ' + r.conclusion + '.'); API.insRemoteArtifacts(insR.repo, id).then(function (a) { insR.artifacts = a; wsFill('installer', 'remote'); }, function (er) { toast(er.message); }); }
+      else setTimeout(function () { insRFollow(id); }, 10000);
+    }, function (er) { toast(er.message); setTimeout(function () { insRFollow(id); }, 30000); });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'insfq') { ins.fq = e.target.value; var l = $('#ins-filelist'); if (l) l.innerHTML = insFileRows(); }
+    if (e.target.id === 'insr-repo') { insR.repo = e.target.value.trim(); insRSave(); }
+    if (e.target.id === 'insr-ref') { insR.ref = e.target.value.trim(); insRSave(); }
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'insr-ack') insR.ack = e.target.checked; });
   function insRows(key, fields, placeholder) {
     var rows = ins.p[key];
     return '<ul class="ins-list">' + rows.map(function (r, i) {
@@ -3393,7 +3508,7 @@
         (r && r.test ? '<span class="bs" style="color:' + (r.test.ok ? 'var(--green)' : 'var(--err)') + '">' + (r.test.ok ? 'Install test passed: ' + r.test.checks.length + ' checks' : 'Install test failed: ' + esc(r.test.checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.text + (c.seen ? ' (' + c.seen + ')' : ''); }).join('; '))) + '</span>' : '') +
         '</span>' + state + (r && r.ok && ['inno', 'nsis', 'wix'].indexOf(t[0]) >= 0 && ins.p.install.scope === 'user' ? '<button class="btn text sm" data-ins-test="' + t[0] + '"' + (ins.busy ? ' disabled' : '') + '>Test install</button>' : '') + '<button class="btn text sm" data-ins-show="' + t[0] + '"' + (on ? '' : ' disabled') + '>Script</button></div>';
     }).join('') +
-      '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="insbuild"' + (ins.busy ? ' disabled' : '') + '>' + (ins.busy ? 'Building…' : 'Build every type…') + '</button></div>' +
+      '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="insbuild"' + (ins.busy ? ' disabled' : '') + '>' + (ins.busy ? 'Building…' : 'Build every type…') + '</button><button class="btn tonal sm" data-act="insremote">Remote builds</button></div>' +
       '<p class="bs mu">Each toolchain is pinned to one official download and checked by SHA-256 before anything in it runs. Outputs go into the folder you choose and are never overwritten. Nothing is signed.</p>' +
       (ins.log.length ? '<pre class="logbox mono" aria-live="polite" style="max-height:220px">' + esc(ins.log.slice(-200).join('\n')) + '</pre>' : '');
   }
@@ -3419,7 +3534,8 @@
       editor: { title: 'Editor', html: insPanelEditor },
       targets: { title: 'Installer types', html: insPanelTargets },
       scripts: { title: 'Scripts', html: insPanelScripts },
-      problems: { title: 'Problems', html: insPanelProblems }
+      problems: { title: 'Problems', html: insPanelProblems },
+      remote: { title: 'Remote builds', html: insPanelRemote }
     },
     layout: function (api) {
       wsAdd(api, 'installer', 'editor');
@@ -3427,6 +3543,8 @@
       wsAdd(api, 'installer', 'targets', { referencePanel: 'editor', direction: 'right' });
       wsAdd(api, 'installer', 'scripts', { referencePanel: 'editor', direction: 'within' });
       wsAdd(api, 'installer', 'problems', { referencePanel: 'editor', direction: 'below' });
+      wsAdd(api, 'installer', 'remote', { referencePanel: 'targets', direction: 'within' });
+      var tg = api.getPanel('targets'); if (tg) tg.api.setActive();
       var e = api.getPanel('editor'); if (e) e.api.setActive();
     }
   });
@@ -3442,7 +3560,7 @@
     insSet(f.dataset.insField, f.value); insChanged();
   });
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-act^="ins"], [data-ins-sec], [data-ins-target], [data-ins-show], [data-ins-main], [data-ins-rmfile], [data-ins-addrow], [data-ins-rmrow], [data-insscope], [data-insshow], [data-ins-test]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="ins"], [data-ins-sec], [data-ins-target], [data-ins-show], [data-ins-main], [data-ins-rmfile], [data-ins-addrow], [data-ins-rmrow], [data-insscope], [data-insshow], [data-ins-test], [data-ins-keep], [data-ins-refolder], [data-insr-get], [data-insr-show]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
     if (d.insTest) {
       var res = (ins.results || []).filter(function (x) { return x.target === d.insTest; })[0]; if (!res) return;
@@ -3450,6 +3568,18 @@
       API.insTest(d.insTest, res.file, ins.p).then(function (r) { res.test = r; toast(r.ok ? 'Install test passed.' : 'Install test failed; see Installer types.'); }, function (er) { toast(er.message); }).then(function () { ins.busy = false; wsFill('installer', 'targets'); });
       return;
     }
+    if (d.insKeep) { var kp = d.insKeep.split(':'); var gone = ins.p.files[+kp[1]]; ins.p.files.splice(+kp[1], 1); insChanged(); wsFill('installer', 'editor'); toast('Removed ' + gone.source + ' from the list.'); return; }
+    if (d.insRefolder != null) {
+      var rf = ins.p.files[+d.insRefolder]; if (!rf) return;
+      dialog('Change its folder', '<p class="bm mono" style="overflow-wrap:anywhere">' + esc(rf.source) + '</p><label class="fld"><span class="ll">Install it under</span><input class="input mono" id="insrf-to" value="' + esc(rf.to || '{app}') + '" autocomplete="off" spellcheck="false"></label><div class="row" style="gap:8px"><span class="grow"></span><button class="btn text" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="insrf-ok">Change</button></div>', { focus: '#insrf-to' });
+      $('#insrf-ok').addEventListener('click', function () { var v = $('#insrf-to').value.trim().replace(/[\\/]+$/, ''); if (!/^\{[a-z]+\}/.test(v) || /(^|\\)\.\.(\\|$)/.test(v)) { toast('Start the folder with a folder constant, such as {app}.'); return; } if (v === '{app}') delete rf.to; else rf.to = v; closeDialog(); insChanged(); wsFill('installer', 'editor'); });
+      return;
+    }
+    if (d.insrGet) {
+      API.pickFolder('Where the installers from GitHub go').then(function (dir) { if (!dir) return; return API.insRemoteDownload(insR.repo, +d.insrGet, dir).then(function (r) { insR.got[d.insrGet] = r; wsFill('installer', 'remote'); toast('Downloaded ' + r.file.split(/[\\/]/).pop() + ', ' + fmtSize(r.size) + ', SHA-256 ' + r.sha256.slice(0, 12) + '…'); }); }).catch(function (er) { toast(er.message); });
+      return;
+    }
+    if (d.insrShow) { var gf = insR.got[d.insrShow]; if (gf) API.showFile(gf.file).catch(function (er) { toast(er.message); }); return; }
     if (d.insSec) { ins.sec = d.insSec; wsRefill('installer', ['sections', 'editor']); wsFocusPanel('installer', 'editor'); return; }
     if (d.insscope) { ins.p.install.scope = d.insscope; insChanged(); wsFill('installer', 'editor'); return; }
     if (d.insshow || d.insShow) { ins.target = d.insshow || d.insShow; wsFill('installer', 'scripts'); wsFocusPanel('installer', 'scripts'); return; }
@@ -3462,6 +3592,20 @@
     else if (a === 'insopen') { if (DEMO) { toast('In the app this opens a project.'); return; } API.pickFiles('Open an installer project').then(function (f) { if (!f.length) return; return insCall('open', f[0]).then(function (p) { ins.p = p; ins.file = f[0]; ins.dirty = false; render(); insRefresh(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'inssave') { if (DEMO) { toast('In the app this saves the project.'); return; } (ins.file ? Promise.resolve(ins.file) : insPickSave()).then(function (file) { if (!file) return; return insCall('save', file, ins.p).then(function () { ins.file = file; ins.dirty = false; toast('Saved.'); render(); }); }).catch(function (er) { toast(er.message); }); }
     else if (a === 'insreset') wsReset('installer');
+    else if (a === 'insremote') wsFocusPanel('installer', 'remote');
+    else if (a === 'insfilldisk') {
+      if (DEMO) { toast('In the app this reads an ISO, or has Windows attach a VHD or VHDX read-only, copies its files into a staging folder and adds them.'); return; }
+      API.pickFiles('A virtual disk image to fill the list from', ['iso', 'vhd', 'vhdx']).then(function (f) { if (!f.length) return; return insCall('diskPreview', f[0]).then(function (pv) { insDiskDialog(f[0], pv); }); }).catch(function (er) { toast(er.message); });
+    }
+    else if (a === 'insrwrite') {
+      API.pickFolder('The local folder of the GitHub repository').then(function (dir) { if (!dir) return; return API.insRemoteWrite(ins.p, dir, ins.file).then(function (r) { toast(r.written.length + ' files written for ' + r.targets.join(', ') + '. Commit and push them, then start the build.'); }); }).catch(function (er) { toast(er.message); });
+    }
+    else if (a === 'insrstart') {
+      if (!($('#insr-ack') || {}).checked) { toast('Tick that you understand the build uses your GitHub Actions minutes.'); return; }
+      insR.busy = true; insR.run = null; insR.artifacts = null; insR.got = {}; wsFill('installer', 'remote');
+      API.insRemoteStart({ repo: insR.repo, ref: insR.ref, targets: INS_REMOTE.filter(function (t) { return ins.p.targets[t]; }) }).then(function (r) { insR.run = r; toast('The build started on GitHub.'); setTimeout(function () { insRFollow(r.id); }, 5000); }, function (er) { toast(er.message); })
+        .then(function () { insR.busy = false; wsFill('installer', 'remote'); });
+    }
     else if (a === 'insconvert') {
       if (DEMO) { toast('In the app this turns an MSI, NSIS, Squirrel, self-extractor or zip installer into a project.'); return; }
       var srcFile;
@@ -3580,21 +3724,58 @@
   function wabPanelDeploy() {
     if (!wab.p) return '';
     if (WAB_PAGE) return '<div class="note"><span><b>Deploying needs Deploy Assistant</b> on a computer with Docker. Here you can download the build (pages, server, Dockerfile and compose.yaml) and run it anywhere Docker runs, or save the project and open it in Deploy Assistant.</span></div><div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="wabwrite">Download the build</button><button class="btn tonal sm" data-act="wabsave">Download the project</button></div>';
+    var targets = [['', 'This computer']].concat((D.hosts || []).map(function (h) { return [h.id, h.name + ' (SSH)']; })).concat([['fly', 'Fly.io (costs money)']]);
+    if (wab.hostId === 'fly') return '<div class="chipline"><span class="ll">Deploy to</span>' + seg2('wabtarget', wab.hostId, targets, 'Deploy to') + '</div>' + wabFlyPanel();
     if (wab.docker == null && !DEMO) { wab.docker = ''; API.wabDocker().then(function (v) { wab.docker = v; wsFill('webapp', 'deploy'); }, function (e) { wab.docker = { error: e.message }; wsFill('webapp', 'deploy'); }); }
     if (wab.versions == null && !DEMO) { wab.versions = { live: 0, versions: [] }; API.wabVersions(wab.p.slug, wab.hostId).then(function (r) { wab.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
     var dk = wab.docker, host = wab.hostId && (D.hosts || []).filter(function (h) { return h.id === wab.hostId; })[0], ready = host ? true : typeof dk === 'string' && dk;
-    var targets = [['', 'This computer']].concat((D.hosts || []).map(function (h) { return [h.id, h.name + ' (SSH)']; }));
     return '<div class="chipline"><span class="ll">Deploy to</span>' + seg2('wabtarget', wab.hostId, targets, 'Deploy to') + '</div>' +
       (host ? '<div class="setting"><span class="col grow"><span class="ll">' + esc(host.name) + '</span><span class="bs mu">' + esc(host.user + '@' + host.address) + ' · the build files are copied there and Docker builds and runs it · http://' + esc(host.address) + ':' + wab.p.deploy.port + ' on that network. The host\'s key must be approved in SSH hosts.</span></span></div>' :
       '<div class="setting"><span class="col grow"><span class="ll">This computer (Docker)</span><span class="bs mu">' + (DEMO ? 'In the app this shows the Docker version found.' : ready ? 'Docker ' + esc(dk) + ' is running · http://localhost:' + wab.p.deploy.port : dk && dk.error ? esc(dk.error) + ' Start Docker Desktop, then check again.' : 'Looking for Docker…') + '</span></span>' + (dk && dk.error ? '<button class="btn text sm" data-act="wabdockeragain">Check again</button>' : '') + '</div>') +
       ((D.hosts || []).length ? '' : '<p class="bs mu">Add an SSH host in SSH hosts to deploy to a server.</p>') +
       '<div class="chipline"><button class="btn fill sm" data-act="wabdeploy"' + (wab.busy || !ready ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy version ' + (((wab.versions && wab.versions.versions) || []).reduce(function (m, v) { return Math.max(m, v.n); }, 0) + 1)) + '</button><button class="btn tonal sm" data-act="wabwrite">Save the build to a folder…</button></div>' +
-      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. A version built here can also be pushed to a container registry. Fly.io is not offered.</p>' +
-      (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
-      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
-      (wab.log.length ? '<details><summary class="ll">Docker output</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '') +
+      '<p class="bs mu">The build has the pages, a Dockerfile and compose.yaml, so it also runs anywhere Docker does. A version built here can also be pushed to a container registry. Fly.io is offered too, as a target that costs money: it shows the cost and asks you to confirm it first.</p>' +
+      wabRunHtml('Docker output') +
       (wab.versions && wab.versions.versions.length ? '<p class="ll" style="margin-top:12px">Versions</p><ul class="ins-list">' + wab.versions.versions.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-rollback="' + v.n + '">Restore</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabstop">Stop</button>' : '') + (!wab.hostId && (v.state === 'kept' || v.state === 'live') ? '<button class="btn text sm" data-wab-push="' + v.n + '">Push…</button>' : '') + '</li>'; }).join('') + '</ul>' +
         (!wab.hostId ? '<label class="fld" style="margin-top:8px"><span class="ll">Registry image name, for Push</span><input class="field mono" id="wab-repo" placeholder="ghcr.io/you/' + esc(wab.p.slug) + '" value="' + esc(wab.repo) + '"><span class="bs mu">Uses this computer\'s docker login for that registry; nothing is signed in from here.</span></label>' : '') : '');
+  }
+  // The steps, result and output of the deploy running or last run, for any target.
+  function wabRunHtml(outputTitle) {
+    return (wab.steps.length ? '<ol class="ins-list" aria-live="polite">' + wab.steps.map(function (s, i) { var last = i === wab.steps.length - 1; return '<li>' + (last && wab.busy ? '<span class="tag p">Now</span>' : '<span class="tag g">Done</span>') + esc(s.t) + '</li>'; }).join('') + '</ol>' : '') +
+      (wab.result ? (wab.result.state === 'live' ? '<div class="note g" role="status"><span><b>Version ' + wab.result.version + ' is live</b> at <span class="mono">' + esc(wab.result.url) + '</span>.</span></div>' : '<div class="note e" role="alert"><span><b>Not deployed.</b> ' + esc(wab.result.error || '') + '</span></div>' + (wab.result.logTail ? '<pre class="logbox mono">' + esc(wab.result.logTail) + '</pre>' : '')) : '') +
+      (wab.log.length ? '<details><summary class="ll">' + esc(outputTitle) + '</summary><pre class="logbox mono" style="max-height:200px">' + esc(wab.log.slice(-200).join('\n')) + '</pre></details>' : '');
+  }
+  // Fly.io: a target that costs money. Nothing billable runs until the person has seen the cost
+  // and ticked that they understand; the main process checks the one-time confirmation again.
+  var fly = { app: '', region: '', estimate: null, quote: null, versions: null, cred: null, tool: null };
+  function wabFlyMoney(n) { return '$' + Number(n).toFixed(2); }
+  function wabFlyPanel() {
+    if (DEMO) return '<div class="note"><span><b>Fly.io costs money.</b> In the app this shows the monthly estimate, asks you to confirm it, then deploys with your own Fly.io token.</span></div>';
+    if (!fly.app) fly.app = wab.p.slug;
+    if (fly.estimate == null) { fly.estimate = {}; API.wabPaidEstimate('fly').then(function (e) { fly.estimate = e; wsFill('webapp', 'deploy'); }, function () {}); }
+    if (fly.cred == null) { fly.cred = {}; credLoad(function () { wsFill('webapp', 'deploy'); }); }
+    if (fly.tool == null) { fly.tool = ''; API.wabPaidCheck('fly').then(function (v) { fly.tool = v; wsFill('webapp', 'deploy'); }, function (e) { fly.tool = { error: e.message }; wsFill('webapp', 'deploy'); }); }
+    if (fly.versions == null && fly.app) { fly.versions = { live: 0, versions: [] }; API.wabPaidVersions('fly', wab.p.slug, fly.app).then(function (r) { fly.versions = r; wsFill('webapp', 'deploy'); }, function () {}); }
+    var e = fly.estimate || {}, tool = fly.tool, held = credHeld('fly');
+    var head = '<div class="setting"><span class="col grow"><span class="ll">Fly.io <span class="tag a">Costs money</span></span><span class="bs mu">' + (e.usdMonth != null ? 'About ' + wabFlyMoney(e.usdMonth) + ' a month on your Fly.io account, ' + esc(e.plus || '') + '. ' : '') + 'Runs at https://' + esc(fly.app || 'your-app') + '.fly.dev.</span>' +
+      '<span class="bs mu">' + (tool && tool.error ? esc(tool.error) : tool ? 'flyctl ' + esc(tool) + ' found. It builds the image with this computer\'s Docker and pushes it to Fly.io.' : 'Looking for flyctl…') + '</span></span></div>';
+    var fields = '<div class="ins-grid"><label class="fld"><span class="ll">Fly.io app name</span><input class="field mono" id="wabfly-app" value="' + esc(fly.app) + '" autocomplete="off" spellcheck="false"><span class="bs mu">Lower-case letters, numbers and dashes. Made on Fly.io if it is not there yet.</span></label>' +
+      '<label class="fld"><span class="ll">Region</span><input class="field mono" id="wabfly-region" value="' + esc(fly.region) + '" placeholder="ams, iad, syd…" maxlength="3" autocomplete="off" spellcheck="false"><span class="bs mu">The three-letter Fly.io region code nearest the people who use it.</span></label></div>' +
+      credBlock('fly', 'Fly.io token', 'An access token from your Fly.io account. It is given to flyctl only, never shown again or written to a log.');
+    var q = fly.quote, confirm = '';
+    if (q) {
+      confirm = '<section class="card" role="group" aria-labelledby="wabfly-costh" style="padding:16px;margin-top:12px;border:2px solid var(--amber)"><h3 class="tm" id="wabfly-costh" style="margin:0 0 6px">This target costs money</h3>' +
+        '<p class="bm">' + esc(q.billedBy) + '</p><table class="t"><tbody>' + q.lines.map(function (l) { return '<tr><td class="bs">' + esc(l.what) + '</td><td class="bs mono" style="text-align:right">' + wabFlyMoney(l.usdMonth) + ' a month</td></tr>'; }).join('') +
+        '<tr><td class="ll">About, in all</td><td class="ll mono" style="text-align:right">' + wabFlyMoney(q.usdMonth) + ' a month</td></tr></tbody></table>' +
+        '<p class="bs mu">' + esc(q.plus.charAt(0).toUpperCase() + q.plus.slice(1)) + '. ' + esc(q.note) + ' <a href="' + esc(q.pricingUrl) + '" target="_blank" rel="noopener">Fly.io pricing</a>. This confirmation lasts ' + q.expiresInMinutes + ' minutes and is used once.</p>' +
+        '<label class="row bm" style="gap:10px;min-height:48px"><input type="checkbox" id="wabfly-ok" style="width:20px;height:20px"> I understand Fly.io will bill me</label>' +
+        '<div class="chipline"><button class="btn fill sm" id="wabfly-go" data-act="wabflygo" disabled>' + (q.rollback ? 'Restore version ' + q.rollback + ' on Fly.io' : 'Deploy to Fly.io') + '</button><button class="btn text sm" data-act="wabflycancel">Choose another target</button></div></section>';
+    }
+    var vs = fly.versions && fly.versions.versions || [];
+    return head + fields +
+      (q ? confirm : '<div class="chipline" style="margin-top:10px"><button class="btn fill sm" data-act="wabflyquote"' + (wab.busy || !held || (tool && tool.error) ? ' disabled' : '') + '>' + (wab.busy ? 'Deploying…' : 'Deploy to Fly.io…') + '</button></div><p class="bs mu">Nothing is created on Fly.io and nothing is billed until you have seen the cost and confirmed it.</p>') +
+      wabRunHtml('flyctl output') +
+      (vs.length ? '<p class="ll" style="margin-top:12px">Versions on Fly.io</p><ul class="ins-list">' + vs.slice().reverse().map(function (v) { return '<li><b>Version ' + v.n + '</b><span class="tag ' + (v.state === 'live' ? 'g' : v.state === 'failed' ? 'e' : '') + '">' + esc({ live: 'Live', kept: 'Kept', failed: 'Failed', building: 'Stopped while building' }[v.state] || v.state) + '</span><span class="bs mu grow">' + esc(new Date(v.at).toLocaleString()) + '</span>' + (v.state === 'kept' ? '<button class="btn text sm" data-wab-flyrb="' + v.n + '">Restore…</button>' : v.state === 'live' ? '<button class="btn text sm" data-act="wabflystop">Stop on Fly.io</button>' : '') + '</li>'; }).join('') + '</ul><p class="bs mu">Stop on Fly.io stops the machine, which ends its bill. The data volume stays on Fly.io, and is billed, until you remove it there.</p>' : '');
   }
   function wabPanelPreview() {
     if (!wab.p) return '';
@@ -3685,7 +3866,7 @@
   document.addEventListener('click', function (e) {
     var canvasNode = e.target.closest && e.target.closest('[data-wab-canvas] [data-node]');
     if (canvasNode) { e.preventDefault(); wabSelect(canvasNode.dataset.node); return; }
-    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push], [data-wab-hcompare], [data-wab-hrestore]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-act^="wab"], [data-wab-add], [data-wab-sel], [data-wabpage], [data-wabwidth], [data-wab-rollback], [data-wab-addfield], [data-wab-rmfield], [data-wabftype], [data-wab-restore], [data-wabagainst], [data-wab-recent], [data-wab-app], [data-wabtarget], [data-wab-push], [data-wab-hcompare], [data-wab-hrestore], [data-wab-flyrb]'); if (!b) return;
     var a = b.dataset.act, d = b.dataset;
     if (d.wabAdd) { var t = wabTarget(wab.sel); wabAddPart(d.wabAdd, t.parent, t.index); return; }
     if (d.wabSel) { wabSelect(d.wabSel); return; }
@@ -3697,7 +3878,8 @@
       }, function (er) { toast(er.message); });
       return;
     }
-    if (d.wabtarget != null) { wab.hostId = d.wabtarget; wab.versions = null; wab.result = null; wab.steps = []; wsFill('webapp', 'deploy'); return; }
+    if (d.wabtarget != null) { wab.hostId = d.wabtarget; wab.versions = null; wab.result = null; wab.steps = []; fly.quote = null; wsFill('webapp', 'deploy'); return; }
+    if (d.wabFlyrb) { wabFlyQuote(+d.wabFlyrb); return; }
     if (d.wabPush) { var repo = (($('#wab-repo') || {}).value || '').trim(); wab.repo = repo; if (!repo) { toast('Name the image first, such as ghcr.io/you/' + wab.p.slug + '.'); return; } API.wabPush(wab.p.slug, +d.wabPush, repo).then(function (r) { toast('Pushed ' + r.image + '.'); }, function (er) { toast(er.message); }); return; }
     if (d.wabRestore != null) { var c0 = (wab.changes || [])[+d.wabRestore]; if (!c0) return; wabApply(wabCall('restore', wab.base, wab.p, c0), true); return; }
     if (d.wabagainst) { wab.against = +d.wabagainst; API.wabVersionProject(wab.p.slug, wab.against, wab.hostId).then(function (vp) { wabSetBase(vp, 'version ' + wab.against); wsFill('webapp', 'compare'); }, function (er) { toast(er.message); }); return; }
@@ -3738,6 +3920,18 @@
     else if (a === 'wabaddpage') { var p6 = JSON.parse(JSON.stringify(wab.p)), k = p6.pages.length + 1; wabCall('part', 'section').then(function (root) { p6.pages.push({ id: 'page' + k, title: 'Page ' + k, path: '/page-' + k, root: root }); wab.page = 'page' + k; wab.sel = ''; wabApply(Promise.resolve(p6)); }); }
     else if (a === 'wabaddtable') { var nm = ($('#wab-newtable') || {}).value || ''; nm = nm.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'); if (!nm) { toast('Name the table first.'); return; } var p7 = JSON.parse(JSON.stringify(wab.p)); if (p7.tables.some(function (t) { return t.name === nm; })) { toast('There is already a table called ' + nm + '.'); return; } p7.tables.push({ name: nm, fields: [{ name: 'title', type: 'text' }], rows: [] }); wabApply(Promise.resolve(p7), true); }
     else if (a === 'wabdockeragain') { wab.docker = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabflyquote') wabFlyQuote(0);
+    else if (a === 'wabflycancel') { fly.quote = null; wab.hostId = ''; wab.versions = null; wsFill('webapp', 'deploy'); }
+    else if (a === 'wabflygo') {
+      var fq = fly.quote, ok = !!($('#wabfly-ok') || {}).checked; if (!fq) return;
+      if (!ok) { toast('Tick that you understand Fly.io will bill you first.'); return; }
+      fly.quote = null; wab.busy = true; wab.steps = []; wab.log = []; wab.result = null; wsFill('webapp', 'deploy');
+      var o = { app: fly.app, region: fly.region }, conf = { id: fq.confirmId, understood: ok };
+      (fq.rollback ? API.wabPaidRollback('fly', wab.p.slug, fq.rollback, o, conf).then(function (r) { toast('Version ' + r.live + ' is live on Fly.io again.'); return null; }) : API.wabPaidDeploy('fly', wab.p, o, conf))
+        .then(function (r) { if (r) { wab.result = r; narrate('webapp', r.state === 'live' ? 'Version ' + r.version + ' is live on Fly.io.' : 'The deploy stopped.', r.state === 'live' ? '第 ' + r.version + ' 版喺 Fly.io 上咗線。' : '部署停咗。'); } }, function (er) { wab.result = { state: 'failed', error: er.message }; })
+        .then(function () { wab.busy = false; fly.versions = null; wsFill('webapp', 'deploy'); });
+    }
+    else if (a === 'wabflystop') API.wabPaidStop('fly', wab.p.slug, { app: fly.app, region: fly.region }).then(function () { fly.versions = null; wab.result = null; toast('Stopped on Fly.io. The machine is no longer billed; the data volume is.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
     else if (a === 'wabstop') API.wabStop(wab.p.slug, wab.hostId).then(function () { wab.versions = null; wab.result = null; toast('Stopped.'); wsFill('webapp', 'deploy'); }, function (er) { toast(er.message); });
     else if (a === 'wabwrite' && WAB_PAGE) {
       try { var files = window.WebappCore.build(wab.p), zip = {}; Object.keys(files).forEach(function (k) { zip[k] = new TextEncoder().encode(files[k]); }); wabDownload(wab.p.slug + '-build.zip', window.fflate ? window.fflate.zipSync(zip) : '', 'application/zip'); toast('The build is downloading: pages, server, Dockerfile and compose.yaml.'); } catch (er) { toast(er.message); }
@@ -3750,8 +3944,270 @@
         .then(function () { wab.busy = false; wsFill('webapp', 'deploy'); });
     }
   });
+  // Asks the main process for the cost and a one-time confirmation id, then shows the confirmation.
+  function wabFlyQuote(rollback) {
+    fly.app = ((($('#wabfly-app') || {}).value) || fly.app).trim(); fly.region = ((($('#wabfly-region') || {}).value) || fly.region).trim().toLowerCase();
+    if (!rollback && wab.problems.length) { toast('Fix the problems first.'); wsFocusPanel('webapp', 'inspector'); return; }
+    if (!/^[a-z][a-z0-9-]{1,61}[a-z0-9]$/.test(fly.app)) { toast('Name the Fly.io app with lower-case letters, numbers and dashes.'); return; }
+    if (!/^[a-z]{3}$/.test(fly.region)) { toast('Give a three-letter Fly.io region, such as ams.'); return; }
+    API.wabPaidQuote('fly', fly.app).then(function (q) { q.rollback = rollback || 0; fly.quote = q; wsFill('webapp', 'deploy'); var c = $('#wabfly-ok'); if (c) c.focus(); }, function (er) { toast(er.message); });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'wabfly-app') { fly.app = e.target.value.trim(); fly.versions = null; fly.quote = null; }
+    if (e.target.id === 'wabfly-region') { fly.region = e.target.value.trim().toLowerCase(); fly.quote = null; }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'wabfly-ok') { var g = $('#wabfly-go'); if (g) g.disabled = !e.target.checked; }
+    if (e.target.id === 'wabfly-app' || e.target.id === 'wabfly-region') wsFill('webapp', 'deploy');
+  });
   function wabStep(s) { wab.steps.push(s); wsFill('webapp', 'deploy'); }
   function wabLog(l) { wab.log.push(String(l)); if (wab.log.length > 2000) wab.log.splice(0, 500); }
+  // ---------- Tab groups, the tab menu, and finding tabs by pattern ----------
+  // The tab rules: everything is open on a fresh install, and a closed tab stays closed until
+  // it is reopened. Groups keep their tabs together and fold to their label; pinned tabs come
+  // first and never close with Close others. The model below is plain data in, data out, so it
+  // is tested without a page (test/tab-groups.test.js reads it between the two markers).
+  // TabModel start
+  var TabModel = (function () {
+    var COLORS = ['blue', 'green', 'amber', 'purple', 'red'];
+    function copy(t) { return JSON.parse(JSON.stringify(t)); }
+    function has(list, x) { return list.indexOf(x) >= 0; }
+    function norm(tabs, all) {
+      var t = copy(tabs || {});
+      t.open = (t.open || []).filter(function (x, i, a) { return (!all || has(all, x)) && a.indexOf(x) === i; });
+      t.pinned = (t.pinned || []).filter(function (x) { return has(t.open, x); });
+      t.closed = (t.closed || []).filter(function (x, i, a) { return !has(t.open, x) && (!all || has(all, x)) && a.lastIndexOf(x) === i; }).slice(-50);
+      var taken = {};
+      t.groups = (t.groups || []).map(function (g) {
+        var tabsIn = (g.tabs || []).filter(function (x) { if (!has(t.open, x) || has(t.pinned, x) || taken[x]) return false; taken[x] = true; return true; });
+        return { id: String(g.id), name: String(g.name || 'Group'), color: has(COLORS, g.color) ? g.color : 'blue', folded: !!g.folded, tabs: tabsIn };
+      }).filter(function (g) { return g.tabs.length; });
+      return t;
+    }
+    function groupOf(t, id) { return t.groups.filter(function (g) { return has(g.tabs, id); })[0] || null; }
+    // What the strip shows, in order: pinned tabs, then each tab or group in open order, a
+    // group's tabs together right after its label. A folded group shows only its active tab.
+    function strip(tabs, active) {
+      var t = norm(tabs), out = [], done = {};
+      t.pinned.forEach(function (id) { out.push({ tab: id, pinned: true }); });
+      t.open.forEach(function (id) {
+        if (has(t.pinned, id) || done[id]) return;
+        var g = groupOf(t, id);
+        if (!g) { out.push({ tab: id }); return; }
+        out.push({ group: g });
+        t.open.filter(function (x) { return has(g.tabs, x); }).forEach(function (x) { done[x] = true; if (!g.folded || x === active) out.push({ tab: x, group: g.id }); });
+      });
+      return out;
+    }
+    function order(tabs, active) { return strip(tabs, active).filter(function (x) { return x.tab; }).map(function (x) { return x.tab; }); }
+    function close(tabs, ids) {
+      var t = norm(tabs), closed = [];
+      ids.forEach(function (id) { if (has(t.open, id) && !has(t.pinned, id)) closed.push(id); });
+      if (closed.length && closed.length >= t.open.length) closed.pop(); // one tab always stays open
+      t.open = t.open.filter(function (x) { return !has(closed, x); });
+      t.closed = t.closed.filter(function (x) { return !has(closed, x); }).concat(closed);
+      return { tabs: norm(t), closed: closed };
+    }
+    function closeOthers(tabs, id) { return close(tabs, norm(tabs).open.filter(function (x) { return x !== id; })); }
+    function closeRight(tabs, id, active) { var o = order(tabs, active), i = o.indexOf(id); return close(tabs, i < 0 ? [] : o.slice(i + 1)); }
+    function reopen(tabs) {
+      var t = norm(tabs), id = t.closed.pop();
+      if (!id) return { tabs: t, id: null };
+      t.open.push(id);
+      return { tabs: norm(t), id: id };
+    }
+    function pin(tabs, id, on) {
+      var t = norm(tabs);
+      if (!has(t.open, id)) return t;
+      t.pinned = t.pinned.filter(function (x) { return x !== id; });
+      if (on) { t.pinned.push(id); t.groups.forEach(function (g) { g.tabs = g.tabs.filter(function (x) { return x !== id; }); }); }
+      return norm(t);
+    }
+    function nextId(t) { var n = 1; while (t.groups.some(function (g) { return g.id === 'g' + n; })) n++; return 'g' + n; }
+    function newGroup(tabs, id, name) {
+      var t = norm(tabs);
+      if (!has(t.open, id)) return { tabs: t, group: null };
+      t.pinned = t.pinned.filter(function (x) { return x !== id; });
+      t.groups.forEach(function (g) { g.tabs = g.tabs.filter(function (x) { return x !== id; }); });
+      var g = { id: nextId(t), name: String(name || 'Group ' + (t.groups.length + 1)).slice(0, 40), color: COLORS[t.groups.length % COLORS.length], folded: false, tabs: [id] };
+      t.groups.push(g);
+      return { tabs: norm(t), group: g.id };
+    }
+    // Moves a tab into a group and next to that group's other tabs in the open order.
+    function moveTo(tabs, id, gid) {
+      var t = norm(tabs), g = t.groups.filter(function (x) { return x.id === gid; })[0];
+      if (!g || !has(t.open, id)) return t;
+      t.pinned = t.pinned.filter(function (x) { return x !== id; });
+      t.groups.forEach(function (x) { x.tabs = x.tabs.filter(function (y) { return y !== id; }); });
+      var last = t.open.filter(function (x) { return has(g.tabs, x); }).pop();
+      g.tabs.push(id);
+      if (last) { t.open.splice(t.open.indexOf(id), 1); t.open.splice(t.open.indexOf(last) + 1, 0, id); }
+      return norm(t);
+    }
+    function ungroup(tabs, id) { var t = norm(tabs); t.groups.forEach(function (g) { g.tabs = g.tabs.filter(function (x) { return x !== id; }); }); return norm(t); }
+    function setGroup(tabs, gid, change) {
+      var t = norm(tabs);
+      t.groups.forEach(function (g) { if (g.id !== gid) return; if (change.name != null) g.name = String(change.name).trim().slice(0, 40) || g.name; if (change.color && has(COLORS, change.color)) g.color = change.color; if (change.folded != null) g.folded = !!change.folded; });
+      return norm(t);
+    }
+    function removeGroup(tabs, gid) { var t = norm(tabs); t.groups = t.groups.filter(function (g) { return g.id !== gid; }); return norm(t); }
+    function closeGroup(tabs, gid) { var g = norm(tabs).groups.filter(function (x) { return x.id === gid; })[0]; return close(tabs, g ? g.tabs : []); }
+    // Open tabs whose name, or whose group's name, the test matches.
+    function find(tabs, test, labelOf) {
+      var t = norm(tabs);
+      return t.open.map(function (id) { var g = groupOf(t, id), label = labelOf(id); return { id: id, label: label, group: g ? g.name : '', pinned: has(t.pinned, id), hit: test(label) || (g ? test(g.name) : false) }; }).filter(function (x) { return x.hit; });
+    }
+    function next(tabs, active, dir) { var o = order(tabs, active), i = o.indexOf(active); if (!o.length) return active; return o[((i < 0 ? 0 : i) + dir + o.length) % o.length]; }
+    return { COLORS: COLORS, norm: norm, groupOf: groupOf, strip: strip, order: order, close: close, closeOthers: closeOthers, closeRight: closeRight, reopen: reopen, pin: pin, newGroup: newGroup, moveTo: moveTo, ungroup: ungroup, setGroup: setGroup, removeGroup: removeGroup, closeGroup: closeGroup, find: find, next: next };
+  })();
+  // TabModel end
+
+  var TAB_COLOR = { blue: ['var(--pc)', 'var(--on-pc)'], green: ['var(--greenc)', 'var(--green)'], amber: ['var(--amberc)', 'var(--amber)'], purple: ['var(--tc)', 'var(--on-tc)'], red: ['var(--errc)', 'var(--on-errc)'] };
+  function tabsApply(t, note, before) {
+    st.tabs = Object.assign({}, st.tabs, t);
+    if (st.tabs.open.indexOf(st.active) < 0) st.active = st.tabs.open[0] || 'deploy';
+    save(); render();
+    if (note) toast(note, before ? { undo: function () { st.tabs = before; save(); render(); } } : undefined);
+  }
+  function tabsNow() { return TabModel.norm(st.tabs, TABS); }
+  // The strip itself, built from the model: group labels, then their tabs, tinted by group.
+  function tabStripHtml() {
+    var badge = { instances: D.instances.length, hosts: D.hosts.length };
+    return TabModel.strip(tabsNow(), st.active).map(function (x) {
+      if (!x.tab) {
+        var c = TAB_COLOR[x.group.color];
+        return '<button class="pt tgroup" data-tgroup="' + esc(x.group.id) + '" aria-expanded="' + !x.group.folded + '" aria-label="Group ' + esc(x.group.name) + ', ' + x.group.tabs.length + ' tabs, ' + (x.group.folded ? 'folded' : 'open') + '" style="background:' + c[0] + ';color:' + c[1] + '">' + icon(x.group.folded ? 'ChevronRight' : 'ChevronDown', 's') + esc(x.group.name) + (x.group.folded ? '<span class="count">' + x.group.tabs.length + '</span>' : '') + '</button>';
+      }
+      var t = x.tab, sel = t === st.active, pin = !!x.pinned, g = x.group && tabsNow().groups.filter(function (y) { return y.id === x.group; })[0];
+      return '<button class="pt' + (sel ? ' sel' : '') + (pin ? ' pinned' : '') + '" role="tab" id="t-' + t + '" aria-selected="' + sel + '" aria-controls="p-' + t + '" tabindex="' + (sel ? 0 : -1) + '" draggable="true" data-tab="' + t + '" data-k="tab-' + t + '"' + (g ? ' data-ingroup="' + esc(g.id) + '" style="box-shadow:inset 0 -3px 0 ' + TAB_COLOR[g.color][1] + '"' : '') + (pin ? ' title="' + esc(w(t)) + ', pinned"' : '') + '>' + (pin ? icon('Pin', 'pin') : '') + L(t) + (badge[t] ? '<span class="count">' + badge[t] + '</span>' : '') +
+        (pin ? '' : '<span class="x" role="button" tabindex="-1" data-closetab="' + t + '" aria-label="' + esc(w('close')) + ' ' + esc(w(t)) + '">' + icon('Close', 's') + '</span>') + '</button>';
+    }).join('') + '<button class="ib" style="width:44px;height:44px;flex:none" data-act="findtabs" aria-label="Find and close tabs by pattern" title="Find tabs">' + icon('Magnify') + '</button>' +
+      '<button class="ib" style="width:44px;height:44px;flex:none" data-act="newtab" aria-label="' + esc(w('newtab')) + '">' + icon('Plus') + '</button>';
+  }
+  function closeTabs(ids, what) {
+    var before = JSON.parse(JSON.stringify(st.tabs)), r = TabModel.close(st.tabs, ids);
+    if (!r.closed.length) { toast('Nothing to close: pinned tabs stay open.'); return; }
+    if (r.closed.indexOf(st.active) >= 0) { var o = TabModel.order(st.tabs, st.active), i = o.indexOf(st.active), left = o.slice(0, i).reverse().concat(o.slice(i + 1)).filter(function (x) { return r.tabs.open.indexOf(x) >= 0; }); st.active = left[0] || r.tabs.open[0] || 'deploy'; }
+    tabsApply(r.tabs, (what || (r.closed.length === 1 ? w(r.closed[0]) : r.closed.length + ' tabs')) + ' closed. New tab reopens ' + (r.closed.length === 1 ? 'it' : 'them') + '.', before);
+  }
+  function reopenTab() { var r = TabModel.reopen(st.tabs); if (!r.id) { toast('No closed tab to reopen.'); return; } st.active = r.id; tabsApply(r.tabs, w(r.id) + ' reopened.'); }
+  // The tab menu: right-click, Shift F10 or the Menu key on a tab. Filtered by the menu's own search.
+  function tabMenu(id, x, y) {
+    closePop();
+    var t = tabsNow(), g = TabModel.groupOf(t, id), pinned = t.pinned.indexOf(id) >= 0, label = w(id);
+    var items = [['pin', pinned ? 'Unpin' : 'Pin', 'Pin', 'P'], ['close', 'Close', 'Close', 'Ctrl W'], ['others', 'Close others', 'Close', ''], ['right', 'Close to the right', 'ArrowRight', ''], ['newgroup', 'Add to a new group', 'TabPlus', 'G']]
+      .concat(t.groups.filter(function (x) { return !g || x.id !== g.id; }).map(function (x) { return ['to:' + x.id, 'Move to group: ' + x.name, 'SwapHorizontal', '']; }))
+      .concat(g ? [['ungroup', 'Remove from group ' + g.name, 'Eraser', '']] : [])
+      .concat([['reopen', 'Reopen closed tab', 'Restore', 'Ctrl Shift T'], ['find', 'Find and close tabs by pattern', 'Magnify', ''], ['element', 'Appearance and locks of this tab', 'FormatPaint', '']]);
+    var p = document.createElement('div'); p.className = 'popover'; p.setAttribute('role', 'menu'); p.setAttribute('aria-label', 'Tab menu for ' + label);
+    p.innerHTML = '<div class="bs mu" style="padding:6px 10px">' + esc(label) + (g ? ' · ' + esc(g.name) : '') + '</div>' + findField('tabmq', w('filterMenu'), '') + items.map(function (i) { var off = pinned && i[0] === 'close'; return '<button class="mi" role="menuitem" data-tma="' + esc(i[0]) + '" data-name="' + esc(i[1]) + '"' + (off ? ' disabled title="Pinned tabs do not close"' : '') + '>' + icon(i[2], 's') + '<span class="bm">' + esc(i[1]) + '</span>' + (i[3] ? '<span class="kbd">' + i[3] + '</span>' : '') + '</button>'; }).join('');
+    $('#app').appendChild(p);
+    var r = p.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; p.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+    $('#tabmq').focus();
+    $('#tabmq').addEventListener('input', function () { var m = matcher(this.value); $$('.mi', p).forEach(function (b) { b.hidden = !m.test(b.dataset.name); }); });
+    p.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { var bs = $$('.mi:not([hidden]):not([disabled]),#tabmq', p); var i = bs.indexOf(document.activeElement); var n = bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; if (n) n.focus(); e.preventDefault(); }
+    });
+    p.addEventListener('click', function (e) { var b = e.target.closest('[data-tma]'); if (b && !b.disabled) act(b.dataset.tma); });
+    function act(a) {
+      closePop();
+      var before = JSON.parse(JSON.stringify(st.tabs));
+      if (a === 'pin') tabsApply(TabModel.pin(st.tabs, id, !pinned), label + (pinned ? ' unpinned.' : ' pinned: it stays open and comes first.'));
+      else if (a === 'close') closeTabs([id]);
+      else if (a === 'others') { var ro = TabModel.closeOthers(st.tabs, id); if (!ro.closed.length) { toast('No other tab to close.'); return; } st.active = id; tabsApply(ro.tabs, ro.closed.length + ' other tabs closed.', before); }
+      else if (a === 'right') { var rr = TabModel.closeRight(st.tabs, id, st.active); if (!rr.closed.length) { toast('No tab to the right.'); return; } tabsApply(rr.tabs, rr.closed.length + ' tab' + (rr.closed.length === 1 ? '' : 's') + ' to the right closed.', before); }
+      else if (a === 'newgroup') groupNameDialog('Add ' + label + ' to a new group', '', function (name) { var ng = TabModel.newGroup(st.tabs, id, name); tabsApply(ng.tabs, label + ' is in the new group ' + name + '. Drag a tab onto its label to add it.', before); });
+      else if (a.indexOf('to:') === 0) tabsApply(TabModel.moveTo(st.tabs, id, a.slice(3)), label + ' moved.', before);
+      else if (a === 'ungroup') tabsApply(TabModel.ungroup(st.tabs, id), label + ' is out of its group.', before);
+      else if (a === 'reopen') reopenTab();
+      else if (a === 'find') findTabs('');
+      else if (a === 'element') { var el = $('#t-' + id); if (el) { var rc = el.getBoundingClientRect(); menuFor(el, rc.left + 12, rc.bottom); } }
+    }
+  }
+  function groupNameDialog(title, value, done) {
+    dialog(title, '<label class="fld"><span class="ll">Group name</span><input class="input" id="tgname" maxlength="40" value="' + esc(value) + '" autocomplete="off"></label><div class="row" style="gap:8px"><span class="grow"></span><button class="btn text" data-act="dlg-close">' + L('cancel') + '</button><button class="btn fill" id="tgok">' + L('done') + '</button></div>', { focus: '#tgname' });
+    var ok = function () { var v = $('#tgname').value.trim(); if (!v) { toast('Name the group first.'); return; } closeDialog(); done(v); };
+    $('#tgok').addEventListener('click', ok); $('#tgname').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  }
+  // The group label's own menu: fold, rename, colour, ungroup, close the group.
+  function groupMenu(gid, x, y) {
+    closePop();
+    var g = tabsNow().groups.filter(function (z) { return z.id === gid; })[0]; if (!g) return;
+    var items = [['fold', g.folded ? 'Open the group' : 'Fold the group'], ['rename', 'Rename the group']].concat(TabModel.COLORS.filter(function (c) { return c !== g.color; }).map(function (c) { return ['color:' + c, 'Colour: ' + c]; })).concat([['ungroup', 'Ungroup: keep its tabs open'], ['close', 'Close the group\'s ' + g.tabs.length + ' tabs']]);
+    var p = document.createElement('div'); p.className = 'popover'; p.setAttribute('role', 'menu'); p.setAttribute('aria-label', 'Group menu for ' + g.name);
+    p.innerHTML = '<div class="bs mu" style="padding:6px 10px">' + esc(g.name) + '</div>' + items.map(function (i) { return '<button class="mi" role="menuitem" data-gma="' + esc(i[0]) + '"><span class="bm">' + esc(i[1]) + '</span></button>'; }).join('');
+    $('#app').appendChild(p);
+    var r = p.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; p.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+    var first = p.querySelector('.mi'); if (first) first.focus();
+    p.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { var bs = $$('.mi', p); var i = bs.indexOf(document.activeElement); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); e.preventDefault(); } });
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gma]'); if (!b) return; var a = b.dataset.gma, before = JSON.parse(JSON.stringify(st.tabs)); closePop();
+      if (a === 'fold') tabsApply(TabModel.setGroup(st.tabs, gid, { folded: !g.folded }));
+      else if (a === 'rename') groupNameDialog('Rename ' + g.name, g.name, function (name) { tabsApply(TabModel.setGroup(st.tabs, gid, { name: name })); });
+      else if (a.indexOf('color:') === 0) tabsApply(TabModel.setGroup(st.tabs, gid, { color: a.slice(6) }));
+      else if (a === 'ungroup') tabsApply(TabModel.removeGroup(st.tabs, gid), 'Group ' + g.name + ' ungrouped; its tabs stay open.', before);
+      else if (a === 'close') { var r2 = TabModel.closeGroup(st.tabs, gid); tabsApply(r2.tabs, r2.closed.length + ' tabs of ' + g.name + ' closed. New tab reopens them.', before); }
+    });
+  }
+  // Find and close tabs by pattern: the full pattern workbench works in its search box.
+  function findTabs(q0) {
+    dialog('Find and close tabs', findField('tabfq', 'Find tabs by name or group', q0 || '') + '<p class="bs mu" id="tabfn" role="status" aria-live="polite"></p><div id="tabfl" class="cmd-list"></div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><span class="bs mu grow">Asks first, and can be undone. Pinned tabs stay open.</span><button class="btn tonal" id="tabfall" disabled>Close every match</button></div>', { focus: '#tabfq' });
+    var armed = false;
+    function hits() { var m = matcher($('#tabfq').value); return { m: m, list: m.ok ? TabModel.find(st.tabs, m.test, function (t) { return w(t); }) : [] }; }
+    function draw() {
+      var h = hits(), closable = h.list.filter(function (x) { return !x.pinned; });
+      armed = false;
+      $('#tabfn').textContent = !h.m.ok ? 'This pattern does not work: ' + h.m.error : h.list.length + (h.list.length === 1 ? ' open tab matches' : ' open tabs match') + ($('#tabfq').value ? '' : ': type a name or a pattern');
+      $('#tabfl').innerHTML = h.list.map(function (x) { return '<div class="cmd-row" style="cursor:default"><span class="ll grow" style="text-align:left">' + esc(x.label) + (x.group ? '<span class="bs mu"> · ' + esc(x.group) + '</span>' : '') + (x.pinned ? ' <span class="tag">Pinned</span>' : '') + '</span><button class="btn text sm" data-tfgo="' + x.id + '">Go to</button>' + (x.pinned ? '' : '<button class="btn text sm" data-tfclose="' + x.id + '">Close</button>') + '</div>'; }).join('') || (h.m.ok ? '<p class="bm mu">' + L('noMatch') + '</p>' : '');
+      var all = $('#tabfall'); all.disabled = !closable.length || !$('#tabfq').value; all.textContent = closable.length ? 'Close all ' + closable.length + ' match' + (closable.length === 1 ? '' : 'es') : 'Close every match'; all.classList.remove('danger');
+    }
+    $('#tabfq').addEventListener('input', draw);
+    $('#ov').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tfgo], [data-tfclose], #tabfall'); if (!b) return;
+      if (b.dataset.tfgo) { closeDialog(); st.active = b.dataset.tfgo; save(); render(); return; }
+      if (b.dataset.tfclose) { closeTabs([b.dataset.tfclose]); draw(); return; }
+      var ids = hits().list.filter(function (x) { return !x.pinned; }).map(function (x) { return x.id; });
+      if (!armed) { armed = true; b.textContent = 'Press again to close ' + ids.length + ' tab' + (ids.length === 1 ? '' : 's'); b.classList.add('danger'); return; }
+      var pat = $('#tabfq').value; closeDialog(); closeTabs(ids, ids.length + ' tab' + (ids.length === 1 ? '' : 's') + ' matching ' + pat);
+    });
+    draw();
+  }
+  // Wiring: the tab menu, middle-click, the group label, dropping a tab on a group label, and keys.
+  document.addEventListener('contextmenu', function (e) {
+    var tb = e.target.closest && e.target.closest('[data-tab]'), gl = e.target.closest && e.target.closest('[data-tgroup]');
+    if (!tb && !gl) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (gl) groupMenu(gl.dataset.tgroup, e.clientX, e.clientY); else tabMenu(tb.dataset.tab, e.clientX, e.clientY);
+  }, true);
+  document.addEventListener('auxclick', function (e) { var tb = e.button === 1 && e.target.closest && e.target.closest('[data-tab]'); if (tb) { e.preventDefault(); closeTabs([tb.dataset.tab]); } });
+  document.addEventListener('mousedown', function (e) { if (e.button === 1 && e.target.closest && e.target.closest('[data-tab]')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    var gl = e.target.closest && e.target.closest('[data-tgroup]'); if (gl) { var g = tabsNow().groups.filter(function (z) { return z.id === gl.dataset.tgroup; })[0]; if (g) tabsApply(TabModel.setGroup(st.tabs, g.id, { folded: !g.folded })); return; }
+    var f = e.target.closest && e.target.closest('[data-act="findtabs"]'); if (f) findTabs('');
+  });
+  var tabDragged = null;
+  document.addEventListener('dragstart', function (e) { var tb = e.target.closest && e.target.closest('[data-tab]'); tabDragged = tb ? tb.dataset.tab : null; });
+  document.addEventListener('dragover', function (e) { if (tabDragged && e.target.closest && e.target.closest('[data-tgroup]')) e.preventDefault(); });
+  document.addEventListener('drop', function (e) {
+    var gl = tabDragged && e.target.closest && e.target.closest('[data-tgroup]'); if (!gl) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var id = tabDragged; tabDragged = null; tabsApply(TabModel.moveTo(st.tabs, id, gl.dataset.tgroup), w(id) + ' added to the group.');
+  }, true);
+  document.addEventListener('dragend', function () { tabDragged = null; });
+  document.addEventListener('keydown', function (e) {
+    var ctrlW = e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (e.key === 'w' || e.key === 'W');
+    // Ctrl W never closes the window: with a dialog or menu open it closes that instead.
+    if ($('#ov') || (e.target.closest && e.target.closest('.popover'))) { if (ctrlW) { e.preventDefault(); if ($('.popover')) closePop(); else closeDialog(); } return; }
+    var tb = e.target.closest && e.target.closest('[data-tab]');
+    if (tb && ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) { e.preventDefault(); e.stopImmediatePropagation(); var r = tb.getBoundingClientRect(); tabMenu(tb.dataset.tab, r.left + 12, r.bottom); return; }
+    var gl = e.target.closest && e.target.closest('[data-tgroup]');
+    if (gl && ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) { e.preventDefault(); e.stopImmediatePropagation(); var r2 = gl.getBoundingClientRect(); groupMenu(gl.dataset.tgroup, r2.left + 12, r2.bottom); return; }
+    if (!e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Tab') { e.preventDefault(); st.active = TabModel.next(st.tabs, st.active, e.shiftKey ? -1 : 1); save(); render(); var n = $('#t-' + st.active); if (n) n.focus(); return; }
+    if (!e.shiftKey && (e.key === 'w' || e.key === 'W')) { e.preventDefault(); closeTabs([st.active]); return; }
+    if (e.shiftKey && (e.key === 't' || e.key === 'T')) { e.preventDefault(); reopenTab(); }
+  }, true);
   // ---------- Start ----------
   (async function () {
     try { about = await API.about(); } catch (e) { about = {}; }

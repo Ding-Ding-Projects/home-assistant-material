@@ -540,3 +540,8 @@ h2#history,h2#notifications,h2#records{margin:32px 0 8px}
 .page-body{padding:0}
 .page-body > .pane{display:block}
 .page-body > .pane[hidden]{display:none}
+/* Tab groups: a group label folds its tabs; tabs in a group carry the group's colour underneath. */
+.tabstrip .pt.tgroup{min-height:44px;border-radius:12px;padding:0 12px 0 8px;gap:4px;font-weight:600}
+.tabstrip .pt.tgroup .count{margin-left:4px}
+.bigtargets .tabstrip .pt.tgroup{min-height:48px}
+.btn.danger{background:var(--err);color:var(--on-p)}

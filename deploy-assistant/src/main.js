@@ -262,6 +262,38 @@ app.whenReady().then(() => {
     insBuilding = true;
     try { return await insTools.build(project, outDir, { projectFile, log: (line) => send('insbuild', line) }); } finally { insBuilding = false; }
   });
+  // Tokens for remote builds and paid deploy targets: the page can give one, never read one back.
+  const creds = new (require('./backend/credentials').Credentials)(path.join(app.getPath('userData'), 'credentials.json'), { enc, dec, canEncrypt: () => safeStorage.isEncryptionAvailable() });
+  h('credStatus', () => creds.status());
+  h('credSet', (kind, token, remember) => creds.set(kind, token, remember));
+  h('credForget', (kind) => creds.forget(kind));
+  // Installer studio remote builds: GitHub Actions in the person's own repository, with their token.
+  // Nothing is pushed from here; the scripts and workflow go into the folder they chose.
+  const remoteBuilds = require('./backend/remote-builds');
+  const rbx = new remoteBuilds.RemoteBuilds();
+  h('insRemoteWrite', (project, repoDir, projectFile) => { if (!pickedDirs.has(repoDir)) throw new Error('Choose the repository folder first.'); return remoteBuilds.writeIntoRepository(project, repoDir, projectFile); });
+  h('insRemoteStart', (o) => rbx.dispatch({ repo: o.repo, ref: o.ref, targets: o.targets, token: creds.get('github') }));
+  h('insRemoteRun', (repo, id) => rbx.run({ token: creds.get('github'), repo, id }));
+  h('insRemoteArtifacts', (repo, id) => rbx.artifacts({ token: creds.get('github'), repo, id }));
+  h('insRemoteDownload', async (repo, artifactId, outDir) => {
+    if (!pickedDirs.has(outDir)) throw new Error('Choose where the installers go first.');
+    const r = await rbx.download({ token: creds.get('github'), repo, artifactId, outDir }); written.add(r.file); return r;
+  });
+  // Paid deploy targets: a deploy runs only with the one-time confirmation its quote gave,
+  // after the person ticked that they will be billed (see backend/paid-targets.js).
+  const flyDeploy = new (require('./backend/paid-targets').FlyDeployer)(path.join(app.getPath('userData'), 'web-apps'));
+  h('wabPaidEstimate', (target) => require('./backend/paid-targets').estimate(target));
+  h('wabPaidQuote', (target, appName) => { if (target !== 'fly') throw new Error('There is no paid target named ' + target + '.'); return flyDeploy.quote(appName); });
+  h('wabPaidCheck', (target) => { if (target !== 'fly') throw new Error('Unknown target.'); return flyDeploy.version(); });
+  h('wabPaidVersions', (target, slug, appName) => flyDeploy.record(slug, appName));
+  h('wabPaidDeploy', async (target, project, o, confirm) => {
+    if (target !== 'fly') throw new Error('Unknown target.');
+    if (wabBusy) throw new Error('A deploy is already running.');
+    wabBusy = true;
+    try { return await flyDeploy.deploy(project, { app: o.app, region: o.region, token: creds.get('fly') }, confirm, { step: (k, t) => send('wabstep', { k, t }), log: (l) => send('wablog', l) }); } finally { wabBusy = false; }
+  });
+  h('wabPaidRollback', (target, slug, n, o, confirm) => flyDeploy.rollback(slug, n, { app: o.app, region: o.region, token: creds.get('fly') }, confirm, { log: (l) => send('wablog', l) }));
+  h('wabPaidStop', (target, slug, o) => flyDeploy.stop(slug, { app: o.app, region: o.region, token: creds.get('fly') }, { log: (l) => send('wablog', l) }));
   const qp = new QuickPack(mgr, (p) => send('quickpack', p));
   h('qp', async (fn, ...args) => {
     const allowed = ['settings', 'setSettings', 'plan', 'start', 'control', 'log']; if (!allowed.includes(fn)) throw new Error('Unknown action.');
