@@ -2,6 +2,7 @@ import type { MockHomeAssistant } from "../../../src/fake_data/provide_hass";
 import { mockApplicationCredentials } from "./application_credentials";
 import { mockAssist } from "./assist";
 import { mockAutomation } from "./automation";
+import { mockAutoUpdate } from "./auto_update";
 import { mockBackup } from "./backup";
 import { mockBlueprint } from "./blueprint";
 import { mockCameraRecording } from "./surfaces/camera_recording_ws";
@@ -40,6 +41,7 @@ export const mockConfigPanel = (hass: MockHomeAssistant) => {
   mockApplicationCredentials(hass);
   mockSystemHealth(hass);
   mockBackup(hass);
+  mockAutoUpdate(hass);
   mockAutomation(hass);
   mockScene(hass);
   mockSearch(hass);

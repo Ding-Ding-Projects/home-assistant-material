@@ -116,6 +116,14 @@ import "./updates/ha-update-coming-soon";
 import "./updates/ha-update-history";
 import "./updates/ha-update-progress-block";
 import "./updates/ha-update-usb";
+import "./updates/ha-update-waiting-list";
+import type { WaitingListInfo } from "../../../data/update-waiting-list";
+import {
+  addToWaitingList,
+  canWaitFor,
+  subscribeWaitingList,
+  waitingEntryOf,
+} from "../../../data/update-waiting-list";
 import {
   markFor,
   planQueueBackups,
@@ -199,6 +207,9 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
   // An "Update everything" run another browser is driving, shown read-only.
   @state() private _sharedRun?: UpdateRunRecord;
 
+  // Updates that wait for a backup or another update; kept by the server.
+  @state() private _waiting?: WaitingListInfo;
+
   // When, on this browser's clock, the browser driving that run last reported.
   @state() private _sharedRunSeenAt?: number;
 
@@ -268,6 +279,15 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     () => this.requestUpdate()
   );
 
+  // The waiting list, under the same rules as the automatic updates settings.
+  private _waitingSubscription = new LiveSubscriptionGate(
+    () =>
+      subscribeWaitingList(this.hass.connection, (info) => {
+        this._waiting = info;
+      }),
+    () => this.requestUpdate()
+  );
+
   private _applySharedRun(run: UpdateRunRecord | null): void {
     this._sharedRun = run ?? undefined;
     this._sharedRunSeenAt = driverSeenAt(run, Date.now());
@@ -283,6 +303,10 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     });
     this._autoSubscription.sync(wanted);
     this._runSubscription.sync(wanted);
+    this._waitingSubscription.sync(wanted);
+    if (!wanted) {
+      this._waiting = undefined;
+    }
   }
 
   // Something the page needs has not arrived within the wait: it says so.
@@ -554,6 +578,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     this._backupSubscription.stop();
     this._autoSubscription.stop();
     this._runSubscription.stop();
+    this._waitingSubscription.stop();
     this._loadsStopped = true;
     clearTimeout(this._backupWaitTimer);
     this._backupWaitTimer = undefined;
@@ -724,6 +749,10 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                       ? backupInProgressAlert
                       : nothing
                   }
+                  <ha-update-waiting-list
+                    .hass=${this.hass}
+                    .info=${this._waiting}
+                  ></ha-update-waiting-list>
                   ${this._renderHero(
                     readyCount,
                     this._renderQueueStart(installableUpdates)
@@ -898,6 +927,19 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     const installing = updateIsInstalling(entity) || queueRunning;
     const systemKind = getSystemUpdateKind(entity);
     const system = systemKind !== undefined;
+    // An update that may not start now can wait on the server's list and
+    // start by itself after what holds it back.
+    const waitEntry =
+      variant === "install"
+        ? waitingEntryOf(this._waiting, entity.entity_id)
+        : undefined;
+    const offerWait =
+      variant === "install" &&
+      !installing &&
+      !waitEntry &&
+      (!!blockText ||
+        (this._backupInProgress() && this._isAppUpdate(entity))) &&
+      canWaitFor(this._waiting, entity.entity_id);
     // Core, Supervisor and the operating system open their page on the
     // public updates log; everything else keeps the link its author gave.
     const notesUrl = offeredNotesUrl(
@@ -1024,30 +1066,48 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                             <ha-spinner size="small"></ha-spinner>
                             ${localize("ui.panel.config.updates.update_in_progress")}
                           </span>`
-                      : supervisorFirst
-                        ? html`<ha-button
-                            appearance="accent"
-                            size="s"
-                            title=${this._text("supervisor_first_hint")}
-                            .entityId=${entity.entity_id}
-                            .disabled=${!!blockText}
-                            @click=${this._updateSupervisorThenCore}
-                          >
-                            ${this._text("supervisor_first")}
-                          </ha-button>`
-                        : html`<ha-button
-                            appearance="accent"
-                            size="s"
-                            .entityId=${entity.entity_id}
-                            .disabled=${
-                              !!blockText ||
-                              (this._backupInProgress() &&
-                                this._isAppUpdate(entity))
-                            }
-                            @click=${system ? this._openSystemUpdate : this._updateOne}
-                          >
-                            ${localize("ui.common.update")}
-                          </ha-button>`
+                      : waitEntry && waitEntry.state !== "failed"
+                        ? html`<span class="installing queued" role="status">
+                            <ha-svg-icon .path=${mdiClockOutline}></ha-svg-icon>
+                            ${localize("ui.update_waiting.queued")}
+                          </span>`
+                        : offerWait
+                          ? html`<ha-button
+                              appearance="accent"
+                              size="s"
+                              .entityId=${entity.entity_id}
+                              @click=${this._queueOne}
+                            >
+                              ${localize(
+                                this._waiting?.blocker?.kind === "backup"
+                                  ? "ui.update_waiting.button_backup"
+                                  : "ui.update_waiting.button_update"
+                              )}
+                            </ha-button>`
+                          : supervisorFirst
+                            ? html`<ha-button
+                                appearance="accent"
+                                size="s"
+                                title=${this._text("supervisor_first_hint")}
+                                .entityId=${entity.entity_id}
+                                .disabled=${!!blockText}
+                                @click=${this._updateSupervisorThenCore}
+                              >
+                                ${this._text("supervisor_first")}
+                              </ha-button>`
+                            : html`<ha-button
+                                appearance="accent"
+                                size="s"
+                                .entityId=${entity.entity_id}
+                                .disabled=${
+                                  !!blockText ||
+                                  (this._backupInProgress() &&
+                                    this._isAppUpdate(entity))
+                                }
+                                @click=${system ? this._openSystemUpdate : this._updateOne}
+                              >
+                                ${localize("ui.common.update")}
+                              </ha-button>`
                     : variant === "manual"
                       ? html`<ha-button
                           class="action-spacer"
@@ -1060,7 +1120,10 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                       : nothing
                 }
                 ${
-                  blockText && variant === "install" && !installing
+                  blockText &&
+                  variant === "install" &&
+                  !installing &&
+                  !waitEntry
                     ? this._renderWaiting(entity, blockText)
                     : nothing
                 }
@@ -1371,16 +1434,38 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
             name: updateDisplayName(this.hass, running.entity_id),
           })
         : undefined;
+    // While something holds updates back, the rest can wait on the server's
+    // list and start one after the other by themselves.
+    const toQueue = this._waiting?.blocker
+      ? ready.filter((entity) => canWaitFor(this._waiting, entity.entity_id))
+      : [];
+    const queueAll =
+      !this._usbRunning &&
+      !this._queue.active &&
+      (!!running || this._backupInProgress()) &&
+      toQueue.length >= 2;
     return html`
       <div class="queue-bar">
-        <ha-button
-          appearance="accent"
-          .disabled=${!!running || this._usbRunning}
-          @click=${this._confirmQueue}
-        >
-          <ha-svg-icon slot="start" .path=${mdiUpdate}></ha-svg-icon>
-          ${this._text("button", { count: ready.length })}
-        </ha-button>
+        ${
+          queueAll
+            ? html`<ha-button appearance="accent" @click=${this._queueAll}>
+                <ha-svg-icon slot="start" .path=${mdiUpdate}></ha-svg-icon>
+                ${this.hass.localize(
+                  this._waiting?.blocker?.kind === "backup"
+                    ? "ui.update_waiting.button_all_backup"
+                    : "ui.update_waiting.button_all_update",
+                  { count: toQueue.length }
+                )}
+              </ha-button>`
+            : html`<ha-button
+                appearance="accent"
+                .disabled=${!!running || this._usbRunning}
+                @click=${this._confirmQueue}
+              >
+                <ha-svg-icon slot="start" .path=${mdiUpdate}></ha-svg-icon>
+                ${this._text("button", { count: ready.length })}
+              </ha-button>`
+        }
         ${reason ? html`<span class="block-reason">${reason}</span>` : nothing}
       </div>
     `;
@@ -1918,6 +2003,74 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
 
   private async _checkUpdates(): Promise<void> {
     checkForEntityUpdates(this, this.hass);
+  }
+
+  private _queueOne(ev: Event): Promise<void> {
+    const entityId = (ev.currentTarget as any).entityId as string;
+    return this._addWaiting([entityId]);
+  }
+
+  // "Update all after it": the same confirmation as "Update everything",
+  // then every update joins the server's waiting list in the queue's order.
+  private async _queueAll(): Promise<void> {
+    const ready = orderUpdateQueue(
+      this._filterInstallableUpdateEntities(
+        this.hass.states,
+        this.hass.formatEntityName
+      )
+    ).filter((entity) => canWaitFor(this._waiting, entity.entity_id));
+    if (ready.length < 2) {
+      return;
+    }
+    const confirmed = await showConfirmationDialog(this, {
+      title: this.hass.localize("ui.update_waiting.confirm_title"),
+      text: html`
+        <p style="margin-block-start: var(--ha-space-3)">
+          ${this.hass.localize("ui.update_waiting.confirm_text")}
+        </p>
+        <ol>
+          ${ready.map(
+            (entity) =>
+              html`<li>
+                <strong
+                  >${updateDisplayName(this.hass, entity.entity_id)}</strong
+                >: ${this._roleText(entity)}
+              </li>`
+          )}
+        </ol>
+      `,
+      confirmText: this.hass.localize("ui.update_waiting.confirm_action"),
+      dismissText: this._lang.text(this.hass.localize, "ui.common.cancel"),
+    });
+    if (!confirmed) {
+      return;
+    }
+    await this._addWaiting(ready.map((entity) => entity.entity_id));
+  }
+
+  private async _addWaiting(entityIds: string[]): Promise<void> {
+    for (const entityId of entityIds) {
+      try {
+        // One at a time, so the list keeps this order.
+        // eslint-disable-next-line no-await-in-loop
+        await addToWaitingList(
+          this.hass.connection,
+          entityId,
+          this._wantsBackupFor(entityId)
+        );
+      } catch (err: any) {
+        showToast(this, {
+          message: this.hass.localize("ui.update_waiting.add_failed", {
+            error: `${updateDisplayName(this.hass, entityId)}: ${
+              err?.message ?? String(err)
+            }`,
+          }),
+          duration: 10000,
+          dismissable: true,
+        });
+        return;
+      }
+    }
   }
 
   private _updateOne(ev: Event): Promise<void> {

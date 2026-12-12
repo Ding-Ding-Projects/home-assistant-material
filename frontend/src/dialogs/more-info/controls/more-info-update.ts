@@ -50,6 +50,18 @@ import type {
   HomeAssistantConfig,
 } from "../../../types";
 import { showAlertDialog } from "../../generic/show-dialog-box";
+import type {
+  WaitingEntry,
+  WaitingListInfo,
+} from "../../../data/update-waiting-list";
+import {
+  addToWaitingList,
+  canWaitFor,
+  removeFromWaitingList,
+  subscribeWaitingList,
+  waitingEntryOf,
+  waitingLine,
+} from "../../../data/update-waiting-list";
 import { showToast } from "../../../util/toast";
 import { showLogsDialog } from "../../../panels/config/logs/show-dialog-logs";
 import "../components/update/ha-more-info-update-backup";
@@ -120,9 +132,38 @@ class MoreInfoUpdate extends LitElement {
 
   private _backupEventsUnsub?: Promise<UnsubscribeFunc>;
 
+  // Updates that wait for a backup or another update; kept by the server.
+  @state() private _waiting?: WaitingListInfo;
+
+  @state() private _waitError?: string;
+
+  private _waitingUnsub?: Promise<UnsubscribeFunc>;
+
   public connectedCallback(): void {
     super.connectedCallback();
     this._subscribeBackupEvents();
+    this._subscribeWaiting();
+  }
+
+  private _subscribeWaiting(): void {
+    if (
+      this._waitingUnsub ||
+      !this._config ||
+      !isComponentLoaded(this._config, "auto_update")
+    ) {
+      return;
+    }
+    const unsub = subscribeWaitingList(this._connection.connection, (info) => {
+      this._waiting = info;
+    });
+    unsub.catch(() => {
+      // An older server, or not an administrator: the update can still be
+      // installed directly.
+      if (this._waitingUnsub === unsub) {
+        this._waitingUnsub = undefined;
+      }
+    });
+    this._waitingUnsub = unsub;
   }
 
   public disconnectedCallback(): void {
@@ -133,6 +174,12 @@ class MoreInfoUpdate extends LitElement {
     );
     this._backupEventsUnsub = undefined;
     this._backupState = "idle";
+    this._waitingUnsub?.then(
+      (unsub) => unsub(),
+      () => undefined
+    );
+    this._waitingUnsub = undefined;
+    this._waiting = undefined;
   }
 
   private _subscribeBackupEvents(): void {
@@ -204,6 +251,22 @@ class MoreInfoUpdate extends LitElement {
       )
     );
     const backupInProgressMessage = this._backupInProgressMessage();
+    const entityId = this.stateObj.entity_id;
+    const waitEntry = waitingEntryOf(this._waiting, entityId);
+    // Waiting is offered while something holds updates back, for an update
+    // that could otherwise be installed now.
+    const offerWait =
+      supportsFeature(this.stateObj, UpdateEntityFeature.INSTALL) &&
+      this.stateObj.state !== BINARY_STATE_OFF &&
+      !updateIsInstalling(this.stateObj) &&
+      canWaitFor(this._waiting, entityId);
+    const waitLabel = this._localize(
+      this._waiting?.blocker?.kind === "backup"
+        ? "ui.update_waiting.button_backup"
+        : "ui.update_waiting.button_update"
+    );
+    // The plain Update button is replaced only where it was held back.
+    const waitReplacesUpdate = offerWait && !!backupInProgressMessage;
 
     return html`
       <div class="content">
@@ -241,35 +304,46 @@ class MoreInfoUpdate extends LitElement {
       <div class="footer">
         <ha-more-info-update-backup
           .stateObj=${this.stateObj}
-          .disabled=${!!backupInProgressMessage}
+          .disabled=${!!backupInProgressMessage && !offerWait && !waitEntry}
         ></ha-more-info-update-backup>
         ${
-          backupInProgressMessage
-            ? html`<ha-alert alert-type="info">
-                ${backupInProgressMessage}
-              </ha-alert>`
-            : this._installError
-              ? html`<ha-alert alert-type="error">
-                  ${this._modeLocalize(
-                    "ui.dialogs.more_info_control.update.install_failed",
-                    { error: this._installError }
-                  )}
-                  ${
-                    this._canShowSupervisorLogs()
-                      ? html`<ha-button
-                          slot="action"
-                          appearance="plain"
-                          size="small"
-                          @click=${this._handleShowSupervisorLogs}
-                        >
-                          ${this._modeLocalize(
-                            "ui.dialogs.more_info_control.update.supervisor_logs"
-                          )}
-                        </ha-button>`
-                      : nothing
-                  }
+          this._waitError
+            ? html`<ha-alert alert-type="error">${this._waitError}</ha-alert>`
+            : nothing
+        }
+        ${
+          waitEntry
+            ? this._renderWaitEntry(waitEntry)
+            : offerWait
+              ? html`<ha-alert alert-type="info">
+                  ${this._canWaitText()}
                 </ha-alert>`
-              : nothing
+              : backupInProgressMessage
+                ? html`<ha-alert alert-type="info">
+                    ${backupInProgressMessage}
+                  </ha-alert>`
+                : this._installError
+                  ? html`<ha-alert alert-type="error">
+                      ${this._modeLocalize(
+                        "ui.dialogs.more_info_control.update.install_failed",
+                        { error: this._installError }
+                      )}
+                      ${
+                        this._canShowSupervisorLogs()
+                          ? html`<ha-button
+                              slot="action"
+                              appearance="plain"
+                              size="small"
+                              @click=${this._handleShowSupervisorLogs}
+                            >
+                              ${this._modeLocalize(
+                                "ui.dialogs.more_info_control.update.supervisor_logs"
+                              )}
+                            </ha-button>`
+                          : nothing
+                      }
+                    </ha-alert>`
+                  : nothing
         }
         <div class="actions">
           ${
@@ -301,27 +375,133 @@ class MoreInfoUpdate extends LitElement {
                 `
           }
           ${
-            supportsFeature(this.stateObj, UpdateEntityFeature.INSTALL)
-              ? html`
-                  <ha-button
-                    size="l"
-                    @click=${this._handleInstall}
-                    .loading=${updateIsInstalling(this.stateObj)}
-                    .disabled=${
-                      updateButtonIsDisabled(this.stateObj) ||
-                      !!backupInProgressMessage
-                    }
-                  >
-                    ${this._modeLocalize(
-                      "ui.dialogs.more_info_control.update.update"
-                    )}
-                  </ha-button>
-                `
+            offerWait && !waitReplacesUpdate
+              ? html`<ha-button appearance="plain" @click=${this._handleWait}
+                  >${waitLabel}</ha-button
+                >`
               : nothing
+          }
+          ${
+            waitEntry && waitEntry.state !== "failed"
+              ? html`<ha-button size="l" disabled>
+                  ${this._localize("ui.update_waiting.queued")}
+                </ha-button>`
+              : waitReplacesUpdate
+                ? html`<ha-button size="l" @click=${this._handleWait}>
+                    ${waitLabel}
+                  </ha-button>`
+                : supportsFeature(this.stateObj, UpdateEntityFeature.INSTALL)
+                  ? html`
+                      <ha-button
+                        size="l"
+                        @click=${this._handleInstall}
+                        .loading=${updateIsInstalling(this.stateObj)}
+                        .disabled=${
+                          updateButtonIsDisabled(this.stateObj) ||
+                          !!backupInProgressMessage
+                        }
+                      >
+                        ${this._modeLocalize(
+                          "ui.dialogs.more_info_control.update.update"
+                        )}
+                      </ha-button>
+                    `
+                  : nothing
           }
         </div>
       </div>
     `;
+  }
+
+  private _canWaitText(): string {
+    const blocker = this._waiting?.blocker;
+    if (blocker?.kind === "update") {
+      return this._localize("ui.update_waiting.can_wait.update", {
+        name: blocker.name ?? "",
+      });
+    }
+    const backupState = blocker?.state;
+    return this._localize(
+      backupState === "create_backup" ||
+        backupState === "receive_backup" ||
+        backupState === "restore_backup"
+        ? `ui.update_waiting.can_wait.${backupState}`
+        : "ui.update_waiting.can_wait.backup"
+    );
+  }
+
+  private _renderWaitEntry(entry: WaitingEntry) {
+    const info = this._waiting!;
+    const position = info.entries.indexOf(entry) + 1;
+    const line = waitingLine(entry, info, position);
+    const blocker = info.blocker;
+    const title =
+      entry.state === "failed"
+        ? this._localize("ui.update_waiting.queued_title_failed")
+        : entry.state === "starting"
+          ? this._localize("ui.update_waiting.queued_title_starting")
+          : blocker?.kind === "backup"
+            ? this._localize("ui.update_waiting.queued_title_backup")
+            : blocker?.kind === "update"
+              ? this._localize("ui.update_waiting.queued_title_update", {
+                  name: blocker.name ?? "",
+                })
+              : this._localize("ui.update_waiting.queued_title_soon");
+    return html`<ha-alert
+      .alertType=${entry.state === "failed" ? "error" : "warning"}
+      .title=${title}
+    >
+      ${this._localize(`ui.update_waiting.line.${line.key}` as any, line.values)}
+      ${
+        entry.state === "waiting"
+          ? this._localize("ui.update_waiting.close_page")
+          : nothing
+      }
+      ${
+        entry.error
+          ? html`<div class="wait-error">${entry.error}</div>`
+          : nothing
+      }
+      ${
+        entry.state === "starting"
+          ? nothing
+          : html`<ha-button
+              slot="action"
+              appearance="plain"
+              size="small"
+              @click=${this._handleDontWait}
+            >
+              ${this._localize("ui.update_waiting.dont_wait")}
+            </ha-button>`
+      }
+    </ha-alert>`;
+  }
+
+  private async _handleWait(): Promise<void> {
+    this._waitError = undefined;
+    try {
+      await addToWaitingList(
+        this._connection.connection,
+        this.stateObj!.entity_id,
+        this._backupElement?.createBackup ?? false
+      );
+    } catch (err: any) {
+      this._waitError = this._localize("ui.update_waiting.add_failed", {
+        error: err?.message ?? String(err),
+      });
+    }
+  }
+
+  private async _handleDontWait(): Promise<void> {
+    this._waitError = undefined;
+    try {
+      await removeFromWaitingList(
+        this._connection.connection,
+        this.stateObj!.entity_id
+      );
+    } catch (err: any) {
+      this._waitError = err?.message ?? String(err);
+    }
   }
 
   private _renderNotes(releaseUrl: string | undefined) {
@@ -691,6 +871,12 @@ class MoreInfoUpdate extends LitElement {
       font-size: var(--ha-font-size-s);
     }
 
+    .wait-error {
+      font-family: var(--ha-font-family-code, monospace);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+      margin-top: var(--ha-space-1);
+    }
     .footer {
       border-top: 1px solid var(--divider-color);
       background: var(

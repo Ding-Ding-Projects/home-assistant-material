@@ -243,8 +243,40 @@ export const mockBackup = (hass: MockHomeAssistant) => {
   hass.mockWS(
     "backup/subscribe_events",
     (_msg, _hass, onChange?: (event: ManagerStateEvent) => void) => {
-      onChange?.({ manager_state: "idle" });
-      return () => undefined;
+      if (!onChange) {
+        return () => undefined;
+      }
+      const send = () => onChange({ manager_state: demoBackupState } as any);
+      send();
+      return onDemoBackupChange(send);
     }
   );
+  // "Back up now" in the demo: the backup runs for a minute, so that what
+  // waits for a backup can be seen.
+  const startDemoBackup = () => {
+    setDemoBackupState("create_backup");
+    setTimeout(() => setDemoBackupState("idle"), DEMO_BACKUP_MS);
+    return { backup_job_id: "demo" };
+  };
+  hass.mockWS("backup/generate", startDemoBackup);
+  hass.mockWS("backup/generate_with_automatic_settings", startDemoBackup);
+};
+
+const DEMO_BACKUP_MS = 60 * 1000;
+
+/** Whether the demo is making a backup now, and who wants to know. */
+let demoBackupState: "idle" | "create_backup" = "idle";
+
+export const getDemoBackupState = () => demoBackupState;
+
+const demoBackupListeners = new Set<() => void>();
+
+export const onDemoBackupChange = (listener: () => void): (() => void) => {
+  demoBackupListeners.add(listener);
+  return () => demoBackupListeners.delete(listener);
+};
+
+const setDemoBackupState = (state: "idle" | "create_backup") => {
+  demoBackupState = state;
+  demoBackupListeners.forEach((listener) => listener());
 };

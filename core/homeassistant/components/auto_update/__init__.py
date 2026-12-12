@@ -75,6 +75,7 @@ from .backup_choice import (
     wants_backup,
 )
 from .run_record import async_setup_run_record
+from .waiting_list import WaitingList, async_setup_waiting_list
 
 DOMAIN = "auto_update"
 
@@ -903,9 +904,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     unsub_tick = async_track_time_interval(hass, _tick, CHECK_INTERVAL)
 
+    waiting = WaitingList(hass, manager._async_applied)  # noqa: SLF001
+    await waiting.async_load()
+    async_setup_waiting_list(hass, waiting)
+
     @callback
     def _stop(event: Event) -> None:
         unsub_tick()
+        waiting.async_stop()
 
     hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop)
 

@@ -7083,6 +7083,47 @@
       "version_from_to": "From version {from} to {to}",
       "version_to": "To version {to}"
     },
+    "update_waiting": {
+      "title_backup": "{count, plural,\n one {1 update waits for the backup}\n other {# updates wait for the backup}\n}",
+      "title_update": "{count, plural,\n one {1 update waits for {name}}\n other {# updates wait for {name}}\n}",
+      "title_soon": "{count, plural,\n one {1 update starts in a moment}\n other {# updates start one after the other}\n}",
+      "title_starting": "Updating {name}",
+      "intro": "They start one at a time, in this order, as soon as nothing else runs. Home Assistant keeps this list, so it keeps going when you close this page.",
+      "line": {
+        "after_backup": "Queued at {time}. Starts by itself right after the backup.",
+        "after_update": "Queued at {time}. Starts by itself right after {name}.",
+        "after_previous": "Queued at {time}. Starts after the ones above it.",
+        "soon": "Queued at {time}. Nothing else runs, so it starts in about half a minute.",
+        "starting": "Started at {time}.",
+        "busy": "The Supervisor is still busy, so Home Assistant asks again at {time}.",
+        "failed": "It did not start after waiting."
+      },
+      "remove": "Remove {name} from the list",
+      "clear": "Remove all from the list",
+      "dont_wait": "Don't wait for it",
+      "button_backup": "Update after backup",
+      "button_update": "Update after it",
+      "button_all_backup": "Update all {count} after backup",
+      "button_all_update": "Update all {count} after it",
+      "queued": "Queued",
+      "can_wait": {
+        "create_backup": "Home Assistant is making a backup. Press Update after backup and this update starts by itself as soon as the backup ends, even if you close this page.",
+        "receive_backup": "Home Assistant is uploading a backup. Press Update after backup and this update starts by itself as soon as the upload ends, even if you close this page.",
+        "restore_backup": "Home Assistant is restoring a backup. Press Update after backup and this update starts by itself as soon as the restore ends, even if you close this page.",
+        "backup": "Home Assistant is busy with a backup. Press Update after backup and this update starts by itself as soon as it ends, even if you close this page.",
+        "update": "{name} is updating, and one update runs at a time. Press Update after it and this update starts by itself right after it, even if you close this page."
+      },
+      "queued_title_backup": "Waiting for the backup",
+      "queued_title_update": "Waiting for {name}",
+      "queued_title_soon": "Starting in a moment",
+      "queued_title_starting": "Starting the update",
+      "queued_title_failed": "The update did not start",
+      "close_page": "You can close this page.",
+      "add_failed": "The update could not be queued: {error}",
+      "confirm_title": "Update all after it?",
+      "confirm_text": "These updates start one at a time, in this order, as soon as nothing else runs. Home Assistant keeps the list, so you can close this page.",
+      "confirm_action": "Queue them"
+    },
     "notification_drawer": {
       "click_to_configure": "Press button to configure {entity}",
       "empty": "No notifications",
