@@ -12,7 +12,7 @@ import {
   selectedDemoConfig,
   setDemoConfig,
 } from "../configs/demo-configs";
-import { withGardenView } from "../configs/garden-view";
+import { isDefaultDashboard, withGardenView } from "../configs/garden-view";
 import "../custom-cards/cast-demo-row";
 import "../custom-cards/ha-demo-card";
 import "../custom-cards/ha-demo-next-card";
@@ -38,13 +38,14 @@ export const mockLovelace = (
       };
     }
     const saved = safeGetStored<LovelaceConfig>(dashboardKey(url_path));
-    if (saved) return saved;
+    if (saved && !isDefaultDashboard(url_path)) return saved;
     return Promise.all([selectedDemoConfig, localizePromise]).then(
       ([config, localize]) =>
-        // The default dashboard also shows the grow lights and printers
-        url_path
-          ? config.lovelace(localize)
-          : withGardenView(config.lovelace(localize), localize)
+        // The default dashboard also shows the grow lights and printers, also
+        // when it was saved by an older demo that did not have them yet.
+        isDefaultDashboard(url_path)
+          ? withGardenView(saved ?? config.lovelace(localize), localize)
+          : config.lovelace(localize)
     );
   });
 

@@ -15,7 +15,7 @@ import { addSurfaceEntities } from "../stubs/surfaces/fixtures";
 import { setDemoFloors } from "../stubs/floor_registry";
 import { getDemoTheme } from "../stubs/frontend";
 import type { EntityInput } from "../../../src/fake_data/entities/types";
-import { withGardenView } from "./garden-view";
+import { isDefaultDashboard, withGardenView } from "./garden-view";
 import type { DemoAutomation, DemoConfig, DemoTheme } from "./types";
 
 export const applyDemoTheme = (hass: MockHomeAssistant, theme: DemoTheme) => {
@@ -170,7 +170,9 @@ export const setDemoConfig = async (
 
   const dashboard = config.lovelace(hass.localize);
   await lovelace.saveConfig(
-    lovelace.urlPath ? dashboard : withGardenView(dashboard, hass.localize)
+    isDefaultDashboard(lovelace.urlPath)
+      ? withGardenView(dashboard, hass.localize)
+      : dashboard
   );
   // The view of the previous demo might not exist in the new one
   navigate(`/${hass.panelUrl}?demo=${demo}`, { replace: true });

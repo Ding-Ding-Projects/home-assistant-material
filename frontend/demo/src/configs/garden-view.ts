@@ -9,6 +9,13 @@ import { WORKSHOP_PRINTER } from "../stubs/surfaces/printer_3d";
 export const GARDEN_VIEW_PATH = "garden";
 
 /**
+ * The default dashboard reaches the demo as "lovelace", the panel's own path,
+ * and as no path at all from older callers.
+ */
+export const isDefaultDashboard = (urlPath?: string | null): boolean =>
+  !urlPath || urlPath === "lovelace";
+
+/**
  * The grow lights and 3D printers of the sample data: the grow light card in
  * full and in the compact overview, and the printer cards, one of them with
  * no printer set so it asks which printer to show.
