@@ -12,6 +12,8 @@ import { styleMap } from "lit/directives/style-map";
 import "../../../../components/ha-button";
 import "../../../../components/ha-relative-time";
 import "../../../../components/ha-svg-icon";
+import { computeDeviceName } from "../../../../common/entity/compute_device_name";
+import { computeEntityEntryName } from "../../../../common/entity/compute_entity_name_display";
 import type { LocalizeKeys } from "../../../../common/translations/localize";
 import type { HomeAssistant } from "../../../../types";
 
@@ -194,6 +196,29 @@ export interface GrowLightChange {
   door?: string;
 }
 
+/**
+ * The name of one part of a grow light, such as "Light today": the card
+ * already names the plant, so the device name in front is left out.
+ */
+export const growLightPartName = (
+  hass: HomeAssistant,
+  stateObj: HassEntity | undefined
+): string => {
+  if (!stateObj) {
+    return "";
+  }
+  const entry = hass.entities?.[stateObj.entity_id];
+  const own = entry ? computeEntityEntryName(entry) : undefined;
+  const full = stateObj.attributes.friendly_name ?? stateObj.entity_id;
+  const device = entry?.device_id ? hass.devices?.[entry.device_id] : undefined;
+  const deviceName = device ? computeDeviceName(device) : undefined;
+  const name = own ?? full;
+  if (deviceName && name.startsWith(`${deviceName} `)) {
+    return name.substring(deviceName.length + 1);
+  }
+  return name;
+};
+
 const LIGHT_TODAY_TOTAL_HOURS = "on_hours";
 
 /** "Light today 8 h 10 min of 14 h" with a bar that fills toward the target. */
@@ -210,7 +235,7 @@ const renderLightToday = (
   const fill = target ? Math.min(100, (minutes / (target * 60)) * 100) : 0;
   return html`<div class="light-today">
     <div class="light-today-text">
-      <span class="label">${stateObj.attributes.friendly_name}</span>
+      <span class="label">${growLightPartName(hass, stateObj)}</span>
       <span class="value"
         >${
           target
@@ -227,7 +252,7 @@ const renderLightToday = (
         ? html`<div
             class="light-today-bar"
             role="progressbar"
-            aria-label=${stateObj.attributes.friendly_name ?? ""}
+            aria-label=${growLightPartName(hass, stateObj)}
             aria-valuemin="0"
             aria-valuemax=${target * 60}
             aria-valuenow=${minutes}
@@ -402,16 +427,14 @@ export const renderGrowLight = (
         <div class="facts">
           ${renderTimestamp(
             hass,
-            entities.nextChange
-              ? (nextChange?.attributes.friendly_name ?? "")
-              : "",
+            entities.nextChange ? growLightPartName(hass, nextChange) : "",
             nextChange
           )}
           ${
             entities.nextWatering
               ? renderTimestamp(
                   hass,
-                  nextWatering?.attributes.friendly_name ?? "",
+                  growLightPartName(hass, nextWatering),
                   nextWatering
                 )
               : nothing
@@ -424,7 +447,7 @@ export const renderGrowLight = (
                     entities.lastWatered
                       ? renderTimestamp(
                           hass,
-                          lastWatered?.attributes.friendly_name ?? "",
+                          growLightPartName(hass, lastWatered),
                           lastWatered
                         )
                       : nothing
@@ -433,7 +456,7 @@ export const renderGrowLight = (
                     isKnown(energy)
                       ? html`<div class="fact">
                           <span class="label"
-                            >${energy.attributes.friendly_name}</span
+                            >${growLightPartName(hass, energy)}</span
                           >
                           <span class="value"
                             >${hass.formatEntityState(energy)}</span
@@ -445,7 +468,7 @@ export const renderGrowLight = (
                     isKnown(cost)
                       ? html`<div class="fact">
                           <span class="label"
-                            >${cost.attributes.friendly_name}</span
+                            >${growLightPartName(hass, cost)}</span
                           >
                           <span class="value"
                             >${hass.formatEntityState(cost)}</span
@@ -457,7 +480,7 @@ export const renderGrowLight = (
                     entities.nextSowing
                       ? renderTimestamp(
                           hass,
-                          nextSowing?.attributes.friendly_name ?? "",
+                          growLightPartName(hass, nextSowing),
                           nextSowing
                         )
                       : nothing
@@ -499,7 +522,7 @@ export const renderGrowLight = (
                         size="small"
                         @click=${pressHandler(hass, entities.watered)}
                       >
-                        ${hass.states[entities.watered].attributes.friendly_name}
+                        ${growLightPartName(hass, hass.states[entities.watered])}
                       </ha-button>`
                     : nothing
                 }
@@ -510,7 +533,7 @@ export const renderGrowLight = (
                         size="small"
                         @click=${pressHandler(hass, entities.sown)}
                       >
-                        ${hass.states[entities.sown].attributes.friendly_name}
+                        ${growLightPartName(hass, hass.states[entities.sown])}
                       </ha-button>`
                     : nothing
                 }

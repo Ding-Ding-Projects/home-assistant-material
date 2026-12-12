@@ -38,10 +38,12 @@ const gardenView = (localize: LocalizeFunc): LovelaceViewConfig => {
           {
             type: "grow-light-card",
             entity: "sensor.basil_grow_light_status",
+            grid_options: { columns: "full" },
           },
           {
             type: "grow-light-card",
             entity: "sensor.chilli_grow_light_status",
+            grid_options: { columns: "full" },
           },
         ],
       },
