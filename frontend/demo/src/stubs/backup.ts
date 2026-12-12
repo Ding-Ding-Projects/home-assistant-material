@@ -246,7 +246,19 @@ export const mockBackup = (hass: MockHomeAssistant) => {
       if (!onChange) {
         return () => undefined;
       }
-      const send = () => onChange({ manager_state: demoBackupState } as any);
+      // A running demo backup reports itself like a real one, so the
+      // Backups page shows it as running.
+      const send = () =>
+        onChange(
+          (demoBackupState === "idle"
+            ? { manager_state: "idle" }
+            : {
+                manager_state: demoBackupState,
+                reason: null,
+                stage: "home_assistant",
+                state: "in_progress",
+              }) as any
+        );
       send();
       return onDemoBackupChange(send);
     }
@@ -255,7 +267,12 @@ export const mockBackup = (hass: MockHomeAssistant) => {
   // waits for a backup can be seen.
   const startDemoBackup = () => {
     setDemoBackupState("create_backup");
-    setTimeout(() => setDemoBackupState("idle"), DEMO_BACKUP_MS);
+    // A second press starts the minute again instead of ending early.
+    clearTimeout(demoBackupTimer);
+    demoBackupTimer = setTimeout(
+      () => setDemoBackupState("idle"),
+      DEMO_BACKUP_MS
+    );
     return { backup_job_id: "demo" };
   };
   hass.mockWS("backup/generate", startDemoBackup);
@@ -266,6 +283,8 @@ const DEMO_BACKUP_MS = 60 * 1000;
 
 /** Whether the demo is making a backup now, and who wants to know. */
 let demoBackupState: "idle" | "create_backup" = "idle";
+
+let demoBackupTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const getDemoBackupState = () => demoBackupState;
 

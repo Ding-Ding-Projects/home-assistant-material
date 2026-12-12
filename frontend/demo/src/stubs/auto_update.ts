@@ -85,7 +85,8 @@ export const mockAutoUpdate = (hass: MockHomeAssistant) => {
       entity_id: next.entity_id,
     });
     listeners.forEach((listener) => listener(snapshot()));
-    timer = setTimeout(() => {
+    // Its own timer: a check while it installs must not cancel the end.
+    setTimeout(() => {
       entries.splice(entries.indexOf(next), 1);
       installing = undefined;
       check();
