@@ -9,9 +9,11 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfEnergy
+from homeassistant.const import UnitOfEnergy, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.util import dt as dt_util
 
 from . import GrowLightConfigEntry
 from .const import STATUSES
@@ -31,6 +33,7 @@ async def async_setup_entry(
         GrowLightNextChangeSensor(entry),
         GrowLightNextWateringSensor(entry),
         GrowLightLastWateredSensor(entry),
+        GrowLightLightTodaySensor(entry),
     ]
     controller = entry.runtime_data
     if controller.plant is not None:
@@ -44,15 +47,33 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class GrowLightStatusSensor(GrowLightEntity, SensorEntity):
+class GrowLightStatusSensor(GrowLightEntity, SensorEntity, RestoreEntity):
     """On, paused by an open door, outside the on hours, or schedule off."""
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = STATUSES
+    # The list repeats what the recorder already keeps as state changes.
+    _unrecorded_attributes = frozenset({"recent_changes"})
 
     def __init__(self, entry: GrowLightConfigEntry) -> None:
         """Create the sensor."""
         super().__init__(entry, "status")
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Carry the recent changes over a restart."""
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_state()) is None:
+            return
+        changes = last.attributes.get("recent_changes")
+        if isinstance(changes, list):
+            self.controller.async_restore_recent_changes(
+                [
+                    change
+                    for change in changes
+                    if isinstance(change, dict) and isinstance(change.get("at"), str)
+                ]
+            )
 
     @property
     @override
@@ -62,9 +83,56 @@ class GrowLightStatusSensor(GrowLightEntity, SensorEntity):
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, list[str]]:
-        """Doors that are open right now."""
-        return {"open_doors": self.controller.open_doors()}
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Doors that are open right now and the latest status changes."""
+        return {
+            "open_doors": self.controller.open_doors(),
+            "recent_changes": list(reversed(self.controller.recent_changes)),
+        }
+
+
+class GrowLightLightTodaySensor(GrowLightEntity, RestoreSensor):
+    """How long the plug has given light in the current on hours."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_suggested_display_precision = 0
+    # The total grows while the plug is on, so it is read again now and then.
+    _attr_should_poll = True
+
+    def __init__(self, entry: GrowLightConfigEntry) -> None:
+        """Create the sensor."""
+        super().__init__(entry, "light_today")
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Carry on from before a restart if the window is the same."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        data = await self.async_get_last_sensor_data()
+        if last is None or data is None:
+            return
+        window = dt_util.parse_datetime(str(last.attributes.get("window_start", "")))
+        if window is not None and isinstance(data.native_value, (int, float)):
+            self.controller.async_restore_light_today(
+                dt_util.as_local(window), float(data.native_value) * 60
+            )
+
+    @property
+    @override
+    def native_value(self) -> float:
+        """Minutes of light so far in this window."""
+        return round(self.controller.light_today() / 60, 1)
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The window being counted and its length in hours."""
+        now = dt_util.now()
+        return {
+            "window_start": self.controller.light_window_start(now).isoformat(),
+            "on_hours": self.controller.on_hours(now).hours,
+        }
 
 
 class GrowLightNextChangeSensor(GrowLightEntity, SensorEntity):

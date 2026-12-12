@@ -12,6 +12,7 @@ import { styleMap } from "lit/directives/style-map";
 import "../../../../components/ha-button";
 import "../../../../components/ha-relative-time";
 import "../../../../components/ha-svg-icon";
+import type { LocalizeKeys } from "../../../../common/translations/localize";
 import type { HomeAssistant } from "../../../../types";
 
 export const GROW_LIGHT_DOMAIN = "grow_light";
@@ -19,6 +20,7 @@ export const GROW_LIGHT_DOMAIN = "grow_light";
 export interface GrowLightEntities {
   status: string;
   nextChange?: string;
+  lightToday?: string;
   stage?: string;
   nextWatering?: string;
   lastWatered?: string;
@@ -39,6 +41,7 @@ export interface GrowLightStage {
 const KEY_TO_FIELD: Record<string, keyof GrowLightEntities> = {
   status: "status",
   next_change: "nextChange",
+  light_today: "lightToday",
   stage: "stage",
   next_watering: "nextWatering",
   last_watered: "lastWatered",
@@ -183,6 +186,109 @@ const renderTimestamp = (
     </span>
   </div>`;
 
+export interface GrowLightChange {
+  at: string;
+  cause: string;
+  status: string;
+  plug: "on" | "off";
+  door?: string;
+}
+
+const LIGHT_TODAY_TOTAL_HOURS = "on_hours";
+
+/** "Light today 8 h 10 min of 14 h" with a bar that fills toward the target. */
+const renderLightToday = (
+  hass: HomeAssistant,
+  stateObj: HassEntity
+): TemplateResult => {
+  const minutes = Math.max(0, Math.round(Number(stateObj.state) || 0));
+  const target = Number(stateObj.attributes[LIGHT_TODAY_TOTAL_HOURS]) || 0;
+  const amount = hass.localize("ui.card.grow_light.light_today_amount", {
+    hours: Math.floor(minutes / 60),
+    minutes: minutes % 60,
+  });
+  const fill = target ? Math.min(100, (minutes / (target * 60)) * 100) : 0;
+  return html`<div class="light-today">
+    <div class="light-today-text">
+      <span class="label">${stateObj.attributes.friendly_name}</span>
+      <span class="value"
+        >${
+          target
+            ? hass.localize("ui.card.grow_light.light_today_of", {
+                amount,
+                target,
+              })
+            : amount
+        }</span
+      >
+    </div>
+    ${
+      target
+        ? html`<div
+            class="light-today-bar"
+            role="progressbar"
+            aria-label=${stateObj.attributes.friendly_name ?? ""}
+            aria-valuemin="0"
+            aria-valuemax=${target * 60}
+            aria-valuenow=${minutes}
+          >
+            <div class="fill" style=${styleMap({ width: `${fill}%` })}></div>
+          </div>`
+        : nothing
+    }
+  </div>`;
+};
+
+const CHANGE_CAUSES = new Set([
+  "on_hours_started",
+  "on_hours_ended",
+  "door_opened",
+  "door_closed",
+  "schedule_off",
+  "schedule_on",
+]);
+
+/** The last few times the light turned on, off or paused, newest first. */
+const renderRecentChanges = (
+  hass: HomeAssistant,
+  changes: GrowLightChange[]
+): TemplateResult =>
+  html`<div class="recent">
+    <span class="label"
+      >${hass.localize("ui.card.grow_light.recent_changes")}</span
+    >
+    <ul>
+      ${changes.slice(0, 5).map(
+        (change) =>
+          html`<li>
+            <span class="time"
+              >${new Date(change.at).toLocaleTimeString(hass.locale.language, {
+                hour: "numeric",
+                minute: "2-digit",
+              })}</span
+            >
+            <span class="what"
+              >${
+                CHANGE_CAUSES.has(change.cause)
+                  ? hass.localize(
+                      `ui.card.grow_light.cause.${change.cause}` as LocalizeKeys,
+                      { door: change.door ?? "" }
+                    )
+                  : change.cause
+              }</span
+            >
+            <span class=${classMap({ plug: true, on: change.plug === "on" })}
+              >${hass.localize(
+                change.plug === "on"
+                  ? "ui.card.grow_light.turned_on"
+                  : "ui.card.grow_light.turned_off"
+              )}</span
+            >
+          </li>`
+      )}
+    </ul>
+  </div>`;
+
 /** Render one grow light. `compact` is the overview tile. */
 export const renderGrowLight = (
   hass: HomeAssistant,
@@ -205,6 +311,11 @@ export const renderGrowLight = (
   const nextSowing = entities.nextSowing
     ? hass.states[entities.nextSowing]
     : undefined;
+  const lightToday = entities.lightToday
+    ? hass.states[entities.lightToday]
+    : undefined;
+  const recentChanges = (status?.attributes.recent_changes ??
+    []) as GrowLightChange[];
 
   const stageKnown = isKnown(stage);
   const attrs = stage?.attributes ?? {};
@@ -287,6 +398,7 @@ export const renderGrowLight = (
               </div>`
             : nothing
         }
+        ${isKnown(lightToday) ? renderLightToday(hass, lightToday) : nothing}
         <div class="facts">
           ${renderTimestamp(
             hass,
@@ -353,6 +465,11 @@ export const renderGrowLight = (
                 `
           }
         </div>
+        ${
+          !options.compact && recentChanges.length
+            ? renderRecentChanges(hass, recentChanges)
+            : nothing
+        }
         ${
           typeof soilMoisture === "number"
             ? html`<div class="soil">
@@ -520,6 +637,55 @@ export const growLightStyles = css`
   }
   .today {
     font-size: var(--ha-font-size-s);
+  }
+  .light-today {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .light-today-text {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ha-space-2, 8px);
+  }
+  .light-today-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--divider-color);
+    overflow: hidden;
+  }
+  .light-today-bar .fill {
+    height: 100%;
+    background: var(--primary-color);
+  }
+  .recent {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .recent ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--ha-font-size-s);
+  }
+  .recent li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--ha-space-2, 8px);
+    align-items: baseline;
+  }
+  .recent .time,
+  .recent .plug {
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+  .recent .plug.on {
+    color: var(--primary-color);
   }
   .facts {
     display: grid;

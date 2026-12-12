@@ -238,6 +238,21 @@
           "numbered": "Speed {speed}"
         }
       },
+      "grow_light": {
+        "light_today_amount": "{hours} h {minutes} min",
+        "light_today_of": "{amount} of {target} h",
+        "recent_changes": "Recent changes",
+        "turned_on": "Turned on",
+        "turned_off": "Turned off",
+        "cause": {
+          "on_hours_started": "On hours started",
+          "on_hours_ended": "On hours ended",
+          "door_opened": "{door} opened",
+          "door_closed": "Door closed, inside on hours",
+          "schedule_off": "Schedule turned it off",
+          "schedule_on": "Schedule turned it on"
+        }
+      },
       "humidifier": {
         "currently": "[%key:ui::card::climate::currently%]",
         "humidity": "Target humidity",

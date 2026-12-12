@@ -23,6 +23,9 @@
       "last_watered": {
         "default": "mdi:water-check"
       },
+      "light_today": {
+        "default": "mdi:white-balance-sunny"
+      },
       "next_change": {
         "default": "mdi:clock-outline"
       },

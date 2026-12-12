@@ -1,9 +1,11 @@
 """Drive a grow light plug, and optionally a watering switch, from a schedule."""
 
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 import logging
+from typing import Any
 
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -49,6 +51,16 @@ NOTIFY_DOMAIN = "notify"
 DAY = timedelta(days=1)
 # A dry reading soon after watering is the water still soaking in.
 SOIL_DRY_GAP = timedelta(hours=6)
+# How many status changes the recent changes list keeps.
+RECENT_CHANGES = 10
+
+# Why the status changed, by (old status, new status). The frontend words them.
+CAUSE_ON_HOURS_STARTED = "on_hours_started"
+CAUSE_ON_HOURS_ENDED = "on_hours_ended"
+CAUSE_DOOR_OPENED = "door_opened"
+CAUSE_DOOR_CLOSED = "door_closed"
+CAUSE_SCHEDULE_OFF = "schedule_off"
+CAUSE_SCHEDULE_ON = "schedule_on"
 
 STAGE_NAMES = {
     "germination": "germination",
@@ -100,6 +112,12 @@ class GrowLightController:
         self.next_sowing: datetime | None = None
         self.watering = False
         self.energy_kwh = 0.0
+        # Light the plug has given in the current on-hours window.
+        self._light_window: datetime | None = None
+        self._light_seconds = 0.0
+        self._light_since: datetime | None = None
+        self.recent_changes: deque[dict[str, Any]] = deque(maxlen=RECENT_CHANGES)
+        self._last_status: str | None = None
         self._power_w = 0.0
         self._power_since: datetime | None = None
         self._postponed_to: datetime | None = None
@@ -165,6 +183,7 @@ class GrowLightController:
             self._stage_key = stage_now.stage.key
         self._started = True
         self._update_power(dt_util.utcnow())
+        self._update_light(dt_util.now())
         self.async_evaluate()
 
     @callback
@@ -174,6 +193,7 @@ class GrowLightController:
             unsub()
         self._unsubs.clear()
         self._update_power(dt_util.utcnow())
+        self._update_light(dt_util.now())
         self._cancel_timer()
         self._cancel_water_timer()
         if self._unsub_sow_timer is not None:
@@ -202,6 +222,44 @@ class GrowLightController:
     def async_restore_energy(self, kwh: float) -> None:
         """Energy counted before a restart."""
         self.energy_kwh += kwh
+
+    @callback
+    def async_restore_light_today(self, window: datetime, seconds: float) -> None:
+        """Light counted before a restart, kept only for the same window."""
+        now = dt_util.now()
+        current = self.on_hours(now).window_start(now)
+        if window != current:
+            return
+        self._update_light(now)
+        self._light_seconds += max(seconds, 0.0)
+
+    @callback
+    def async_restore_recent_changes(self, changes: list[dict[str, Any]]) -> None:
+        """Status changes listed before a restart, oldest first."""
+        known = list(self.recent_changes)
+        self.recent_changes.clear()
+        for change in [*changes, *known][-RECENT_CHANGES:]:
+            self.recent_changes.append(change)
+
+    def light_window_start(self, now: datetime | None = None) -> datetime:
+        """Start of the on-hours window that Light today counts."""
+        now = now or dt_util.now()
+        return self.on_hours(now).window_start(now)
+
+    def light_today(self, now: datetime | None = None) -> float:
+        """Seconds the plug has been on in the current on-hours window."""
+        now = now or dt_util.now()
+        window = self.light_window_start(now)
+        if self._light_window != window:
+            # A new window started since the last change; only the time the
+            # plug has been on since that start counts.
+            if self._light_since is None:
+                return 0.0
+            return max((now - max(self._light_since, window)).total_seconds(), 0.0)
+        seconds = self._light_seconds
+        if self._light_since is not None:
+            seconds += max((now - self._light_since).total_seconds(), 0.0)
+        return seconds
 
     @callback
     def async_mark_watered(self) -> None:
@@ -276,6 +334,9 @@ class GrowLightController:
             status = STATUS_PAUSED
         else:
             status = STATUS_ON
+        if self._last_status is not None and status != self._last_status:
+            self._record_change(now, self._last_status, status)
+        self._last_status = status
         self.status = status
         self._apply(status == STATUS_ON)
         self._check_stage(now)
@@ -284,6 +345,50 @@ class GrowLightController:
         self._schedule_sowing(now)
         for listener in list(self._listeners):
             listener()
+
+    def _record_change(self, now: datetime, old: str, new: str) -> None:
+        """Add a status change, with its cause, to the recent changes."""
+        door: str | None = None
+        if new == STATUS_SCHEDULE_OFF:
+            cause = CAUSE_SCHEDULE_OFF
+        elif old == STATUS_SCHEDULE_OFF:
+            cause = CAUSE_SCHEDULE_ON
+        elif new == STATUS_PAUSED:
+            cause = CAUSE_DOOR_OPENED
+            if (open_doors := self.open_doors()) and (
+                state := self.hass.states.get(open_doors[0])
+            ) is not None:
+                door = state.name
+        elif old == STATUS_PAUSED and new == STATUS_ON:
+            cause = CAUSE_DOOR_CLOSED
+        elif new == STATUS_ON:
+            cause = CAUSE_ON_HOURS_STARTED
+        else:
+            cause = CAUSE_ON_HOURS_ENDED
+        change: dict[str, Any] = {
+            "at": dt_util.as_utc(now).isoformat(),
+            "cause": cause,
+            "status": new,
+            "plug": STATE_ON if new == STATUS_ON else STATE_OFF,
+        }
+        if door is not None:
+            change["door"] = door
+        self.recent_changes.append(change)
+
+    def _update_light(self, now: datetime) -> None:
+        """Add the light since the last plug change, then note whether it is on."""
+        window = self.light_window_start(now)
+        if self._light_window != window:
+            # The window changed: start counting again from its start.
+            carried = 0.0
+            if self._light_since is not None:
+                carried = max((now - max(self._light_since, window)).total_seconds(), 0)
+            self._light_window = window
+            self._light_seconds = carried
+        elif self._light_since is not None:
+            self._light_seconds += max((now - self._light_since).total_seconds(), 0)
+        plug = self.hass.states.get(self.plug)
+        self._light_since = now if plug is not None and plug.state == STATE_ON else None
 
     def _crop_name(self) -> str:
         if self.plant is not None:
@@ -575,6 +680,7 @@ class GrowLightController:
         old = event.data["old_state"]
         new = event.data["new_state"]
         self._update_power(dt_util.utcnow())
+        self._update_light(dt_util.now())
         # A plug that comes back online gets the current state; manual
         # switching while online is left alone until the next change.
         if new is None or new.state not in (STATE_ON, STATE_OFF):

@@ -83,6 +83,17 @@
       "last_watered": {
         "name": "Last watered"
       },
+      "light_today": {
+        "name": "Light today",
+        "state_attributes": {
+          "window_start": {
+            "name": "Counted since"
+          },
+          "on_hours": {
+            "name": "On hours"
+          }
+        }
+      },
       "next_change": {
         "name": "Next change"
       },
@@ -169,6 +180,9 @@
         "state_attributes": {
           "open_doors": {
             "name": "Open doors"
+          },
+          "recent_changes": {
+            "name": "Recent changes"
           }
         }
       }
