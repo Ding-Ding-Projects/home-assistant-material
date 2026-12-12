@@ -115,6 +115,7 @@ from .live import (
     probe_duration,
     whep_source,
 )
+from .previews import PREVIEW_FOLDER, async_make_still, still_name
 from .problem_log import ProblemLog, mask_secrets
 from .recorder import CameraRecorder, RecorderState
 
@@ -339,6 +340,7 @@ class RecordingManager:
         self._unsubs: list[CALLBACK_TYPE] = []
         self._copy_lock = asyncio.Lock()
         self._retention_lock = asyncio.Lock()
+        self._still_lock = asyncio.Lock()
 
     @property
     def staging_root(self) -> Path:
@@ -355,6 +357,15 @@ class RecordingManager:
     def cache_root(self) -> Path:
         """Where segments fetched back for playback are kept for a short while."""
         return Path(self.hass.config.path(DOMAIN, self.entry.entry_id, ".playback"))
+
+    @property
+    def preview_root(self) -> Path:
+        """Where the small stills shown by the recordings browser are kept."""
+        return Path(self.hass.config.path(DOMAIN, self.entry.entry_id, PREVIEW_FOLDER))
+
+    def still_path(self, entity_id: str, name: str) -> Path:
+        """Where the still of one recording is kept on this system."""
+        return self.preview_root / camera_folder_name(entity_id) / still_name(name)
 
     def folder(self, entity_id: str) -> Path:
         """The folder ffmpeg writes a camera's segments to."""
@@ -590,9 +601,7 @@ class RecordingManager:
                 place,
             )
         else:
-            LOGGER.info(
-                "Camera %s records %s to %s", entity_id, mode, place
-            )
+            LOGGER.info("Camera %s records %s to %s", entity_id, mode, place)
 
     @callback
     def _note_mode(self, entity_id: str) -> None:
@@ -1221,9 +1230,7 @@ class RecordingManager:
                 f"failed ({reason.value}): {type(err).__name__}",
                 key=f"{reason.value} {type(err).__name__}",
             )
-            LOGGER.debug(
-                "Live clip of %s failed: %s", cam, mask_secrets(str(err))
-            )
+            LOGGER.debug("Live clip of %s failed: %s", cam, mask_secrets(str(err)))
         finally:
             if added and access is not None:
                 try:
@@ -1514,6 +1521,8 @@ class RecordingManager:
             else:
                 self.last_error = None
         if trim:
+            for cam, seg in trim:
+                await self.async_keep_still(cam, seg.name)
             await self.hass.async_add_executor_job(
                 _unlink_all, [self.folder(cam) / seg.name for cam, seg in trim]
             )
@@ -1571,7 +1580,9 @@ class RecordingManager:
                 )
                 return
         await self.hass.async_add_executor_job(
-            _unlink_all, [self.folder(cam) / seg.name for cam, seg in doomed]
+            _unlink_all,
+            [self.folder(cam) / seg.name for cam, seg in doomed]
+            + [self.still_path(cam, seg.name) for cam, seg in doomed],
         )
         for cam, seg in doomed:
             self.segments[cam].pop(seg.name, None)
@@ -1620,7 +1631,8 @@ class RecordingManager:
             await self.hass.async_add_executor_job(
                 _unlink_all,
                 [self.folder(entity_id) / seg.name for seg in chosen]
-                + [self.cache_root / f"{cache_prefix}{seg.name}" for seg in chosen],
+                + [self.cache_root / f"{cache_prefix}{seg.name}" for seg in chosen]
+                + [self.still_path(entity_id, seg.name) for seg in chosen],
             )
             gone = {seg.name for seg in chosen}
             for name in gone:
@@ -1655,10 +1667,15 @@ class RecordingManager:
             size = await self.hass.async_add_executor_job(_file_size, path)
             if size != expected_size or size <= 0:
                 return None
+            if remote_destination:
+                await self.async_keep_still(entity_id, name)
             await self.hass.async_add_executor_job(_remove_file, path)
             if remote_destination:
                 segment.local = False
             else:
+                await self.hass.async_add_executor_job(
+                    _remove_file, self.still_path(entity_id, name)
+                )
                 self.segments[entity_id].pop(name, None)
                 for record in self.ledger.get(entity_id, []):
                     if record.name == name and record.state is ClipState.SAVED:
@@ -1701,6 +1718,66 @@ class RecordingManager:
             await session.download(remote_path(entity_id, name), partial)
         await self.hass.async_add_executor_job(partial.replace, cache)
         return cache
+
+    async def async_still(self, entity_id: str, name: str) -> Path | None:
+        """The still of a recording, made now if it has none yet.
+
+        A file kept here is read in place. A file kept only at the destination is
+        read from the playback cache when it is there, and otherwise fetched once
+        into a work folder that is emptied again. Stills are made one at a time.
+        Returns None when the recording is unknown or no still could be made.
+        Raises DestinationError when the destination cannot be reached.
+        """
+        segment = self.segments.get(entity_id, {}).get(name)
+        if segment is None:
+            return None
+        still = self.still_path(entity_id, name)
+        if await self.hass.async_add_executor_job(still.is_file):
+            return still
+        async with self._still_lock:
+            if await self.hass.async_add_executor_job(still.is_file):
+                return still
+            local = self.folder(entity_id) / name
+            cache = self.cache_root / f"{camera_folder_name(entity_id)}-{name}"
+            if segment.local and await self.hass.async_add_executor_job(local.is_file):
+                source = local
+            elif await self.hass.async_add_executor_job(cache.is_file):
+                source = cache
+            elif segment.remote:
+                work = self.preview_root / ".work"
+                await self.hass.async_add_executor_job(_remove_tree, work)
+                await self.hass.async_add_executor_job(
+                    partial(work.mkdir, parents=True, exist_ok=True)
+                )
+                fetched = work / name
+                try:
+                    async with self.destination.session() as session:
+                        await session.download(remote_path(entity_id, name), fetched)
+                    made = await async_make_still(
+                        get_ffmpeg_manager(self.hass).binary, fetched, still
+                    )
+                finally:
+                    await self.hass.async_add_executor_job(_remove_tree, work)
+                return still if made else None
+            else:
+                return None
+            made = await async_make_still(
+                get_ffmpeg_manager(self.hass).binary, source, still
+            )
+            return still if made else None
+
+    async def async_keep_still(self, entity_id: str, name: str) -> None:
+        """Make sure a recording kept here has a still before its copy here goes.
+
+        Best effort: a recording whose still cannot be made is still removed, and
+        its still is made from the destination when it is first asked for.
+        """
+        try:
+            await self.async_still(entity_id, name)
+        except DestinationError, OSError:
+            pass
+        except Exception:  # noqa: BLE001
+            LOGGER.debug("Could not keep a still of %s %s", entity_id, name)
 
     def camera_summary(self, entity_id: str) -> dict[str, Any] | None:
         """The part of a camera's status any user who can see the camera may read."""

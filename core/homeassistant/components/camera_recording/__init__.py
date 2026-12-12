@@ -13,7 +13,7 @@ from .live import LiveOfferView
 from .manager import RecordingManager, remove_entry_files
 from .registry_api import async_register_registry
 from .uploader import async_get_uploader
-from .views import SegmentView
+from .views import PreviewView, SegmentView
 from .watched import async_start_watched
 from .watched_api import async_register_watched
 from .websocket import async_register_websocket
@@ -27,6 +27,7 @@ type CameraRecordingConfigEntry = ConfigEntry[RecordingManager]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the playback view and the WebSocket commands once."""
     hass.http.register_view(SegmentView())
+    hass.http.register_view(PreviewView())
     hass.http.register_view(LiveOfferView())
     async_register_websocket(hass)
     async_register_cloud_websocket(hass)
