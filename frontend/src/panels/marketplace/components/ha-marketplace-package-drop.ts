@@ -1,14 +1,18 @@
 import { mdiPackageDown } from "@mdi/js";
 import type { ContextType } from "@lit/context";
 import type { PropertyValues } from "lit";
-import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators";
+import { css, html, LitElement } from "lit";
+import { customElement, property, query, state } from "lit/decorators";
 import { consume } from "../../../common/decorators/consume";
 import { fireEvent } from "../../../common/dom/fire_event";
 import "../../../components/ha-svg-icon";
-import { isArchiveFileName } from "../../../data/marketplace/archive-upload";
+import {
+  ARCHIVE_ACCEPT,
+  isArchiveFileName,
+} from "../../../data/marketplace/archive-upload";
 import type { MarketplaceData } from "../../../data/marketplace/marketplace";
 import { internationalizationContext } from "../../../data/context";
+import { showConfirmationDialog } from "../../../dialogs/generic/show-dialog-box";
 import type { HomeAssistant } from "../../../types";
 import { showMarketplaceAddFromLink } from "../tools/add-from-link";
 
@@ -35,6 +39,8 @@ export class HaMarketplacePackageDrop extends LitElement {
   @state() private _over = false;
 
   @state() private _area = "";
+
+  @query("input") private _input?: HTMLInputElement;
 
   private _depth = 0;
 
@@ -129,24 +135,59 @@ export class HaMarketplacePackageDrop extends LitElement {
       this._notify(localize(`${PREFIX}.one_file`));
       return;
     }
-    const [file] = files;
+    this._open(files[0]);
+  };
+
+  private _open(file: File) {
+    const localize = this._i18n.localize;
     if (!isArchiveFileName(file.name)) {
-      this._notify(localize(`${PREFIX}.wrong_file`, { name: file.name }));
+      this._wrongFile(file.name);
       return;
     }
     showMarketplaceAddFromLink(this, localize, this.marketplace, file);
-  };
+  }
+
+  // A file that is not a package gets a dialog that offers another file,
+  // the same answer for a dropped and a chosen file.
+  private async _wrongFile(name: string) {
+    const localize = this._i18n.localize;
+    const another = await showConfirmationDialog(this, {
+      title: localize(`${PREFIX}.wrong_file_title`),
+      text: localize(`${PREFIX}.wrong_file`, { name }),
+      confirmText: localize(`${PREFIX}.try_another`),
+      dismissText: localize("ui.common.close"),
+    });
+    if (another) {
+      this._input?.click();
+    }
+  }
+
+  private _picked(ev: Event) {
+    const input = ev.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    if (file) {
+      this._open(file);
+    }
+  }
 
   private _notify(message: string) {
     fireEvent(this, "hass-notification", { message });
   }
 
   protected render() {
+    const input = html`<input
+      type="file"
+      hidden
+      accept=${ARCHIVE_ACCEPT}
+      @change=${this._picked}
+    />`;
     if (!this._over) {
-      return nothing;
+      return input;
     }
     const localize = this._i18n.localize;
     return html`
+      ${input}
       <div class="overlay" style=${this._area} aria-hidden="true">
         <div class="card">
           <ha-svg-icon .path=${mdiPackageDown}></ha-svg-icon>

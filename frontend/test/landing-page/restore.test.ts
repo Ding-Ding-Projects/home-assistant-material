@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardStep,
   computeRestoreSteps,
   formatClock,
   normalizeUploadedBackup,
@@ -133,5 +134,32 @@ describe("normalizeUploadedBackup", () => {
     const backup = normalizeUploadedBackup({ ...base } as any);
     expect(backup.apps).toEqual([]);
     expect(backup.folders).toEqual([]);
+  });
+});
+
+// The step line at the top of the card must not move on to "Check" before
+// a file is uploaded, nor claim the key is done before it was accepted.
+describe("cardStep", () => {
+  it("stays on the first step while choosing and uploading", () => {
+    expect(cardStep("idle", false, false)).toEqual({
+      index: 0,
+      text: "upload",
+    });
+    expect(cardStep("uploading", true, false)).toEqual({
+      index: 0,
+      text: "uploading",
+    });
+  });
+
+  it("asks for the key of a protected backup until it is accepted", () => {
+    expect(cardStep("details", true, false)).toEqual({ index: 1, text: "key" });
+    expect(cardStep("details", true, true)).toEqual({
+      index: 1,
+      text: "check",
+    });
+    expect(cardStep("details", false, false)).toEqual({
+      index: 1,
+      text: "check",
+    });
   });
 });

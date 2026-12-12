@@ -26,6 +26,7 @@ def _describe(record: PackageRecord) -> dict[str, Any]:
         "state": record.state,
         "error": record.error,
         "update_url": record.update_url,
+        "checked_at": record.checked_at.isoformat() if record.checked_at else None,
     }
 
 

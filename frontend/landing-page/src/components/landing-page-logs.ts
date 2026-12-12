@@ -1,7 +1,7 @@
 import { IntersectionController } from "@lit-labs/observers/intersection-controller.js";
-import { mdiArrowCollapseDown, mdiDownload } from "@mdi/js";
+import { mdiArrowCollapseDown, mdiCheckCircle, mdiDownload } from "@mdi/js";
 import { LitElement, type PropertyValues, css, html, nothing } from "lit";
-import { customElement, query, state } from "lit/decorators";
+import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { consumeLocalize } from "../../../src/common/decorators/consume-context-entry";
 import { fireEvent } from "../../../src/common/dom/fire_event";
@@ -51,6 +51,13 @@ class LandingPageLogs extends LitElement {
 
   @state() private _show = false;
 
+  /**
+   * The network check found no problem. A problem is shown on the page
+   * itself; a passed check waits in the folded details, beside the logs.
+   */
+  @property({ attribute: "network-ok", type: Boolean }) public networkOk =
+    false;
+
   @state() private _scrolledToBottomController =
     new IntersectionController<boolean>(this, {
       callback(this: IntersectionController<boolean>, entries) {
@@ -98,6 +105,17 @@ class LandingPageLogs extends LitElement {
                 </ha-button>
               </ha-alert>
             `
+          : nothing
+      }
+      ${
+        this._show && this.networkOk
+          ? html`<div class="network-ok" role="status">
+              <ha-svg-icon .path=${mdiCheckCircle}></ha-svg-icon>
+              <span class="text">
+                <span class="title">${this._localize("network_ok.title")}</span>
+                <span class="sub">${this._localize("network_ok.text")}</span>
+              </span>
+            </div>`
           : nothing
       }
       <div
@@ -319,6 +337,38 @@ class LandingPageLogs extends LitElement {
 
       .logs.hidden {
         display: none;
+      }
+
+      .network-ok {
+        box-sizing: border-box;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: var(--ha-space-3);
+        margin-bottom: var(--ha-space-2);
+        padding: var(--ha-space-2) var(--ha-space-3);
+        border-radius: var(--ha-border-radius-lg, 12px);
+        background: var(--secondary-background-color);
+      }
+
+      .network-ok ha-svg-icon {
+        flex: none;
+        color: var(--success-color);
+      }
+
+      .network-ok .text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .network-ok .title {
+        font-weight: var(--ha-font-weight-medium);
+      }
+
+      .network-ok .sub {
+        font-size: var(--ha-font-size-s);
+        color: var(--secondary-text-color);
       }
 
       .new-logs-indicator {

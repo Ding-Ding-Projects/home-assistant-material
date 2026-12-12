@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
-from pytest_homeassistant.typing import ClientSessionGenerator
+from pytest_homeassistant.typing import ClientSessionGenerator, WebSocketGenerator
 from yarl import URL
 
 from homeassistant.components.marketplace.base import MarketplaceManager
@@ -254,3 +254,33 @@ async def test_an_index_that_is_not_https_is_never_read(
 
     assert status == 400
     assert body["code"] == "upload_package_update_url"
+
+
+@pytest.mark.usefixtures("init_integration")
+async def test_the_time_of_the_last_check_is_listed(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    hass_ws_client: WebSocketGenerator,
+    response_mocker: MarketplaceResponses,
+) -> None:
+    """Test the list says when the index was last read, kept over a rescan."""
+    marketplace = await _install_first(hass, hass_client)
+    await marketplace.package_updates.async_set_auto_update(KEY, False)
+    client = await hass_ws_client(hass)
+
+    await client.send_json_auto_id({"type": "marketplace/packages/list"})
+    response = await client.receive_json()
+    assert response["success"]
+    assert response["result"][0]["checked_at"] is None
+
+    _offer(response_mocker, _new_package())
+    await marketplace.package_updates.async_check_all()
+    checked_at = marketplace.package_updates.records[KEY].checked_at
+    assert checked_at is not None
+
+    await marketplace.package_updates.async_rescan()
+    assert marketplace.package_updates.records[KEY].checked_at == checked_at
+
+    await client.send_json_auto_id({"type": "marketplace/packages/list"})
+    response = await client.receive_json()
+    assert response["result"][0]["checked_at"] == checked_at.isoformat()

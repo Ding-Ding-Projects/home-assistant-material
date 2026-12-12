@@ -111,6 +111,11 @@ class HaLandingPage extends provideLiteI18nMixin(LandingPageBaseElement) {
                   : nothing
               }
               <landing-page-logs
+                .networkOk=${
+                  !!this._networkInfo &&
+                  this._networkInfo.host_internet &&
+                  !this._networkInfoError
+                }
                 @landing-page-error=${this._showError}
               ></landing-page-logs>
             </div>

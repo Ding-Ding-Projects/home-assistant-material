@@ -328,3 +328,23 @@ export const connectHost = (hostname: string): string => {
 
 export const connectCommand = (host: string, port = SSH_PORT): string =>
   `ssh ${SSH_USER}@${host} -p ${port}`;
+
+/**
+ * The toast after keys were removed, by how many are left: removing the last
+ * one turns SSH off, and the toast says so.
+ */
+export const removedToastKey = (
+  remaining: number,
+  all: boolean
+): "removed_toast" | "removed_off_toast" | "removed_all_toast" => {
+  if (all) {
+    return "removed_all_toast";
+  }
+  return remaining > 0 ? "removed_toast" : "removed_off_toast";
+};
+
+/** The toast after a key was added: only the first key turns SSH on. */
+export const addedToastKey = (
+  keysBefore: number
+): "added_toast" | "added_more_toast" =>
+  keysBefore > 0 ? "added_more_toast" : "added_toast";

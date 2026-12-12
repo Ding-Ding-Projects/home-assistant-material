@@ -31,6 +31,7 @@ import "../../../src/components/progress/ha-progress-bar";
 import {
   FOLDER_ORDER,
   RestoreApiError,
+  cardStep,
   checkBackupPassword,
   clearPendingRestore,
   computeRestoreSteps,
@@ -42,6 +43,7 @@ import {
   uploadBackup,
   uploadRate,
   type BackupUpload,
+  type CardStepText,
   type PendingRestore,
   type RestoreStep,
   type UploadedBackup,
@@ -53,6 +55,19 @@ const FULL_RESTORE_JOB = "backup_manager_full_restore";
 
 type Phase = "idle" | "uploading" | "details" | "pending";
 type KeyState = "idle" | "checking" | "ok" | "bad" | "empty" | "failed";
+
+const CARD_STEP_KEYS: Record<CardStepText, LandingPageKeys> = {
+  upload: "restore.card_step_upload",
+  uploading: "restore.card_step_uploading",
+  key: "restore.card_step_key",
+  check: "restore.card_step_check",
+};
+
+const STEPPER_KEYS: LandingPageKeys[] = [
+  "restore.stepper_upload",
+  "restore.stepper_check",
+  "restore.stepper_continue",
+];
 
 const STEP_KEYS: Record<RestoreStep["id"], LandingPageKeys> = {
   prepare: "restore.step_prepare",
@@ -258,12 +273,18 @@ class LandingPageRestore extends LitElement {
   }
 
   private _renderHeader() {
+    const phase = this._phase === "pending" ? "details" : this._phase;
     const sub =
-      this._phase === "uploading"
+      phase === "uploading"
         ? "restore.sub_uploading"
-        : this._phase === "details"
+        : phase === "details"
           ? "restore.sub_details"
           : "restore.sub_idle";
+    const step = cardStep(
+      phase,
+      !!this._backup?.protected,
+      this._keyState === "ok"
+    );
     return html`
       <div class="head">
         <span class="lead" aria-hidden="true">
@@ -271,9 +292,23 @@ class LandingPageRestore extends LitElement {
         </span>
         <div class="grow">
           <h2>${this._t("restore.title")}</h2>
-          <span class="sub">${this._t(sub)}</span>
+          <span class="sub">${this._t(CARD_STEP_KEYS[step.text])}</span>
         </div>
       </div>
+      <ol class="stepper" aria-hidden="true">
+        ${STEPPER_KEYS.map(
+          (key, index) =>
+            html`<li
+              class=${classMap({
+                done: index < step.index,
+                current: index === step.index,
+              })}
+            >
+              <i></i><span>${this._t(key)}</span>
+            </li>`
+        )}
+      </ol>
+      <p class="body-text">${this._t(sub)}</p>
     `;
   }
 
@@ -531,6 +566,16 @@ class LandingPageRestore extends LitElement {
         <dd>${this._formatDate(backup.date)}</dd>
         <dt>${this._t("restore.size")}</dt>
         <dd>${formatBytes(backup.size_bytes)}</dd>
+        ${
+          backup.homeassistant
+            ? html`<dt>${this._t("restore.made_with")}</dt>
+                <dd>
+                  ${this._t("restore.made_with_value", {
+                    version: backup.homeassistant,
+                  })}
+                </dd>`
+            : nothing
+        }
         <dt>${this._t("restore.holds")}</dt>
         <dd>
           <span class="tags">
@@ -1158,6 +1203,45 @@ class LandingPageRestore extends LitElement {
       min-width: 0;
       display: flex;
       flex-direction: column;
+    }
+    .body-text {
+      color: var(--secondary-text-color);
+    }
+    .stepper {
+      display: flex;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .stepper li {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: var(--ha-font-size-s);
+      color: var(--secondary-text-color);
+    }
+    .stepper i {
+      display: block;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--divider-color);
+      transition: background-color 0.2s;
+    }
+    .stepper li.current {
+      color: var(--primary-text-color);
+      font-weight: var(--ha-font-weight-medium);
+    }
+    .stepper li.current i,
+    .stepper li.done i {
+      background: var(--primary-color);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stepper i {
+        transition: none;
+      }
     }
     .lead {
       display: grid;

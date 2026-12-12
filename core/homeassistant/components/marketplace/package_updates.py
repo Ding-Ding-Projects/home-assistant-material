@@ -27,6 +27,7 @@ from homeassistant.helpers.issue_registry import (
     async_create_issue,
     async_delete_issue,
 )
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_PACKAGES_CHANGED
 from .upload_archive import MAX_UPLOAD_SIZE, UploadError
@@ -67,6 +68,8 @@ class PackageRecord:
     notes: str | None = None
     state: str = STATE_IDLE
     error: str | None = None
+    # When the index was last read for this package, kept until a restart
+    checked_at: datetime | None = None
 
     @property
     def update_available(self) -> bool:
@@ -180,6 +183,9 @@ class PackageUpdates:
                 record.notes = old.notes
                 record.state = old.state
                 record.error = old.error
+            if old is not None:
+                # The index was read whatever version is installed now
+                record.checked_at = old.checked_at
             self.records[record.key] = record
         self._changed()
 
@@ -209,6 +215,7 @@ class PackageUpdates:
                 "Checking for an update of %s failed: %s", record.name, error
             )
             return
+        record.checked_at = dt_util.utcnow()
         self._changed(record)
         if (
             record.update_available

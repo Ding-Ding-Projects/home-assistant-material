@@ -3,24 +3,34 @@ import {
   mdiAlertCircleOutline,
   mdiPackageVariantClosed,
   mdiRefresh,
+  mdiRestart,
 } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, state } from "lit/decorators";
 import { consume } from "../../../common/decorators/consume";
+import { formatDateTime } from "../../../common/datetime/format_date_time";
 import "../../../components/ha-alert";
 import "../../../components/ha-button";
 import "../../../components/ha-icon-button";
 import "../../../components/progress/ha-progress-bar";
 import "../../../components/ha-svg-icon";
 import "../../../components/ha-switch";
-import { apiContext, internationalizationContext } from "../../../data/context";
+import {
+  apiContext,
+  configContext,
+  internationalizationContext,
+} from "../../../data/context";
 import type { InstalledPackage } from "../../../data/marketplace/packages";
 import {
   checkPackageUpdate,
   fetchInstalledPackages,
   installPackageUpdate,
+  lastPackageCheck,
+  packageSourceLabel,
+  packageStatus,
   setPackageAutoUpdate,
 } from "../../../data/marketplace/packages";
+import { showRestartDialog } from "../../../dialogs/restart/show-dialog-restart";
 import { marketplaceErrorMessage } from "../../../data/marketplace/websocket";
 
 const PREFIX = "ui.panel.marketplace.installed_packages";
@@ -36,6 +46,10 @@ export class HaMarketplaceInstalledPackages extends LitElement {
   @state()
   @consume({ context: apiContext, subscribe: true })
   private _api!: ContextType<typeof apiContext>;
+
+  @state()
+  @consume({ context: configContext, subscribe: true })
+  private _config?: ContextType<typeof configContext>;
 
   @state() private _packages: InstalledPackage[] = [];
 
@@ -65,19 +79,37 @@ export class HaMarketplaceInstalledPackages extends LitElement {
     return html`
       <section aria-labelledby="heading">
         <h2 id="heading">${this._i18n.localize(`${PREFIX}.title`)}</h2>
+        <p class="muted intro">${this._renderSchedule()}</p>
         ${
           this._error
             ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
             : nothing
         }
         ${this._packages.map((pkg) => this._renderPackage(pkg))}
+        <p class="muted footnote">
+          ${this._i18n.localize(`${PREFIX}.safe_note`)}
+        </p>
       </section>
     `;
+  }
+
+  private _renderSchedule() {
+    const localize = this._i18n.localize;
+    const last = lastPackageCheck(this._packages);
+    const date = last ? new Date(last) : undefined;
+    if (!date || Number.isNaN(date.getTime()) || !this._config) {
+      return localize(`${PREFIX}.schedule`);
+    }
+    return localize(`${PREFIX}.schedule_checked`, {
+      time: formatDateTime(date, this._i18n.locale, this._config.config),
+    });
   }
 
   private _renderPackage(pkg: InstalledPackage) {
     const localize = this._i18n.localize;
     const busy = this._busy.includes(pkg.key) || pkg.state === "updating";
+    const status = packageStatus(pkg);
+    const source = packageSourceLabel(pkg.update_url);
     return html`
       <div class="package" data-state=${pkg.state}>
         <div class="tile">
@@ -86,11 +118,21 @@ export class HaMarketplaceInstalledPackages extends LitElement {
         <div class="body">
           <div class="head">
             <span class="name">${pkg.title}</span>
-            <span class="version"
-              >${localize(`${PREFIX}.installed_version`, {
-                version: pkg.version,
-              })}</span
+            <span class="pill ${status}"
+              >${localize(`${PREFIX}.status.${status}`)}</span
             >
+          </div>
+          <div class="version">
+            ${
+              source
+                ? localize(`${PREFIX}.version_from`, {
+                    version: pkg.version,
+                    source,
+                  })
+                : localize(`${PREFIX}.installed_version`, {
+                    version: pkg.version,
+                  })
+            }
           </div>
           ${this._renderState(pkg, busy)}
           <div class="auto">
@@ -132,8 +174,12 @@ export class HaMarketplaceInstalledPackages extends LitElement {
     }
     if (pkg.state === "restart") {
       return html`<ha-alert alert-type="info">
-        ${localize(`${PREFIX}.restart`, { version: pkg.version })}
-      </ha-alert>`;
+          ${localize(`${PREFIX}.restart`, { version: pkg.version })}
+        </ha-alert>
+        <ha-button size="s" @click=${this._restartClicked}>
+          <ha-svg-icon slot="start" .path=${mdiRestart}></ha-svg-icon>
+          ${localize(`${PREFIX}.restart_button`)}
+        </ha-button>`;
     }
     const failed =
       pkg.state === "failed"
@@ -167,7 +213,9 @@ export class HaMarketplaceInstalledPackages extends LitElement {
           ${
             pkg.state === "failed"
               ? localize(`${PREFIX}.try_again`)
-              : localize(`${PREFIX}.update_now`)
+              : localize(`${PREFIX}.update_now`, {
+                  version: pkg.latest_version,
+                })
           }
         </ha-button>`;
     }
@@ -213,6 +261,10 @@ export class HaMarketplaceInstalledPackages extends LitElement {
   private _checkClicked(ev: Event) {
     const key = (ev.currentTarget as HTMLElement).dataset.key!;
     this._run(key, () => checkPackageUpdate(this._api, key));
+  }
+
+  private _restartClicked() {
+    showRestartDialog(this);
   }
 
   private _installClicked(ev: Event) {
@@ -273,6 +325,61 @@ export class HaMarketplaceInstalledPackages extends LitElement {
     .version,
     .muted {
       color: var(--secondary-text-color);
+    }
+    .intro,
+    .footnote {
+      margin: 0 0 var(--ha-space-3);
+      font-size: var(--ha-font-size-s);
+    }
+    .footnote {
+      margin: var(--ha-space-2) 0 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 var(--ha-space-2);
+      border-radius: var(--ha-border-radius-pill, 12px);
+      font-size: var(--ha-font-size-s);
+      font-weight: var(--ha-font-weight-medium);
+      white-space: nowrap;
+      background: var(--secondary-background-color);
+      color: var(--secondary-text-color);
+    }
+    .pill.up_to_date {
+      background: var(
+        --ha-color-fill-success-quiet-resting,
+        var(--secondary-background-color)
+      );
+      color: var(--ha-color-on-success-normal, var(--success-color));
+    }
+    .pill.available {
+      background: var(
+        --ha-color-fill-warning-quiet-resting,
+        var(--secondary-background-color)
+      );
+      color: var(--ha-color-on-warning-normal, var(--warning-color));
+    }
+    .pill.updating {
+      background: var(
+        --ha-color-primary-container,
+        var(--secondary-background-color)
+      );
+      color: var(--ha-color-on-primary-container, var(--primary-color));
+    }
+    .pill.restart {
+      background: var(
+        --ha-color-fill-neutral-quiet-resting,
+        var(--secondary-background-color)
+      );
+      color: var(--primary-text-color);
+    }
+    .pill.failed {
+      background: var(
+        --ha-color-fill-danger-quiet-resting,
+        var(--secondary-background-color)
+      );
+      color: var(--ha-color-on-danger-normal, var(--error-color));
     }
     .line {
       margin-block: var(--ha-space-1);

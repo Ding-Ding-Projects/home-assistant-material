@@ -1,6 +1,7 @@
 import {
   mdiCheck,
   mdiContentCopy,
+  mdiContentPaste,
   mdiKeyVariant,
   mdiTrashCanOutline,
 } from "@mdi/js";
@@ -27,6 +28,7 @@ import {
   removeSshKey,
   sshErrorMessage,
 } from "../../../data/hassio/ssh-keys";
+import { showConfirmationDialog } from "../../../dialogs/generic/show-dialog-box";
 import "../../../layouts/hass-subpage";
 import { ChildPanelReady } from "../../../layouts/panel-ready";
 import { haStyle } from "../../../resources/styles";
@@ -34,11 +36,13 @@ import type { HomeAssistant } from "../../../types";
 import { showToast } from "../../../util/toast";
 import type { ListedKey } from "./ssh-access";
 import {
+  addedToastKey,
   checkKeyInput,
   connectCommand,
   connectHost,
   describeKeys,
   fingerprintOf,
+  removedToastKey,
   SECURITY_KEY_TYPE,
   SSH_PORT,
   SSH_USER,
@@ -248,6 +252,33 @@ class HaConfigSshAccess extends LitElement {
     }
   }
 
+  /** Whether this browser lets the page read the clipboard when asked. */
+  private get _canPaste(): boolean {
+    return typeof navigator.clipboard?.readText === "function";
+  }
+
+  private async _paste(): Promise<void> {
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch (_err) {
+      // Refused by the browser or the person: they can still paste by hand.
+      showToast(this, { message: this._t("paste_failed") });
+      this._focus("field");
+      return;
+    }
+    this._privateKeyRefused = false;
+    this._newFingerprint = undefined;
+    this._actionError = undefined;
+    const kept = await this._analyse(text);
+    if (kept && this._draft.trim()) {
+      // A pasted line is complete: say what is wrong with it straight away.
+      this._touched = true;
+    }
+    await this.updateComplete;
+    this._focus(this._preview ? "add" : "field");
+  }
+
   private _clearDraft(): void {
     this._draft = "";
     this._problem = undefined;
@@ -265,6 +296,7 @@ class HaConfigSshAccess extends LitElement {
     }
     const line = this._draft.trim();
     const { fingerprint } = this._preview;
+    const keysBefore = this._keys.length;
     const ok = await this._run(() => addSshKey(this.hass, line), "add");
     if (ok) {
       this._draft = "";
@@ -272,7 +304,7 @@ class HaConfigSshAccess extends LitElement {
       this._problem = undefined;
       this._touched = false;
       this._newFingerprint = fingerprint;
-      showToast(this, { message: this._t("added_toast") });
+      showToast(this, { message: this._t(addedToastKey(keysBefore)) });
       await this.updateComplete;
       this._focus("field");
     }
@@ -281,7 +313,14 @@ class HaConfigSshAccess extends LitElement {
   // --------------------------------------------------------- remove
 
   private async _askRemove(ev: Event): Promise<void> {
-    this._ask = (ev.currentTarget as HTMLElement).dataset.ask;
+    const ask = (ev.currentTarget as HTMLElement).dataset.ask;
+    if (this.narrow && ask) {
+      // A phone asks in a dialog, as on the phone board; a wide window asks
+      // inside the row.
+      await this._askRemoveInDialog(ask);
+      return;
+    }
+    this._ask = ask;
     this._actionError = undefined;
     await this.updateComplete;
     this._focus("cancel");
@@ -308,6 +347,13 @@ class HaConfigSshAccess extends LitElement {
   ): Promise<void> {
     await this.updateComplete;
     if (!ok) {
+      if (this._ask === undefined) {
+        // Asked in a dialog, which is closed now: say what went wrong.
+        showToast(this, {
+          message: this._actionError ?? this._t("action_failed"),
+        });
+        return;
+      }
       // The question stays open: put focus back on its Remove button.
       this._focus("confirm");
       return;
@@ -340,26 +386,86 @@ class HaConfigSshAccess extends LitElement {
     }
   }
 
+  private async _askRemoveInDialog(ask: string): Promise<void> {
+    const all = ask === "all";
+    const key = all
+      ? undefined
+      : this._keys.find((item) => item.fingerprint === ask);
+    if (!all && !key) {
+      return;
+    }
+    const last = all || this._keys.length === 1;
+    const name = key ? key.name || this._t("unnamed_key") : "";
+    const confirmed = await showConfirmationDialog(this, {
+      title: all
+        ? this._t("remove_all_dialog_title")
+        : this._t("remove_dialog_title"),
+      text: html`<div class="dialog-body">
+        <p>
+          ${all ? this._t("remove_all_dialog_text") : this._t("remove_dialog_text")}
+        </p>
+        ${
+          key
+            ? html`<p>
+                <b>${name}</b> · ${this._typeLabel(key.type)}<br /><span
+                  dir="ltr"
+                  style="font-family: var(--ha-font-family-code, monospace); overflow-wrap: anywhere; word-break: break-all"
+                  >${key.fingerprint}</span
+                >
+              </p>`
+            : nothing
+        }
+        ${
+          last
+            ? html`<p>
+                ${all ? this._t("remove_all_off_note") : this._t("remove_last_note")}
+              </p>`
+            : nothing
+        }
+      </div>`,
+      confirmText: all ? this._t("remove_all_confirm") : this._t("remove"),
+      dismissText: this._lang.text(this.hass.localize, "ui.common.cancel"),
+      destructive: true,
+    });
+    if (!confirmed) {
+      await this.updateComplete;
+      this._focus(all ? "remove-all" : `remove-${ask}`);
+      return;
+    }
+    if (key) {
+      await this._removeKey(key);
+    } else {
+      await this._removeAll();
+    }
+  }
+
   private async _remove(ev: Event): Promise<void> {
     const key = this._keys.find(
       (item) =>
         item.fingerprint ===
         (ev.currentTarget as HTMLElement).dataset.fingerprint
     );
-    if (!key) {
-      return;
+    if (key) {
+      await this._removeKey(key);
     }
+  }
+
+  private async _removeKey(key: ListedKey): Promise<void> {
     const ok = await this._run(
       () => removeSshKey(this.hass, toPathFingerprint(key.fingerprint)),
       "remove"
     );
-    await this._afterRemove(ok, [key.line], this._t("removed_toast"));
+    await this._afterRemove(
+      ok,
+      [key.line],
+      this._t(removedToastKey(this._keys.length, false))
+    );
   }
 
   private async _removeAll(): Promise<void> {
     const lines = this._keys.map((key) => key.line);
     const ok = await this._run(() => clearSshKeys(this.hass), "remove");
-    await this._afterRemove(ok, lines, this._t("removed_all_toast"));
+    await this._afterRemove(ok, lines, this._t(removedToastKey(0, true)));
   }
 
   // ----------------------------------------------------------- copy
@@ -412,6 +518,17 @@ class HaConfigSshAccess extends LitElement {
       <section class="card">
         <h3>${this._t("unsupported_title")}</h3>
         <p>${this._t("unsupported_text")}</p>
+        <span class="label" id="works-on">${this._t("works_on")}</span>
+        <ul class="works" aria-labelledby="works-on">
+          <li>
+            <ha-svg-icon .path=${mdiCheck}></ha-svg-icon>
+            <span>${this._t("works_on_os")}</span>
+          </li>
+          <li>
+            <ha-svg-icon .path=${mdiCheck}></ha-svg-icon>
+            <span>${this._t("works_on_container", { port: SSH_PORT })}</span>
+          </li>
+        </ul>
       </section>
     `;
   }
@@ -719,6 +836,21 @@ class HaConfigSshAccess extends LitElement {
         ${this._renderActionError("add")}
         ${this._preview ? this._renderPreview(this._preview) : nothing}
         <div class="foot">
+          ${
+            this._canPaste
+              ? html`<ha-button
+                  appearance="plain"
+                  .disabled=${this._busy}
+                  @click=${this._paste}
+                >
+                  <ha-svg-icon
+                    slot="start"
+                    .path=${mdiContentPaste}
+                  ></ha-svg-icon>
+                  ${this._t("paste")}
+                </ha-button>`
+              : nothing
+          }
           <span class="sub grow">
             ${
               ready
@@ -737,6 +869,7 @@ class HaConfigSshAccess extends LitElement {
           }
           <ha-button
             appearance="filled"
+            data-focus="add"
             ?disabled=${!ready}
             @click=${this._add}
           >
@@ -1167,6 +1300,23 @@ class HaConfigSshAccess extends LitElement {
         .loading {
           flex-direction: row;
           align-items: center;
+        }
+        .works {
+          display: flex;
+          flex-direction: column;
+          gap: var(--ha-space-2);
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .works li {
+          display: flex;
+          gap: var(--ha-space-2);
+          align-items: flex-start;
+        }
+        .works ha-svg-icon {
+          flex: none;
+          color: var(--success-color);
         }
         @media (prefers-reduced-motion: reduce) {
           * {

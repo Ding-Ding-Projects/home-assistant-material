@@ -720,7 +720,10 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                       ? backupInProgressAlert
                       : nothing
                   }
-                  ${this._renderHero(readyCount)}
+                  ${this._renderHero(
+                    readyCount,
+                    this._renderQueueStart(installableUpdates)
+                  )}
                   <ha-update-coming-soon
                     .hass=${this.hass}
                   ></ha-update-coming-soon>
@@ -804,33 +807,42 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     `;
   }
 
-  private _renderHero(readyCount: number): TemplateResult {
+  /**
+   * The card at the top: how many updates are ready, Check now beside that
+   * title, and "Update everything" as the one main button inside the card.
+   */
+  private _renderHero(
+    readyCount: number,
+    start: TemplateResult | typeof nothing
+  ): TemplateResult {
     const localize = this._lang.localizer(this.hass.localize);
     return html`
       <header class="page-head">
         <h1 id="page-title">${localize("ui.panel.config.updates.caption")}</h1>
-        <ha-button
-          class="check"
-          appearance="filled"
-          @click=${this._checkUpdates}
-        >
-          <ha-svg-icon slot="start" .path=${mdiRefresh}></ha-svg-icon>
-          ${localize("ui.panel.config.updates.check_now")}
-        </ha-button>
       </header>
       <section
         class="ready ${readyCount ? "has" : "none"}"
         aria-labelledby="hero-title"
       >
-        <h2 id="hero-title">
-          ${
-            readyCount
-              ? localize("ui.panel.config.updates.ready", {
-                  count: readyCount,
-                })
-              : localize("ui.panel.config.updates.all_current")
-          }
-        </h2>
+        <div class="ready-head">
+          <h2 id="hero-title">
+            ${
+              readyCount
+                ? localize("ui.panel.config.updates.ready", {
+                    count: readyCount,
+                  })
+                : localize("ui.panel.config.updates.all_current")
+            }
+          </h2>
+          <ha-button
+            class="check"
+            appearance="filled"
+            @click=${this._checkUpdates}
+          >
+            <ha-svg-icon slot="start" .path=${mdiRefresh}></ha-svg-icon>
+            ${localize("ui.panel.config.updates.check_now")}
+          </ha-button>
+        </div>
         <p>
           ${
             readyCount
@@ -838,6 +850,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
               : localize("ui.panel.config.updates.all_current_hint")
           }
         </p>
+        ${start}
       </section>
     `;
   }
@@ -1276,11 +1289,6 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
     }
     // A run started in another browser is shown read-only; that browser
     // keeps driving it.
-    // A failed run may still be retried there, so this browser does not
-    // offer a second run beside it.
-    const sharedRunning =
-      this._sharedRun?.state === "running" ||
-      this._sharedRun?.state === "failed";
     const ready = orderUpdateQueue(installable);
     const running = installable.find((entity) => updateIsInstalling(entity));
     // A run whose browser stopped responding may offer to update the rest;
@@ -1310,9 +1318,29 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
           @update-rest-single=${this._updateRestSingle}
         ></ha-update-queue-card>`
       : nothing;
-    if (ready.length < 2 || sharedRunning) {
-      return shared;
+    return shared;
+  }
+
+  /**
+   * "Update everything", shown inside the card at the top when two or more
+   * updates can run one after the other and no run is going on.
+   */
+  private _renderQueueStart(
+    installable: UpdateEntity[]
+  ): TemplateResult | typeof nothing {
+    if (this._queue.queue) {
+      return nothing;
     }
+    // A failed run may still be retried in the browser that started it, so
+    // this browser does not offer a second run beside it.
+    const sharedRunning =
+      this._sharedRun?.state === "running" ||
+      this._sharedRun?.state === "failed";
+    const ready = orderUpdateQueue(installable);
+    if (ready.length < 2 || sharedRunning) {
+      return nothing;
+    }
+    const running = installable.find((entity) => updateIsInstalling(entity));
     const reason = this._usbRunning
       ? this._text("waiting_usb")
       : running
@@ -1321,10 +1349,9 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
           })
         : undefined;
     return html`
-      ${shared}
       <div class="queue-bar">
         <ha-button
-          appearance="filled"
+          appearance="accent"
           .disabled=${!!running || this._usbRunning}
           @click=${this._confirmQueue}
         >
@@ -2105,7 +2132,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         letter-spacing: var(--ha-reading-letter-spacing, -0.02em);
       }
       .check {
-        --ha-button-height: 56px;
+        --ha-button-height: 48px;
         --ha-button-border-radius: var(--ha-border-radius-pill);
       }
       /* The phone header already carries the page title, so the large title is
@@ -2298,7 +2325,22 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         gap: var(--ha-space-2) var(--ha-space-4);
       }
       .queue-bar ha-button {
-        --ha-button-height: 48px;
+        --ha-button-height: 52px;
+        --ha-button-border-radius: var(--ha-border-radius-pill);
+        flex: 1 1 260px;
+      }
+      .ready-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--ha-space-3);
+      }
+      .ready-head h2 {
+        flex: 1 1 200px;
+        min-width: 0;
+      }
+      .ready .queue-bar {
+        margin-top: var(--ha-space-2);
       }
       .queue-bar .block-reason {
         flex: 1 1 200px;
@@ -2398,7 +2440,7 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         font-size: var(--ha-font-size-l);
       }
       :host([narrow]) .check {
-        --ha-button-height: 44px;
+        --ha-button-height: 48px;
       }
       .chip {
         flex: none;

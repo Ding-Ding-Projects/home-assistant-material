@@ -282,3 +282,32 @@ export const FOLDER_ORDER = [
   "apps/local",
   "addons/local",
 ] as const;
+
+/** Where the backup card is, in the three steps shown at its top. */
+export type CardStepText = "upload" | "uploading" | "key" | "check";
+
+export interface CardStep {
+  /** 0 for Upload, 1 for Check, 2 for Continue. */
+  index: 0 | 1 | 2;
+  text: CardStepText;
+}
+
+/**
+ * The step the card is on before the restore is queued: choosing and
+ * uploading a file is the first, checking the details (and the key of a
+ * protected backup) the second. Continue is the third and is the button
+ * itself, so the card never reports standing on it.
+ */
+export const cardStep = (
+  phase: "idle" | "uploading" | "details",
+  needsKey: boolean,
+  keyAccepted: boolean
+): CardStep => {
+  if (phase === "idle") {
+    return { index: 0, text: "upload" };
+  }
+  if (phase === "uploading") {
+    return { index: 0, text: "uploading" };
+  }
+  return { index: 1, text: needsKey && !keyAccepted ? "key" : "check" };
+};

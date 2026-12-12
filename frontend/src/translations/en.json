@@ -21663,12 +21663,24 @@
           "clear": "Clear",
           "undo": "Undo",
           "removed_toast": "Key removed.",
-          "removed_all_toast": "All keys removed.",
+          "removed_all_toast": "All keys removed. SSH is off.",
           "type_security_key": "Security key",
           "add": "Add key",
           "added_toast": "Key added. SSH is on.",
           "unsupported_title": "SSH access is not available here",
-          "unsupported_text": "This installation does not manage SSH for you. It needs Home Assistant OS with a recent OS Agent, or the full Docker hosting mode."
+          "unsupported_text": "This installation does not manage SSH for you. It needs Home Assistant OS with a recent OS Agent, or the full Docker hosting mode.",
+          "removed_off_toast": "Key removed. SSH is off.",
+          "added_more_toast": "Key added.",
+          "paste": "Paste",
+          "paste_failed": "The clipboard could not be read. Paste into the field instead.",
+          "remove_dialog_title": "Remove this key?",
+          "remove_dialog_text": "Anyone using it can no longer sign in.",
+          "remove_all_dialog_title": "Remove all keys?",
+          "remove_all_dialog_text": "Nobody can sign in over SSH until you add a key again.",
+          "remove_all_off_note": "SSH turns off when the last key is gone.",
+          "works_on": "SSH access works on",
+          "works_on_os": "Home Assistant OS, on a device or in a virtual machine",
+          "works_on_container": "The Docker full mode, with port {port} published"
         },
         "cloud_host": {
           "caption": "Cloud host",
@@ -28620,7 +28632,12 @@
           "hint": "A .hapkg or .zip file. You check it before anything is installed.",
           "admin_only": "Only administrators can install packages.",
           "one_file": "Drop one package file at a time.",
-          "wrong_file": "{name} is not a package. Drop a .hapkg or .zip file."
+          "wrong_file": "{name} is not a package, so there is nothing to install. Nothing was changed. Choose a file that ends in .hapkg or .zip.",
+          "wrong_file_title": "That file is not a package",
+          "try_another": "Try another file",
+          "card_title": "Have a package file?",
+          "card_text": "Drag a .hapkg file anywhere onto this page, or pick one with the button. It works the same with a keyboard.",
+          "card_button": "Install from a package file"
         },
         "installed_packages": {
           "title": "Installed from a file",
@@ -28628,15 +28645,27 @@
           "up_to_date": "Up to date",
           "available": "Update available: version {version}",
           "notes": "What is new",
-          "update_now": "Update now",
+          "update_now": "Update to {version}",
           "try_again": "Try again",
-          "updating": "Updating to version {version}",
+          "updating": "Downloading version {version}, then checking every file against its checksum.",
           "restart": "Version {version} is installed. Restart Home Assistant to start using it.",
           "failed": "The update was not installed and nothing changed: {error} The Marketplace tries again at the next check.",
           "auto_update": "Update automatically",
           "auto_on": "New versions install by themselves.",
           "auto_off": "New versions are only offered.",
-          "check": "Check for an update"
+          "check": "Check for an update",
+          "version_from": "Version {version} from {source}",
+          "schedule": "Packages check their index for a newer version every 6 hours.",
+          "schedule_checked": "Packages check their index for a newer version every 6 hours. Last checked {time}.",
+          "safe_note": "Automatic updates never install an older version, and never accept a package whose domain has changed.",
+          "restart_button": "Restart Home Assistant",
+          "status": {
+            "up_to_date": "Up to date",
+            "available": "Update available",
+            "updating": "Updating",
+            "restart": "Restart needed",
+            "failed": "Update failed"
+          }
         },
         "dialog": {
           "error": {
@@ -28870,7 +28899,16 @@
       "done_title": "Restore finished",
       "done_text": "Restored from {name}. Sign in with your usual account.",
       "details_started": "Receiving an uploaded backup",
-      "pending_load_error": "Could not read the state of the restore."
+      "pending_load_error": "Could not read the state of the restore.",
+      "card_step_upload": "Step 1 of 3 · Upload the file",
+      "card_step_uploading": "Step 1 of 3 · Uploading",
+      "card_step_key": "Step 2 of 3 · Enter the encryption key",
+      "card_step_check": "Step 2 of 3 · Check the details, then continue",
+      "stepper_upload": "Upload",
+      "stepper_check": "Check",
+      "stepper_continue": "Continue",
+      "made_with": "Made with",
+      "made_with_value": "Home Assistant {version}"
     },
     "error_title": "Error installing Home Assistant",
     "error_description": "An error occurred while installing Home Assistant. Please check the logs for more information.",
@@ -28891,6 +28929,10 @@
           "help": "[%key:ui::panel::page-onboarding::help%]"
         }
       }
+    },
+    "network_ok": {
+      "title": "Network check passed",
+      "text": "Connected. No networking issue detected."
     }
   }
 }

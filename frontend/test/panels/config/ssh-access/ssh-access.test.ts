@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseSshKeysInfo } from "../../../../src/data/hassio/ssh-keys";
 import {
+  addedToastKey,
   checkKeyInput,
   connectHost,
   describeKeys,
   fingerprintOf,
   parsePublicKey,
+  removedToastKey,
   toPathFingerprint,
 } from "../../../../src/panels/config/ssh-access/ssh-access";
 
@@ -207,5 +209,19 @@ describe("connectHost", () => {
     ["home.example.org", "homeassistant.local"],
   ])("%s is shown as %s", (hostname, host) => {
     expect(connectHost(hostname)).toBe(host);
+  });
+});
+
+// The toast must not tell someone SSH is still on after the last key went.
+describe("toasts after adding and removing keys", () => {
+  it("says SSH turned off when no key is left", () => {
+    expect(removedToastKey(1, false)).toBe("removed_toast");
+    expect(removedToastKey(0, false)).toBe("removed_off_toast");
+    expect(removedToastKey(0, true)).toBe("removed_all_toast");
+  });
+
+  it("says SSH turned on only for the first key", () => {
+    expect(addedToastKey(0)).toBe("added_toast");
+    expect(addedToastKey(2)).toBe("added_more_toast");
   });
 });

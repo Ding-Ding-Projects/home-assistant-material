@@ -379,6 +379,8 @@ export class HaMarketplaceDashboard extends LitElement {
         ${this._renderToolbar()}
         <ha-marketplace-discover
           .marketplace=${this.marketplace}
+          .canInstallPackage=${!!this._user?.is_admin}
+          @install-package-file=${this._pickPackageFile}
         ></ha-marketplace-discover>
       </hass-tabs-subpage>`;
     }
@@ -524,7 +526,6 @@ export class HaMarketplaceDashboard extends LitElement {
               ></ha-marketplace-installed-packages>`
             : nothing
         }
-
         ${
           integrationCategoryStates.length
             ? html`<ha-filter-states
@@ -1070,16 +1071,15 @@ export class HaMarketplaceDashboard extends LitElement {
   }
 
   private _openDocumentation() {
-    openHelpUrl(
-      this,
-      marketplaceGuide,
-      "_blank",
-      "noreferrer=true"
-    );
+    openHelpUrl(this, marketplaceGuide, "_blank", "noreferrer=true");
   }
 
   private _addFromLink() {
     showMarketplaceAddFromLink(this, this._i18n.localize, this.marketplace);
+  }
+
+  private _pickPackageFile() {
+    this._packageInput?.click();
   }
 
   // The fallback for dropping a file: a plain file input also works with the

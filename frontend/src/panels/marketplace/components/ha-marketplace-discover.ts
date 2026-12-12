@@ -1,13 +1,15 @@
 import type { ContextType } from "@lit/context";
-import { mdiCheckCircle, mdiDownload, mdiStar } from "@mdi/js";
+import { mdiCheckCircle, mdiDownload, mdiPackageDown, mdiStar } from "@mdi/js";
 import type { CSSResultGroup } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { ifDefined } from "lit/directives/if-defined";
 import memoizeOne from "memoize-one";
 import { consume } from "../../../common/decorators/consume";
+import { fireEvent } from "../../../common/dom/fire_event";
 import { transform } from "../../../common/decorators/transform";
 import { formatNumber } from "../../../common/number/format_number";
+import "../../../components/ha-button";
 import "../../../components/ha-card";
 import "../../../components/ha-svg-icon";
 import {
@@ -68,9 +70,18 @@ const discoverSections = (
   ];
 };
 
+declare global {
+  interface HASSDomEvents {
+    "install-package-file": undefined;
+  }
+}
+
 @customElement("ha-marketplace-discover")
 export class HaMarketplaceDiscover extends LitElement {
   @property({ attribute: false }) public marketplace!: MarketplaceData;
+
+  /** Shows the card for installing from a package file (administrators). */
+  @property({ attribute: false }) public canInstallPackage = false;
 
   @state()
   @consume({ context: internationalizationContext, subscribe: true })
@@ -105,6 +116,28 @@ export class HaMarketplaceDiscover extends LitElement {
         <h2>${localize("ui.panel.marketplace.discover.title")}</h2>
         <p>${localize("ui.panel.marketplace.discover.intro")}</p>
       </div>
+      ${
+        this.canInstallPackage
+          ? html`<ha-card outlined class="package-file">
+              <div class="package-row">
+                <span class="package-tile" aria-hidden="true">
+                  <ha-svg-icon .path=${mdiPackageDown}></ha-svg-icon>
+                </span>
+                <div class="text">
+                  <h3>
+                    ${localize("ui.panel.marketplace.package_drop.card_title")}
+                  </h3>
+                  <p>
+                    ${localize("ui.panel.marketplace.package_drop.card_text")}
+                  </p>
+                </div>
+              </div>
+              <ha-button @click=${this._installPackage}>
+                ${localize("ui.panel.marketplace.package_drop.card_button")}
+              </ha-button>
+            </ha-card>`
+          : nothing
+      }
       ${this._sections(this.marketplace.repositories).map(
         (section) =>
           html`<section class=${section.name}>
@@ -124,6 +157,10 @@ export class HaMarketplaceDiscover extends LitElement {
           </section>`
       )}
     </div>`;
+  }
+
+  private _installPackage() {
+    fireEvent(this, "install-package-file");
   }
 
   private _renderRow(repository: RepositoryBase) {
@@ -187,6 +224,46 @@ export class HaMarketplaceDiscover extends LitElement {
           display: block;
         }
 
+        .package-file {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--ha-space-3) var(--ha-space-4);
+          padding: var(--ha-space-4);
+        }
+        .package-row {
+          display: flex;
+          align-items: flex-start;
+          gap: var(--ha-space-3);
+          flex: 1 1 280px;
+          min-width: 0;
+        }
+        .package-tile {
+          flex: none;
+          display: grid;
+          place-items: center;
+          width: 40px;
+          height: 40px;
+          border-radius: var(--ha-border-radius-md);
+          background: var(
+            --ha-color-primary-container,
+            var(--secondary-background-color)
+          );
+          color: var(--ha-color-on-primary-container, var(--primary-color));
+        }
+        .package-row h3 {
+          margin: 0;
+          font-size: var(--ha-font-size-l);
+          font-weight: var(--ha-font-weight-medium);
+        }
+        .package-row p {
+          margin: var(--ha-space-1) 0 0;
+          color: var(--secondary-text-color);
+        }
+        .package-file ha-button {
+          --ha-button-height: 48px;
+        }
         .content {
           display: flex;
           flex-direction: column;
