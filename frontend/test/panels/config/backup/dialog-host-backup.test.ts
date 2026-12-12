@@ -10,7 +10,7 @@ vi.mock("../../../../src/components/ha-alert", () => ({}));
 vi.mock("../../../../src/components/ha-button", () => ({}));
 vi.mock("../../../../src/components/ha-dialog", () => ({}));
 vi.mock("../../../../src/components/ha-dialog-footer", () => ({}));
-import "../../../../src/panels/config/backup/dialogs/dialog-host-backup";
+import { HOSTING_LOAD_TIMEOUT_MS } from "../../../../src/panels/config/backup/dialogs/dialog-host-backup";
 
 const backup = (name: string) =>
   ({
@@ -115,5 +115,35 @@ describe("backup hosting dialog initialization", () => {
     await dialog.updateComplete;
     expect(dialog.shadowRoot!.textContent).toContain("Current backup");
     expect(callback).not.toHaveBeenCalled();
+  });
+
+  it("says hosting is unavailable when Home Assistant never answers", async () => {
+    vi.useFakeTimers();
+    const hass = makeHass();
+    // A Core or Supervisor that stops answering, as during an update.
+    vi.mocked(hass.callWS).mockImplementation(
+      () =>
+        new Promise(() => {
+          /* never answers */
+        })
+    );
+    const dialog = document.createElement("dialog-host-backup");
+    dialog.hass = hass;
+    dialog.showDialog({ backup: backup("Waiting backup"), kind: "docker" });
+    document.body.append(dialog);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callWS).toHaveBeenCalledTimes(1);
+    await dialog.updateComplete;
+    expect(dialog.shadowRoot!.querySelector("ha-dialog")).not.toBeNull();
+    expect(dialog.shadowRoot!.textContent).not.toContain(
+      "ui.panel.config.backup.hosting.unavailable"
+    );
+    await vi.advanceTimersByTimeAsync(HOSTING_LOAD_TIMEOUT_MS);
+    await dialog.updateComplete;
+    expect(dialog.shadowRoot!.textContent).toContain("Waiting backup");
+    expect(dialog.shadowRoot!.textContent).toContain(
+      "ui.panel.config.backup.hosting.unavailable"
+    );
+    expect((dialog as unknown as { _busy: boolean })._busy).toBe(false);
   });
 });

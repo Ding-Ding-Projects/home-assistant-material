@@ -978,14 +978,16 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
     navigate(`/config/backup/details/${id}`);
   }
 
-  private _hostBackupClicked(ev: Event) {
+  // Rendered inside the data table's column template, where lit calls the
+  // listener with the table as `this`, so it must be bound to this page.
+  private _hostBackupClicked = (ev: Event) => {
     ev.stopPropagation();
     const button = ev.currentTarget as HTMLElement & { backup: BackupContent };
     this._hostBackup(
       button.backup,
       button.dataset.kind === "appliance" ? "appliance" : "docker"
     );
-  }
+  };
 
   private _hostBackup(backup: BackupContent, kind: "docker" | "appliance") {
     showHostBackupDialog(this, {

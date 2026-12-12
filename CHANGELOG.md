@@ -8,6 +8,10 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-12
 
+- The Host as a container web app and Host as an appliance buttons in the backups list open
+  Host this backup again; pressing them used to do nothing. If Home Assistant doesn't answer
+  within 15 seconds, for example while the Supervisor is restarting after an update, the dialog
+  now says hosting is unavailable instead of waiting forever.
 - Camera recordings saved with the Home Assistant settings (for example in config/recordings)
   now follow the Video recordings switch in Backup data. Turned off, a backup leaves them all
   out; All cameras takes them; Custom takes only the chosen cameras, which are listed with

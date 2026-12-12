@@ -35,6 +35,26 @@ import { haStyleDialog } from "../../../../resources/styles";
 import type { HomeAssistant } from "../../../../types";
 import type { HostBackupDialogParams } from "./show-dialog-host-backup";
 
+// How long the dialog waits for Home Assistant to answer before it says that
+// hosting is unavailable. Without a limit, a Core or Supervisor that stops
+// answering (for example during an update) leaves the dialog loading forever.
+export const HOSTING_LOAD_TIMEOUT_MS = 15000;
+
+const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+
 @customElement("dialog-host-backup")
 class HostBackupDialog
   extends LitElement
@@ -136,7 +156,10 @@ class HostBackupDialog
     this._busy = true;
     this._message = "";
     try {
-      const status = await backupHostingStatus(this.hass);
+      const status = await withTimeout(
+        backupHostingStatus(this.hass),
+        HOSTING_LOAD_TIMEOUT_MS
+      );
       if (generation !== this._generation || !this._open) return;
       this._bridges = status.bridges.filter((bridge) => bridge.paired);
       // A stored selection identifies the computer explicitly paired by this browser.
@@ -170,7 +193,10 @@ class HostBackupDialog
         ? saved.target!
         : this._targets[0] || "docker";
       if (this._bridgeId) {
-        const { jobs } = await backupHostingJobs(this.hass, this._bridgeId);
+        const { jobs } = await withTimeout(
+          backupHostingJobs(this.hass, this._bridgeId),
+          HOSTING_LOAD_TIMEOUT_MS
+        );
         if (generation !== this._generation || !this._open) return;
         this._job = [...jobs]
           .reverse()
