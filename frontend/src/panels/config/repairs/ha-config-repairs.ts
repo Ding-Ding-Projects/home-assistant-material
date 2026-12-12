@@ -1,9 +1,20 @@
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property } from "lit/decorators";
+import { customElement, property, state } from "lit/decorators";
 import { relativeTime } from "../../../common/datetime/relative_time";
 import { capitalizeFirstLetter } from "../../../common/string/capitalize-first-letter";
+import "../../../components/ha-alert";
 import "../../../components/ha-button";
 import "../../../components/entity/ha-more-details-facts";
+import "../../../components/update-progress/ha-update-progress";
+import { installUpdatesTracked } from "../../../components/update-progress/update-install-tracker";
+import { supportsFeature } from "../../../common/entity/supports-feature";
+import { extractApiErrorMessage } from "../../../data/hassio/common";
+import {
+  updateCanInstall,
+  UpdateEntityFeature,
+  type UpdateEntity,
+} from "../../../data/update";
+import { isConnectionLostError } from "../../../components/update-progress/update-progress-logic";
 import { listFacts } from "../../../data/entity-details";
 import { domainToName } from "../../../data/integration";
 import type { StatisticsValidationResult } from "../../../data/recorder";
@@ -24,6 +35,7 @@ import { fixStatisticsIssue } from "../tools/statistics/fix-statistics";
 import { showVacuumSegmentMappingDialog } from "../entities/dialogs/show-dialog-vacuum-segment-mapping";
 import { showRepairsFlowDialog } from "../../../dialogs/repairs-flow/show-dialog-repair-flow";
 import { showRepairsIssueDialog } from "./show-repair-issue-dialog";
+import { findCoreUpdateEntity, isUrgentCoreUpdate } from "./urgent-update";
 
 /**
  * One card for each repair, tinted by how serious it is, with the actions a
@@ -37,6 +49,11 @@ class HaConfigRepairs extends LitElement {
 
   @property({ attribute: false })
   public repairsIssues?: RepairsIssue[];
+
+  /** An "Update now" press that is still being sent. */
+  @state() private _updateStarting = false;
+
+  @state() private _updateError?: string;
 
   protected render() {
     if (!this.repairsIssues?.length) {
@@ -142,6 +159,7 @@ class HaConfigRepairs extends LitElement {
               )}
             </ha-button>
           </div>
+          ${this._renderUrgentUpdate(issue)}
           <ha-more-details-facts
             .facts=${listFacts([
               ["issue_id", issue.issue_id],
@@ -154,6 +172,82 @@ class HaConfigRepairs extends LitElement {
         </div>
       </li>
     `;
+  }
+
+  /**
+   * A published alert asking for a new Home Assistant Core: an "Update now"
+   * button that installs it here, and then the progress of that install.
+   */
+  private _renderUrgentUpdate(issue: RepairsIssue) {
+    if (!isUrgentCoreUpdate(issue) || !this.hass.user?.is_admin) {
+      return nothing;
+    }
+    const entity = findCoreUpdateEntity(this.hass.states);
+    if (!entity) {
+      return nothing;
+    }
+    const localize = this.hass.localize;
+    const running = !!entity.attributes.in_progress;
+    const canStart = updateCanInstall(entity) && !running;
+    const backup = supportsFeature(entity, UpdateEntityFeature.BACKUP);
+    return html`<div class="urgent-update">
+      ${
+        canStart
+          ? html`<div class="urgent-actions">
+              <ha-button
+                variant="danger"
+                size="s"
+                .entity=${entity}
+                .loading=${this._updateStarting}
+                .disabled=${this._updateStarting}
+                @click=${this._updateNow}
+              >
+                ${localize("ui.panel.config.repairs.urgent_update.update_now")}
+              </ha-button>
+              <span class="urgent-note">
+                ${localize(
+                  backup
+                    ? "ui.panel.config.repairs.urgent_update.note_backup"
+                    : "ui.panel.config.repairs.urgent_update.note",
+                  {
+                    installed: entity.attributes.installed_version ?? "",
+                    latest: entity.attributes.latest_version ?? "",
+                  }
+                )}
+              </span>
+            </div>`
+          : nothing
+      }
+      ${
+        this._updateError
+          ? html`<ha-alert alert-type="error">${this._updateError}</ha-alert>`
+          : nothing
+      }
+      <ha-update-progress .stateObj=${entity}></ha-update-progress>
+    </div>`;
+  }
+
+  private async _updateNow(ev: Event): Promise<void> {
+    const entity = (ev.currentTarget as any).entity as UpdateEntity;
+    this._updateError = undefined;
+    this._updateStarting = true;
+    try {
+      await installUpdatesTracked(
+        this.hass,
+        [entity.entity_id],
+        false,
+        supportsFeature(entity, UpdateEntityFeature.BACKUP)
+      );
+    } catch (err: any) {
+      // The install restarts Home Assistant, which drops the connection. The
+      // progress card below follows the install and shows a real failure.
+      if (!isConnectionLostError(err)) {
+        this._updateError =
+          extractApiErrorMessage(err) || err?.message || String(err);
+      }
+    } finally {
+      this._updateStarting = false;
+    }
   }
 
   // Issues that start a flow or a guided fix when opened, rather than only
@@ -335,6 +429,30 @@ class HaConfigRepairs extends LitElement {
       .actions {
         margin-top: var(--ha-space-3);
       }
+    }
+    .urgent-update {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ha-space-2);
+      margin-top: var(--ha-space-3);
+      min-width: 0;
+    }
+    .urgent-update:empty {
+      display: none;
+    }
+    .urgent-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--ha-space-2) var(--ha-space-3);
+    }
+    .urgent-actions ha-button {
+      min-height: 48px;
+    }
+    .urgent-note {
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s);
     }
   `;
 }

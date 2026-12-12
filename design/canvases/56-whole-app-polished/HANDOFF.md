@@ -57,10 +57,40 @@ card and the live preview beside the form are proposals.
   the overview, map, activity, history, energy, entities or automations pages, and the
   dashboard's bottom row is fully visible. Both flaws came from the demo-mode captures.
 
+## Built in code (12 December 2026)
+
+None of these has been seen in a running build yet.
+
+- The "More pages (N)" row in the sidebar (`frontend/src/components/ha-sidebar.ts`, the list
+  from `frontend/src/components/sidebar-more-panels.ts`). It folds the pages hidden in the
+  sidebar settings and the pages not shown until added, opens to list them indented, reads
+  "Fewer pages" while open and opens on its own when the page shown is one of them. Nothing
+  that was in the sidebar before moved or went away.
+- The live preview beside the Show urgent notification form
+  (`frontend/src/components/action-editors/ha-action-quick-controls.ts`, built by
+  `urgentPreview` in `quick-helpers.ts`, used in `domains/system.ts`). It follows the title,
+  message and link as they are typed and says whether the alert also goes to the
+  notification centre.
+- Update now on the urgent Core alert in Repairs
+  (`frontend/src/panels/config/repairs/ha-config-repairs.ts`, helpers in `urgent-update.ts`).
+  It installs the Core update, with a backup when the update supports one, and shows the
+  progress card (`frontend/src/components/update-progress/ha-update-progress.ts`) under the
+  alert: the version it goes from and to, a percentage when the update reports one or a
+  moving bar otherwise, then finished, or failed with retry. The version line is new on that
+  card, so the Updates page and the update dialog show it too.
+
 ## Not done
 
-- The other proposals on these boards (the Update now progress card, the urgent-notification
-  preview, the "More pages" row) are not built.
+- Pages that do not fit the height of the rail are not folded under More pages; the rail
+  scrolls, as before. Measuring the rail would move pages in and out of the fold as the
+  window is resized, which needs a design decision.
+- Urgent alerts are not drawn as critical cards at the very top of the Settings home; they
+  show in Repairs and in the Settings attention summary. Clear and Undo on the card, the
+  "Started by" line and Show log on the progress card are not built.
+- The preview leaves out the board's Clear button, because the real card offers Ignore and
+  Details, not Clear. The board draws the preview as the top of Settings, not on a phone.
+- Update now needs the Core update entity, so it shows only on installations with the
+  Supervisor; elsewhere the alert explains what to do, as before.
 - The boards were checked by rendering them in the canvas viewer at 1200 px. Editing a
   dashboard shows the card picker and editor overlapping at that width; at 1440 px they sit
   side by side.

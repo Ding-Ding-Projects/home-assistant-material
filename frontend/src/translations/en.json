@@ -4162,7 +4162,8 @@
           "ac_defender__hours": "Hours",
           "ac_defender__also_sibling": "Also the other defender",
           "heat_defender__hours": "Hours",
-          "heat_defender__also_sibling": "Also the other defender"
+          "heat_defender__also_sibling": "Also the other defender",
+          "urgent_preview": "Live preview"
         },
         "characters": "{count} characters",
         "hex": "Hex colour",
@@ -4181,7 +4182,16 @@
           "twice_daily": "Twice daily"
         },
         "advanced_count": "More options ({count})",
-        "advanced_hint": "Optional fields that are not set"
+        "advanced_hint": "Optional fields that are not set",
+        "urgent_preview": {
+          "where": "Top of Settings",
+          "critical": "Critical",
+          "add_title": "Add a title",
+          "add_message": "Add a message",
+          "learn_more": "Learn more",
+          "also_centre": "Also listed in the notification centre, above ordinary notifications.",
+          "settings_only": "Settings only. It will not appear in the notification centre."
+        }
       },
       "service-picker": {
         "action": "Action",
@@ -7031,7 +7041,9 @@
         "instance": "Home Assistant version",
         "time": "Time",
         "unknown": "not known"
-      }
+      },
+      "version_from_to": "From version {from} to {to}",
+      "version_to": "To version {to}"
     },
     "notification_drawer": {
       "click_to_configure": "Press button to configure {entity}",
@@ -8815,7 +8827,11 @@
       "default": "default",
       "reset_to_defaults": "Reset to defaults",
       "reset_confirmation": "Are you sure you want to reset the sidebar to its default configuration? This will restore the original order and visibility of all panels.",
-      "title": "Sidebar"
+      "title": "Sidebar",
+      "more_pages": "More pages ({count})",
+      "more_pages_short": "More ({count})",
+      "fewer_pages": "Fewer pages",
+      "fewer_pages_short": "Fewer"
     },
     "panel": {
       "iframe": {
@@ -10026,6 +10042,11 @@
             "breaks_in_version": "This stops working in version {version}. Please address before upgrading.",
             "ignored_in_version_short": "Ignored in version {version}",
             "ignored_in_version": "This issue was ignored in version {version}."
+          },
+          "urgent_update": {
+            "update_now": "Update now",
+            "note_backup": "You run Core {installed}. A backup is made first, then {latest} is installed.",
+            "note": "You run Core {installed}. {latest} is installed without a backup."
           }
         },
         "floors": {

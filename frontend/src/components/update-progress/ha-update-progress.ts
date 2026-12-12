@@ -368,6 +368,7 @@ export class HaUpdateProgress extends LitElement {
       aria-label=${this._l("heading", { name: run.title })}
     >
       <h3>${this._l("heading", { name: run.title })}</h3>
+      ${this._renderVersions(run)}
       <p class="stage" role="status" aria-live="polite">
         ${this._l(`stage.${run.stage}`)}${
           run.percent !== undefined
@@ -410,6 +411,23 @@ export class HaUpdateProgress extends LitElement {
       }
       <p class="note">${this._l("keep_open_note")}</p>
     </section>`;
+  }
+
+  // Which version is being installed, and over which one when it is known.
+  private _renderVersions(run: UpdateRun) {
+    if (!run.targetVersion) {
+      return nothing;
+    }
+    return html`<p class="note">
+      ${
+        run.fromVersion
+          ? this._l("version_from_to", {
+              from: run.fromVersion,
+              to: run.targetVersion,
+            })
+          : this._l("version_to", { to: run.targetVersion })
+      }
+    </p>`;
   }
 
   private _renderDone(run: UpdateRun) {

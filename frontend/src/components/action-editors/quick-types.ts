@@ -180,6 +180,24 @@ export type QuickControl =
       key: string;
       labelKey: string;
       tone: "caution" | "info";
+    }
+  | {
+      /**
+       * How an urgent notification will look at the top of Settings, drawn
+       * from the stored values and from what is being typed.
+       */
+      kind: "urgent_preview";
+      key: string;
+      labelKey: string;
+      /** Data keys whose text the preview shows. */
+      titleKey: string;
+      messageKey: string;
+      urlKey: string;
+      title: string;
+      message: string;
+      url: string;
+      /** Also listed in the notification centre. */
+      notify: boolean;
     };
 
 export interface QuickContext {

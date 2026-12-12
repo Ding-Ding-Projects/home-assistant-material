@@ -269,6 +269,38 @@ export const notice = (
   tone: "caution" | "info" = "info"
 ): QuickControl => ({ kind: "notice", key: `$${key}`, labelKey, tone });
 
+/** Stored text of a key, or empty when it is unset or not plain text. */
+const plainText = (ctx: QuickContext, key: string): string => {
+  const value = ctx.data[key];
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : "";
+};
+
+/**
+ * A live preview of an urgent notification, built from the title, message,
+ * link and notification-centre fields of the action.
+ */
+export const urgentPreview = (
+  ctx: QuickContext,
+  keys: { title: string; message: string; url: string; notify: string }
+): QuickControl | undefined => {
+  if (!claim(ctx, keys.title) && !claim(ctx, keys.message)) return undefined;
+  return {
+    kind: "urgent_preview",
+    key: "$urgent_preview",
+    labelKey: L("urgent_preview"),
+    titleKey: keys.title,
+    messageKey: keys.message,
+    urlKey: keys.url,
+    title: plainText(ctx, keys.title),
+    message: plainText(ctx, keys.message),
+    url: plainText(ctx, keys.url),
+    // The action adds it to the notification centre unless told not to.
+    notify: ctx.data[keys.notify] !== false,
+  };
+};
+
 export const compact = (list: (QuickControl | undefined)[]): QuickControl[] =>
   list.filter((item): item is QuickControl => item !== undefined);
 

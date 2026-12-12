@@ -9,6 +9,7 @@ import {
   textBox,
   tiles,
   toggle,
+  urgentPreview,
 } from "../quick-helpers";
 import type { DomainEditor, QuickContext, QuickControl } from "../quick-types";
 import { NOTIFY_CHIPS } from "./media";
@@ -84,6 +85,12 @@ export const SYSTEM_EDITORS: Record<string, DomainEditor> = {
           textBox(ctx, "urgent_id", L("urgent_id")),
           toggle(ctx, "also_notify", L("also_notify")),
           notice("show_urgent", L("note_show_urgent")),
+          urgentPreview(ctx, {
+            title: "title",
+            message: "message",
+            url: "learn_more_url",
+            notify: "also_notify",
+          }),
         ]),
       clear_urgent: (ctx) =>
         compact([textBox(ctx, "urgent_id", L("urgent_id"))]),

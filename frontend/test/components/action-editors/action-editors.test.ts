@@ -408,3 +408,69 @@ describe("config round trip", () => {
     expect(snapToStep(0.3, 0, 1, 0.1)).toBe(0.3);
   });
 });
+
+// The preview beside "Show urgent notification" shows what will be saved; a
+// wrong value there would mislead the person writing the alert.
+describe("urgent notification preview", () => {
+  const urgentFields = [
+    "title",
+    "message",
+    "urgent_id",
+    "learn_more_url",
+    "also_notify",
+  ];
+
+  const preview = (data: Record<string, unknown>) =>
+    buildQuickControls(
+      context("homeassistant_alerts.show_urgent", urgentFields, [], data, [
+        "show_urgent",
+        "clear_urgent",
+        "check_now",
+      ])
+    ).find((control) => control.kind === "urgent_preview");
+
+  it("shows the title, message and link that are stored", () => {
+    expect(
+      preview({
+        title: "Water leak",
+        message: "Turn off the valve.",
+        learn_more_url: "https://example.org/leak",
+      })
+    ).toMatchObject({
+      key: "$urgent_preview",
+      title: "Water leak",
+      message: "Turn off the valve.",
+      url: "https://example.org/leak",
+      notify: true,
+    });
+  });
+
+  it("follows the notification-centre switch, which is on unless turned off", () => {
+    expect(preview({})).toMatchObject({
+      title: "",
+      message: "",
+      url: "",
+      notify: true,
+    });
+    expect(preview({ also_notify: false })).toMatchObject({ notify: false });
+  });
+
+  it("is not a field of the action", () => {
+    const controls = buildQuickControls(
+      context("homeassistant_alerts.show_urgent", urgentFields, [], {}, [
+        "show_urgent",
+      ])
+    );
+    expect([...claimedKeys(controls)]).not.toContain("$urgent_preview");
+  });
+
+  it("is only drawn for showing an urgent notification", () => {
+    const controls = buildQuickControls(
+      context("homeassistant_alerts.clear_urgent", ["urgent_id"], [], {}, [
+        "show_urgent",
+        "clear_urgent",
+      ])
+    );
+    expect(controls.some((c) => c.kind === "urgent_preview")).toBe(false);
+  });
+});

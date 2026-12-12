@@ -1,6 +1,8 @@
 import {
   mdiBell,
   mdiCellphoneCog,
+  mdiChevronDown,
+  mdiChevronUp,
   mdiCog,
   mdiHammer,
   mdiHuman,
@@ -20,6 +22,7 @@ import { stringCompare } from "../common/string/compare";
 import { computeRTL } from "../common/util/compute_rtl";
 import { throttle } from "../common/util/throttle";
 import { visiblePanels } from "../data/dashboard-visibility";
+import { computeMorePanels } from "./sidebar-more-panels";
 import { subscribeFrontendUserData } from "../data/frontend";
 import type { ActionHandlerEvent } from "../data/lovelace/action_handler";
 import {
@@ -232,6 +235,12 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
 
   @state() private _hiddenPanels?: string[];
 
+  /** Whether the "More pages" row is open; unset follows the selected page. */
+  @state() private _morePagesOpen?: boolean;
+
+  // Whether the row was drawn open, for the toggle to flip.
+  private _morePagesShown = false;
+
   @state() private _identityName?: string;
 
   @state() private _hideDeveloperTools = false;
@@ -407,6 +416,7 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
       changedProps.has("_activityCount") ||
       changedProps.has("_hiddenPanels") ||
       changedProps.has("_panelOrder") ||
+      changedProps.has("_morePagesOpen") ||
       changedProps.has("_contentScrolled") ||
       changedProps.has("_contentScrollable")
     ) {
@@ -633,12 +643,21 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
       this.hass.locale
     );
 
+    const morePanels = computeMorePanels(
+      visiblePanels(this.hass, defaultPanel),
+      defaultPanel,
+      this._panelOrder,
+      this._hiddenPanels,
+      this.hass.locale
+    );
+
     // prettier-ignore
     return html`<div class="panels-list">
       <div class="wrapper">
         ${renderList(
       html`<slot name="main-navigation">
         ${this._renderPanels(beforeSpacer, selectedPanel)}
+        ${this._renderMorePages(morePanels, selectedPanel)}
       </slot>`,
       "before-spacer",
       true
@@ -675,7 +694,7 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
     );
   }
 
-  private _renderPanel(panel: PanelInfo, isSelected: boolean) {
+  private _renderPanel(panel: PanelInfo, isSelected: boolean, folded = false) {
     const urlPath = panel.url_path;
     const title = this._entryName(
       urlPath,
@@ -688,7 +707,7 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
       <ha-list-item-button
         .href=${`/${urlPath}`}
         id="sidebar-panel-${urlPath}"
-        class=${classMap({ selected: isSelected })}
+        class=${classMap({ selected: isSelected, "more-item": folded })}
       >
         ${
           iconPath
@@ -703,6 +722,58 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
           : nothing
       }
     `;
+  }
+
+  /**
+   * One row that folds the pages left out of the list. It opens on its own
+   * when the page shown is one of them, so the selection stays visible.
+   */
+  private _renderMorePages(panels: PanelInfo[], selectedPanel: string) {
+    if (!panels.length) {
+      return nothing;
+    }
+    const open =
+      this._morePagesOpen ??
+      panels.some((panel) => panel.url_path === selectedPanel);
+    this._morePagesShown = open;
+    const count = panels.length;
+    const title = open
+      ? this._t("ui.sidebar.fewer_pages")
+      : this._t("ui.sidebar.more_pages", { count });
+    const short = open
+      ? this._t("ui.sidebar.fewer_pages_short")
+      : this._t("ui.sidebar.more_pages_short", { count });
+    return html`
+      <ha-list-item-button
+        class="more-pages"
+        id="sidebar-more-pages"
+        aria-label=${title}
+        @click=${this._toggleMorePages}
+      >
+        <ha-svg-icon
+          slot="start"
+          .path=${open ? mdiChevronUp : mdiChevronDown}
+        ></ha-svg-icon>
+        <span class="item-text item-short" slot="headline">${short}</span>
+        <span class="item-text item-full" slot="headline">${title}</span>
+      </ha-list-item-button>
+      ${
+        !this.alwaysExpand
+          ? this._renderToolTip("sidebar-more-pages", title)
+          : nothing
+      }
+      ${
+        open
+          ? panels.map((panel) =>
+              this._renderPanel(panel, panel.url_path === selectedPanel, true)
+            )
+          : nothing
+      }
+    `;
+  }
+
+  private _toggleMorePages() {
+    this._morePagesOpen = !this._morePagesShown;
   }
 
   private _renderSpacer() {
@@ -1208,6 +1279,15 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
         }
         :host([narrow][expanded]) ha-list-item-button {
           width: calc(240px - var(--safe-area-inset-left, 0px));
+        }
+
+        /* Pages folded under "More pages" sit indented under that row, as
+           on the board; the collapsed rail keeps their icons in line. */
+        :host([expanded]) ha-list-item-button.more-item {
+          --ha-row-item-padding-inline: var(--ha-space-8) var(--ha-space-4);
+        }
+        ha-list-item-button.more-pages::part(headline) {
+          color: var(--secondary-text-color);
         }
 
         ha-list-item-button.selected::part(headline) {

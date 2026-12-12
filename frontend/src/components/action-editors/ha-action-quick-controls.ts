@@ -1,3 +1,4 @@
+import { mdiAlertCircle } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -14,6 +15,7 @@ import "../ha-hs-color-picker";
 import "../ha-selector/ha-selector";
 import "../ha-slider";
 import "../ha-textarea";
+import "../ha-svg-icon";
 import "../ha-switch";
 import type { HaDurationData } from "../ha-duration-input";
 import type { QuickControl, QuickOption } from "./descriptors";
@@ -49,6 +51,8 @@ declare global {
 }
 
 type TextControl = Extract<QuickControl, { kind: "text" }>;
+
+type UrgentPreviewControl = Extract<QuickControl, { kind: "urgent_preview" }>;
 
 /** Entity tiles shown before the rest move to the entity picker. */
 const MAX_ENTITY_TILES = 12;
@@ -87,6 +91,13 @@ export class HaActionQuickControls extends LitElement {
 
   /** Live length of the text being typed, by data key. */
   @state() private _typed: Record<string, number> = {};
+
+  /**
+   * Text being typed and not yet committed, by data key, with the stored
+   * value it was typed over. A preview shows it while that value still holds.
+   */
+  @state() private _drafts: Record<string, { text: string; base: unknown }> =
+    {};
 
   private _t(key: string): string {
     return this._lang.text(this.hass.localize, key);
@@ -255,6 +266,8 @@ export class HaActionQuickControls extends LitElement {
         </div>`;
       case "text":
         return this._renderText(control);
+      case "urgent_preview":
+        return this._renderUrgentPreview(control);
       default:
         return nothing;
     }
@@ -878,6 +891,66 @@ export class HaActionQuickControls extends LitElement {
     const target = ev.currentTarget as HTMLInputElement;
     const key = target.dataset.key!;
     this._typed = { ...this._typed, [key]: (target.value ?? "").length };
+    const control = this._find(key);
+    this._drafts = {
+      ...this._drafts,
+      [key]: {
+        text: target.value ?? "",
+        base: control?.kind === "text" ? control.value : undefined,
+      },
+    };
+  }
+
+  // What is typed in a box, or what is stored once it has been committed or
+  // changed elsewhere.
+  private _liveText(key: string, stored: string): string {
+    const draft = this._drafts[key];
+    const control = this._find(key);
+    if (!draft || control?.kind !== "text" || control.value !== draft.base) {
+      return stored;
+    }
+    return draft.text;
+  }
+
+  private _renderUrgentPreview(control: UrgentPreviewControl) {
+    const title = this._liveText(control.titleKey, control.title).trim();
+    const message = this._liveText(control.messageKey, control.message).trim();
+    const url = this._liveText(control.urlKey, control.url).trim();
+    const t = (name: string) =>
+      this._t(`ui.components.action-editors.urgent_preview.${name}`);
+    return html`<section
+      class="control urgent-preview"
+      aria-label=${this._t(control.labelKey)}
+    >
+      <div class="pv-head">
+        <span class="label">${this._t(control.labelKey)}</span>
+        <span class="hint">${t("where")}</span>
+      </div>
+      <div class="crit" aria-live="polite">
+        <span class="sq" aria-hidden="true"
+          ><ha-svg-icon .path=${mdiAlertCircle}></ha-svg-icon
+        ></span>
+        <div class="crit-body">
+          <span class="tag">${t("critical")}</span>
+          <span class=${classMap({ "crit-title": true, empty: !title })}
+            >${title || t("add_title")}</span
+          >
+          <span class=${classMap({ "crit-message": true, empty: !message })}
+            >${message || t("add_message")}</span
+          >
+          ${
+            url
+              ? html`<div class="crit-actions">
+                  <span class="crit-link">${t("learn_more")}</span>
+                </div>`
+              : nothing
+          }
+        </div>
+      </div>
+      <p class="hint">
+        ${control.notify ? t("also_centre") : t("settings_only")}
+      </p>
+    </section>`;
   }
 
   private _renderText(control: TextControl) {
@@ -1167,6 +1240,80 @@ export class HaActionQuickControls extends LitElement {
     }
     .notice.info {
       border-inline-start-color: var(--info-color, var(--primary-color));
+    }
+    /* Live preview of an urgent notification, drawn like the critical card
+       at the top of Settings. */
+    .urgent-preview {
+      gap: var(--ha-space-3);
+    }
+    .pv-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--ha-space-2);
+    }
+    .crit {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--ha-space-3);
+      padding: var(--ha-space-4);
+      border-radius: var(--ha-border-radius-3xl, 22px);
+      background: var(
+        --ha-color-error-container,
+        color-mix(in srgb, var(--error-color) 15%, transparent)
+      );
+      color: var(--primary-text-color);
+      box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, var(--error-color) 30%, transparent);
+    }
+    .crit .sq {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--ha-border-radius-xl, 16px);
+      background: var(--card-background-color);
+      color: var(--error-color);
+    }
+    .crit-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ha-space-1);
+      min-width: 0;
+      flex: 1;
+    }
+    .crit .tag {
+      padding: 2px var(--ha-space-2);
+      border-radius: var(--ha-border-radius-pill, 999px);
+      background: var(--error-color);
+      color: var(--text-primary-color, #fff);
+      font-size: var(--ha-font-size-s);
+      font-weight: var(--ha-font-weight-medium);
+    }
+    .crit-title {
+      margin-top: var(--ha-space-1);
+      font-size: var(--ha-font-size-l);
+      font-weight: var(--ha-font-weight-medium);
+      overflow-wrap: anywhere;
+    }
+    .crit-message {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .crit .empty {
+      color: var(--secondary-text-color);
+      font-style: italic;
+    }
+    .crit-actions {
+      margin-top: var(--ha-space-2);
+    }
+    .crit-link {
+      color: var(--error-color);
+      font-weight: var(--ha-font-weight-medium);
     }
     /* Phones: compact, but never under a 44 px touch target. */
     @media (max-width: 600px) {
