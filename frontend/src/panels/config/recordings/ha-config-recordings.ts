@@ -165,6 +165,8 @@ class HaConfigRecordings extends LitElement {
 
   @query("ha-recording-player") private _player?: HTMLElement;
 
+  @query(".side.sheet") private _sheet?: HTMLElement;
+
   @storage({ key: "recordings-browser-view", state: true, subscribe: false })
   private _view: LibraryView = "grid";
 
@@ -342,11 +344,12 @@ class HaConfigRecordings extends LitElement {
                 ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
                 : nothing
             }
+            ${this.narrow ? player : nothing}
             ${this._notSetUp ? this._renderNotSetUp() : this._renderBrowser(shown)}
+            ${this._renderSelectionBar()}
           </div>
           ${this.narrow ? nothing : player}
         </div>
-        ${this.narrow ? player : nothing} ${this._renderSelectionBar()}
       </hass-subpage>
     `;
   }
@@ -876,7 +879,7 @@ class HaConfigRecordings extends LitElement {
       <span class="length">${length(item.end - item.start)}</span>
       ${
         !item.here
-          ? html`<span class="away" title=${this._l("where.away_only")}
+          ? html`<span class="away-badge" title=${this._l("where.away_only")}
               ><ha-svg-icon .path=${mdiCloudOutline}></ha-svg-icon
             ></span>`
           : nothing
@@ -1048,14 +1051,14 @@ class HaConfigRecordings extends LitElement {
                     @click=${this._cardClicked}
                   ></button>`
               )}
-              ${marks.map((at) => html`<span class="tick" style="left:${pos(at)}%"></span>`)}
+              ${marks.map((at) => html`<span class="lane-tick" style="left:${pos(at)}%"></span>`)}
             </div>
           </div>`;
         })}
         <div class="legend">
           <span><i class="swatch here"></i>${this._l("where.here")}</span>
           <span><i class="swatch away"></i>${this._l("where.away_only")}</span>
-          <span><i class="swatch tick"></i>${this._l("timeline.event")}</span>
+          <span><i class="swatch event"></i>${this._l("timeline.event")}</span>
         </div>
       </div>
     `;
@@ -1405,7 +1408,10 @@ class HaConfigRecordings extends LitElement {
       }
     }
     await this.updateComplete;
-    this._player?.focus();
+    if (this.narrow) {
+      this._sheet?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    this._player?.focus({ preventScroll: this.narrow });
   }
 
   private _step(ev: CustomEvent<{ direction: 1 | -1 }>) {
@@ -1864,7 +1870,7 @@ class HaConfigRecordings extends LitElement {
           --mdc-checkbox-unchecked-color: #fff;
         }
         .length,
-        .away {
+        .away-badge {
           position: absolute;
           right: 6px;
           padding: 1px 6px;
@@ -1877,7 +1883,7 @@ class HaConfigRecordings extends LitElement {
         .length {
           top: calc(56.25% - 26px);
         }
-        .away {
+        .away-badge {
           top: 6px;
           --mdc-icon-size: 16px;
           display: flex;
@@ -2044,7 +2050,7 @@ class HaConfigRecordings extends LitElement {
           opacity: 1;
           outline: 2px solid var(--primary-text-color);
         }
-        .tick {
+        .lane-tick {
           position: absolute;
           top: 0;
           bottom: 0;
@@ -2075,7 +2081,7 @@ class HaConfigRecordings extends LitElement {
         .swatch.away {
           background: var(--secondary-text-color);
         }
-        .swatch.tick {
+        .swatch.event {
           width: 3px;
           background: var(--warning-color, #ffb300);
         }
@@ -2092,14 +2098,11 @@ class HaConfigRecordings extends LitElement {
             both;
         }
         .side.sheet {
-          position: fixed;
-          inset: 0;
-          top: 0;
+          position: static;
           max-height: none;
-          z-index: 6;
-          background: var(--primary-background-color);
-          padding: 0 0 var(--ha-space-4);
-          overflow-y: auto;
+          overflow: visible;
+          margin-bottom: var(--ha-space-4);
+          scroll-margin-top: calc(var(--header-height, 56px) + 8px);
         }
         .details {
           padding: 0 var(--ha-space-3);
@@ -2131,12 +2134,12 @@ class HaConfigRecordings extends LitElement {
           gap: var(--ha-space-2);
         }
         .selection {
-          position: fixed;
-          left: 50%;
+          position: sticky;
           bottom: var(--ha-space-4);
-          transform: translateX(-50%);
-          width: min(900px, calc(100% - 32px));
-          z-index: 7;
+          align-self: center;
+          width: min(900px, 100%);
+          margin-top: var(--ha-space-2);
+          z-index: 5;
           display: flex;
           align-items: center;
           flex-wrap: wrap;

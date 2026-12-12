@@ -14393,7 +14393,7 @@
             "title": "Delete {count, plural, one {# recording} other {# recordings}}?",
             "text": "{count, plural, one {This recording} other {These # recordings}} ({size}) will be removed from this system.",
             "away": "{count, plural, one {# is} other {# are}} also removed from the recording place.",
-            "backups": "Backups that already hold them keep their copies.",
+            "backups": "Any backup that already holds a copy keeps it.",
             "confirm": "Delete {count, plural, one {# recording} other {# recordings}}",
             "partly": "{deleted} deleted. {failed} could not be deleted; the recording place may be offline.",
             "done": "{count, plural, one {# recording} other {# recordings}} deleted, {size} freed.",
