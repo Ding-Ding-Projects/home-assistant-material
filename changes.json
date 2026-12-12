@@ -1,19 +1,28 @@
 {
  "format": 1,
- "generated": "2026-12-12T18:27:31Z",
+ "generated": "2026-12-12T22:38:21Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 738,
+ "newest_build": 739,
  "releases": [
   {
-   "build": 738,
-   "core": "2026.12.2.738",
-   "supervisor": "2026.12.3.738",
-   "os": "18.5.738",
+   "build": 739,
+   "core": "2026.12.2.739",
+   "supervisor": "2026.12.3.739",
+   "os": "18.5.739",
    "tag": null,
-   "source": "40d6e1187",
-   "date": "2026-12-12T18:06:18Z",
+   "source": "eaeb41fcc",
+   "date": "2026-12-12T22:08:41Z",
    "previous_build": 735,
    "changes": [
+    {
+     "sha": "eaeb41fcc",
+     "date": "2026-12-12T22:08:41Z",
+     "title": "Closeout prompt for the usage-limit pass and branch cleanup list [skip ci]",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Records that no local work needed preserving, lists the four branches whose tips are already on main as cleanup candidates, and the branches kept because they hold work that is not on main."
+    },
     {
      "sha": "40d6e1187",
      "date": "2026-12-12T18:06:18Z",
