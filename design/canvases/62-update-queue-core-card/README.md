@@ -1,10 +1,11 @@
 # Canvas 62: the Core row follows the update queue
 
-One interactive phone board at 390 x 844 on one page, with a title note and a note beside the board.
+Two interactive phone boards at 390 x 844 on one page, with a title note and a note beside each board.
 
 | Page | Board | What it shows |
 | --- | --- | --- |
 | Updates | `CoreFollowsQueue.dc.html` | The queue card and the Core row below it while Update everything runs Supervisor then Core |
+| Updates | `StuckStep.dc.html` | Stop waiting for a stuck step, with a sheet that asks first, then Try again or Skip |
 
 ## Rules the board carries
 
@@ -21,10 +22,18 @@ One interactive phone board at 390 x 844 on one page, with a title note and a no
 - A refusal of a Core or operating system update that comes back while the connection stays up is a
   real refusal: the queue stops at once instead of showing Updating until the 8 minute wait runs out.
 
+- The running step has Stop waiting beside Stop after this one. After two minutes with nothing
+  running for the step, the card says so in amber and Stop waiting is the tonal button.
+- Stop waiting asks first. The sheet says that an install the Supervisor already started cannot be
+  taken back and still finishes. After it the step shows Stopped, and the card offers Try again
+  and Skip this one and continue. If the new version arrives anyway, the step counts as done.
+- A step whose update entity is gone ends after 30 minutes instead of waiting for ever.
+
 ## Tweaks
 
 `accent` (default `#98CBFF`), `motion` (default on), `theme` (dark or light) and `stage`
-(`running`, `supervisor-wait`, `supervisor-again`, `finished`, `before`). Turning `motion` off, or a
+(first board: `running`, `supervisor-wait`, `supervisor-again`, `finished`, `before`; second board:
+`running`, `quiet`, `confirm`, `stopped`, `retrying`). Turning `motion` off, or a
 reduced-motion preference, stops every animation.
 
 ## Motion
