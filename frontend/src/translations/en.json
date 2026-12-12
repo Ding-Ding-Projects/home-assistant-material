@@ -11180,7 +11180,7 @@
             "video_recordings": {
               "title": "Video recordings",
               "new": "New",
-              "description": "Only video files from Media and the folders camera recording saves to, without the rest of Media.",
+              "description": "Only the folders camera recording saves to, without the rest of Media. Other video files in Media go in only when you pick them under Custom.",
               "left_out": "Turn Camera recordings back on in Backup settings to pick them here.",
               "other_files": "Video files elsewhere in media ({first} and {count} more)",
               "cameras": "Cameras",
@@ -11190,7 +11190,9 @@
               "search_cameras": "Search cameras",
               "other_source": "Other video files in Media",
               "source_total": "{count, plural, one {# file} other {# files}}, {size}",
-              "no_cameras_match": "No cameras match the search."
+              "no_cameras_match": "No cameras match the search.",
+              "in_backup_media": "Video recordings from Media",
+              "in_backup_share": "Video recordings from the Share folder"
             },
             "share_folder": "Share folder",
             "share_folder_desc": "Folder that is often used by apps for custom or older configurations.",

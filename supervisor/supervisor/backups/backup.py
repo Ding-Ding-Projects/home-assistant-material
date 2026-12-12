@@ -91,6 +91,7 @@ from .video_recordings import (
     clear_folder_keeping,
     kept_recording_folders,
     members_clearing_kept,
+    plan_unreadable,
     read_plan,
     record_left_out,
 )
@@ -818,6 +819,15 @@ class Backup(JobGroup):
         slug_name = name.replace("/", "_")
         tar_name = f"{slug_name}.tar{'.gz' if self.compressed else ''}"
         origin_dir = name.origin_dir(self.sys_config)
+
+        # Core asked for only some video recordings in this folder, but the
+        # request can't be read. Taking the whole folder would back up files
+        # the person turned off, so the folder is left out and reported.
+        if name in (Folder.MEDIA, Folder.SHARE) and plan_unreadable(self.extra):
+            raise BackupError(
+                f"Can't read which video recordings to back up from {name},"
+                " so the folder is left out"
+            )
 
         def _save() -> bool:
             # Check if exists

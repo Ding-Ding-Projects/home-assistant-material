@@ -104,3 +104,28 @@ export const videoSizeByPlace = (
   }
   return result;
 };
+
+const VIDEO_PLAN_KEY = "backup.video_recordings";
+
+/**
+ * The folders of a backup that hold only video recordings, because Media or
+ * Share was turned off and video recordings were taken on their own.
+ */
+export const videoOnlyFolders = (data: {
+  extra_metadata?: Record<string, unknown>;
+}): Set<string> => {
+  const raw = data.extra_metadata?.[VIDEO_PLAN_KEY];
+  if (typeof raw !== "string") {
+    return new Set();
+  }
+  try {
+    const plan = JSON.parse(raw);
+    return new Set(
+      ["media", "share"].filter(
+        (place) => plan && typeof plan[place] === "object" && plan[place]
+      )
+    );
+  } catch (_err) {
+    return new Set();
+  }
+};

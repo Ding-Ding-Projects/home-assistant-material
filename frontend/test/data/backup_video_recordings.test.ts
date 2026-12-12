@@ -3,6 +3,7 @@ import type { VideoRecordingsList } from "../../src/data/backup_video_recordings
 import {
   OTHER_VIDEO_SOURCE,
   shortFolder,
+  videoOnlyFolders,
   videoSizeByPlace,
 } from "../../src/data/backup_video_recordings";
 
@@ -74,5 +75,24 @@ describe("videoSizeByPlace", () => {
       share: 40,
       other: 0,
     });
+  });
+});
+
+describe("videoOnlyFolders", () => {
+  it("names the folders that hold only video recordings", () => {
+    const plan = JSON.stringify({ version: 1, media: { folders: ["cams"] } });
+    expect([
+      ...videoOnlyFolders({
+        extra_metadata: { "backup.video_recordings": plan },
+      }),
+    ]).toEqual(["media"]);
+  });
+
+  it("treats a backup without a plan as whole folders", () => {
+    expect(videoOnlyFolders({}).size).toBe(0);
+    expect(
+      videoOnlyFolders({ extra_metadata: { "backup.video_recordings": "{" } })
+        .size
+    ).toBe(0);
   });
 });

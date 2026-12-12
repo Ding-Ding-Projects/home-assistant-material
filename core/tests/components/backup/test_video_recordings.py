@@ -120,10 +120,10 @@ def test_plan_takes_chosen_cameras_and_skips_the_rest(
     assert decode_plan(encode_plan(plan)) == plan
 
 
-def test_plan_takes_everything_when_no_cameras_are_named(
+def test_plan_takes_every_camera_when_no_cameras_are_named(
     folders: dict[str, Path],
 ) -> None:
-    """No list of sources takes every camera and the other video files."""
+    """No list of sources takes every camera, but not the other video files."""
     hass = fake_hass(
         folders["config"],
         [FakeManager(folders["share"] / "nvr", ["camera.garage"])],
@@ -131,8 +131,35 @@ def test_plan_takes_everything_when_no_cameras_are_named(
     plan = build_plan(hass, sources=None, files=None, whole_folders=set())
     assert plan is not None
     assert plan["share"]["folders"] == ["nvr/garage", "nvr/.buffer/garage"]
-    assert plan["media"]["video_files"] is True
-    assert plan_folders(plan) == [Folder.MEDIA, Folder.SHARE]
+    # Media is turned off and no camera records there, so none of it is taken.
+    assert "media" not in plan
+    assert plan_folders(plan) == [Folder.SHARE]
+
+
+def test_media_off_all_cameras_takes_only_camera_folders(
+    folders: dict[str, Path],
+) -> None:
+    """With Media off, all cameras takes the camera folders and nothing else."""
+    hass = fake_hass(
+        folders["config"],
+        [FakeManager(folders["media"] / "cams", ["camera.front_door"])],
+    )
+    plan = build_plan(hass, sources=None, files=None, whole_folders=set())
+    assert plan is not None
+    assert plan["media"]["folders"] == ["cams/front_door", "cams/.buffer/front_door"]
+    assert plan["media"]["video_files"] is False
+    assert plan["media"]["files"] == []
+
+
+def test_media_off_cameras_in_settings_adds_no_media(
+    folders: dict[str, Path],
+) -> None:
+    """Cameras that record in the settings folder never pull Media in."""
+    hass = fake_hass(
+        folders["config"],
+        [FakeManager(folders["config"] / "camera_recording", ["camera.hall"])],
+    )
+    assert build_plan(hass, sources=None, files=None, whole_folders=set()) is None
 
 
 def test_plan_leaves_whole_folders_alone(folders: dict[str, Path]) -> None:
@@ -233,6 +260,41 @@ async def test_create_backup_with_video_recordings(
     kwargs = mock_create.call_args.kwargs
     assert kwargs["include_folders"] == [Folder.MEDIA]
     assert decode_plan(kwargs["extra_metadata"][EXTRA_KEY]) == plan
+
+
+async def test_media_off_video_recordings_without_a_plan_adds_no_media(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+) -> None:
+    """With Media off and nothing to take, Media is not added to the backup."""
+    await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    manager = hass.data["backup"]
+    with (
+        patch("homeassistant.components.backup.manager.is_hassio", return_value=True),
+        patch(
+            "homeassistant.components.backup.manager.build_video_plan",
+            return_value=None,
+        ),
+        patch.object(
+            manager._reader_writer,
+            "async_create_backup",
+            AsyncMock(side_effect=RuntimeError("stop")),
+        ) as mock_create,
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {
+                "type": "backup/generate",
+                "agent_ids": ["backup.local"],
+                "include_folders": ["share"],
+                "include_video_recordings": True,
+            }
+        )
+        await client.receive_json()
+    kwargs = mock_create.call_args.kwargs
+    assert kwargs["include_folders"] == [Folder.SHARE]
+    assert EXTRA_KEY not in kwargs["extra_metadata"]
 
 
 async def test_video_recordings_need_the_supervisor(hass: HomeAssistant) -> None:

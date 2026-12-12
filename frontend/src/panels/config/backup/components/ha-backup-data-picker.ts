@@ -13,11 +13,13 @@ import memoizeOne from "memoize-one";
 import { isComponentLoaded } from "../../../../common/config/is_component_loaded";
 import { consumeLocalize } from "../../../../common/decorators/consume-context-entry";
 import { fireEvent } from "../../../../common/dom/fire_event";
+import { modeText } from "../../../../common/language-mode/language-mode";
 import { capitalizeFirstLetter } from "../../../../common/string/capitalize-first-letter";
 import type { LocalizeFunc } from "../../../../common/translations/localize";
 import "../../../../components/ha-checkbox";
 import type { HaCheckbox } from "../../../../components/ha-checkbox";
 import type { BackupData } from "../../../../data/backup";
+import { videoOnlyFolders } from "../../../../data/backup_video_recordings";
 import { fetchHassioAddonsInfo } from "../../../../data/hassio/addon";
 import { mdiHomeAssistant } from "../../../../resources/home-assistant-logo-svg";
 import type { HomeAssistant } from "../../../../types";
@@ -97,9 +99,17 @@ export class HaBackupDataPicker extends LitElement {
           version: data.homeassistant_version,
         });
       }
+      const partial = videoOnlyFolders(
+        data as BackupData & { extra_metadata?: Record<string, unknown> }
+      );
       items.push(
         ...data.folders.map<CheckBoxItem>((folder) => ({
-          label: this._localizeFolder(folder),
+          label: partial.has(folder)
+            ? modeText(
+                localize,
+                `ui.panel.config.backup.data.video_recordings.in_backup_${folder as "media" | "share"}`
+              )
+            : this._localizeFolder(folder),
           id: folder,
         }))
       );

@@ -168,8 +168,10 @@ def build_plan(
     """Work out which parts of Media and Share a backup takes.
 
     ``sources`` are the cameras to take, plus ``media_video_files`` for the
-    other video files in Media; None takes them all. ``files`` is a list of
-    chosen files instead. Folders already in the backup whole are left alone.
+    other video files in Media. None takes every camera but not the other
+    video files: those are the person's own Media, which stays out of the
+    backup while the Media switch is off unless they pick it by name.
+    ``files`` is a list of chosen files instead. Folders already in the backup whole are left alone.
     Returns None when there is nothing to add.
     """
     parts: dict[str, dict[str, Any]] = {
@@ -189,7 +191,9 @@ def build_plan(
     else:
         all_sources = video_sources(hass)
         wanted = (
-            {source.id for source in all_sources} if sources is None else set(sources)
+            {source.id for source in all_sources if source.id != OTHER_VIDEO_SOURCE}
+            if sources is None
+            else set(sources)
         )
         for source in all_sources:
             if source.id == OTHER_VIDEO_SOURCE:

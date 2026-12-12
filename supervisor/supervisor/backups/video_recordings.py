@@ -98,11 +98,32 @@ def _clean_extensions(values: Any) -> frozenset[str]:
     return frozenset(result) or DEFAULT_EXTENSIONS
 
 
+def plan_unreadable(extra: Any) -> bool:
+    """Say whether a backup asks for a plan that cannot be read.
+
+    Core only writes a plan when the Media or Share switch is off and video
+    recordings are taken on their own. Backing such a folder up whole would
+    put the very files the person left out in the backup, so a plan that
+    cannot be read leaves the folder out instead.
+    """
+    if not isinstance(extra, dict) or EXTRA_KEY not in extra:
+        return False
+    raw = extra[EXTRA_KEY]
+    if not isinstance(raw, str):
+        return True
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return True
+    return not isinstance(data, dict) or data.get("version") != 1
+
+
 def read_plan(extra: Any) -> dict[str, FolderPart]:
     """Read which parts of the media and share folders a backup takes.
 
     Returns nothing for a backup that takes whole folders, and for a plan that
-    is not valid, which then backs up the folders whole as before.
+    is not valid. Check plan_unreadable first: a folder whose plan cannot be
+    read is left out of the backup, not taken whole.
     """
     if not isinstance(extra, dict) or not isinstance(raw := extra.get(EXTRA_KEY), str):
         return {}

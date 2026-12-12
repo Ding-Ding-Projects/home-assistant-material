@@ -239,9 +239,14 @@ class HaBackupConfigData extends LitElement {
           }
         } else if (data.video_recordings) {
           // Only the parts of Media and Share that are not in whole.
+          // All takes every camera, but not the other video files in Media.
           const video = videoSizeByPlace(
             videoList,
-            data.video_mode === "custom" ? data.video_sources : null
+            data.video_mode === "custom"
+              ? data.video_sources
+              : videoList.sources
+                  .filter((source) => source.id !== OTHER_VIDEO_SOURCE)
+                  .map((source) => source.id)
           );
           if (!data.media) {
             totalBytes += video.media;
@@ -582,12 +587,17 @@ class HaBackupConfigData extends LitElement {
           ? html`
               <div class="video-folders">
                 ${folders.map((folder) => html`<code>${folder}</code>`)}
-                <code
-                  >${this._videoLabel("other_files", {
-                    first: VIDEO_EXTENSIONS.slice(0, 3).join(", "),
-                    count: VIDEO_EXTENSIONS.length - 3,
-                  })}</code
-                >
+                ${
+                  data.video_mode === "custom" &&
+                  data.video_sources.includes(OTHER_VIDEO_SOURCE)
+                    ? html`<code
+                        >${this._videoLabel("other_files", {
+                          first: VIDEO_EXTENSIONS.slice(0, 3).join(", "),
+                          count: VIDEO_EXTENSIONS.length - 3,
+                        })}</code
+                      >`
+                    : nothing
+                }
               </div>
               ${
                 cameras.length

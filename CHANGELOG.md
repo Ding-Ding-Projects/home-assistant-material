@@ -8,6 +8,12 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-12
 
+- With Media turned off, a backup no longer takes the person's own Media files. The Video
+  recordings switch with All cameras now takes only the camera recording folders; other video
+  files in Media go in only when picked under Custom. If the Supervisor can't read which
+  recordings to take, it leaves Media out and reports it, instead of backing up all of Media.
+  The estimated size counts the same files, and a backup that holds only video recordings
+  says so in its contents ("Video recordings from Media") instead of "Media".
 - Backups can include video recordings on their own: a new Video recordings switch under Backup
   data takes the folders camera recording saves to and the other video files in Media, without
   the rest of Media. All cameras or chosen ones can be picked, and the estimated size counts them.

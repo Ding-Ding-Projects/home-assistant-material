@@ -14,6 +14,7 @@ from supervisor.backups.video_recordings import (
     LEFT_OUT_KEY,
     add_part,
     kept_recording_folders,
+    plan_unreadable,
     read_plan,
 )
 from supervisor.const import Folder
@@ -57,12 +58,79 @@ def test_read_plan_keeps_only_plain_relative_paths() -> None:
 
 
 def test_read_plan_without_a_valid_plan() -> None:
-    """No plan, a broken plan or another version backs up whole folders."""
+    """No plan, a broken plan or another version reads as no parts."""
     assert read_plan({}) == {}
     assert read_plan(None) == {}
     assert read_plan({EXTRA_KEY: "{not json"}) == {}
     assert read_plan({EXTRA_KEY: json.dumps({"version": 2, "media": {}})}) == {}
     assert read_plan(_extra({"media": {}}))["media"].extensions == DEFAULT_EXTENSIONS
+
+
+def test_plan_unreadable() -> None:
+    """Only a plan that was asked for and can't be read counts as unreadable."""
+    assert not plan_unreadable({})
+    assert not plan_unreadable(None)
+    assert not plan_unreadable(_extra({"media": {}}))
+    assert plan_unreadable({EXTRA_KEY: "{not json"})
+    assert plan_unreadable({EXTRA_KEY: 5})
+    assert plan_unreadable({EXTRA_KEY: json.dumps({"version": 2, "media": {}})})
+
+
+@pytest.mark.parametrize(
+    "plan",
+    ["{not json", json.dumps({"version": 2, "media": {"folders": ["cams"]}})],
+)
+async def test_unreadable_plan_leaves_media_out(
+    coresys: CoreSys, tmp_supervisor_data: Path, tmp_path: Path, plan: str
+) -> None:
+    """Media turned off stays out of the backup when the plan can't be read."""
+    media = coresys.config.path_media
+    _write(media / "cams" / "yard" / "20261210T080000Z.mp4", b"video")
+    _write(media / "music" / "song.mp3", b"song")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new(
+        "test",
+        "2026-12-12T00:00:00.000000+00:00",
+        BackupType.PARTIAL,
+        extra={EXTRA_KEY: plan},
+    )
+    async with backup.create():
+        await backup.store_folders([Folder.MEDIA])
+
+    assert Folder.MEDIA not in backup.folders
+    with tarfile.open(tmp_path / "my_backup.tar") as outer:
+        assert not [name for name in outer.getnames() if "media" in name]
+
+
+async def test_plan_without_media_part_takes_no_other_media(
+    coresys: CoreSys, tmp_supervisor_data: Path, tmp_path: Path
+) -> None:
+    """A plan that only takes chosen camera folders leaves other media out."""
+    media = coresys.config.path_media
+    _write(media / "cams" / "yard" / "20261210T080000Z.mp4", b"video")
+    _write(media / "music" / "song.mp3", b"song")
+    _write(media / "films" / "holiday.mp4", b"film")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new(
+        "test",
+        "2026-12-12T00:00:00.000000+00:00",
+        BackupType.PARTIAL,
+        extra=_extra({"media": {"folders": ["cams/yard"]}}),
+    )
+    async with backup.create():
+        await backup.store_folders([Folder.MEDIA])
+
+    (media / "music" / "song.mp3").unlink()
+    (media / "films" / "holiday.mp4").unlink()
+    (media / "cams" / "yard" / "20261210T080000Z.mp4").unlink()
+    async with backup.open(None):
+        await backup.restore_folders([Folder.MEDIA])
+
+    assert (media / "cams" / "yard" / "20261210T080000Z.mp4").read_bytes() == b"video"
+    assert not (media / "music" / "song.mp3").exists()
+    assert not (media / "films" / "holiday.mp4").exists()
 
 
 def test_add_part_takes_only_the_chosen_parts(tmp_path: Path) -> None:
