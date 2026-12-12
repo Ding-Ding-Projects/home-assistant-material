@@ -50,6 +50,14 @@ const _SHORTCUTS: Section[] = [
         descriptionTranslationKey: "ui.page_tabs.searches.all_title",
       },
       {
+        shortcut: [
+          { shortcutTranslationKey: "ui.dialogs.shortcuts.keys.ctrl" },
+          "Alt",
+          "→",
+        ],
+        descriptionTranslationKey: "ui.page_tabs.beside.shortcut_description",
+      },
+      {
         shortcut: ["C"],
         descriptionTranslationKey:
           "ui.dialogs.shortcuts.searching.search_command",

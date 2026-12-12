@@ -8120,7 +8120,11 @@
         "collapse_setting_header": "收埋分頁列",
         "collapse_setting_description": "每個分頁淨係出個公仔，指住先見個名。",
         "merge_setting_header": "一個導覽板",
-        "merge_setting_description": "將設定、開發者工具、通知同你嘅個人資料放埋入分頁列，並收埋側邊欄。"
+        "merge_setting_description": "將設定、開發者工具、通知同你嘅個人資料放埋入分頁列，並收埋側邊欄。",
+        "open_beside": "喺隔籬打開",
+        "open_beside_shortcut": "Ctrl Alt 右",
+        "opened_beside": "{name}已經喺隔籬打開",
+        "open_new_window": "喺新視窗打開"
       },
       "close_by_text": {
         "title_containing": "關閉包含文字嘅分頁",
@@ -8172,7 +8176,42 @@
         "reset_tab": "重設呢個分頁",
         "reset_all": "重設所有分頁"
       },
-      "float_handle": "郁分頁列：拖佢，或者用方向鍵（撳住 Shift 行遠啲）。"
+      "float_handle": "郁分頁列：拖佢，或者用方向鍵（撳住 Shift 行遠啲）。",
+      "beside": {
+        "label": "隔籬嘅頁面",
+        "frame_title": "{name}，喺隔籬",
+        "floating_label": "{name}，浮喺上面",
+        "focus_page": "去{name}",
+        "close": "關閉",
+        "close_page": "關閉隔籬嘅{name}",
+        "close_all": "關閉隔籬",
+        "sheet_close": "關閉",
+        "sheet_expand": "打開{name}",
+        "sheet_collapse": "將隔籬嘅頁面收細",
+        "swap": "同你而家睇緊嘅頁面對調",
+        "float": "浮起",
+        "dock_again": "放返埋邊",
+        "stack": "一個疊一個咁擺",
+        "as_tabs": "用分頁擺",
+        "resize": "較隔籬頁面嘅闊度：拖佢，或者用方向鍵（撳住 Shift 行遠啲）。",
+        "resize_stack": "較隔籬兩個頁面嘅高度",
+        "move_float": "郁浮起嘅頁面：拖佢，或者用方向鍵（撳住 Shift 行遠啲）。",
+        "opened": "{name}已經喺隔籬打開",
+        "closed": "{name}已經關閉",
+        "closed_all": "隔籬嘅頁面已經全部關閉",
+        "swapped": "已經同隔籬嘅頁面對調",
+        "floated": "隔籬嘅頁面而家浮喺頁面上面",
+        "docked": "隔籬嘅頁面已經放返埋邊",
+        "shortcut_description": "將揀中嘅分頁喺你而家睇緊嘅頁面隔籬打開",
+        "setting_header": "隔籬嘅頁面",
+        "setting_description": "喺你而家睇緊嘅頁面隔籬打開另一個頁面。隔籬嘅頁面可以用分頁擺、一個疊一個咁擺，或者浮起。每個都係同一個頁面，不過冇側邊欄同分頁列。",
+        "menu_header": "喺分頁選單度「喺隔籬打開」",
+        "menu_description": "喺闊嘅視窗預設開咗",
+        "reset_header": "重設隔籬嘅頁面",
+        "reset_description": "關晒佢哋，同埋唔記得佢哋點擺",
+        "reset_button": "重設",
+        "reset_done": "隔籬嘅頁面已經關晒，點擺都已經唔記得咗。"
+      }
     },
     "dialogs": {
       "quick_action": {

@@ -1,4 +1,5 @@
 import {
+  mdiViewSplitVertical,
   mdiArrowCollapseDown,
   mdiArrowCollapseUp,
   mdiArrowDown,
@@ -52,6 +53,10 @@ import {
 } from "../../common/locks/element-lock-session";
 import type { LockStore } from "../../common/locks/element-locks";
 import { readLocks, subscribeLocks } from "../../common/locks/element-locks";
+import {
+  readBesideMenu,
+  requestOpenBeside,
+} from "../../common/beside/beside-state";
 import { navigate } from "../../common/navigate";
 import { searchMatcher } from "../../common/regex/filter";
 import type { BulkCloseMode } from "../../common/tabs/bulk-close";
@@ -1305,13 +1310,15 @@ export class HaPhoneBar extends LitElement {
       return html`<ha-phone-tab-actions
         .heading=${t("ui.phone.actions_for", { name: page.title })}
         .closeLabel=${t("ui.phone.actions_close")}
-        .items=${this._items(
-          pageActions(pages, page.id, current, {
-            locks: true,
-            groups: true,
-            appearance: true,
-          }),
-          PAGE_ACTION_VIEW
+        .items=${this._withBeside(
+          this._items(
+            pageActions(pages, page.id, current, {
+              locks: true,
+              groups: true,
+              appearance: true,
+            }),
+            PAGE_ACTION_VIEW
+          )
         )}
         @phone-action-select=${this._pageActionSelected}
         @phone-actions-dismiss=${this._dismissOverlay}
@@ -2013,8 +2020,32 @@ export class HaPhoneBar extends LitElement {
     )?.focus();
   }
 
+  /** Open beside, on the actions of a page, unless it was turned off. */
+  private _withBeside(items: PhoneActionItem[]): PhoneActionItem[] {
+    return readBesideMenu()
+      ? [
+          ...items,
+          {
+            id: "open_beside",
+            label: this._text("ui.page_tabs.menu.open_beside"),
+            iconPath: mdiViewSplitVertical,
+            enabled: true,
+          },
+        ]
+      : items;
+  }
+
   private _pageActionSelected(ev: HASSDomEvent<{ id: string }>) {
     const id = this._actionsFor;
+    if (ev.detail.id === "open_beside") {
+      // On a phone the page beside opens as a sheet over the page in use.
+      this._closePanels();
+      this._hideSheet();
+      if (id) {
+        requestOpenBeside(tabEntryRoute(id, tabRoute(id)));
+      }
+      return;
+    }
     const action = ev.detail.id as PageActionId;
     if (id) {
       this._runPageAction(id, action);

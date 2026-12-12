@@ -51,6 +51,27 @@ describe("tab menu entries", () => {
     tabMenuEntries(input()).forEach((item) => expect(item.enabled).toBe(true));
   });
 
+  it("ends with Open beside and Open in a new window when offered", () => {
+    const both = { beside: true, newWindow: true };
+    expect(ids(both).slice(-3)).toEqual([
+      "lock",
+      "open_beside",
+      "open_new_window",
+    ]);
+    const beside = entry("open_beside", both);
+    expect(beside?.separatorBefore).toBe(true);
+    expect(beside?.shortcutKey).toBe("ui.page_tabs.menu.open_beside_shortcut");
+    expect(beside?.keyshortcuts).toBe("Control+Alt+ArrowRight");
+    expect(entry("open_new_window", both)?.separatorBefore).toBe(false);
+    // Open beside turned off: the new window entry starts its own section.
+    expect(entry("open_beside", { newWindow: true })).toBeUndefined();
+    expect(entry("open_new_window", { newWindow: true })?.separatorBefore).toBe(
+      true
+    );
+    // A locked tab can still be opened beside: nothing closes.
+    expect(ids({ ...both, locked: true })).toContain("open_beside");
+  });
+
   it("offers Unpin for a pinned tab and keeps it out of groups", () => {
     const pinned = { pinnedIds: ["b"], openIds: ["b", "a", "c"] };
     expect(entry("unpin", pinned)).toBeDefined();

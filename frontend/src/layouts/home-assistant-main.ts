@@ -28,6 +28,8 @@ import "../components/ha-accessibility-tools";
 import type { HaAccessibilityTools } from "../components/ha-accessibility-tools";
 import "../components/ha-drawer";
 import "../components/ha-page-tabs";
+import "../components/beside/ha-beside-pages";
+import { isBesideFrame } from "../common/beside/beside-state";
 import { ensureInitialDock } from "../components/tabs/tab-store-controller";
 import { MAIN_SURFACE } from "../components/tabs/tab-strip-layout";
 import type { DockEdge } from "../common/tabs/tab-dock";
@@ -101,6 +103,9 @@ export class HomeAssistantMain extends LitElement {
   /** Stops the "Did you clean the mess yet?" reminder clock. */
   private _stopCleanMess?: () => void;
 
+  /** This window is a page beside another page, in its frame. */
+  private _inBesideFrame = isBesideFrame();
+
   private _noteWording = () => noteLocalChange("wording");
   // One router for every file dropped anywhere in the window.
   private _fileDrop = new FileDropController(() => ({
@@ -112,6 +117,8 @@ export class HomeAssistantMain extends LitElement {
   private _accessibilityTools?: HaAccessibilityTools;
 
   @query("partial-panel-resolver") private _panelResolver?: HTMLElement;
+
+  @query(".pane-frame") private _paneFrame?: HTMLElement;
 
   private _narrowViewportProvider = new ContextProvider(this, {
     context: narrowViewportContext,
@@ -179,6 +186,14 @@ export class HomeAssistantMain extends LitElement {
             : nothing
         }
       </ha-drawer>
+      ${
+        isPanelReady && !this.hass.kioskMode && !this._inBesideFrame
+          ? html`<ha-beside-pages
+              .hass=${this.hass}
+              .paneElement=${this._paneElement}
+            ></ha-beside-pages>`
+          : nothing
+      }
       <ha-accessibility-tools
         .hass=${this.hass}
         .pageRoot=${this._pageRoot}
@@ -246,6 +261,14 @@ export class HomeAssistantMain extends LitElement {
       this._accessibilityTools?.toggle();
     });
 
+    // The pages beside take room from the right of the pane; pages are told
+    // through the same safe area the strip on the right uses.
+    this.addEventListener("beside-inset-changed", (ev) => {
+      const inset = ev.detail.inset;
+      this.style.setProperty("--ha-beside-inset", `${inset}px`);
+      this.toggleAttribute("beside", inset > 0);
+    });
+
     this.addEventListener("hass-show-notifications", () => {
       showNotificationDrawer(this, {
         narrow: this.narrow,
@@ -262,7 +285,11 @@ export class HomeAssistantMain extends LitElement {
     // personal settings page has been opened.
     initPersonalPreferences();
     this._stopCleanMess?.();
-    this._stopCleanMess = startCleanMessReminder(this, () => this.hass);
+    // A page beside is the same frontend in a frame: the reminder and the
+    // local history are kept by the window around it, not twice.
+    if (!this._inBesideFrame) {
+      this._stopCleanMess = startCleanMessReminder(this, () => this.hass);
+    }
     // Created here, not in the template: the tools move into an open modal
     // dialog and back, which a rendered template would not follow.
     this._appearanceTools ??= document.createElement("ha-appearance-tools");
@@ -275,6 +302,30 @@ export class HomeAssistantMain extends LitElement {
         this.shadowRoot?.appendChild(this._pageToolPanel);
       }
     });
+    this._unsubHistory = [];
+    if (!this._inBesideFrame) {
+      this._watchLocalHistory();
+    }
+    this._unsubHistory.push(
+      getStorage().subscribeChanges(DOCK_STORAGE_KEY, () => {
+        this._tabsDock = readDock(MAIN_SURFACE);
+      }),
+      getStorage().subscribeChanges(COLLAPSE_STORAGE_KEY, () => {
+        this._tabsCollapsed = readCollapsed(MAIN_SURFACE);
+      }),
+      getStorage().subscribeChanges(MERGE_STORAGE_KEY, () => {
+        this._tabsMerged = readMerged(MAIN_SURFACE);
+      })
+    );
+    window.addEventListener("personal-vocabulary-changed", this._noteWording);
+    window.addEventListener("keydown", this._handleAccessibilityShortcut);
+    this._fileDrop.connect();
+    this._unsubAccessibility = subscribeAccessibilitySettings(() =>
+      this._applyAccessibility()
+    );
+  }
+
+  private _watchLocalHistory() {
     startLocalHistory();
     this._unsubHistory = [
       getStorage().subscribeChanges(HISTORY_SUBJECTS.accessibility.key, () =>
@@ -304,22 +355,7 @@ export class HomeAssistantMain extends LitElement {
       getStorage().subscribeChanges(HISTORY_SUBJECTS.tabLocks.key, () =>
         noteLocalChange("tabLocks")
       ),
-      getStorage().subscribeChanges(DOCK_STORAGE_KEY, () => {
-        this._tabsDock = readDock(MAIN_SURFACE);
-      }),
-      getStorage().subscribeChanges(COLLAPSE_STORAGE_KEY, () => {
-        this._tabsCollapsed = readCollapsed(MAIN_SURFACE);
-      }),
-      getStorage().subscribeChanges(MERGE_STORAGE_KEY, () => {
-        this._tabsMerged = readMerged(MAIN_SURFACE);
-      }),
     ];
-    window.addEventListener("personal-vocabulary-changed", this._noteWording);
-    window.addEventListener("keydown", this._handleAccessibilityShortcut);
-    this._fileDrop.connect();
-    this._unsubAccessibility = subscribeAccessibilitySettings(() =>
-      this._applyAccessibility()
-    );
   }
 
   public disconnectedCallback() {
@@ -364,6 +400,9 @@ export class HomeAssistantMain extends LitElement {
   };
 
   private _pageRoot = (): Node | null => this._panelResolver ?? null;
+
+  /** The pane, for the width of the pages beside. */
+  private _paneElement = (): HTMLElement | undefined => this._paneFrame;
 
   /** The page panel, so the selected tab and the panel can name each other. */
   private _pagePanel = (): HTMLElement | null => this._panelResolver ?? null;
@@ -419,6 +458,12 @@ export class HomeAssistantMain extends LitElement {
       "modal",
       this._sidebarNarrow || this._externalSidebar || this.hass.kioskMode
     );
+
+    // Without the pages beside (kiosk mode) the page gets its room back.
+    if (this.hass.kioskMode && this.hasAttribute("beside")) {
+      this.style.removeProperty("--ha-beside-inset");
+      this.removeAttribute("beside");
+    }
   }
 
   private get _showPhoneBar() {
@@ -487,9 +532,10 @@ export class HomeAssistantMain extends LitElement {
         var(--app-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) +
           var(--ha-pane-gap)
       );
+      /* The pages beside, when open, take their room on the right too. */
       --safe-area-inset-right: calc(
         var(--app-safe-area-inset-right, env(safe-area-inset-right, 0px)) +
-          var(--ha-pane-gap)
+          var(--ha-pane-gap) + var(--ha-beside-inset, 0px)
       );
     }
     /* Below 700 px a bottom bar replaces the tab bar. Pages are told about it
@@ -547,7 +593,8 @@ export class HomeAssistantMain extends LitElement {
       --ha-page-tabs-height: 0px;
       --safe-area-inset-right: calc(
         var(--app-safe-area-inset-right, env(safe-area-inset-right, 0px)) +
-          var(--ha-pane-gap) + var(--ha-page-tabs-side-width)
+          var(--ha-pane-gap) + var(--ha-page-tabs-side-width) +
+          var(--ha-beside-inset, 0px)
       );
     }
     /* A collapsed strip is its tabs' icons: a narrow column on a side or
@@ -695,6 +742,14 @@ export class HomeAssistantMain extends LitElement {
     /* Above the frame, whose shadow paints the window colour around the page. */
     :host([tabs-dock="left"][tabs-merged]) ha-page-tabs {
       z-index: 7;
+    }
+    /* Without the floating pane (the rail hidden on a wide window) the pages
+       beside still take their room on the right. */
+    :host([modal][beside]) {
+      --safe-area-inset-right: calc(
+        var(--app-safe-area-inset-right, env(safe-area-inset-right, 0px)) +
+          var(--ha-beside-inset, 0px)
+      );
     }
     :host([modal]) {
       --ha-sidebar-width: unset;

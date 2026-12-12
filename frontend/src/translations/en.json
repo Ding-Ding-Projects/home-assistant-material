@@ -8161,7 +8161,11 @@
         "collapse_setting_header": "Collapse the tab strip",
         "collapse_setting_description": "Shows each tab as its icon only. The name shows when you point at a tab.",
         "merge_setting_header": "One navigation pane",
-        "merge_setting_description": "Adds settings, developer tools, notifications and your profile to the tab strip and hides the side rail."
+        "merge_setting_description": "Adds settings, developer tools, notifications and your profile to the tab strip and hides the side rail.",
+        "open_beside": "Open beside",
+        "open_beside_shortcut": "Ctrl Alt Right",
+        "opened_beside": "{name} opened beside",
+        "open_new_window": "Open in a new window"
       },
       "close_by_text": {
         "title_containing": "Close tabs containing text",
@@ -8213,7 +8217,42 @@
         "reset_tab": "Reset this tab",
         "reset_all": "Reset every tab"
       },
-      "float_handle": "Move the tab strip. Drag it, or use the arrow keys (Shift moves further)."
+      "float_handle": "Move the tab strip. Drag it, or use the arrow keys (Shift moves further).",
+      "beside": {
+        "label": "Pages beside",
+        "frame_title": "{name}, beside",
+        "floating_label": "{name}, floating",
+        "focus_page": "Go to {name}",
+        "close": "Close",
+        "close_page": "Close {name} beside",
+        "close_all": "Close beside",
+        "sheet_close": "Close",
+        "sheet_expand": "Show {name}",
+        "sheet_collapse": "Make the page beside smaller",
+        "swap": "Swap with the page you are on",
+        "float": "Float",
+        "dock_again": "Dock again",
+        "stack": "Show one above the other",
+        "as_tabs": "Show as tabs",
+        "resize": "Resize the pages beside. Drag it, or use the arrow keys (Shift moves further).",
+        "resize_stack": "Resize the two pages beside",
+        "move_float": "Move the floating page. Drag it, or use the arrow keys (Shift moves further).",
+        "opened": "{name} opened beside",
+        "closed": "{name} closed",
+        "closed_all": "The pages beside are closed",
+        "swapped": "Swapped with the page beside",
+        "floated": "The pages beside float over the page",
+        "docked": "The pages beside are docked again",
+        "shortcut_description": "Open the focused tab beside the page you are on",
+        "setting_header": "Pages beside",
+        "setting_description": "Open a page beside the one you are on. The pages beside can sit as tabs, one above the other, or float. Each is the same page, without the rail and tab strip.",
+        "menu_header": "Open beside from the tab menu",
+        "menu_description": "On by default on wide windows",
+        "reset_header": "Reset the pages beside",
+        "reset_description": "Closes them and forgets their layout",
+        "reset_button": "Reset",
+        "reset_done": "The pages beside are closed and their layout is forgotten."
+      }
     },
     "phone": {
       "navigation": "Main navigation",

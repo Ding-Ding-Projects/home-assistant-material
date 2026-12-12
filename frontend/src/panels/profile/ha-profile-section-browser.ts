@@ -15,6 +15,7 @@ import "./ha-set-suspend-row";
 import "./ha-set-vibrate-row";
 import "./ha-problem-detector-row";
 import "./ha-tab-dock-row";
+import "./ha-beside-pages-row";
 
 @customElement("ha-profile-section-browser")
 class HaProfileSectionBrowser extends LitElement {
@@ -73,6 +74,7 @@ class HaProfileSectionBrowser extends LitElement {
                 : ""
             }
             <ha-tab-dock-row .hass=${this.hass}></ha-tab-dock-row>
+            <ha-beside-pages-row .hass=${this.hass}></ha-beside-pages-row>
             <ha-problem-detector-row
               .hass=${this.hass}
             ></ha-problem-detector-row>

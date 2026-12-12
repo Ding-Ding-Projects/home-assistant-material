@@ -2,6 +2,10 @@ import type { CSSResultGroup, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
 import { styleMap } from "lit/directives/style-map";
+import {
+  readBesideMenu,
+  requestOpenBeside,
+} from "../../common/beside/beside-state";
 import { navigate } from "../../common/navigate";
 import { LanguageModeController } from "../../common/language-mode/language-mode-controller";
 import { setLockLocalize } from "../../common/locks/element-lock-session";
@@ -19,6 +23,7 @@ import {
   resetTab,
   writeTabAppearance,
 } from "../../common/tabs/tab-appearance-store";
+import { tabEntryRoute } from "../../common/tabs/tab-entry-defaults";
 import { tabLockKey } from "../../common/tabs/tab-locks";
 import {
   neighbourTab,
@@ -248,6 +253,8 @@ export class HaPageTabMenu extends LitElement {
       dock: this._dock,
       rtl: document.dir === "rtl",
       moves: movesAvailable(snap, detail.tabId),
+      beside: readBesideMenu(),
+      newWindow: true,
     });
     await this._show({
       kind: "tab",
@@ -617,6 +624,23 @@ export class HaPageTabMenu extends LitElement {
       case "edit_strip_appearance":
         this._editStrip(anchor);
         break;
+      case "open_beside":
+        if (tabId) {
+          requestOpenBeside(tabEntryRoute(tabId, tabRoute(tabId)));
+          this._announce(
+            this._t(`${BASE}opened_beside`, { name: this._name(tabId) })
+          );
+        }
+        break;
+      case "open_new_window":
+        if (tabId) {
+          window.open(
+            tabEntryRoute(tabId, tabRoute(tabId)),
+            "_blank",
+            "noopener"
+          );
+        }
+        break;
     }
   }
 
@@ -820,6 +844,7 @@ export class HaPageTabMenu extends LitElement {
         role=${radio ? "menuitemradio" : "menuitem"}
         aria-checked=${radio ? String(entry.checked) : nothing}
         aria-disabled=${entry.enabled ? nothing : "true"}
+        aria-keyshortcuts=${entry.keyshortcuts ?? nothing}
         tabindex=${index === this._active ? "0" : "-1"}
         class=${entry.destructive ? "destructive" : ""}
         data-entry=${index}
@@ -827,6 +852,11 @@ export class HaPageTabMenu extends LitElement {
       >
         <ha-svg-icon .path=${entry.icon}></ha-svg-icon>
         <span class="label"><bdi>${this._t(entry.labelKey)}</bdi></span>
+        ${
+          entry.shortcutKey
+            ? html`<span class="shortcut">${this._t(entry.shortcutKey)}</span>`
+            : nothing
+        }
         ${
           radio && entry.checked
             ? html`<span class="mark" aria-hidden="true">●</span>`
@@ -907,6 +937,12 @@ export class HaPageTabMenu extends LitElement {
       [role^="menuitem"][aria-disabled="true"] {
         opacity: 0.45;
         cursor: default;
+      }
+      .shortcut {
+        flex: none;
+        font-size: var(--ha-font-size-s);
+        color: var(--secondary-text-color);
+        white-space: nowrap;
       }
       .destructive ha-svg-icon {
         color: var(--error-color);

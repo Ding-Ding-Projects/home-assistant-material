@@ -7,6 +7,7 @@ import {
   subscribeEntities,
   subscribeServices,
 } from "home-assistant-js-websocket";
+import { isBesideFrame } from "../common/beside/beside-state";
 import { fireEvent } from "../common/dom/fire_event";
 import { computeEntityNameDisplayWithoutContext } from "../common/entity/compute_entity_name_display";
 import { promiseTimeout } from "../common/util/promise-timeout";
@@ -92,7 +93,9 @@ export const connectionMixin = <T extends Constructor<HassBaseEl>>(
         },
         localize: () => "",
         translationMetadata,
-        kioskMode: false,
+        // A page beside another page is shown without the rail and the tab
+        // strip, as in kiosk mode.
+        kioskMode: isBesideFrame(),
         // The rail: icons with their names under them. The menu button opens
         // the full list, and that choice is remembered.
         dockedSidebar: "auto",

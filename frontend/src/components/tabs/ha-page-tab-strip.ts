@@ -11,6 +11,10 @@ import type { ReactiveController } from "lit";
 import { css, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map";
 import { styleMap } from "lit/directives/style-map";
+import {
+  readBesideMenu,
+  requestOpenBeside,
+} from "../../common/beside/beside-state";
 import { navigate } from "../../common/navigate";
 import {
   isUnlocked,
@@ -565,7 +569,7 @@ export class TabStripController implements ReactiveController {
           aria-selected=${selected ? "true" : "false"}
           aria-label=${state.pinned || locked ? name : nothing}
           title=${name}
-          aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Control+Shift+ArrowUp Control+Shift+ArrowDown"
+          aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Control+Shift+ArrowUp Control+Shift+ArrowDown Control+Alt+ArrowRight"
           tabindex=${id === state.focusId ? "0" : "-1"}
         >
           ${
@@ -1238,6 +1242,20 @@ export class TabStripController implements ReactiveController {
     if (ev.key === "ContextMenu" || (ev.key === "F10" && ev.shiftKey)) {
       ev.preventDefault();
       this._fireMenu(isTab ? "tab" : "group", id, item, false);
+      return;
+    }
+    // Control, Alt and Right opens the focused tab beside the page in use.
+    if (
+      isTab &&
+      ev.key === "ArrowRight" &&
+      ev.ctrlKey &&
+      ev.altKey &&
+      !ev.shiftKey &&
+      !ev.metaKey &&
+      readBesideMenu()
+    ) {
+      ev.preventDefault();
+      requestOpenBeside(tabEntryRoute(id, tabRoute(id)));
       return;
     }
     const orientation = this._orientation;

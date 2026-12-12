@@ -19,6 +19,7 @@ import {
   mdiFormatPaint,
   mdiLock,
   mdiLockOpenVariant,
+  mdiOpenInNew,
   mdiPageFirst,
   mdiPageLast,
   mdiPin,
@@ -27,6 +28,7 @@ import {
   mdiTabPlus,
   mdiTabRemove,
   mdiTextSearch,
+  mdiViewSplitVertical,
 } from "@mdi/js";
 import type { DockEdge } from "../../common/tabs/tab-dock";
 import { isVerticalDock } from "../../common/tabs/tab-dock";
@@ -68,7 +70,9 @@ export type TabMenuEntryId =
   | "collapse_strip"
   | "expand_strip"
   | "new_tab"
-  | "edit_strip_appearance";
+  | "edit_strip_appearance"
+  | "open_beside"
+  | "open_new_window";
 
 export interface TabMenuEntry {
   id: TabMenuEntryId;
@@ -83,6 +87,10 @@ export interface TabMenuEntry {
   checked?: boolean;
   /** A line is drawn above this entry. */
   separatorBefore?: boolean;
+  /** The key of the words of its keyboard shortcut, under `ui.page_tabs.menu`. */
+  shortcutKey?: string;
+  /** The shortcut for assistive technology, as `aria-keyshortcuts` wants it. */
+  keyshortcuts?: string;
 }
 
 /** Where a tab moves, for the four move entries. */
@@ -109,6 +117,10 @@ export interface TabMenuInput {
   rtl?: boolean;
   /** Which moves would change something, from the strip's own planner. */
   moves?: Partial<Record<TabMoveKind, boolean>>;
+  /** Open beside is offered: a wide window, and not turned off. */
+  beside?: boolean;
+  /** Open in a new window is offered. */
+  newWindow?: boolean;
 }
 
 const PREFIX = "ui.page_tabs.menu.";
@@ -397,6 +409,30 @@ export const tabMenuEntries = (input: TabMenuInput): TabMenuEntry[] => {
           destructive: false,
         }
   );
+
+  // Opening the tab somewhere else keeps the page in use where it is.
+  if (input.beside) {
+    entries.push({
+      id: "open_beside",
+      labelKey: key("open_beside"),
+      icon: mdiViewSplitVertical,
+      enabled: index !== -1,
+      destructive: false,
+      separatorBefore: true,
+      shortcutKey: key("open_beside_shortcut"),
+      keyshortcuts: "Control+Alt+ArrowRight",
+    });
+  }
+  if (input.newWindow) {
+    entries.push({
+      id: "open_new_window",
+      labelKey: key("open_new_window"),
+      icon: mdiOpenInNew,
+      enabled: index !== -1,
+      destructive: false,
+      separatorBefore: !input.beside,
+    });
+  }
 
   // A locked tab offers only the unlock and what changes no tab for good.
   return input.locked ? entries.filter((entry) => !entry.destructive) : entries;
