@@ -1,15 +1,45 @@
 {
  "format": 1,
- "generated": "2026-12-12T13:08:36Z",
+ "generated": "2026-12-12T13:34:15Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 735,
+ "newest_build": 737,
  "releases": [
+  {
+   "build": 737,
+   "core": "2026.12.2.737",
+   "supervisor": "2026.12.3.737",
+   "os": "18.5.737",
+   "tag": null,
+   "source": "ee7b68973",
+   "date": "2026-12-12T11:39:03Z",
+   "previous_build": 735,
+   "changes": [
+    {
+     "sha": "ee7b68973",
+     "date": "2026-12-12T11:39:03Z",
+     "title": "Queue: show why each item waits, and name the Queue row on the System page",
+     "areas": [
+      "interface"
+     ],
+     "detail": "The status helpers added the action_queue key prefix a second time, so every queued item lost its \"Runs after\" and paused reason lines. The System page reads ui.panel.config.queue.caption and description, which did not exist, so its Queue row showed only an icon."
+    },
+    {
+     "sha": "c76322e73",
+     "date": "2026-12-12T11:30:54Z",
+     "title": "Demo: load the queue stubs when the Queue page is opened first",
+     "areas": [
+      "interface"
+     ],
+     "detail": "Opening Settings > System > Queue directly never loaded the config panel mocks, so the page kept showing its spinner."
+    }
+   ]
+  },
   {
    "build": 735,
    "core": "2026.12.2.735",
    "supervisor": "2026.12.3.735",
    "os": "18.5.735",
-   "tag": null,
+   "tag": "v2026.12.2.735",
    "source": "17fb0f84d",
    "date": "2026-12-12T11:19:43Z",
    "previous_build": null,
