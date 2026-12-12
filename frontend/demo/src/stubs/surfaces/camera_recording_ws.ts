@@ -3,6 +3,10 @@ import type {
   RecordingDestinationStatus,
   TestClipResult,
 } from "../../../../src/data/camera_recording";
+import type {
+  CloudUploadStatus,
+  ThisSystemStatus,
+} from "../../../../src/data/camera_recording_cloud";
 import { DEFAULT_WATCH_SETTINGS } from "../../../../src/data/camera_watched";
 import type { MockHomeAssistant } from "../../../../src/fake_data/provide_hass";
 import { CAMERAS, NAS_ENTRY, USB_ENTRY } from "./camera_recording";
@@ -105,9 +109,86 @@ const destinations = (): RecordingDestinationStatus[] => [
 const notSetUp = () =>
   Promise.reject({ code: "unknown_command", message: "Unknown command." });
 
+// Google Drive is on and up to date; OneDrive is set up but not running. Recordings
+// stay on this system until the This system switch is turned off.
+const thisSystem: ThisSystemStatus = {
+  keep: true,
+  changed_at: null,
+  cloud_ready: true,
+  targets: ["google_drive"],
+  next_batch_at: null,
+  last_batch: null,
+  running: null,
+};
+
+const cloudStatus = (): CloudUploadStatus => ({
+  drives: [
+    {
+      domain: "onedrive",
+      set_up: true,
+      loaded: false,
+      enabled: false,
+      send: "events",
+      keep_days: 30,
+      enabled_at: null,
+      folder: ["Camera recordings", "camera", "day"],
+      waiting_files: 0,
+      waiting_bytes: 0,
+      sent_files: 0,
+      sent_bytes: 0,
+      given_up: 0,
+      last_sent: null,
+      last_problem: null,
+      free_bytes: null,
+    },
+    {
+      domain: "google_drive",
+      set_up: true,
+      loaded: true,
+      enabled: true,
+      send: "everything",
+      keep_days: 30,
+      enabled_at: now() - 7 * 86400,
+      folder: ["Camera recordings", "camera", "day"],
+      waiting_files: 0,
+      waiting_bytes: 0,
+      sent_files: 1450,
+      sent_bytes: 52 * GB,
+      given_up: 0,
+      last_sent: {
+        entity_id: "camera.garden_gate",
+        name: "recording.mp4",
+        kind: "recording",
+        at: now() - 300,
+      },
+      last_problem: null,
+      free_bytes: 1.2 * 1024 * GB,
+    },
+  ],
+  this_system: {
+    ...thisSystem,
+    next_batch_at: thisSystem.keep ? null : now() + 40 * 60,
+  },
+});
+
 export const mockCameraRecording = (hass: MockHomeAssistant) => {
   hass.mockWS("camera_recording/status", destinations);
-  hass.mockWS("camera_recording/cloud/status", notSetUp);
+  hass.mockWS("camera_recording/cloud/status", cloudStatus);
+  hass.mockWS("camera_recording/cloud/set", cloudStatus);
+  hass.mockWS(
+    "camera_recording/cloud/this_system",
+    (msg: { keep: boolean; only_in_cloud_confirmed?: boolean }) => {
+      if (!msg.keep && !msg.only_in_cloud_confirmed) {
+        return Promise.reject({
+          code: "confirmation_required",
+          message: "Confirm first.",
+        });
+      }
+      thisSystem.keep = msg.keep;
+      thisSystem.changed_at = now();
+      return cloudStatus();
+    }
+  );
   hass.mockWS("camera_recording/registry/status", notSetUp);
   hass.mockWS(
     "camera_recording/watched/list",

@@ -38,8 +38,38 @@ export interface CloudDriveStatus {
   free_bytes: number | null;
 }
 
+/** What one hourly batch did. Reasons: no_cloud, check_failed, or a drive reason. */
+export interface ThisSystemBatch {
+  at: number;
+  removed_files: number;
+  removed_bytes: number;
+  /** Recordings that are not sent to a cloud place, so they stay here. */
+  kept_files: number;
+  /** Recordings whose cloud copy did not match, so they stay here. */
+  failed_checks: number;
+  reason: string | null;
+  drive: CloudDriveDomain | string | null;
+}
+
+/**
+ * The This system row. With keep off, each hour one batch removes the recordings
+ * that a cloud place holds with the same size and checksum, and nothing else.
+ */
+export interface ThisSystemStatus {
+  keep: boolean;
+  changed_at: number | null;
+  /** Whether a cloud place is on and running, so a batch can remove anything. */
+  cloud_ready: boolean;
+  targets: string[];
+  next_batch_at: number | null;
+  last_batch: ThisSystemBatch | null;
+  running: { done: number; total: number } | null;
+}
+
 export interface CloudUploadStatus {
   drives: CloudDriveStatus[];
+  /** Missing on servers that cannot keep recordings only in the cloud. */
+  this_system?: ThisSystemStatus;
 }
 
 export interface CloudDriveChange {
@@ -62,6 +92,36 @@ export const setCloudDrive = (
     type: "camera_recording/cloud/set",
     drive,
     ...change,
+  });
+
+/** Which line a batch's result is shown as. */
+export type ThisSystemBatchOutcome =
+  "done" | "nothing" | "mismatch" | "no_answer" | "no_cloud";
+
+export const thisSystemBatchOutcome = (
+  batch: ThisSystemBatch
+): ThisSystemBatchOutcome => {
+  if (batch.reason === "no_cloud") {
+    return "no_cloud";
+  }
+  if (batch.reason === "check_failed") {
+    return "mismatch";
+  }
+  if (batch.reason) {
+    return "no_answer";
+  }
+  return batch.removed_files ? "done" : "nothing";
+};
+
+/** Keep recordings on this system, or keep them only in the cloud after a check. */
+export const setThisSystem = (
+  hass: Pick<HomeAssistant, "callWS">,
+  keep: boolean
+) =>
+  hass.callWS<CloudUploadStatus>({
+    type: "camera_recording/cloud/this_system",
+    keep,
+    ...(keep ? {} : { only_in_cloud_confirmed: true }),
   });
 
 /** Reason codes the server reports; anything else is shown as unexpected. */

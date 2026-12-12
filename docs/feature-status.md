@@ -62,6 +62,7 @@ seen in a running build yet. Each canvas's own notes say what is built, where, a
 | 56 Whole app polished | Built, not yet seen in a running build | More pages row in the sidebar, live preview for urgent notifications, Update now on the urgent Core alert with progress. Not built: critical cards at the top of the Settings home. |
 | 57 Builders | Built, not run on Windows or against real accounts | Fill an installer from a virtual disk, remote builds on GitHub CI with the user's own token, Fly.io as a deploy target that costs money (asks first, never spends without the user's confirmation), tab groups, tab menu and find and close tabs by pattern in the Deploy Assistant. 319 Deploy Assistant tests pass. Not built: signing, remote builds for Squirrel, 7-Zip and MSIX, live Fly.io prices. |
 | 58 Pages beside | Built, not yet seen in a running build | Open beside in the tab menu and Ctrl Alt Right, a resizable side workspace with up to two pages, floating, swap, kept across navigation and reloads, a bottom sheet on narrow windows, and a switch in Profile. |
+| 61 Recordings only in the cloud | Built, not yet seen with a real cloud drive | The This system switch on Where recordings go works. Off, one batch an hour removes local recordings that a cloud place holds with the same size and checksum; a failed check, a cloud place that does not answer, or no working cloud place removes nothing. Core and interface tests pass; checked in the demo. |
 
 Canvas 53 (video recordings in backups) is tracked by its own work.
 

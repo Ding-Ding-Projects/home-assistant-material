@@ -1634,6 +1634,41 @@ class RecordingManager:
             self._changed()
         return [seg.name for seg in chosen], missing
 
+    async def async_remove_local(
+        self, entity_id: str, name: str, expected_size: int
+    ) -> int | None:
+        """Remove a finished recording from this system once a cloud place holds it.
+
+        The caller has already checked the cloud copy. The file is removed only if it is
+        still in the index, still here and still the size that was checked. With a
+        destination elsewhere, only the copy here goes and the segment stays playable
+        from there. Returns the bytes freed, or None when nothing was removed.
+        """
+        async with self._retention_lock:
+            segment = self.segments.get(entity_id, {}).get(name)
+            if segment is None or not segment.local:
+                return None
+            remote_destination = not self.destination.is_local
+            if remote_destination and not segment.remote:
+                return None
+            path = self.folder(entity_id) / name
+            size = await self.hass.async_add_executor_job(_file_size, path)
+            if size != expected_size or size <= 0:
+                return None
+            await self.hass.async_add_executor_job(_remove_file, path)
+            if remote_destination:
+                segment.local = False
+            else:
+                self.segments[entity_id].pop(name, None)
+                for record in self.ledger.get(entity_id, []):
+                    if record.name == name and record.state is ClipState.SAVED:
+                        record.state = ClipState.NONE
+                        record.reason = ClipReason.IN_CLOUD
+                        record.name = None
+            self._save()
+            self._changed()
+            return size
+
     def segments_between(
         self, entity_id: str, start: float, end: float
     ) -> list[Segment]:

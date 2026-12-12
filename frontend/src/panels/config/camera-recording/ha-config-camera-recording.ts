@@ -1093,6 +1093,7 @@ export class HaConfigCameraRecording extends LitElement {
       "stream_ended",
       "camera_busy",
       "hourly_limit",
+      "in_cloud",
       "busy",
       "no_go2rtc",
       "external_go2rtc",

@@ -25,14 +25,20 @@ import {
   cloudProblemKey,
   fetchCloudUploadStatus,
   setCloudDrive,
+  setThisSystem,
+  thisSystemBatchOutcome,
   type CloudDriveChange,
   type CloudDriveDomain,
   type CloudDriveStatus,
   type CloudSendChoice,
+  type CloudUploadStatus,
+  type ThisSystemBatch,
+  type ThisSystemStatus,
 } from "../../../data/camera_recording_cloud";
 import { showConfirmationDialog } from "../../../dialogs/generic/show-dialog-box";
 import type { HomeAssistant } from "../../../types";
 import { bytesToString } from "../../../util/bytes-to-string";
+import { showToast } from "../../../util/toast";
 
 const REFRESH_MS = 10_000;
 
@@ -59,6 +65,11 @@ export class HaCameraRecordingPlaces extends LitElement {
 
   @state() private _busy = new Set<CloudDriveDomain>();
 
+  /** The This system switch, from the server; missing on older servers. */
+  @state() private _thisSystem?: ThisSystemStatus;
+
+  @state() private _thisBusy = false;
+
   private _timer?: number;
 
   public connectedCallback() {
@@ -77,7 +88,7 @@ export class HaCameraRecordingPlaces extends LitElement {
       return;
     }
     try {
-      this._drives = (await fetchCloudUploadStatus(this.hass)).drives;
+      this._apply(await fetchCloudUploadStatus(this.hass));
       this._error = undefined;
     } catch (err: unknown) {
       // Before the first recording place is added the server has no such command.
@@ -88,6 +99,11 @@ export class HaCameraRecordingPlaces extends LitElement {
       }
       this._error = (err as Error | undefined)?.message ?? String(err);
     }
+  }
+
+  private _apply(status: CloudUploadStatus) {
+    this._drives = status.drives;
+    this._thisSystem = status.this_system;
   }
 
   private _l(key: string, values?: Record<string, string | number>) {
@@ -117,6 +133,7 @@ export class HaCameraRecordingPlaces extends LitElement {
           ${this._renderThisSystem()}
           ${drives.map((drive) => this._renderRow(drive))}
         </div>
+        ${this._renderNoCloud()} ${this._renderThisSystemDetails()}
         ${drives
           .filter((drive) => drive.enabled)
           .map((drive) => this._renderDetails(drive))}
@@ -136,29 +153,194 @@ export class HaCameraRecordingPlaces extends LitElement {
     const places = this.destinations ?? [];
     const used = places.reduce((sum, dest) => sum + dest.used_bytes, 0);
     const days = places.reduce((max, dest) => Math.max(max, dest.keep_days), 0);
+    const thisSystem = this._thisSystem;
+    const cloudOnly = Boolean(places.length && thisSystem && !thisSystem.keep);
+    let summary: string;
+    if (!places.length) {
+      summary = this._l("this_system_none");
+    } else if (!cloudOnly) {
+      summary = this._l("this_system_summary", {
+        used: bytesToString(used),
+        days,
+      });
+    } else if (!thisSystem!.cloud_ready) {
+      summary = this._l("this_system_cloud_waiting");
+    } else {
+      summary = this._l("this_system_cloud_only", {
+        used: bytesToString(used),
+      });
+    }
     return html`
       <div class="row">
         <ha-svg-icon class="icon" .path=${mdiHarddisk}></ha-svg-icon>
         <div class="text">
           <span class="name">${this._l("this_system")}</span>
-          <span class="secondary"
-            >${
-              places.length
-                ? this._l("this_system_summary", {
-                    used: bytesToString(used),
-                    days,
-                  })
-                : this._l("this_system_none")
-            }</span
-          >
+          <span class="secondary">${summary}</span>
         </div>
         <ha-switch
-          .checked=${places.length > 0}
-          disabled
+          .checked=${places.length > 0 && !cloudOnly}
+          .disabled=${!places.length || !thisSystem || this._thisBusy}
           .label=${this._l("this_system")}
+          @change=${this._thisSystemChanged}
         ></ha-switch>
       </div>
     `;
+  }
+
+  /** Recordings are only removed while a cloud place is on and running. */
+  private _renderNoCloud() {
+    const thisSystem = this._thisSystem;
+    if (
+      !this.destinations?.length ||
+      !thisSystem ||
+      thisSystem.keep ||
+      thisSystem.cloud_ready
+    ) {
+      return nothing;
+    }
+    return html`<ha-alert alert-type="warning" role="status"
+      >${this._l("cloud_only.no_cloud")}</ha-alert
+    >`;
+  }
+
+  private _renderThisSystemDetails() {
+    const thisSystem = this._thisSystem;
+    if (!this.destinations?.length || !thisSystem || thisSystem.keep) {
+      return nothing;
+    }
+    const days = this.destinations.reduce(
+      (max, dest) => Math.max(max, dest.keep_days),
+      0
+    );
+    const running = thisSystem.running;
+    const last = thisSystem.last_batch;
+    return html`
+      <section class="details" aria-label=${this._l("this_system")}>
+        <h3 class="overline">${this._l("this_system")}</h3>
+        <div class="field">
+          <span class="label">${this._l("cloud_only.removed_here")}</span>
+          <span class="value">${this._l("cloud_only.removed_here_value")}</span>
+        </div>
+        ${
+          running
+            ? html`<div class="field">
+                  <span class="label">${this._l("cloud_only.checking")}</span>
+                  <span class="value"
+                    >${this._l("cloud_only.checking_value", {
+                      done: running.done,
+                      total: running.total,
+                    })}</span
+                  >
+                </div>
+                <div
+                  class="bar"
+                  role="progressbar"
+                  aria-label=${this._l("cloud_only.checking")}
+                  aria-valuemin="0"
+                  aria-valuemax=${running.total}
+                  aria-valuenow=${running.done}
+                >
+                  <i
+                    style=${`width:${
+                      running.total
+                        ? Math.round((running.done / running.total) * 100)
+                        : 0
+                    }%`}
+                  ></i>
+                </div>`
+            : html`<div class="field">
+                <span class="label">${this._l("cloud_only.next_batch")}</span>
+                <span class="value"
+                  >${
+                    thisSystem.cloud_ready && thisSystem.next_batch_at
+                      ? this._time(thisSystem.next_batch_at)
+                      : this._l("cloud_only.next_batch_waits")
+                  }</span
+                >
+              </div>`
+        }
+        <div class="field">
+          <span class="label">${this._l("cloud_only.last_batch")}</span>
+          <span
+            class="value ${
+              last &&
+              ["no_answer", "no_cloud"].includes(thisSystemBatchOutcome(last))
+                ? "bad"
+                : ""
+            }"
+            >${last ? this._batchText(last) : this._l("none_yet")}</span
+          >
+        </div>
+        ${
+          last
+            ? html`<div class="field">
+                <span class="label">${this._l("cloud_only.kept_here")}</span>
+                <span class="value"
+                  >${this._l("cloud_only.kept_here_value", {
+                    count: last.kept_files,
+                  })}</span
+                >
+              </div>`
+            : nothing
+        }
+        <p class="note">${this._l("cloud_only.not_sent_note", { days })}</p>
+      </section>
+    `;
+  }
+
+  private _batchText(batch: ThisSystemBatch): string {
+    const outcome = thisSystemBatchOutcome(batch);
+    const drive =
+      CLOUD_DRIVE_NAMES[batch.drive as CloudDriveDomain] ??
+      this._l("cloud_only.a_cloud_place");
+    return this._l(`cloud_only.batch_${outcome}`, {
+      time: this._time(batch.at),
+      count: batch.removed_files,
+      size: bytesToString(batch.removed_bytes),
+      failed: batch.failed_checks,
+      drive,
+    });
+  }
+
+  private async _thisSystemChanged(ev: Event) {
+    const target = ev.currentTarget as HTMLElement & { checked: boolean };
+    const keep = target.checked;
+    if (!keep) {
+      const confirmed = await showConfirmationDialog(this, {
+        title: this._l("cloud_only.confirm_title"),
+        text: html`<ul>
+          <li>${this._l("cloud_only.confirm_batch")}</li>
+          <li>${this._l("cloud_only.confirm_not_sent")}</li>
+          <li>${this._l("cloud_only.confirm_stops")}</li>
+          <li>${this._l("cloud_only.confirm_cloud")}</li>
+        </ul>`,
+        confirmText: this._l("cloud_only.confirm_ok"),
+        dismissText: this._l("confirm_cancel"),
+      });
+      if (!confirmed) {
+        target.checked = true;
+        return;
+      }
+    }
+    this._thisBusy = true;
+    try {
+      const status = await setThisSystem(this.hass, keep);
+      this._apply(status);
+      this._error = undefined;
+      const next = status.this_system?.next_batch_at;
+      showToast(this, {
+        message: keep
+          ? this._l("cloud_only.toast_kept")
+          : next && status.this_system?.cloud_ready
+            ? this._l("cloud_only.toast_first", { time: this._time(next) })
+            : this._l("cloud_only.no_cloud"),
+      });
+    } catch (err: unknown) {
+      target.checked = !keep;
+      this._error = (err as Error | undefined)?.message ?? String(err);
+    } finally {
+      this._thisBusy = false;
+    }
   }
 
   private _summary(drive: CloudDriveStatus): string {
@@ -334,7 +516,7 @@ export class HaCameraRecordingPlaces extends LitElement {
   private async _change(domain: CloudDriveDomain, change: CloudDriveChange) {
     this._busy = new Set(this._busy).add(domain);
     try {
-      this._drives = (await setCloudDrive(this.hass, domain, change)).drives;
+      this._apply(await setCloudDrive(this.hass, domain, change));
       this._error = undefined;
     } catch (err: unknown) {
       this._error = (err as Error | undefined)?.message ?? String(err);
@@ -490,6 +672,23 @@ export class HaCameraRecordingPlaces extends LitElement {
     }
     ha-slider {
       width: 100%;
+    }
+    .bar {
+      height: 4px;
+      border-radius: var(--ha-border-radius-pill, 999px);
+      background: var(--divider-color);
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--primary-color);
+      transition: width 300ms ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar i {
+        transition: none;
+      }
     }
     .note {
       margin: 0;

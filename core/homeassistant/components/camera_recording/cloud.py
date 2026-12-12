@@ -8,7 +8,8 @@ agent does, and never read, copy or store a token.
 from abc import ABC, abstractmethod
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import hashlib
 from pathlib import Path
 import time
 from typing import Any, override
@@ -42,6 +43,7 @@ REASON_CHECK_FAILED = "check_failed"
 REASON_DRIVE_ERROR = "drive_error"
 REASON_FILE_GONE = "file_gone"
 REASON_GAVE_UP = "gave_up"
+REASON_NO_CLOUD = "no_cloud"
 # Used by the container registry place: both wait for the registry or the owner.
 REASON_RATE_LIMITED = "rate_limited"
 REASON_LOCKED = "locked"
@@ -63,6 +65,56 @@ class RemoteFile:
     id: str
     name: str
     size: int | None = None
+
+
+# Checksums a drive can report for a stored file, strongest first. Only these are ever
+# compared with a local file before the local copy may be removed.
+HASH_SHA256 = "sha256"
+HASH_SHA1 = "sha1"
+HASH_MD5 = "md5"
+HASH_QUICKXOR = "quickxor"
+HASH_PREFERENCE: tuple[str, ...] = (HASH_SHA256, HASH_SHA1, HASH_MD5, HASH_QUICKXOR)
+
+
+@dataclass(slots=True, frozen=True)
+class RemoteCheck:
+    """What a drive says about one stored file, read fresh from the drive."""
+
+    present: bool
+    size: int | None = None
+    # Algorithm (one of HASH_PREFERENCE) to the value as compare_hash expects it.
+    hashes: dict[str, str] = field(default_factory=dict)
+
+    def best_hash(self) -> str | None:
+        """The strongest checksum the drive reported, if any."""
+        for algorithm in HASH_PREFERENCE:
+            if self.hashes.get(algorithm):
+                return algorithm
+        return None
+
+
+def hash_file(path: Path, algorithm: str) -> str:
+    """The checksum of a whole local file, in the form drives report it. Executor only."""
+    if algorithm == HASH_QUICKXOR:
+        from onedrive_personal_sdk.util.quick_xor_hash import QuickXorHash  # noqa: PLC0415
+
+        quick = QuickXorHash()
+        with path.open("rb") as handle:
+            while chunk := handle.read(CHUNK_SIZE):
+                quick.update(chunk)
+        return str(quick.base64())
+    digest = hashlib.new(algorithm)
+    with path.open("rb") as handle:
+        while chunk := handle.read(CHUNK_SIZE):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def same_hash(algorithm: str, local: str, remote: str) -> bool:
+    """Whether two checksums match. Hex digests ignore case; QuickXorHash does not."""
+    if algorithm == HASH_QUICKXOR:
+        return local == remote
+    return local.lower() == remote.lower()
 
 
 type OpenStream = Callable[[], AsyncIterator[bytes]]
@@ -186,6 +238,10 @@ class CloudDrive(ABC):
         """Delete a file. One that is already gone is not an error."""
         await self._call(self._delete, self._loaded_entry(), file_id)
 
+    async def check(self, file_id: str) -> RemoteCheck:
+        """Read a stored file's size and checksums fresh from the drive."""
+        return await self._call(self._check, self._loaded_entry(), file_id)
+
     async def delete_older_than(
         self, sent: Sequence[tuple[str, float]], days: int, now: float
     ) -> tuple[list[str], str | None]:
@@ -263,6 +319,10 @@ class CloudDrive(ABC):
     @abstractmethod
     def _free_space(self, entry: ConfigEntry) -> int | None:
         """Free bytes, from the drive integration's own last update."""
+
+    async def _check(self, entry: ConfigEntry, file_id: str) -> RemoteCheck:
+        """Size and checksums of a stored file. A drive that cannot tell says so."""
+        raise DriveError(REASON_NOT_SUPPORTED)
 
 
 class OneDriveDrive(CloudDrive):
@@ -347,6 +407,28 @@ class OneDriveDrive(CloudDrive):
             await entry.runtime_data.client.delete_drive_item(file_id)
         except NotFoundError:
             return
+
+    @override
+    async def _check(self, entry: ConfigEntry, file_id: str) -> RemoteCheck:
+        from onedrive_personal_sdk.exceptions import NotFoundError  # noqa: PLC0415
+        from onedrive_personal_sdk.models.items import File  # noqa: PLC0415
+
+        try:
+            item = await entry.runtime_data.client.get_drive_item(file_id)
+        except NotFoundError:
+            return RemoteCheck(present=False)
+        if not isinstance(item, File):
+            return RemoteCheck(present=False)
+        hashes = {
+            HASH_SHA256: item.hashes.sha256_hash,
+            HASH_SHA1: item.hashes.sha1_hash,
+            HASH_QUICKXOR: item.hashes.quick_xor_hash,
+        }
+        return RemoteCheck(
+            present=True,
+            size=item.size,
+            hashes={key: str(value) for key, value in hashes.items() if value},
+        )
 
     @override
     def _free_space(self, entry: ConfigEntry) -> int | None:
@@ -463,11 +545,47 @@ class GoogleDriveDrive(CloudDrive):
         await self._api(entry).delete_file(file_id)
 
     @override
+    async def _check(self, entry: ConfigEntry, file_id: str) -> RemoteCheck:
+        from google_drive_api.api import DRIVE_API_FILES  # noqa: PLC0415
+
+        # The API object has no call for one file's details; its own request helper
+        # reads them with the same sign-in.
+        auth = getattr(self._api(entry), "_auth", None)
+        if auth is None:
+            raise DriveError(REASON_NOT_SUPPORTED)
+        found = await auth.get_json(
+            f"{DRIVE_API_FILES}/{_quote_path(file_id)}",
+            params={
+                "fields": "id,size,md5Checksum,sha1Checksum,sha256Checksum,trashed"
+            },
+        )
+        if not isinstance(found, dict) or found.get("trashed"):
+            return RemoteCheck(present=False)
+        size = found.get("size")
+        hashes = {
+            HASH_SHA256: found.get("sha256Checksum"),
+            HASH_SHA1: found.get("sha1Checksum"),
+            HASH_MD5: found.get("md5Checksum"),
+        }
+        return RemoteCheck(
+            present=True,
+            size=int(size) if size is not None else None,
+            hashes={key: str(value) for key, value in hashes.items() if value},
+        )
+
+    @override
     def _free_space(self, entry: ConfigEntry) -> int | None:
         data = entry.runtime_data.data
         if data is None or data.storage_quota.limit is None:
             return None
         return max(0, int(data.storage_quota.limit) - int(data.storage_quota.usage))
+
+
+def _quote_path(value: str) -> str:
+    """A drive file id as one safe path part."""
+    from urllib.parse import quote  # noqa: PLC0415
+
+    return quote(value, safe="")
 
 
 def _quote(value: str) -> str:

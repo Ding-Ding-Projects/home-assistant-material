@@ -32,6 +32,7 @@ class ClipReason(StrEnum):
     STREAM_ENDED = "stream_ended"
     CAMERA_BUSY = "camera_busy"
     HOURLY_LIMIT = "hourly_limit"
+    IN_CLOUD = "in_cloud"
 
 
 # Two reports of one event (the integration's event and its media list) are one event

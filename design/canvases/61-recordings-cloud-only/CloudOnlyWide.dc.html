@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where recordings go: keep recordings only in the cloud, wide</title>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--surf:#EEF1F6;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#410002;--ok:#1B6C3A;--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#fff;--pc:color-mix(in srgb,var(--ac) 34%,#fff);--on-pc:color-mix(in srgb,var(--ac) 30%,#000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased;min-height:100vh}
+.m3.dark{--surf:#0B0F13;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--ok:#8FD8A0;--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#fff)}
+.m3 *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.top{display:flex;align-items:center;gap:8px;height:64px;padding:0 8px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.pg{padding:8px 16px 96px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--sl1);border-radius:28px;padding:16px;border:1px solid var(--outv);display:flex;flex-direction:column;gap:8px}
+.h{font-size:22px;line-height:28px;font-weight:500;margin:0}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;width:100%}
+.row .lead{color:var(--onv);width:24px}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hl{font-size:16px;line-height:24px}
+.sub{font-size:14px;line-height:20px;color:var(--onv)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sl3);border:2px solid var(--out);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--out);transform:translateY(-50%);transition:left .25s cubic-bezier(.3,1.6,.5,1),width .2s,height .2s}
+.sw.on{background:var(--p);border-color:var(--p)}.sw.on i{left:24px;width:24px;height:24px;background:var(--on-p)}
+.btn{min-height:48px;padding:0 12px;border-radius:20px;color:var(--p);font-weight:500}
+.det{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--sl2)}
+.ov{margin:0;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--onv)}
+.f{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:44px}
+.f .l{font-size:14px;color:var(--onv)}.f .v{font-size:14px;text-align:end}
+.v.bad{color:var(--err)}.v.good{color:var(--ok)}
+.bar{height:6px;border-radius:3px;background:var(--sl3);overflow:hidden;width:100%}.bar i{display:block;height:100%;background:var(--p);transition:width .4s}
+.note{display:flex;gap:8px;margin:0;padding:10px 12px;border-radius:12px;background:var(--amberc);color:var(--amber);font-size:13px;line-height:18px}
+.warn{display:flex;gap:8px;font-size:13px;color:var(--onv);margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--inv);color:var(--on-inv);border-radius:8px;padding:14px 16px;max-width:calc(100% - 32px);box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:24px;z-index:4}
+.dlg{background:var(--sl3);border-radius:28px;padding:24px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:16px}
+.dlg h3{margin:0;font-size:24px;line-height:32px;font-weight:400}
+.dlg ul{margin:0;padding-inline-start:20px;color:var(--onv);display:flex;flex-direction:column;gap:6px}
+.acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.in{animation:rise .45s cubic-bezier(.2,0,0,1) both}.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes pop{0%{transform:scale(.92)}}
+.still *,.still{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.m3 *{animation:none!important;transition:none!important}}
+.tw{position:fixed;top:8px;right:8px;background:var(--sl2);border:1px solid var(--outv);border-radius:16px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.tw summary{cursor:pointer;font-weight:600}
+.tw label{display:flex;gap:6px;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const P = {"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["before", "on", "confirm", "cloud-only", "no-cloud", "batch-failed", "removing"], "default": "cloud-only"}, "$preview": {"width": 1280, "height": 900}};
+const t = Object.fromEntries(Object.entries(P).filter(([k]) => k[0] !== '$').map(([k, v]) => [k, v.default]));
+const ICON = {
+  disk: 'M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M12,4A6,6 0 0,0 6,10C6,13.31 8.69,16 12.1,16L11.22,13.77C10.95,13.29 11.11,12.68 11.59,12.4L12.45,11.9C12.93,11.63 13.54,11.79 13.82,12.27L15.74,14.69C17.12,13.59 18,11.9 18,10A6,6 0 0,0 12,4M12,9A1,1 0 0,1 13,10A1,1 0 0,1 12,11A1,1 0 0,1 11,10A1,1 0 0,1 12,9M7,18A1,1 0 0,0 6,19A1,1 0 0,0 7,20A1,1 0 0,0 8,19A1,1 0 0,0 7,18Z',
+  cloud: 'M6.5,20Q4.22,20 2.61,18.43 1,16.85 1,14.58 1,12.63 2.17,11.1 3.35,9.57 5.25,9.15 5.88,6.85 7.75,5.43 9.63,4 12,4 14.93,4 16.96,6.04 19,8.07 19,11 20.73,11.2 21.86,12.5 23,13.78 23,15.5 23,17.38 21.69,18.69 20.38,20 18.5,20Z',
+  drive: 'M7.71,3.5L1.15,15L4.58,21L11.13,9.5M9.73,15L6.3,21H19.42L22.85,15M22.28,14L15.42,2H8.58L8.57,2L15.43,14H22.28Z',
+  alert: 'M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
+  back: 'M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z'
+};
+const svg = (d) => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const st = { keep: true, dialog: false, toast: '' };
+function applyStage() {
+  st.keep = t.stage === 'before' || t.stage === 'on' || t.stage === 'confirm';
+  st.dialog = t.stage === 'confirm';
+}
+const cloudOk = () => t.stage !== 'no-cloud';
+function sw(id, on, label, dis) {
+  return `<button class="sw${on ? ' on' : ''}" role="switch" id="${id}" aria-checked="${on}" aria-label="${label}" ${dis ? 'aria-disabled="true" style="opacity:.45"' : ''}><i></i></button>`;
+}
+function thisSystemSub() {
+  if (t.stage === 'before' || st.keep) return '179.19 GB used · keeps 90 days';
+  if (!cloudOk()) return 'Cloud only · waiting for a working cloud place';
+  return 'Cloud only · 41.6 GB here, removed once checked in the cloud';
+}
+function details() {
+  if (st.keep) return '';
+  const s = t.stage;
+  const last = s === 'batch-failed'
+    ? '<span class="v bad">10:00 · Google Drive did not answer. Nothing removed.</span>'
+    : s === 'no-cloud' ? '<span class="v">None yet</span>'
+    : '<span class="v good">10:00 · 38 removed · 4.2 GB freed</span>';
+  const progress = s === 'removing'
+    ? `<div class="f"><span class="l">Checking now</span><span class="v">17 of 38 · 1.9 GB</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="38" aria-valuenow="17"><i style="width:45%"></i></div>`
+    : `<div class="f"><span class="l">Next batch</span><span class="v">${cloudOk() ? '11:00' : 'Waits for a cloud place'}</span></div>`;
+  return `<section class="det in" aria-label="This system">
+    <h3 class="ov">This system</h3>
+    <div class="f"><span class="l">Removed here</span><span class="v">Only after the cloud copy has the same size and checksum</span></div>
+    ${progress}
+    <div class="f"><span class="l">Last batch</span>${last}</div>
+    <div class="f"><span class="l">Kept here</span><span class="v">212 recordings · not sent to a cloud place</span></div>
+    <p class="sub" style="margin:0">Recordings that are not sent, such as all-day recording while Send is Event clips, stay here and follow keeps 90 days.</p>
+  </section>`;
+}
+function render() {
+  const s = t.stage;
+  const shell = 'm3' + (t.theme === 'dark' ? ' dark' : '') + (t.motion ? '' : ' still');
+  const before = s === 'before';
+  document.getElementById('app').innerHTML = `<div class="${shell}" style="--ac:${t.accent}">
+  <div class="top"><button aria-label="Back" style="width:48px;height:48px;display:grid;place-items:center">${svg(ICON.back)}</button><span class="tl">Camera recording</span></div>
+  <main class="pg"><section class="card in" aria-labelledby="h">
+    <h2 class="h" id="h">Where recordings go</h2>
+    <div class="row"><span class="lead">${svg(ICON.disk)}</span><span class="grow"><span class="hl">This system</span><span class="sub pop">${thisSystemSub()}</span></span>${sw('local', st.keep, 'This system', before)}</div>
+    <div class="row"><span class="lead">${svg(ICON.cloud)}</span><span class="grow"><span class="hl">OneDrive</span><span class="sub">The integration is not running</span></span>${sw('od', false, 'OneDrive')}</div>
+    <div class="row"><span class="lead">${svg(ICON.drive)}</span><span class="grow"><span class="hl">Google Drive</span><span class="sub">${s === 'no-cloud' ? 'Off' : 'Up to date · last clip sent 10:42'}</span></span>${sw('gd', s !== 'no-cloud', 'Google Drive')}</div>
+    ${!before && !st.keep && !cloudOk() ? `<p class="note in" role="status">${svg(ICON.alert)}<span>Nothing is removed from this system: no cloud place is on and working. Recordings stay here until one is.</span></p>` : ''}
+    ${before ? '' : details()}
+    <p class="warn">${svg(ICON.alert)}<span>Video leaves the home when a cloud drive is on. It goes only to the account already signed in through that integration, and the sign-in stays there.</span></p>
+  </section>
+  <p class="sub" style="padding:0 8px">${before ? 'Before: the This system switch was drawn but could not be changed.' : 'Turning This system on again stops removing. Nothing already removed comes back, but it stays in the cloud.'}</p>
+  </main>
+  ${st.dialog ? `<div class="scrim"><div class="dlg in" role="dialog" aria-modal="true" aria-labelledby="dh"><h3 id="dh">Keep recordings only in the cloud?</h3>
+    <ul><li>Once an hour, each recording found in a cloud place with the same size and checksum is removed from this system.</li>
+    <li>Recordings that are not sent to a cloud place stay here.</li>
+    <li>If a check fails or a cloud place does not answer, that batch removes nothing more.</li>
+    <li>Removed recordings can be watched in the cloud drive, and last as long as it keeps them.</li></ul>
+    <div class="acts"><button class="btn" id="cancel">Cancel</button><button class="btn" id="ok" style="background:var(--p);color:var(--on-p)">Remove after upload</button></div></div></div>` : ''}
+  ${st.toast ? `<div class="toast in" role="status">${st.toast}</div>` : ''}
+  ${tweaks()}</div>`;
+  const local = document.getElementById('local');
+  local.addEventListener('click', () => {
+    if (local.getAttribute('aria-disabled')) return;
+    if (st.keep) { st.dialog = true; } else { st.keep = true; toast('Recordings stay on this system again'); }
+    render();
+  });
+  document.getElementById('cancel')?.addEventListener('click', () => { st.dialog = false; render(); });
+  document.getElementById('ok')?.addEventListener('click', () => { st.dialog = false; st.keep = false; toast('First batch at 11:00'); render(); });
+  document.querySelectorAll('[data-tw]').forEach((el) => el.addEventListener('change', () => {
+    const k = el.dataset.tw; t[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'stage') applyStage(); render();
+  }));
+}
+function toast(text) { st.toast = text; setTimeout(() => { st.toast = ''; render(); }, 2600); }
+function tweaks() {
+  const opt = (k) => P[k].options.map((o) => `<option ${o === t[k] ? 'selected' : ''}>${o}</option>`).join('');
+  return `<details class="tw"><summary>Tweaks</summary>
+    <label>accent <select data-tw="accent">${opt('accent')}</select></label>
+    <label>motion <input type="checkbox" data-tw="motion" ${t.motion ? 'checked' : ''}></label>
+    <label>theme <select data-tw="theme">${opt('theme')}</select></label>
+    <label>stage <select data-tw="stage">${opt('stage')}</select></label></details>`;
+}
+const q = new URLSearchParams(location.search);
+for (const k of Object.keys(t)) if (q.has(k)) t[k] = k === 'motion' ? q.get(k) !== 'false' : q.get(k);
+applyStage(); render();
+</script>
+</body>
+</html>

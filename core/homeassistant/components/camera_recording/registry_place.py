@@ -31,6 +31,7 @@ from homeassistant.util.hass_dict import HassKey
 
 from .cloud import (
     DRIVE_REGISTRY,
+    HASH_SHA256,
     REASON_CHECK_FAILED,
     REASON_DRIVE_ERROR,
     REASON_LOCKED,
@@ -43,6 +44,7 @@ from .cloud import (
     CloudDrive,
     DriveError,
     OpenStream,
+    RemoteCheck,
     RemoteFile,
 )
 from .const import DOMAIN, EVENT_CLIP_SECONDS, EVENT_IMAGE_SECONDS
@@ -497,6 +499,20 @@ class RegistryDrive(CloudDrive):
                 raise
         place = get_place(self.hass)
         place.index.remove_object(file_id)
+
+    @override
+    async def _check(self, entry: ConfigEntry, file_id: str) -> RemoteCheck:
+        # A full read: every part is fetched again, unlocked and hashed, so a part
+        # the registry lost or changed shows up as a failure, not as a match.
+        try:
+            read = await self._store(entry).async_read_back(file_id)
+        except RegistryStorageError as err:
+            if err.reason is Reason.OBJECT_NOT_FOUND:
+                return RemoteCheck(present=False)
+            raise
+        return RemoteCheck(
+            present=True, size=int(read.size), hashes={HASH_SHA256: read.sha256}
+        )
 
     @override
     def _free_space(self, entry: ConfigEntry) -> int | None:

@@ -81,6 +81,7 @@ export type EventClipReason =
   | "stream_ended"
   | "camera_busy"
   | "hourly_limit"
+  | "in_cloud"
   | "not_recorded";
 
 /** What the home knows about the clip of one event, from the backend */

@@ -2,14 +2,20 @@
 
 Uploads are off until the owner turns one on. The queue is stored, so it survives a
 restart. A file is never sent while it is still being written, and the recording at
-its usual destination is never touched: the queue keeps its own hard link to each
-waiting file and removes only that link, after the drive confirms the upload.
+its usual destination is never touched by the queue: it keeps its own hard link to
+each waiting file and removes only that link, after the drive confirms the upload.
+
+The owner may also turn off keeping recordings on this system. Then one batch runs
+each hour: a recording here is removed only when a cloud place that is on and running
+holds it with the same size and the same checksum, read fresh from that place. A batch
+that cannot reach a place removes nothing at all.
 """
 
 import asyncio
 from collections.abc import Callable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 import logging
 import os
 from pathlib import Path
@@ -18,23 +24,29 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util.hass_dict import HassKey
 from homeassistant.util.ulid import ulid_now
 
 from .backoff import wait_for_attempt
 from .cloud import (
+    REASON_CHECK_FAILED,
     REASON_FILE_GONE,
     REASON_GAVE_UP,
     REASON_LOCKED,
+    REASON_NO_CLOUD,
     REASON_NOT_LOADED,
     REASON_NOT_SET_UP,
     REASON_RATE_LIMITED,
     REASON_SIGN_IN,
     CloudDrive,
     DriveError,
+    RemoteCheck,
     create_drives,
     file_reader,
+    hash_file,
+    same_hash,
 )
 from .const import DOMAIN
 
@@ -70,6 +82,9 @@ MAX_ATTEMPTS = 8
 RETRY_SCHEDULE = (60.0, 300.0, 900.0, 1800.0, 3600.0, 3 * 3600.0, 6 * 3600.0)
 WAIT_SECONDS = 600.0
 MAX_SENT_KEPT_FOREVER = 200_000
+# Removing recordings kept only in the cloud: one batch an hour, each with a limit.
+BATCH_EVERY = timedelta(hours=1)
+MAX_BATCH_FILES = 500
 # These wait for the owner, so they do not count towards giving up.
 WAITING_REASONS = frozenset(
     {
@@ -112,6 +127,36 @@ class DriveSettings:
             if keep is None
             else max(MIN_KEEP_DAYS, min(MAX_KEEP_DAYS, int(keep))),
             enabled_at=data.get("enabled_at"),
+        )
+
+
+@dataclass(slots=True)
+class ThisSystem:
+    """Whether recordings are kept on this system, and what the last batch did."""
+
+    keep: bool = True
+    changed_at: float | None = None
+    last_batch: dict[str, Any] | None = None
+    next_batch_at: float | None = None
+    running: dict[str, int] | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        """Form for storage."""
+        return {
+            "keep": self.keep,
+            "changed_at": self.changed_at,
+            "last_batch": self.last_batch,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ThisSystem:
+        """Read the stored form. Anything unreadable keeps recordings here."""
+        keep = data.get("keep", True)
+        last = data.get("last_batch")
+        return cls(
+            keep=keep is not False,
+            changed_at=data.get("changed_at"),
+            last_batch=dict(last) if isinstance(last, Mapping) else None,
         )
 
 
@@ -197,6 +242,9 @@ class CloudUploader:
         self._listeners: list[Callable[[], None]] = []
         self._stopping = False
         self._last_retention: dict[str, float] = {}
+        self.this_system = ThisSystem()
+        self._batch_lock = asyncio.Lock()
+        self._unsub_batch: CALLBACK_TYPE | None = None
         self.load_task: asyncio.Task[None] | None = None
 
     @property
@@ -210,8 +258,18 @@ class CloudUploader:
         for domain, data in stored.get("drives", {}).items():
             if domain in self.drives:
                 self.states[domain] = DriveState.from_dict(data)
+        if isinstance(this_system := stored.get("this_system"), Mapping):
+            self.this_system = ThisSystem.from_dict(this_system)
         await self.hass.async_add_executor_job(self._remove_stray_links)
         self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._on_stop)
+        self._unsub_batch = async_track_time_interval(
+            self.hass,
+            self._async_batch_tick,
+            BATCH_EVERY,
+            name=f"{DOMAIN} cloud-only batch",
+            cancel_on_shutdown=True,
+        )
+        self.this_system.next_batch_at = time.time() + BATCH_EVERY.total_seconds()
         for domain, state in self.states.items():
             if state.settings.enabled:
                 self._start_worker(domain)
@@ -237,6 +295,9 @@ class CloudUploader:
     async def async_stop(self) -> None:
         """Stop the workers and save."""
         self._stopping = True
+        if self._unsub_batch is not None:
+            self._unsub_batch()
+            self._unsub_batch = None
         tasks = [state.task for state in self.states.values() if state.task]
         for task in tasks:
             task.cancel()
@@ -249,7 +310,10 @@ class CloudUploader:
 
     def _data(self) -> dict[str, Any]:
         return {
-            "drives": {domain: state.as_dict() for domain, state in self.states.items()}
+            "drives": {
+                domain: state.as_dict() for domain, state in self.states.items()
+            },
+            "this_system": self.this_system.as_dict(),
         }
 
     def _save(self) -> None:
@@ -573,6 +637,168 @@ class CloudUploader:
         if self.states[domain].settings.enabled:
             await self.async_apply_retention(domain, force=True)
 
+    def cloud_targets(self) -> list[str]:
+        """The cloud places that are on and running, so a removal can be checked."""
+        return [
+            domain
+            for domain, state in self.states.items()
+            if state.settings.enabled and self.drives[domain].loaded
+        ]
+
+    async def async_set_keep_local(self, keep: bool) -> None:
+        """Keep recordings on this system, or remove each one once checked in the cloud."""
+        this = self.this_system
+        if keep == this.keep:
+            return
+        this.keep = keep
+        this.changed_at = time.time()
+        self._changed()
+
+    async def _async_batch_tick(self, _now: datetime) -> None:
+        self.this_system.next_batch_at = time.time() + BATCH_EVERY.total_seconds()
+        if self.this_system.keep or self._stopping:
+            self._changed()
+            return
+        await self.async_run_batch()
+
+    async def async_run_batch(self) -> dict[str, Any] | None:
+        """Remove local recordings that a cloud place holds, checked. One batch.
+
+        Every candidate is checked first. If any cloud place cannot be reached or
+        answers with an error, the batch stops and nothing is removed. A file whose
+        size or checksum does not match, or whose place reports no checksum, stays.
+        Returns what the batch did, or None when recordings are kept here.
+        """
+        if self.this_system.keep:
+            return None
+        async with self._batch_lock:
+            if self.this_system.keep:
+                return None
+            result = await self._async_batch()
+            self.this_system.running = None
+            self.this_system.last_batch = result
+            if result["reason"] is not None:
+                _LOGGER.warning(
+                    "Removing camera recordings kept in the cloud stopped (reason: %s)",
+                    result["reason"],
+                )
+            self._changed()
+            return result
+
+    async def _async_batch(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "at": time.time(),
+            "removed_files": 0,
+            "removed_bytes": 0,
+            "kept_files": 0,
+            "failed_checks": 0,
+            "reason": None,
+            "drive": None,
+        }
+        targets = self.cloud_targets()
+        if not targets:
+            result["reason"] = REASON_NO_CLOUD
+            return result
+        held: dict[tuple[str, str], list[tuple[str, str, int]]] = {}
+        for domain in targets:
+            for row in self.states[domain].sent:
+                remote_id, _start, size, entity_id, name = row[:5]
+                held.setdefault((str(entity_id), str(name)), []).append(
+                    (domain, str(remote_id), int(size))
+                )
+        candidates: list[
+            tuple[RecordingManager, str, str, list[tuple[str, str, int]]]
+        ] = []
+        found: list[tuple[float, RecordingManager, str, str]] = []
+        for manager in self.managers.values():
+            remote_destination = not manager.destination.is_local
+            for entity_id, segments in manager.segments.items():
+                for segment in segments.values():
+                    if not segment.local:
+                        continue
+                    if remote_destination and not segment.remote:
+                        # Not yet copied to its own destination: that copy comes first.
+                        continue
+                    found.append((segment.start, manager, entity_id, segment.name))
+        for _start, manager, entity_id, name in sorted(found, key=lambda row: row[0]):
+            rows = held.get((entity_id, name))
+            if not rows:
+                result["kept_files"] += 1
+                continue
+            candidates.append((manager, entity_id, name, rows))
+        candidates = candidates[:MAX_BATCH_FILES]
+        self.this_system.running = {"done": 0, "total": len(candidates)}
+        self._changed()
+        checked: list[tuple[RecordingManager, str, str, int]] = []
+        for manager, entity_id, name, rows in candidates:
+            path = manager.folder(entity_id) / name
+            size = await self.hass.async_add_executor_job(_size_or_none, path)
+            if size is None:
+                continue
+            verified = False
+            for domain, remote_id, sent_size in rows:
+                if sent_size != size:
+                    continue
+                try:
+                    remote = await self.drives[domain].check(remote_id)
+                except DriveError as err:
+                    result["reason"] = err.reason
+                    result["drive"] = domain
+                    self._problem(domain, err.reason)
+                    return result
+                except Exception:
+                    _LOGGER.exception(
+                        "Checking a camera recording in %s failed", domain
+                    )
+                    result["reason"] = "unexpected"
+                    result["drive"] = domain
+                    return result
+                if await self._async_matches(remote, path, size):
+                    verified = True
+                    break
+            if verified:
+                checked.append((manager, entity_id, name, size))
+            else:
+                result["failed_checks"] += 1
+            if self.this_system.running is not None:
+                self.this_system.running["done"] += 1
+        if result["failed_checks"]:
+            result["reason"] = REASON_CHECK_FAILED
+        for manager, entity_id, name, size in checked:
+            if self.this_system.keep:
+                # Turned back on while the batch was checking: remove nothing more.
+                break
+            freed = await manager.async_remove_local(entity_id, name, size)
+            if freed is not None:
+                result["removed_files"] += 1
+                result["removed_bytes"] += freed
+        return result
+
+    async def _async_matches(self, remote: RemoteCheck, path: Path, size: int) -> bool:
+        """Whether a cloud copy is the same file: present, same size, same checksum."""
+        if not remote.present or remote.size != size:
+            return False
+        if (algorithm := remote.best_hash()) is None:
+            return False
+        try:
+            local = await self.hass.async_add_executor_job(hash_file, path, algorithm)
+        except OSError, ImportError, ValueError:
+            return False
+        return same_hash(algorithm, local, remote.hashes[algorithm])
+
+    def this_system_status(self) -> dict[str, Any]:
+        """What the This system row and its panel show."""
+        this = self.this_system
+        return {
+            "keep": this.keep,
+            "changed_at": this.changed_at,
+            "cloud_ready": bool(self.cloud_targets()),
+            "targets": self.cloud_targets(),
+            "next_batch_at": None if this.keep else this.next_batch_at,
+            "last_batch": this.last_batch,
+            "running": this.running,
+        }
+
     def status(self) -> dict[str, Any]:
         """Everything the page shows about each drive. No account details."""
         drives = []
@@ -595,7 +821,7 @@ class CloudUploader:
                     "free_bytes": drive.free_space(),
                 }
             )
-        return {"drives": drives}
+        return {"drives": drives, "this_system": self.this_system_status()}
 
 
 def _camera_folder(entity_id: str) -> str:
@@ -635,6 +861,14 @@ def _settled(path: Path, settle_seconds: float) -> bool | None:
 
 def _size(path: Path) -> int:
     return path.stat().st_size
+
+
+def _size_or_none(path: Path) -> int | None:
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_size if path.is_file() else None
 
 
 def _unlink(path: Path) -> None:

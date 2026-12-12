@@ -290,3 +290,9 @@ Canvas 60 adds the Recordings page: six boards for browsing every camera recordi
 list or a timeline, the player with scrubbing, speeds and event marks, and deleting chosen
 recordings behind the two-key confirmation. `canvases/60-recordings-browser/README.md` lists the
 rules each board carries.
+
+## Recordings only in the cloud, 12 December 2026
+
+Canvas 61, recordings only in the cloud: the This system switch on Where recordings go now works.
+Off, one batch an hour removes local recordings whose cloud copy has the same size and checksum,
+and nothing else. Built in Core and the interface; see the canvas README.
