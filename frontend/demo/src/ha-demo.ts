@@ -73,6 +73,7 @@ const CONFIG_PANEL_COMMANDS = [
   "application_credentials/",
   "system_health/",
   "backup/",
+  "action_queue/",
   "automation/config",
   "trigger_platforms/subscribe",
   "condition_platforms/subscribe",
