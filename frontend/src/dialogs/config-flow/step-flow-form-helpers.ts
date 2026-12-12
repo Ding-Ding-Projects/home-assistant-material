@@ -463,3 +463,17 @@ export const buildStepChips = (
   }
   return chips;
 };
+
+/**
+ * Whether a read-only field should stay enabled: a read-only password text
+ * field, whose value is hidden and revealed by its own Show button. Every
+ * other read-only field is shown disabled.
+ */
+export const revealableReadOnly = (selector: unknown): boolean => {
+  if (!selector || typeof selector !== "object") {
+    return false;
+  }
+  const text = (selector as { text?: { type?: string; read_only?: boolean } })
+    .text;
+  return !!text && text.read_only === true && text.type === "password";
+};

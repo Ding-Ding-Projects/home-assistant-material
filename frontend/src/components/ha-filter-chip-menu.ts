@@ -1,5 +1,10 @@
 import "@home-assistant/webawesome/dist/components/divider/divider";
-import { mdiMagnifyRemoveOutline, mdiMenuDown } from "@mdi/js";
+import {
+  mdiAlertCircleOutline,
+  mdiMagnifyRemoveOutline,
+  mdiMenuDown,
+  mdiRefresh,
+} from "@mdi/js";
 import type { TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import {
@@ -14,6 +19,7 @@ import { getContrastedColorHex } from "../common/color/rgb";
 import { fireEvent } from "../common/dom/fire_event";
 import { normalizeSearchText, searchMatcher } from "../common/regex/filter";
 import type { LocalizeFunc } from "../common/translations/localize";
+import "./animation/ha-fade-in";
 import "./chips/ha-assist-chip";
 import "./ha-button";
 import "./ha-checkbox";
@@ -22,10 +28,13 @@ import type { HaDropdownSelectEvent } from "./ha-dropdown";
 import "./ha-dropdown";
 import type { HaDropdownItem } from "./ha-dropdown-item";
 import "./ha-dropdown-item";
+import { filterChipStage } from "./ha-filter-chip-menu-stage";
 import "./ha-icon";
 import "./ha-svg-icon";
 import type { HaInputSearch } from "./input/ha-input-search";
 import "./input/ha-input-search";
+import "./skeleton/ha-skeleton";
+import "./skeleton/ha-skeleton-text";
 
 /** What a chip menu lists. Picks the wording of the search field and count. */
 export type FilterChipKind =
@@ -50,10 +59,14 @@ export interface FilterChipSelectDetail {
 declare global {
   interface HASSDomEvents {
     "chip-select": FilterChipSelectDetail;
+    "chip-retry": undefined;
   }
 }
 
 const CLEAR_VALUE = "__any";
+
+/** Widths of the placeholder rows, so they read as names of different lengths. */
+const PLACEHOLDER_WIDTHS = ["62%", "48%", "70%", "40%", "56%", "66%", "44%"];
 
 /**
  * A filter chip that opens a menu of checkable rows: an icon in a tonal
@@ -67,7 +80,12 @@ const CLEAR_VALUE = "__any";
  *
  * @element ha-filter-chip-menu
  *
+ * While the rows are read the menu shows placeholder rows in their shape;
+ * if they could not be read it says so and offers Try again. The page's
+ * filter stays applied in both, and the clear entry still works.
+ *
  * @fires chip-select - A row, or the clear entry, was picked.
+ * @fires chip-retry - Try again was pressed after the rows could not be read.
  */
 @customElement("ha-filter-chip-menu")
 export class HaFilterChipMenu extends LitElement {
@@ -91,6 +109,12 @@ export class HaFilterChipMenu extends LitElement {
   /** The icon path of a row that has no icon of its own. */
   @property({ attribute: false }) public fallbackPath?: string;
 
+  /** The rows are still being read. */
+  @property({ type: Boolean }) public loading = false;
+
+  /** The rows could not be read. */
+  @property({ type: Boolean }) public error = false;
+
   @state() private _search = "";
 
   @query("ha-input-search") private _searchField?: HaInputSearch;
@@ -113,6 +137,8 @@ export class HaFilterChipMenu extends LitElement {
     );
     const top = shown.filter((option) => this._pinned.includes(option.value));
     const rest = shown.filter((option) => !this._pinned.includes(option.value));
+    const stage = filterChipStage(this.loading, this.error, shown.length);
+    const ready = stage === "list" || stage === "no-match";
 
     return html`<ha-dropdown
       class="chip-menu"
@@ -136,18 +162,24 @@ export class HaFilterChipMenu extends LitElement {
             `ui.components.filter_chip_menu.search_${this.kind}`
           )}
           .patternSamples=${this.options.map((option) => option.label)}
+          .disabled=${!ready}
           @input=${this._handleSearch}
         ></ha-input-search>
         <span class="chip-count" role="status">
           ${
-            search
-              ? localize("ui.components.filter_chip_menu.match_count", {
-                  shown: shown.length,
-                  total: this.options.length,
-                })
-              : localize(`ui.components.filter_chip_menu.total_${this.kind}`, {
-                  count: this.options.length,
-                })
+            !ready
+              ? nothing
+              : search
+                ? localize("ui.components.filter_chip_menu.match_count", {
+                    shown: shown.length,
+                    total: this.options.length,
+                  })
+                : localize(
+                    `ui.components.filter_chip_menu.total_${this.kind}`,
+                    {
+                      count: this.options.length,
+                    }
+                  )
           }
         </span>
       </div>
@@ -155,8 +187,10 @@ export class HaFilterChipMenu extends LitElement {
         ${this.clearLabel}
       </ha-dropdown-item>
       <wa-divider></wa-divider>
+      ${stage === "loading" ? this._renderLoading() : nothing}
+      ${stage === "error" ? this._renderError() : nothing}
       ${
-        shown.length
+        stage !== "no-match"
           ? nothing
           : html`<div class="chip-empty">
               <ha-svg-icon .path=${mdiMagnifyRemoveOutline}></ha-svg-icon>
@@ -178,22 +212,68 @@ export class HaFilterChipMenu extends LitElement {
             </div>`
       }
       ${
-        top.length
+        ready && top.length
           ? html`<div class="chip-section">
               ${localize("ui.components.filter_chip_menu.section_selected")}
             </div>`
           : nothing
       }
-      ${top.map((option) => this._renderOption(option))}
+      ${ready ? top.map((option) => this._renderOption(option)) : nothing}
       ${
-        top.length && rest.length
+        ready && top.length && rest.length
           ? html`<div class="chip-section">
               ${localize("ui.components.filter_chip_menu.section_other")}
             </div>`
           : nothing
       }
-      ${rest.map((option) => this._renderOption(option))}
+      ${ready ? rest.map((option) => this._renderOption(option)) : nothing}
     </ha-dropdown>`;
+  }
+
+  // Placeholder rows in the shape of the real ones: the icon circle, the
+  // name and the checkbox, so nothing moves when the rows arrive.
+  private _renderLoading() {
+    return html`<ha-fade-in .duration=${300} easing="ease-in">
+      <div
+        class="chip-loading"
+        role="progressbar"
+        aria-label=${this.localize("ui.components.filter_chip_menu.loading")}
+      >
+        ${PLACEHOLDER_WIDTHS.map(
+          (width) =>
+            html`<div class="chip-placeholder">
+              <ha-skeleton class="chip-placeholder-lead"></ha-skeleton>
+              <ha-skeleton-text
+                style=${`--ha-skeleton-text-width: ${width}`}
+              ></ha-skeleton-text>
+              <ha-skeleton class="chip-placeholder-box"></ha-skeleton>
+            </div>`
+        )}
+      </div>
+    </ha-fade-in>`;
+  }
+
+  private _renderError() {
+    return html`<div class="chip-empty chip-error" role="alert">
+      <span class="chip-error-icon">
+        <ha-svg-icon .path=${mdiAlertCircleOutline}></ha-svg-icon>
+      </span>
+      <span class="chip-empty-title">
+        ${this.localize(`ui.components.filter_chip_menu.error_${this.kind}`)}
+      </span>
+      <span>
+        ${this.localize("ui.components.filter_chip_menu.error_hint")}
+      </span>
+      <ha-button appearance="filled" @click=${this._retry}>
+        <ha-svg-icon slot="start" .path=${mdiRefresh}></ha-svg-icon>
+        ${this.localize("ui.components.filter_chip_menu.try_again")}
+      </ha-button>
+    </div>`;
+  }
+
+  private _retry(ev: Event) {
+    ev.stopPropagation();
+    fireEvent(this, "chip-retry");
   }
 
   private _renderOption(option: FilterChipOption) {
@@ -417,6 +497,46 @@ export class HaFilterChipMenu extends LitElement {
     }
     .chip-empty > ha-svg-icon {
       --mdc-icon-size: 40px;
+    }
+    .chip-loading {
+      display: flex;
+      flex-direction: column;
+    }
+    .chip-placeholder {
+      display: flex;
+      align-items: center;
+      gap: var(--ha-space-3);
+      min-height: var(--ha-space-12);
+      padding-inline: var(--ha-space-3);
+      font-size: var(--ha-font-size-m);
+    }
+    .chip-placeholder ha-skeleton-text {
+      flex: 1;
+    }
+    .chip-placeholder-lead {
+      flex-shrink: 0;
+      width: var(--ha-space-8);
+      height: var(--ha-space-8);
+      --ha-skeleton-border-radius: var(--ha-border-radius-circle);
+    }
+    .chip-placeholder-box {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-inline: var(--ha-space-3);
+    }
+    .chip-error-icon {
+      display: grid;
+      place-items: center;
+      width: var(--ha-space-14, 56px);
+      height: var(--ha-space-14, 56px);
+      border-radius: var(--ha-border-radius-circle);
+      background: var(
+        --ha-color-error-container,
+        var(--ha-color-fill-danger-normal-resting)
+      );
+      color: var(--ha-color-on-error-container, var(--error-color));
+      --mdc-icon-size: 32px;
     }
     .chip-empty-title {
       font-size: var(--ha-font-size-l);

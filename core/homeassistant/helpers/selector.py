@@ -2281,6 +2281,7 @@ class TextSelectorConfig(BaseSelectorConfig, total=False):
     type: TextSelectorType
     autocomplete: str
     multiple: bool
+    max_length: int
 
 
 class TextSelectorType(StrEnum):
@@ -2319,6 +2320,9 @@ class TextSelector(Selector[TextSelectorConfig]):
             ),
             probatio.Optional("autocomplete"): str,
             probatio.Optional("multiple", default=False): bool,
+            # The longest text the field takes; the browser shows a count of
+            # the characters typed against it.
+            probatio.Optional("max_length"): probatio.All(int, probatio.Range(min=1)),
         }
     )
 

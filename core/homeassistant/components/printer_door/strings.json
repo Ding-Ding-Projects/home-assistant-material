@@ -6,21 +6,23 @@
     },
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]"
+      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
+      "code_too_short": "The LAN access code has 8 characters. Check that you typed all of them."
     },
     "flow_title": "{name}",
     "step": {
       "discovery_confirm": {
         "data": {
-          "access_code": "LAN access code",
-          "name": "[%key:common::config_flow::data::name%]"
+          "name": "[%key:common::config_flow::data::name%]",
+          "serial": "Serial number"
         },
         "data_description": {
-          "access_code": "The LAN access code shown in the printer's network settings.",
-          "name": "The name to give this printer in Home Assistant."
+          "name": "The name to give this printer in Home Assistant.",
+          "serial": "Hidden until you select Show. Home Assistant follows the printer by this number, so it keeps working when the printer's address changes."
         },
-        "description": "Found {name} (model {model}, serial number {serial}) at {host} on your network. Enter its LAN access code to watch its door and print status. Home Assistant follows the printer by serial number, so it keeps working when the printer's address changes.",
-        "title": "Add discovered printer"
+        "description": "Found {name} (model {model}, serial number {serial}) at {host} on your network. Name it, then enter its LAN access code in the next step to watch its door and print status.",
+        "title": "Add discovered printer",
+        "submit": "Add"
       },
       "reauth_confirm": {
         "data": {
@@ -65,6 +67,17 @@
         "data": {
           "printer": "Printer"
         }
+      },
+      "access_code": {
+        "data": {
+          "access_code": "LAN access code"
+        },
+        "data_description": {
+          "access_code": "On the printer, open Settings, then Network (or WLAN) and read the {length}-character access code shown there."
+        },
+        "description": "Enter the LAN access code of {name} at {host}. Home Assistant connects once to check it.",
+        "title": "Enter the access code",
+        "submit": "Connect"
       }
     }
   },
@@ -108,7 +121,27 @@
           "paused": "Paused",
           "printing": "Printing"
         }
+      },
+      "address": {
+        "name": "Network address",
+        "state_attributes": {
+          "bound_by": {
+            "name": "Bound by",
+            "state": {
+              "serial": "Auto-bound by serial"
+            }
+          },
+          "previous_address": {
+            "name": "Previous address"
+          }
+        }
       }
+    }
+  },
+  "issues": {
+    "printer_moved": {
+      "title": "Printer moved to a new address and reconnected",
+      "description": "{name} moved from {old_host} to {new_host}. Home Assistant found it again by its serial number (auto-bound by serial) and reconnected, so nothing needs to be done. Ignore this message to dismiss it."
     }
   }
 }

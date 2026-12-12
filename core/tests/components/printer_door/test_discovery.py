@@ -7,6 +7,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.printer_door.const import (
     CONF_ACCESS_CODE,
+    CONF_PREVIOUS_HOST,
     CONF_SERIAL,
     DOMAIN,
 )
@@ -21,6 +22,7 @@ from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import issue_registry as ir
 
 from .conftest import ACCESS_CODE, HOST, SERIAL, FakeMqtt
 
@@ -111,6 +113,33 @@ async def test_moved_printer_is_rebound_by_serial(
     assert ACCESS_CODE not in caplog.text
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
+    assert mock_config_entry.data[CONF_PREVIOUS_HOST] == HOST
+    issue = ir.async_get(hass).async_get_issue(
+        DOMAIN, f"printer_moved_{mock_config_entry.entry_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "printer_moved"
+    assert issue.translation_placeholders == {
+        "name": mock_config_entry.title,
+        "old_host": HOST,
+        "new_host": NEW_HOST,
+    }
+    assert not issue.is_fixable
+
+    address = hass.states.get("sensor.printer_network_address")
+    assert address is not None
+    assert address.state == NEW_HOST
+    assert address.attributes["bound_by"] == "serial"
+    assert address.attributes["previous_address"] == HOST
+
+    await hass.config_entries.async_remove(mock_config_entry.entry_id)
+    assert (
+        ir.async_get(hass).async_get_issue(
+            DOMAIN, f"printer_moved_{mock_config_entry.entry_id}"
+        )
+        is None
+    )
+
 
 async def test_same_address_does_nothing(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry, fake_mqtt: FakeMqtt
@@ -124,6 +153,10 @@ async def test_same_address_does_nothing(
 
     assert mock_config_entry.data[CONF_HOST] == HOST
     assert len(fake_mqtt.clients) == clients_before
+    assert not ir.async_get(hass).issues
+    address = hass.states.get("sensor.printer_network_address")
+    assert address is not None
+    assert "previous_address" not in address.attributes
 
 
 @pytest.mark.usefixtures("fake_mqtt")
@@ -161,10 +194,16 @@ async def test_discovery_flow_creates_entry(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "discovery_confirm"
     assert result["description_placeholders"]["host"] == NEW_HOST
+    assert result["last_step"] is False
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_NAME: "Workshop printer", CONF_ACCESS_CODE: ACCESS_CODE},
+        result["flow_id"], {CONF_NAME: "Workshop printer"}
+    )
+    assert result["step_id"] == "access_code"
+    assert result["last_step"] is True
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ACCESS_CODE: ACCESS_CODE}
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -176,6 +215,47 @@ async def test_discovery_flow_creates_entry(hass: HomeAssistant) -> None:
     }
     assert result["result"].unique_id == OTHER_SERIAL
     await hass.async_block_till_done()
+
+
+@pytest.mark.usefixtures("fake_mqtt")
+async def test_discovered_serial_is_masked(hass: HomeAssistant) -> None:
+    """The found printer's serial number is hidden until Show is pressed."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_INTEGRATION_DISCOVERY},
+        data={CONF_HOST: NEW_HOST, CONF_SERIAL: OTHER_SERIAL, "model": "C11"},
+    )
+
+    serial_text = result["description_placeholders"]["serial"]
+    assert OTHER_SERIAL not in serial_text
+    assert serial_text.endswith(OTHER_SERIAL[-4:])
+    assert len(serial_text) == len(OTHER_SERIAL)
+    field = next(key for key in result["data_schema"].schema if str(key) == CONF_SERIAL)
+    assert field.description == {"suggested_value": OTHER_SERIAL}
+    selector = result["data_schema"].schema[field].config
+    assert selector["type"] == "password"
+    assert selector["read_only"] is True
+
+
+@pytest.mark.usefixtures("fake_mqtt")
+async def test_access_code_too_short(hass: HomeAssistant) -> None:
+    """A code shorter than eight characters is refused before connecting."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_INTEGRATION_DISCOVERY},
+        data={CONF_HOST: NEW_HOST, CONF_SERIAL: OTHER_SERIAL},
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "Workshop printer"}
+    )
+    field = next(iter(result["data_schema"].schema))
+    assert result["data_schema"].schema[field].config["max_length"] == 8
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ACCESS_CODE: "1234"}
+    )
+    assert result["step_id"] == "access_code"
+    assert result["errors"] == {CONF_ACCESS_CODE: "code_too_short"}
 
 
 @pytest.mark.usefixtures("fake_mqtt")
@@ -240,3 +320,24 @@ async def test_bind_failure_only_warns(
 
     assert not discovery.listening
     assert "Cannot listen for printer announcements on UDP port" in caplog.text
+
+
+async def test_second_move_shows_again_after_ignore(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, fake_mqtt: FakeMqtt
+) -> None:
+    """Ignoring one moved message does not hide the next move."""
+    await _setup(hass, mock_config_entry)
+    issue_id = f"printer_moved_{mock_config_entry.entry_id}"
+
+    hass.data[DATA_DISCOVERY].async_handle_packet(notify())
+    await hass.async_block_till_done()
+    ir.async_ignore_issue(hass, DOMAIN, issue_id, True)
+
+    hass.data[DATA_DISCOVERY].async_handle_packet(notify(host="192.0.2.88"))
+    await hass.async_block_till_done()
+
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.dismissed_version is None
+    assert issue.translation_placeholders["old_host"] == NEW_HOST
+    assert issue.translation_placeholders["new_host"] == "192.0.2.88"

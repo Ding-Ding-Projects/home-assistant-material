@@ -13,11 +13,27 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .const import CONF_ACCESS_CODE, CONF_SERIAL, DOMAIN
+from .const import ACCESS_CODE_LENGTH, CONF_ACCESS_CODE, CONF_SERIAL, DOMAIN
 from .discovery import CONF_MODEL, async_find_printers
 from .link import CannotConnect, InvalidAuth, check_connection
 
-ACCESS_CODE_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+ACCESS_CODE_SELECTOR = TextSelector(
+    TextSelectorConfig(type=TextSelectorType.PASSWORD, max_length=ACCESS_CODE_LENGTH)
+)
+
+# The serial number of a found printer, shown hidden in a field that cannot be
+# changed. The field's own Show button reveals it.
+SERIAL_SELECTOR = TextSelector(
+    TextSelectorConfig(type=TextSelectorType.PASSWORD, read_only=True)
+)
+
+SERIAL_SHOWN_CHARACTERS = 4
+
+
+def mask_serial(serial: str) -> str:
+    """Hide all of a serial number but its last few characters."""
+    shown = serial[-SERIAL_SHOWN_CHARACTERS:]
+    return "\u2022" * max(len(serial) - len(shown), 0) + shown
 
 
 class PrinterDoorConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -26,6 +42,7 @@ class PrinterDoorConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     _discovered: dict[str, Any]
+    _name: str
 
     @override
     async def async_step_user(
@@ -148,7 +165,42 @@ class PrinterDoorConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_discovery_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask only for the access code and the name."""
+        """Show the found printer with its serial number hidden; ask for a name.
+
+        The serial number field is read only and hidden like a password, so
+        its Show button reveals it; the description shows only its last few
+        characters.
+        """
+        host = self._discovered[CONF_HOST]
+        serial = self._discovered[CONF_SERIAL]
+        if user_input is not None:
+            self._name = user_input[CONF_NAME]
+            return await self.async_step_access_code()
+        default_name = self._discovered.get(CONF_NAME) or "3D printer"
+        schema = probatio.Schema(
+            {
+                probatio.Required(CONF_NAME, default=default_name): str,
+                probatio.Optional(CONF_SERIAL): SERIAL_SELECTOR,
+            }
+        )
+        return self.async_show_form(
+            step_id="discovery_confirm",
+            data_schema=self.add_suggested_values_to_schema(
+                schema, {CONF_SERIAL: serial}
+            ),
+            description_placeholders={
+                "name": self.context["title_placeholders"]["name"],
+                "model": self._discovered.get(CONF_MODEL) or "-",
+                "host": host,
+                "serial": mask_serial(serial),
+            },
+            last_step=False,
+        )
+
+    async def async_step_access_code(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the LAN access code of the found printer, then connect."""
         errors: dict[str, str] = {}
         host = self._discovered[CONF_HOST]
         serial = self._discovered[CONF_SERIAL]
@@ -156,30 +208,25 @@ class PrinterDoorConfigFlow(ConfigFlow, domain=DOMAIN):
             errors = await self._async_validate(host, user_input[CONF_ACCESS_CODE])
             if not errors:
                 return self.async_create_entry(
-                    title=user_input[CONF_NAME],
+                    title=self._name,
                     data={
                         CONF_HOST: host,
                         CONF_SERIAL: serial,
                         CONF_ACCESS_CODE: user_input[CONF_ACCESS_CODE],
                     },
                 )
-        default_name = self._discovered.get(CONF_NAME) or "3D printer"
-        schema = probatio.Schema(
-            {
-                probatio.Required(CONF_NAME, default=default_name): str,
-                probatio.Required(CONF_ACCESS_CODE): ACCESS_CODE_SELECTOR,
-            }
-        )
         return self.async_show_form(
-            step_id="discovery_confirm",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            step_id="access_code",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_ACCESS_CODE): ACCESS_CODE_SELECTOR}
+            ),
             errors=errors,
             description_placeholders={
-                "name": self.context["title_placeholders"]["name"],
-                "model": self._discovered.get(CONF_MODEL) or "-",
+                "name": self._name,
                 "host": host,
-                "serial": serial,
+                "length": str(ACCESS_CODE_LENGTH),
             },
+            last_step=True,
         )
 
     async def async_step_reauth(
@@ -213,6 +260,8 @@ class PrinterDoorConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _async_validate(self, host: str, access_code: str) -> dict[str, str]:
         """Connect once and map failures to form errors."""
+        if len(access_code.strip()) < ACCESS_CODE_LENGTH:
+            return {CONF_ACCESS_CODE: "code_too_short"}
         try:
             await self.hass.async_add_executor_job(check_connection, host, access_code)
         except CannotConnect:

@@ -1075,6 +1075,8 @@ export class HaConfigDeviceDashboard extends LitElement {
       .selected=${selected}
       .total=${total}
       .fallbackPath=${chip === "area" ? mdiTextureBox : undefined}
+      .loading=${chip === "integration" && !this.entries && !this.entriesFailed}
+      .error=${chip === "integration" && this.entriesFailed}
       .clearLabel=${localize("ui.panel.config.devices.picker.chip_clear")}
       .chipLabel=${localize(
         chip === "area"
@@ -1083,6 +1085,7 @@ export class HaConfigDeviceDashboard extends LitElement {
         { value }
       )}
       @chip-select=${this._handleChipSelect}
+      @chip-retry=${this._reloadConfigEntries}
     ></ha-filter-chip-menu>`;
   }
 

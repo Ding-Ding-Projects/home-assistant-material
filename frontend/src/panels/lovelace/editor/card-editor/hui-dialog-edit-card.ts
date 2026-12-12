@@ -1,4 +1,4 @@
-import { mdiClose, mdiHelpCircleOutline } from "@mdi/js";
+import { mdiClose, mdiHelpCircleOutline, mdiShapeOutline } from "@mdi/js";
 import deepFreeze from "deep-freeze";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { LitElement, css, html, nothing } from "lit";
@@ -21,6 +21,7 @@ import "../../../../components/ha-dialog";
 import "../../../../components/ha-dialog-footer";
 import "../../../../components/ha-icon-button";
 import "../../../../components/ha-spinner";
+import "../../../../components/ha-svg-icon";
 import "../../../../components/ha-tooltip";
 import type { LovelaceCardConfig } from "../../../../data/lovelace/config/card";
 import type { LovelaceSectionConfig } from "../../../../data/lovelace/config/section";
@@ -48,6 +49,7 @@ import { getCardDefaultConfig } from "../get-card-default-config";
 import { getCardDocumentationURL } from "../get-dashboard-documentation-url";
 import type { ConfigChangedEvent } from "../hui-element-editor";
 import type { GUIModeChangedEvent } from "../types";
+import { cardPreviewNotice } from "./card-preview-notice";
 import "./hui-card-element-editor";
 import type { HuiCardElementEditor } from "./hui-card-element-editor";
 import type { EditCardDialogParams } from "./show-edit-card-dialog";
@@ -232,6 +234,8 @@ export class HuiDialogEditCard
       );
     }
 
+    const notice = this._previewNotice(this._cardConfig, this.hass.states);
+
     return html`
       <ha-dialog
         .open=${this._open}
@@ -292,6 +296,22 @@ export class HuiDialogEditCard
         ${this._draftFailed ? html`<ha-alert alert-type="warning">${this.hass.localize("ui.panel.lovelace.editor.edit_card.draft_failed")}</ha-alert>` : nothing}
         <div class="content">
           <div class="element-editor ha-scrollbar">
+            ${
+              notice === "entity_missing"
+                ? html`<ha-alert
+                    alert-type="error"
+                    class="form-notice"
+                    .title=${this.hass.localize(
+                      "ui.panel.lovelace.editor.edit_card.entity_missing_title"
+                    )}
+                  >
+                    ${this.hass.localize(
+                      "ui.panel.lovelace.editor.edit_card.entity_missing",
+                      { entity: String(this._cardConfig.entity) }
+                    )}
+                  </ha-alert>`
+                : nothing
+            }
             <hui-card-element-editor
               autofocus
               .showStyleTab=${this._cardConfig.type !== "conditional"}
@@ -306,25 +326,45 @@ export class HuiDialogEditCard
               @editor-save=${this._save}
             ></hui-card-element-editor>
           </div>
-          <div class="element-preview ha-scrollbar">
+          <div
+            class=${`element-preview ha-scrollbar${notice === "entity_missing" ? " missing" : ""}`}
+            role="region"
+            aria-label=${this.hass.localize(
+              "ui.panel.lovelace.editor.edit_card.preview_label"
+            )}
+          >
             ${
-              this._sectionConfig
-                ? html`
-                    <hui-section
-                      .hass=${this.hass}
-                      .config=${this._cardConfigInSection(this._cardConfig)}
-                      preview
-                      class=${this._error ? "blur" : ""}
-                    ></hui-section>
-                  `
-                : html`
-                    <hui-card
-                      .hass=${this.hass}
-                      .config=${this._cardConfig}
-                      preview
-                      class=${this._error ? "blur" : ""}
-                    ></hui-card>
-                  `
+              notice === "no_entity"
+                ? html`<div class="preview-empty" role="status">
+                    <ha-svg-icon .path=${mdiShapeOutline}></ha-svg-icon>
+                    <span class="preview-empty-title">
+                      ${this.hass.localize(
+                        "ui.panel.lovelace.editor.edit_card.preview_no_entity_title"
+                      )}
+                    </span>
+                    <span>
+                      ${this.hass.localize(
+                        "ui.panel.lovelace.editor.edit_card.preview_no_entity"
+                      )}
+                    </span>
+                  </div>`
+                : this._sectionConfig
+                  ? html`
+                      <hui-section
+                        .hass=${this.hass}
+                        .config=${this._cardConfigInSection(this._cardConfig)}
+                        preview
+                        class=${this._error ? "blur" : ""}
+                      ></hui-section>
+                    `
+                  : html`
+                      <hui-card
+                        .hass=${this.hass}
+                        .config=${this._cardConfig}
+                        preview
+                        class=${this._error ? "blur" : ""}
+                      ></hui-card>
+                    `
             }
             ${
               this._error
@@ -535,11 +575,22 @@ export class HuiDialogEditCard
     }
   );
 
+  private _previewNotice = memoizeOne(
+    (config: LovelaceCardConfig | undefined, states: HomeAssistant["states"]) =>
+      cardPreviewNotice(config, (entityId) => entityId in states)
+  );
+
   private get _canSave(): boolean {
     if (this._saving) {
       return false;
     }
     if (this._cardConfig === undefined) {
+      return false;
+    }
+    // A card that shows one entity draws nothing until one is picked
+    if (
+      this._previewNotice(this._cardConfig, this.hass.states) === "no_entity"
+    ) {
       return false;
     }
     if (this._cardEditorEl && this._cardEditorEl.hasError) {
@@ -723,6 +774,49 @@ export class HuiDialogEditCard
           background: var(--primary-background-color);
           padding: 4px;
           border-radius: var(--ha-border-radius-sm);
+        }
+        .element-preview.missing {
+          outline: 2px solid var(--error-color);
+          outline-offset: -2px;
+        }
+        .preview-empty {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--ha-space-2);
+          padding: var(--ha-space-6) var(--ha-space-4);
+          text-align: center;
+          color: var(--secondary-text-color);
+          font-size: var(--ha-font-size-s);
+        }
+        .preview-empty ha-svg-icon {
+          --mdc-icon-size: 40px;
+        }
+        .preview-empty-title {
+          font-size: var(--ha-font-size-l);
+          font-weight: var(--ha-font-weight-medium);
+          color: var(--primary-text-color);
+        }
+        .form-notice {
+          display: block;
+          margin-bottom: var(--ha-space-2);
+        }
+        /* On a phone or a narrow window the preview comes first and stays
+           pinned while only the form scrolls under it. It is kept compact so
+           the form keeps most of the height; Cancel and Save sit in the
+           dialog footer, which is outside the scrolling area, so they never
+           cover a field. */
+        @media (max-width: 999px) {
+          .content > .element-preview {
+            order: -1;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            max-height: min(35vh, 280px);
+            overflow: auto;
+            box-shadow: 0 var(--ha-space-2) var(--ha-space-2)
+              calc(-1 * var(--ha-space-2)) rgba(0, 0, 0, 0.2);
+          }
         }
         .element-preview ha-spinner {
           top: calc(50% - 24px);

@@ -612,6 +612,12 @@ export interface StringSelector {
     // every entry is validated. `validation_message` is shown when it fails.
     pattern?: string;
     validation_message?: string;
+    // The longest text the field takes; a count of the characters typed is
+    // shown under it.
+    max_length?: number;
+    // A field that cannot be changed. A read-only password field keeps its
+    // Show button, so a hidden value such as a serial number can be revealed.
+    read_only?: boolean;
   } | null;
 }
 

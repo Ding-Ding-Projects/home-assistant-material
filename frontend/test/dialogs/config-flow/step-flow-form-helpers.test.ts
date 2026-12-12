@@ -5,6 +5,7 @@ import {
   describeStepProgress,
   isSecretField,
   parseLiveErrorId,
+  revealableReadOnly,
   toLiveErrorId,
   validateField,
   validateTouchedFields,
@@ -197,5 +198,22 @@ describe("describeStepProgress", () => {
     });
     expect(describeStepProgress(3, true)).toEqual({ number: 3, final: true });
     expect(describeStepProgress(0, true)).toBe(undefined);
+  });
+});
+
+describe("revealableReadOnly", () => {
+  // A read-only password field must stay enabled, or its Show button is
+  // hidden and a masked value such as a serial number can never be read.
+  it("keeps a read-only password text field revealable", () => {
+    expect(
+      revealableReadOnly({ text: { type: "password", read_only: true } })
+    ).toBe(true);
+  });
+
+  it("leaves every other read-only field to be disabled", () => {
+    expect(revealableReadOnly({ text: { read_only: true } })).toBe(false);
+    expect(revealableReadOnly({ text: { type: "password" } })).toBe(false);
+    expect(revealableReadOnly({ number: { read_only: true } })).toBe(false);
+    expect(revealableReadOnly(undefined)).toBe(false);
   });
 });

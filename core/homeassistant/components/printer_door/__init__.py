@@ -2,9 +2,11 @@
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 
+from .const import DOMAIN
 from .coordinator import PrinterDoorConfigEntry, PrinterDoorCoordinator
-from .discovery import async_acquire, async_release
+from .discovery import async_acquire, async_release, moved_issue_id
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
@@ -25,3 +27,10 @@ async def async_unload_entry(
 ) -> None:
     """Unload a config entry."""
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: PrinterDoorConfigEntry
+) -> None:
+    """Drop the moved message of a printer that is removed."""
+    ir.async_delete_issue(hass, DOMAIN, moved_issue_id(entry.entry_id))

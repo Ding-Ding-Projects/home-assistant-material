@@ -39,6 +39,7 @@ import {
   countSummaryFields,
   flattenFields,
   parseLiveErrorId,
+  revealableReadOnly,
   splitFormSegments,
   toLiveErrorId,
   validateTouchedFields,
@@ -101,10 +102,15 @@ class StepFlowForm extends LitElement {
 
   private handleReadOnlyFields = memoizeOne((schema) => {
     function handleReadOnlyField(field: HaFormSchema) {
+      const selector = (field as HaFormSelector)?.selector;
+      // A read-only password field stays enabled and is made read only by
+      // the text selector itself, so its Show button can reveal the value.
+      if (revealableReadOnly(selector)) {
+        return field;
+      }
       return {
         ...field,
-        ...(Object.values((field as HaFormSelector)?.selector ?? {})[0]
-          ?.read_only
+        ...(Object.values(selector ?? {})[0]?.read_only
           ? { disabled: true }
           : {}),
       };

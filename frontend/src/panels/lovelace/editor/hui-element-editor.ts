@@ -272,6 +272,25 @@ export abstract class HuiElementEditor<
   protected render(): TemplateResult {
     return html`
       <div class="wrapper">
+        <!-- Errors come first, at the top of the form, so they are seen
+             without scrolling past every field -->
+        ${
+          this._errors?.length
+            ? html`
+                <ha-alert
+                  alert-type="error"
+                  class="errors"
+                  .title=${this.hass.localize(
+                    "ui.errors.config.configuration_error"
+                  )}
+                >
+                  <ul>
+                    ${this._errors.map((error) => html`<li>${error}</li>`)}
+                  </ul>
+                </ha-alert>
+              `
+            : nothing
+        }
         ${
           this.GUImode
             ? html`
@@ -316,22 +335,6 @@ export abstract class HuiElementEditor<
                   )}
                   <br />
                   ${this.hass.localize("ui.errors.config.edit_in_yaml_supported")}
-                </ha-alert>
-              `
-            : nothing
-        }
-        ${
-          this._errors?.length
-            ? html`
-                <ha-alert
-                  alert-type="error"
-                  .title=${this.hass.localize(
-                    "ui.errors.config.configuration_error"
-                  )}
-                >
-                  <ul>
-                    ${this._errors.map((error) => html`<li>${error}</li>`)}
-                  </ul>
                 </ha-alert>
               `
             : nothing
@@ -552,6 +555,10 @@ export abstract class HuiElementEditor<
     }
     .wrapper {
       width: 100%;
+    }
+    .errors {
+      display: block;
+      margin-top: var(--ha-space-2);
     }
     .gui-editor,
     .yaml-editor {

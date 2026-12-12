@@ -7,7 +7,8 @@ carries the printer's current IP address in ``Location`` and its serial number i
 at least one printer is configured, and:
 
 - moves a configured printer to its new address when its serial number shows up
-  somewhere else (printers are matched by serial number only, never by address);
+  somewhere else (printers are matched by serial number only, never by address),
+  reconnects it and says so in a message that names the old and new address;
 - offers an unknown printer in Discovered, so only the access code is needed.
 
 Nothing is ever sent to the network: the listener only receives.
@@ -29,10 +30,10 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import discovery_flow
+from homeassistant.helpers import discovery_flow, issue_registry as ir
 from homeassistant.util.hass_dict import HassKey
 
-from .const import CONF_SERIAL, DOMAIN
+from .const import CONF_PREVIOUS_HOST, CONF_SERIAL, DOMAIN, ISSUE_PRINTER_MOVED
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -224,18 +225,53 @@ class PrinterDiscovery:
         """Move a configured printer to the address it now announces."""
         if entry.source == SOURCE_IGNORE or entry.disabled_by is not None:
             return
-        if entry.data.get(CONF_HOST) == announcement.host:
+        old_host = entry.data.get(CONF_HOST)
+        if old_host == announcement.host:
             return
         _LOGGER.info(
             "Printer %s moved from %s to %s; reconnecting",
             entry.title,
-            entry.data.get(CONF_HOST),
+            old_host,
             announcement.host,
         )
-        self.hass.config_entries.async_update_entry(
-            entry, data={**entry.data, CONF_HOST: announcement.host}
-        )
+        data = {**entry.data, CONF_HOST: announcement.host}
+        if old_host:
+            data[CONF_PREVIOUS_HOST] = old_host
+        self.hass.config_entries.async_update_entry(entry, data=data)
         self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        async_report_moved(self.hass, entry, old_host or "-", announcement.host)
+
+
+def moved_issue_id(entry_id: str) -> str:
+    """Return the id of the moved message of one printer."""
+    return f"{ISSUE_PRINTER_MOVED}_{entry_id}"
+
+
+@callback
+def async_report_moved(
+    hass: HomeAssistant, entry: ConfigEntry, old_host: str, new_host: str
+) -> None:
+    """Say that a printer moved and was reconnected, with both addresses.
+
+    The message replaces an earlier one for the same printer, can be ignored
+    to dismiss it and is gone after a restart, because nothing needs fixing.
+    """
+    # An earlier message that was ignored would keep a new move hidden
+    ir.async_delete_issue(hass, DOMAIN, moved_issue_id(entry.entry_id))
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        moved_issue_id(entry.entry_id),
+        is_fixable=False,
+        is_persistent=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ISSUE_PRINTER_MOVED,
+        translation_placeholders={
+            "name": entry.title,
+            "old_host": old_host,
+            "new_host": new_host,
+        },
+    )
 
 
 async def async_acquire(hass: HomeAssistant, entry_id: str) -> None:

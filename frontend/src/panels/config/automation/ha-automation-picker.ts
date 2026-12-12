@@ -276,6 +276,9 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
 
   @state() private _blueprints?: Blueprints;
 
+  /** The blueprint list could not be read; the Blueprint chip offers Try again. */
+  @state() private _blueprintsFailed = false;
+
   // What starts each automation, by entity ID. Read one automation at a time
   // after the page opens, so the list shows at once and fills in.
   @state() private _triggerTexts: Record<string, string> = {};
@@ -603,7 +606,12 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
 
   protected firstUpdated(changedProps: PropertyValues) {
     super.firstUpdated(changedProps);
+    this._loadBlueprints();
+  }
+
+  private _loadBlueprints() {
     if (isComponentLoaded(this.hass.config, "blueprint")) {
+      this._blueprintsFailed = false;
       fetchBlueprints(this.hass.callWS, "automation").then(
         (blueprints) => {
           this._blueprints = blueprints;
@@ -618,7 +626,9 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
           this._triggerTexts = rebuilt;
         },
         () => {
-          // Without the list the Blueprint chip has no options to offer
+          // The Blueprint chip says the list could not be read and offers
+          // Try again
+          this._blueprintsFailed = true;
         }
       );
     }
@@ -750,7 +760,10 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
   private _renderChipMenu(
     chip: "category" | "label" | "area" | "blueprint"
   ): TemplateResult | typeof nothing {
-    if (chip === "blueprint" && !this._blueprints) {
+    if (
+      chip === "blueprint" &&
+      !isComponentLoaded(this.hass.config, "blueprint")
+    ) {
       return nothing;
     }
     const localize = this._modeLocalize;
@@ -782,11 +795,19 @@ class HaAutomationPicker extends SubscribeMixin(LitElement) {
           blueprint: mdiFileDocumentOutline,
         }[chip]
       }
+      .loading=${
+        (chip === "blueprint" &&
+          !this._blueprints &&
+          !this._blueprintsFailed) ||
+        (chip === "category" && !this._categories)
+      }
+      .error=${chip === "blueprint" && this._blueprintsFailed}
       .clearLabel=${localize("ui.panel.config.automation.picker.chip_clear")}
       .chipLabel=${localize(`ui.panel.config.automation.picker.chip_${chip}`, {
         value,
       })}
       @chip-select=${this._handleChipSelect}
+      @chip-retry=${this._loadBlueprints}
     ></ha-filter-chip-menu>`;
   }
 

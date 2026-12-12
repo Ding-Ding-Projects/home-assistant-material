@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import override
+from typing import Any, override
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -11,12 +11,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import CONF_HOST, PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import PRINT_STATUSES
+from .const import CONF_PREVIOUS_HOST, PRINT_STATUSES
 from .coordinator import PrinterDoorConfigEntry, PrinterDoorData
 from .entity import PrinterDoorEntity
 
@@ -62,6 +62,7 @@ async def async_setup_entry(
         PrinterDoorSensor(entry, description) for description in SENSORS
     ]
     entities.append(PrinterDoorOpenCountSensor(entry))
+    entities.append(PrinterDoorAddressSensor(entry))
     async_add_entities(entities)
 
 
@@ -97,3 +98,39 @@ class PrinterDoorOpenCountSensor(PrinterDoorEntity, SensorEntity):
         """Openings today; a count from an earlier day no longer applies."""
         data = self.coordinator.data
         return data.open_count if data.open_count_day == dt_util.now().date() else 0
+
+
+class PrinterDoorAddressSensor(PrinterDoorEntity, SensorEntity):
+    """The address the printer is reached at, and how it is found again.
+
+    The printer is bound by its serial number, so its attributes say
+    "Auto-bound by serial" and, after it moved, the address it had before.
+    """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, entry: PrinterDoorConfigEntry) -> None:
+        """Create the sensor."""
+        super().__init__(entry, "address")
+        self._entry = entry
+
+    @property
+    @override
+    def available(self) -> bool:
+        """The configured address is known even while the printer is away."""
+        return True
+
+    @property
+    @override
+    def native_value(self) -> str:
+        """The address in use."""
+        return self._entry.data[CONF_HOST]
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """How the printer is bound, and its address before it last moved."""
+        attributes: dict[str, Any] = {"bound_by": "serial"}
+        if previous := self._entry.data.get(CONF_PREVIOUS_HOST):
+            attributes["previous_address"] = previous
+        return attributes

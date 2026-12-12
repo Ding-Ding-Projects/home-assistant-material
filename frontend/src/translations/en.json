@@ -745,7 +745,16 @@
         "search_blueprint": "Search blueprints",
         "total_blueprint": "{count, plural,\n  one {# blueprint}\n  other {# blueprints}\n}",
         "search_integration": "Search integrations",
-        "total_integration": "{count, plural,\n  one {# integration}\n  other {# integrations}\n}"
+        "total_integration": "{count, plural,\n  one {# integration}\n  other {# integrations}\n}",
+        "loading": "Loading the list",
+        "error_hint": "The connection to Home Assistant dropped while reading the list. Your current filter is unchanged.",
+        "try_again": "Try again",
+        "error_domain": "Domains could not be loaded",
+        "error_area": "Areas could not be loaded",
+        "error_category": "Categories could not be loaded",
+        "error_label": "Labels could not be loaded",
+        "error_blueprint": "Blueprints could not be loaded",
+        "error_integration": "Integrations could not be loaded"
       },
       "camera_timeline": {
         "label": "Camera timeline",
@@ -1206,7 +1215,8 @@
         },
         "text": {
           "show_password": "Show password",
-          "hide_password": "Hide password"
+          "hide_password": "Hide password",
+          "character_count": "{count} of {max} characters"
         },
         "numeric_threshold": {
           "unit": "Unit",
@@ -24691,7 +24701,12 @@
               "fit_content_helper": "Make the card as tall as its content",
               "no_grid_support": "This card does not fully support resizing yet and may not display correctly with custom sizes."
             },
-            "preview_error": "Can't update card"
+            "preview_error": "Can't update card",
+            "preview_no_entity_title": "No entity yet",
+            "preview_no_entity": "Pick an entity in the form to see the card here. Save is available once one is picked.",
+            "entity_missing_title": "Entity not found",
+            "entity_missing": "{entity} is not in Home Assistant now. It may have been removed or renamed, or its integration may not be loaded. Pick another entity in the Entity field below.",
+            "preview_label": "Card preview"
           },
           "edit_badge": {
             "header": "Badge configuration",

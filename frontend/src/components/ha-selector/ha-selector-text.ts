@@ -1,10 +1,11 @@
 import type { TemplateResult } from "lit";
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query } from "lit/decorators";
 import { ensureArray } from "../../common/array/ensure-array";
 import { fireEvent } from "../../common/dom/fire_event";
 import type { StringSelector } from "../../data/selector";
 import type { HomeAssistant, ValueChangedEvent } from "../../types";
+import { characterCount } from "./text-character-count";
 import "../string-builder/ha-string-builder-button";
 import "../ha-textarea";
 import "../input/ha-input";
@@ -111,8 +112,11 @@ export class HaTextSelector extends LitElement {
       ></ha-textarea>`;
       return this._withBuilder(textarea);
     }
+    const readonly = !!this.selector.text?.read_only;
     const input = html`<ha-input
       .name=${this.name}
+      .readonly=${readonly}
+      .maxlength=${this.selector.text?.max_length}
       .value=${this.value || ""}
       .placeholder=${this.placeholder || this.selector.text?.placeholder || ""}
       .hint=${this.helper}
@@ -130,7 +134,26 @@ export class HaTextSelector extends LitElement {
       .inputPrefix=${this.selector.text?.prefix}
       .inputSuffix=${this.selector.text?.suffix}
     ></ha-input>`;
-    return this._withBuilder(input);
+    return html`${this._withBuilder(input)}${this._renderCount()}`;
+  }
+
+  /** How many characters are typed of the most the field takes. */
+  private _renderCount() {
+    const count = characterCount(this.value, this.selector.text?.max_length);
+    if (!count) {
+      return nothing;
+    }
+    return html`<div
+      class=${count.full ? "count full" : "count"}
+      aria-live="polite"
+    >
+      ${
+        this.hass?.localize("ui.components.selectors.text.character_count", {
+          count: count.count,
+          max: count.max,
+        }) || `${count.count} / ${count.max}`
+      }
+    </div>`;
   }
 
   /** Puts the "Build text" button beside the field when it is offered. */
@@ -166,6 +189,17 @@ export class HaTextSelector extends LitElement {
     ha-textarea,
     ha-input {
       width: 100%;
+    }
+    .count {
+      padding-inline: var(--ha-space-4);
+      margin-block-start: calc(-1 * var(--ha-space-1));
+      text-align: end;
+      font-size: var(--ha-font-size-s);
+      color: var(--secondary-text-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .count.full {
+      color: var(--primary-color);
     }
     .with-builder {
       display: flex;
