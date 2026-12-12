@@ -7010,6 +7010,10 @@
             "queue_button": "之後先重建",
             "queued": "排咗隊。喺網絡重建路由之後做。"
           }
+        },
+        "queue": {
+          "caption": "排隊",
+          "description": "等緊備份、更新或者其他工作嘅動作，會自己做"
         }
       },
       "profile": {

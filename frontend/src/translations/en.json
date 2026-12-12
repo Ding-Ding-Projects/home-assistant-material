@@ -24069,6 +24069,10 @@
             "queue_button": "Rebuild after it",
             "queued": "Queued. It runs after the network route rebuild."
           }
+        },
+        "queue": {
+          "caption": "Queue",
+          "description": "Actions that wait for a backup, an update or another job, and run by themselves"
         }
       },
       "lovelace": {

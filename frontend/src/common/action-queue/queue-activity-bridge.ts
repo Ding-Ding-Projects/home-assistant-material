@@ -30,7 +30,11 @@ export const mirrorActionQueue = (
   snapshot: ActionQueueSnapshot
 ): void => {
   const l = (key: string, values?: Record<string, unknown>) =>
-    modeText(hass.localize as any, key, values as any);
+    modeText(
+      hass.localize as any,
+      `ui.panel.config.action_queue.${key}`,
+      values as any
+    );
   const seen = new Set<string>();
   for (const item of snapshot.items) {
     seen.add(item.id);
