@@ -115,13 +115,25 @@ def commits(older: str | None, newer: str) -> list[dict]:
     return found
 
 
-tag_pattern = re.compile(rf"^v{re.escape(core_base)}\.(\d+)$")
+# Every product release tag counts, whatever its Core version. Matching only the
+# current Core version dropped all older releases whenever Core moved on (for
+# example from 2026.11.3 to 2026.12.2), which left the newest release with no
+# previous build and an empty change list.
+tag_pattern = re.compile(r"^v\d+\.\d+\.\d+\.(\d+)$")
 tagged: list[tuple[int, str]] = []
-for tag in git("tag", "--list", f"v{core_base}.*").split():
+for tag in git("tag", "--list", "v*").split():
     match = tag_pattern.match(tag)
     if match and int(match.group(1)) < build:
         tagged.append((int(match.group(1)), tag))
 tagged.sort()
+
+def versions_at(ref: str) -> dict:
+    """The versions.json of a release tag, so an older release keeps its own numbers."""
+    try:
+        return json.loads(git("show", f"{ref}:versions.json"))
+    except (subprocess.CalledProcessError, json.JSONDecodeError):
+        return versions
+
 
 head = git("rev-parse", args.head).strip()
 points: list[tuple[int, str, str | None]] = [(number, tag, tag) for number, tag in tagged]
@@ -142,11 +154,12 @@ for index in range(len(points) - 1, -1, -1):
     truncated = len(changes) > budget
     changes = changes[:budget]
     budget -= len(changes)
+    own = versions_at(ref) if tag else versions
     entry = {
         "build": number,
-        "core": f"{core_base}.{number}",
-        "supervisor": f"{versions['supervisor']}.{number}",
-        "os": f"{versions['os']}.{number}",
+        "core": f"{own.get('core', core_base)}.{number}",
+        "supervisor": f"{own.get('supervisor', versions['supervisor'])}.{number}",
+        "os": f"{own.get('os', versions['os'])}.{number}",
         "tag": tag,
         "source": git("rev-parse", ref + "^{commit}").strip()[:9],
         "date": git("log", "-1", "--format=%cI", ref).strip(),

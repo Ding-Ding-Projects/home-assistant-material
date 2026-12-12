@@ -27,6 +27,20 @@ else
   echo "::warning::History could not be fetched for the change list. The previous one is kept."
 fi
 
+# The release-notes site builds one page per version from changes.json. It rebuilds
+# on its own schedule, which can lag by hours, so a phone that opens the notes of a
+# brand new build would see "Page not found". Ask it to rebuild now. Best effort:
+# a token without access to that repository only prints a warning.
+refresh_notes_site() {
+  local site="${NOTES_SITE_REPOSITORY:-Ding-Ding-Projects/home-assistant-material-updates}"
+  if command -v gh >/dev/null 2>&1 &&
+    gh workflow run pages.yml --repo "${site}" --ref main >/dev/null 2>&1; then
+    echo "Asked ${site} to rebuild its version pages."
+  else
+    echo "::warning::Could not ask ${site} to rebuild. Its hourly rebuild will pick up build ${build}."
+  fi
+}
+
 for attempt in 1 2 3 4 5; do
   rm -rf "${work}/channel"
   if git clone --quiet --depth 1 --branch channel "${remote}" "${work}/channel" 2>/dev/null; then
@@ -60,6 +74,7 @@ TXT
   git -C "${work}/channel" add -A
   if git -C "${work}/channel" diff --cached --quiet; then
     echo "Update feed already current."
+    refresh_notes_site
     exit 0
   fi
   git -C "${work}/channel" -c user.name="github-actions[bot]" \
@@ -67,6 +82,7 @@ TXT
     commit --quiet -m "Update feed for build ${build}"
   if git -C "${work}/channel" push --quiet origin channel; then
     echo "Update feed published for build ${build}."
+    refresh_notes_site
     exit 0
   fi
   echo "Push raced with another run, retrying (${attempt})."
