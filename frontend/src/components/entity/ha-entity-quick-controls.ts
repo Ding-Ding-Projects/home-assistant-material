@@ -630,10 +630,14 @@ export class HaEntityQuickControls extends LitElement {
     .value {
       font-weight: var(--ha-font-weight-medium);
       color: var(--primary-text-color);
-      white-space: nowrap;
+      /* Up to two lines, then the full text is in the title. */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
       overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: min(24ch, 100%);
+      overflow-wrap: anywhere;
+      max-width: max(min(24ch, 100%), 42%);
     }
     ha-switch {
       /* The switch keeps a 48 px hit area without growing the row. */

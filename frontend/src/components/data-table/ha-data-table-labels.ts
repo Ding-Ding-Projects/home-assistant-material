@@ -15,6 +15,44 @@ import type { HaDropdownItem } from "../ha-dropdown-item";
 import "../ha-icon";
 import "../ha-label";
 
+const NARROW_QUERY = "(max-width: 700px)";
+
+/**
+ * How many chips fit in `lines` lines of `width`, keeping room for the +N chip
+ * on the last line when some are left over.
+ */
+export const fitLabelChips = (
+  chipWidths: readonly number[],
+  plusWidth: number,
+  gap: number,
+  width: number,
+  lines: number
+): number => {
+  const total = chipWidths.length;
+  let line = 1;
+  let used = 0;
+  let count = 0;
+  for (let i = 0; i < total; i++) {
+    const chip = Math.min(chipWidths[i] ?? 0, width);
+    const remaining = total - (i + 1);
+    const reserve = remaining > 0 && line === lines ? gap + plusWidth : 0;
+    const next = used === 0 ? chip : used + gap + chip;
+    if (next + reserve <= width) {
+      used = next;
+      count++;
+      continue;
+    }
+    if (line < lines) {
+      line++;
+      used = 0;
+      i--;
+      continue;
+    }
+    break;
+  }
+  return count;
+};
+
 @customElement("ha-data-table-labels")
 class HaDataTableLabels extends LitElement {
   @property({ attribute: false }) public labels!: LabelRegistryEntry[];
@@ -160,27 +198,17 @@ class HaDataTableLabels extends LitElement {
       this._visibleCount = 0;
       return;
     }
-
-    const total = this._sortedLabels.length;
-
-    let used = 0;
-    let visibleCount = 0;
-
-    for (let i = 0; i < total; i++) {
-      const chipWidth = this._chipWidths[i] ?? 0;
-      const nextUsed =
-        visibleCount === 0 ? chipWidth : used + this._gap + chipWidth;
-      const remaining = total - (i + 1);
-      const reserve = remaining > 0 ? this._gap + this._plusWidth : 0;
-
-      if (nextUsed + reserve <= containerWidth) {
-        used = nextUsed;
-        visibleCount++;
-      } else {
-        break;
-      }
-    }
-    this._visibleCount = visibleCount;
+    // On a phone the chips may drop to a second line instead of hiding
+    // behind +N, so they never run under the row's buttons.
+    const lines = window.matchMedia?.(NARROW_QUERY).matches ? 2 : 1;
+    this._visibleCount = fitLabelChips(
+      this._chipWidths.slice(0, this._sortedLabels.length),
+      lines === 2 ? Math.max(this._plusWidth, 48) : this._plusWidth,
+      this._gap,
+      containerWidth,
+      lines
+    );
+    this.toggleAttribute("two-lines", lines === 2);
   }
 
   private _renderLabel(label: LabelRegistryEntry, clickAction: boolean) {
@@ -241,6 +269,27 @@ class HaDataTableLabels extends LitElement {
          areas of the chips that sit above and below the 22 px row. */
       overflow: clip;
       overflow-clip-margin: 14px;
+    }
+
+    /* Phones: 28 px chips that may take a second line. */
+    :host([two-lines]) {
+      height: auto;
+      max-height: 64px;
+    }
+    :host([two-lines]) ha-chip-set {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+    :host([two-lines]) .viewport ha-label {
+      height: 28px;
+    }
+    :host([two-lines]) .viewport ha-label[role="button"]::after,
+    :host([two-lines]) .viewport ha-label.plus::after {
+      inset: -10px 0;
+    }
+    :host([two-lines]) .viewport ha-label.plus {
+      min-width: 48px;
+      justify-content: center;
     }
 
     ha-chip-set {

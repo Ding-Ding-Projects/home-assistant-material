@@ -226,6 +226,11 @@ const KEYBOARD_PX = 150;
 const VISIBLE_HEIGHT_PROPERTY = "--ha-phone-bar-visible-height";
 const VIEWPORT_INSET_PROPERTY = "--ha-phone-viewport-inset-bottom";
 /**
+ * Set on the document root while the closed-page notice shows: its height plus
+ * the gap above it, so a page's create button can rise above it too.
+ */
+const UNDO_HEIGHT_PROPERTY = "--ha-phone-undo-height";
+/**
  * The floating bar rests this far above the bottom edge. The space it takes
  * from a page is its height plus this gap, so the published height includes
  * it and the layout reserves the same amount (`--ha-phone-bar-height`).
@@ -340,6 +345,8 @@ export class HaPhoneBar extends LitElement {
 
   @query("nav.bar") private _bar?: HTMLElement;
 
+  @query(".toast") private _undoNotice?: HTMLElement;
+
   private _barResize?: ResizeObserver;
 
   @queryAll(".more")
@@ -448,12 +455,19 @@ export class HaPhoneBar extends LitElement {
     this._barResize = undefined;
     document.documentElement.style.removeProperty(VISIBLE_HEIGHT_PROPERTY);
     document.documentElement.style.removeProperty(VIEWPORT_INSET_PROPERTY);
+    document.documentElement.style.removeProperty(UNDO_HEIGHT_PROPERTY);
   }
 
   protected updated(changed: PropertyValues) {
     super.updated(changed);
     if (changed.has("phone") || changed.has("_barHidden")) {
       this._publishVisibleHeight();
+      // While the keyboard hides the bar, the sheet and toasts sit right on
+      // the keyboard instead of keeping the bar's 76 px of room.
+      this.toggleAttribute("bar-hidden", this._barHidden);
+    }
+    if (changed.has("_undo")) {
+      this._publishUndoHeight();
     }
     if (changed.has("hass") || changed.has("phone")) {
       this._syncStatus();
@@ -528,11 +542,23 @@ export class HaPhoneBar extends LitElement {
   }
 
   /**
-   * Tells the rest of the page how tall the bar is right now: its height and
-   * the gap under it while shown, `0px` while hidden or when this is not a
-   * phone. Sheets and sticky bars read it to stay clear of the bar only while
-   * it is there.
+   * Tells the rest of the page how tall the undo notice is while it shows, so
+   * add buttons and the bottom of a page stay above it. Removed once it goes.
    */
+  private _publishUndoHeight() {
+    const root = document.documentElement.style;
+    const notice = this._undoNotice;
+    if (!this._undo || !notice) {
+      root.removeProperty(UNDO_HEIGHT_PROPERTY);
+      return;
+    }
+    // The notice's own height and the 12 px gap the button keeps above it.
+    root.setProperty(
+      UNDO_HEIGHT_PROPERTY,
+      `${Math.ceil(notice.offsetHeight) + 12}px`
+    );
+  }
+
   private _publishVisibleHeight() {
     const root = document.documentElement.style;
     if (!this.phone) {
@@ -2366,6 +2392,9 @@ export class HaPhoneBar extends LitElement {
       font-family: var(--ha-font-family-body);
       color: var(--primary-text-color);
       -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+    }
+    :host([bar-hidden]) {
+      --ha-phone-bar-room: 0px;
     }
     :host([phone]) {
       display: block;

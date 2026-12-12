@@ -442,6 +442,13 @@ export class HaChipBase extends HaButton {
           position: absolute;
           inset: -8px 0;
         }
+        /* The remove button is 34 px wide: give it a 48 px touch area that
+           reaches past the chip's end rather than into its label. */
+        .button.remove::after {
+          inset-block: -8px;
+          inset-inline-start: -4px;
+          inset-inline-end: -10px;
+        }
         slot:not([name]),
         slot[name="icon"],
         slot[name="trailing-icon"],

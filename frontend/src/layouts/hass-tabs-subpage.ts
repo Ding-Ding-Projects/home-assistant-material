@@ -1162,7 +1162,8 @@ export class HassTabsSubpage extends LitElement {
         :host([narrow]:not([inner-scroll])) .content {
           padding-bottom: calc(
             var(--safe-area-inset-bottom, 0px) +
-              var(--ha-toast-reserved-height, 0px)
+              var(--ha-toast-reserved-height, 0px) +
+              var(--ha-phone-undo-height, 0px)
           );
         }
         /* The padding above already clears the safe area and the toast. */
@@ -1173,7 +1174,8 @@ export class HassTabsSubpage extends LitElement {
         .content .fab-bottom-space {
           height: calc(
             88px + var(--safe-area-inset-bottom, 0px) +
-              var(--ha-toast-reserved-height, 0px)
+              var(--ha-toast-reserved-height, 0px) +
+              var(--ha-phone-undo-height, 0px)
           );
         }
 
@@ -1195,7 +1197,8 @@ export class HassTabsSubpage extends LitElement {
         :host([narrow]) #fab {
           bottom: calc(
             16px + var(--safe-area-inset-bottom, 0px) +
-              var(--ha-toast-reserved-height, 0px)
+              var(--ha-toast-reserved-height, 0px) +
+              var(--ha-phone-undo-height, 0px)
           );
         }
         /* Above the page footer, which wide layouts show. */

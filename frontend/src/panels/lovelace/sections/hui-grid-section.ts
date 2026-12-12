@@ -297,6 +297,13 @@ export class GridSection extends LitElement implements LovelaceSectionElement {
         .container.edit-mode .card {
           min-height: calc((var(--row-height) - var(--row-gap)) / 2);
         }
+        @media (pointer: coarse) {
+          /* Room for the 48 px touch area of each card's menu button */
+          .container.edit-mode {
+            --row-gap: 12px;
+            --column-gap: 14px;
+          }
+        }
 
         .container.edit-mode .card:hover hui-card-resize-handle {
           --resize-grip-opacity: 1;

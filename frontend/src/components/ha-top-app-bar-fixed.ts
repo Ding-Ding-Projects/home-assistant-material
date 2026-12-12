@@ -354,6 +354,9 @@ export class HaTopAppBarFixed extends LitElement {
 
   @state() private _hasSubRow = false;
 
+  /** The page title as text, shown as a tooltip when two lines cut it. */
+  @state() private _titleText = "";
+
   @state() private _hasActions = false;
 
   // On a phone, a page without a menu of its own folds its tools into a More sheet.
@@ -408,9 +411,21 @@ export class HaTopAppBarFixed extends LitElement {
     }
   }
 
+  private _titleChanged(ev: Event) {
+    const slot = ev.target as HTMLSlotElement;
+    this._titleText = slot
+      .assignedNodes({ flatten: true })
+      .map((node) => node.textContent ?? "")
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   protected _renderHeader() {
     const title = html`<span class="main-title">
-      <span class="title page-title"><slot name="title"></slot></span>
+      <span class="title page-title" title=${this._titleText || nothing}
+        ><slot name="title" @slotchange=${this._titleChanged}></slot
+      ></span>
       ${
         this.summary && !this.narrow && !this._isPaneHeader()
           ? html`<span class="summary">${this.summary}</span>`

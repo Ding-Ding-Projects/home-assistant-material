@@ -4,6 +4,7 @@ import {
   mdiPause,
   mdiPlay,
   mdiPlayPause,
+  mdiSkipNext,
   mdiStop,
   mdiVolumeHigh,
 } from "@mdi/js";
@@ -189,6 +190,9 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
             (supportsFeature(stateObj, MediaPlayerEntityFeature.PLAY) ||
               supportsFeature(stateObj, MediaPlayerEntityFeature.PAUSE)))
         ? [
+            ...(supportsFeature(stateObj, MediaPlayerEntityFeature.NEXT_TRACK)
+              ? [{ icon: mdiSkipNext, action: "media_next_track" as const }]
+              : []),
             {
               icon:
                 stateObj.state === "on"
@@ -263,6 +267,11 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
                       : controls.map(
                           (control) => html`
                             <ha-icon-button
+                              class=${
+                                control.action === "media_next_track"
+                                  ? "next"
+                                  : "main"
+                              }
                               .label=${this.hass.localize(
                                 `ui.card.media_player.${control.action}`
                               )}
@@ -589,25 +598,29 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
 
   static styles = css`
     :host {
+      /* A rounded card docked above the footer line (wide) or above the
+         phone bar (narrow), 12 px in from each side. The panel sizes its
+         browse area from these heights. */
       display: flex;
-      height: 100px;
+      height: 88px;
       box-sizing: border-box;
-      /* Same height as before, so the browse heights in the panel still fit. */
+      overflow: hidden;
       background: var(
         --md-sys-color-surface-container,
         var(--ha-card-background, var(--card-background-color))
       );
-      border-start-start-radius: var(--ha-border-radius-4xl);
-      border-start-end-radius: var(--ha-border-radius-4xl);
+      border-radius: var(--ha-border-radius-3xl);
       box-shadow: var(--ha-box-shadow-l);
-      margin-right: var(--safe-area-inset-right);
+      margin-left: 12px;
+      margin-right: calc(12px + var(--safe-area-inset-right, 0px));
+      margin-inline-start: 12px;
       transition:
         width var(--ha-animation-duration-normal) ease,
         margin-left var(--ha-animation-duration-normal) ease,
         margin-right var(--ha-animation-duration-normal) ease;
     }
     :host([narrow]) {
-      margin-left: var(--safe-area-inset-left);
+      margin-left: calc(12px + var(--safe-area-inset-left, 0px));
     }
     @media (prefers-reduced-motion: reduce) {
       :host {
@@ -749,9 +762,34 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
     }
 
     :host([narrow]) {
-      height: 57px;
-      border-start-start-radius: var(--ha-border-radius-xl);
-      border-start-end-radius: var(--ha-border-radius-xl);
+      position: relative;
+      height: 72px;
+      align-items: center;
+      padding-inline-start: var(--ha-space-2);
+      border-radius: var(--ha-border-radius-2xl);
+    }
+
+    :host([narrow]) img {
+      height: 52px;
+      width: 52px;
+      object-fit: cover;
+      border-radius: var(--ha-border-radius-lg);
+    }
+
+    /* Round tonal Next, filled Play or Pause, both 48 px. */
+    :host([narrow]) .controls ha-icon-button {
+      --ha-icon-button-size: 48px;
+      --mdc-icon-size: 24px;
+      border-radius: var(--ha-border-radius-circle);
+      background: var(--ha-color-fill-primary-quiet-resting);
+      color: var(--primary-color);
+    }
+    :host([narrow]) .controls ha-icon-button.main {
+      background: var(--primary-color);
+      color: var(--text-primary-color, #fff);
+    }
+    :host([narrow]) .controls {
+      gap: var(--ha-space-2);
     }
 
     :host([narrow]) .controls-progress {
@@ -771,8 +809,9 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
 
     :host([narrow]) .controls {
       display: flex;
+      align-items: center;
+      height: auto;
       padding-bottom: 0;
-      --mdc-icon-size: 30px;
     }
 
     :host([narrow]) .choose-player {
@@ -789,11 +828,12 @@ export class BarMediaPlayer extends SubscribeMixin(LitElement) {
       justify-content: flex-end;
     }
 
+    /* The progress runs inline along the card's lower edge. */
     :host([narrow]) ha-slider {
       position: absolute;
-      top: -6px;
-      left: var(--ha-space-3);
-      right: var(--ha-space-3);
+      bottom: -10px;
+      left: var(--ha-space-4);
+      right: var(--ha-space-4);
       width: auto;
       /* The wide rule's min-width: 100% would push it past the right edge. */
       min-width: 0;

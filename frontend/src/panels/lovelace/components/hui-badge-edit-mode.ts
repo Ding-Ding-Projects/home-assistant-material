@@ -294,8 +294,8 @@ export class HuiBadgeEditMode extends LitElement {
         }
         .more ha-icon-button {
           position: absolute;
-          right: -8px;
-          top: -8px;
+          right: -10px;
+          top: -10px;
           inset-inline-end: -10px;
           inset-inline-start: initial;
         }
@@ -303,16 +303,17 @@ export class HuiBadgeEditMode extends LitElement {
           cursor: pointer;
           border-radius: var(--ha-border-radius-circle);
           background: var(--secondary-background-color);
-          --ha-icon-button-size: 24px;
-          --mdc-icon-size: 16px;
+          --ha-icon-button-size: 28px;
+          --mdc-icon-size: 18px;
         }
         @media (pointer: coarse) {
-          /* Keep the small visible circle with a 40 px touch area that stays
-             inside the gap between badges so it never steals a neighbour's tap */
+          /* Keep the small 28 px visible circle but answer to a 48 px touch
+             area. The badge row widens its gaps in edit mode on touch screens
+             (see hui-view-badges) so the area never takes a neighbour's tap. */
           .more ha-icon-button::after {
             content: "";
             position: absolute;
-            inset: -8px;
+            inset: -10px;
           }
         }
       `,

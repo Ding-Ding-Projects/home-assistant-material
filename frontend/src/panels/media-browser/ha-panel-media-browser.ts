@@ -514,7 +514,7 @@ class PanelMediaBrowser extends LitElement {
           height: calc(
             100vh -
               (
-                148px + var(--ha-page-footer-height, 40px) +
+                152px + var(--ha-page-footer-height, 40px) +
                   var(--total-top-app-bar-height, var(--header-height, 0px)) +
                   var(--safe-area-inset-top, 0px) +
                   var(--safe-area-inset-bottom, 0px)
@@ -526,7 +526,7 @@ class PanelMediaBrowser extends LitElement {
           height: calc(
             100vh -
               (
-                116px +
+                140px +
                   var(--total-top-app-bar-height, var(--header-height, 0px)) +
                   var(--safe-area-inset-top, 0px) +
                   var(--safe-area-inset-bottom, 0px)
@@ -535,7 +535,7 @@ class PanelMediaBrowser extends LitElement {
         }
 
         ha-linked-media {
-          padding-bottom: 100px;
+          padding-bottom: 104px;
         }
 
         ha-media-manage-button {
@@ -548,7 +548,7 @@ class PanelMediaBrowser extends LitElement {
           height: calc(
             100vh -
               (
-                100px + var(--ha-page-footer-height, 40px) +
+                104px + var(--ha-page-footer-height, 40px) +
                   var(--total-top-app-bar-height, var(--header-height, 0px)) +
                   var(--safe-area-inset-top, 0px) +
                   var(--safe-area-inset-bottom, 0px)
@@ -560,7 +560,7 @@ class PanelMediaBrowser extends LitElement {
           height: calc(
             100vh -
               (
-                68px +
+                92px +
                   var(--total-top-app-bar-height, var(--header-height, 0px)) +
                   var(--safe-area-inset-top, 0px) +
                   var(--safe-area-inset-bottom, 0px)
@@ -582,29 +582,30 @@ class PanelMediaBrowser extends LitElement {
           color: currentColor;
         }
 
+        /* The player is a rounded card docked 12 px in from the sides and
+           8 px above whatever is below it. */
         ha-bar-media-player {
           position: fixed;
-          bottom: var(--safe-area-inset-bottom, 0px);
+          bottom: calc(8px + var(--safe-area-inset-bottom, 0px));
           width: calc(
-            var(--ha-top-app-bar-width, 100%) - var(
-                --safe-area-inset-right,
-                0px
-              )
+            var(--ha-top-app-bar-width, 100%) -
+              24px - var(--safe-area-inset-right, 0px)
           );
         }
-        /* Wide pages draw a footer line; the player sits on top of it, not over it. */
+        /* Wide pages draw a footer line; the card sits above it, not over it. */
         :host(:not([narrow])) ha-bar-media-player {
           bottom: calc(
-            var(--ha-page-footer-height, 40px) +
+            8px + var(--ha-page-footer-height, 40px) +
               var(--safe-area-inset-bottom, 0px)
           );
         }
         :host([narrow]) ha-bar-media-player {
           width: calc(
-            var(--ha-top-app-bar-width, 100%) - var(
-                --safe-area-inset-left,
+            var(--ha-top-app-bar-width, 100%) -
+              24px - var(--safe-area-inset-left, 0px) - var(
+                --safe-area-inset-right,
                 0px
-              ) - var(--safe-area-inset-right, 0px)
+              )
           );
         }
       `,

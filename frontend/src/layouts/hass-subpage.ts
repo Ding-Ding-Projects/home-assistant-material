@@ -607,13 +607,15 @@ class HassSubpage extends LitElement {
         :host([narrow]) #fab {
           bottom: calc(
             16px + var(--safe-area-inset-bottom, 0px) +
-              var(--ha-toast-reserved-height, 0px)
+              var(--ha-toast-reserved-height, 0px) +
+              var(--ha-phone-undo-height, 0px)
           );
         }
         :host([narrow]) #fab.tabs {
           bottom: calc(
             84px + var(--safe-area-inset-bottom, 0px) +
-              var(--ha-toast-reserved-height, 0px)
+              var(--ha-toast-reserved-height, 0px) +
+              var(--ha-phone-undo-height, 0px)
           );
         }
         /* Wide screens dock the button in the header as a labelled pill. */

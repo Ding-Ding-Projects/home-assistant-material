@@ -499,22 +499,23 @@ export class HuiCardEditMode extends LitElement {
         }
         .more ha-icon-button {
           position: absolute;
-          right: -6px;
-          top: -6px;
-          inset-inline-end: -6px;
+          right: -8px;
+          top: -8px;
+          inset-inline-end: -8px;
           inset-inline-start: initial;
           cursor: pointer;
           border-radius: var(--ha-border-radius-circle);
           background: var(--secondary-background-color);
-          --ha-icon-button-size: 32px;
+          --ha-icon-button-size: 36px;
           --mdc-icon-size: 20px;
         }
         @media (pointer: coarse) {
-          /* Keep the small visible circle, answer to a 48 px touch area */
+          /* Keep the 36 px visible circle, answer to a 48 px touch area.
+             The grid section widens its gaps in edit mode on touch screens. */
           .more ha-icon-button::after {
             content: "";
             position: absolute;
-            inset: -8px;
+            inset: -6px;
           }
         }
       `,

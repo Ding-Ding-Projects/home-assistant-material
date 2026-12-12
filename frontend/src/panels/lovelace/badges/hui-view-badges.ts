@@ -219,6 +219,14 @@ export class HuiViewBadges extends LitElement {
       min-width: fit-content;
     }
 
+    @media (pointer: coarse) {
+      /* Room for the 48 px touch area of each badge's menu button */
+      .badges.edit-mode {
+        gap: 14px 16px;
+        padding-top: 10px;
+      }
+    }
+
     hui-badge-edit-mode {
       display: block;
       position: relative;
