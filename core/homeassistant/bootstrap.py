@@ -229,6 +229,7 @@ DEFAULT_INTEGRATIONS = {
     # These integrations are set up unless recovery mode is activated.
     #
     # Integrations providing core functionality:
+    "action_queue",
     "activity_record",
     "application_credentials",
     "backup",

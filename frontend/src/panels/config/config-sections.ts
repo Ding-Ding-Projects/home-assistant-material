@@ -1,4 +1,5 @@
 import {
+  mdiTrayFull,
   mdiBrain,
   mdiKeyVariant,
   mdiBusClock,
@@ -638,6 +639,15 @@ export const configSections: Record<string, PageNavigation[]> = {
       iconPath: mdiBackupRestore,
       iconColor: "#0D47A1",
       component: "backup",
+      adminOnly: true,
+    },
+    {
+      // Actions that wait for a backup, an update or another job.
+      component: "action_queue",
+      path: "/config/queue",
+      translationKey: "queue",
+      iconPath: mdiTrayFull,
+      iconColor: "#0D47A1",
       adminOnly: true,
     },
     {

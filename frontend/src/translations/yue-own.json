@@ -1278,6 +1278,10 @@
           "heat_defender": {
             "main": "暖氣守護",
             "secondary": "暖氣唔開過頭，太凍就一定准開"
+          },
+          "queue": {
+            "main": "排隊",
+            "secondary": "等緊備份、更新或者其他工作嘅動作，會自己做"
           }
         },
         "lovelace": {
@@ -6884,6 +6888,127 @@
             "change": "更改",
             "username_changed": "使用者名稱改咗。",
             "failed": "改唔到使用者名稱"
+          }
+        },
+        "action_queue": {
+          "title": "排隊",
+          "description": "要等備份、更新或者其他工作先做得嘅嘢，會喺度排隊，然後按次序自己開始。就算冇開住任何頁面，Home Assistant 都會照做。",
+          "search": "搜尋排隊",
+          "loading": "載入緊排隊",
+          "not_loaded": "呢部系統冇運行動作排隊。",
+          "running": "而家做緊",
+          "needs_you": "要你決定",
+          "waiting": "等緊",
+          "finished": "今日做完",
+          "empty_title": "冇嘢等緊",
+          "empty_text": "當一個掣要等備份、更新或者其他工作，佢會改為俾你排隊。",
+          "no_match": "排隊入面冇嘢符合搜尋。",
+          "runs_after": "喺{what}之後做",
+          "place": "排第 {place}",
+          "queued_at": "{time} 排隊",
+          "started_at": "{time} 開始",
+          "ended": "{start} 至 {end}",
+          "cancel": "取消",
+          "cancel_all": "全部取消",
+          "cancel_all_title": "取消全部 {count} 個等緊嘅動作？",
+          "cancel_all_text": "佢哋唔會做。而家做緊嘅會繼續。",
+          "keep": "保留",
+          "move_up": "向上移",
+          "move_down": "向下移",
+          "retry": "再試",
+          "run_now": "即刻做",
+          "run_now_title": "即刻做 {title}？",
+          "run_now_text": "佢等緊嘅嘢冇順利完成。照樣即刻做，唔會再等。",
+          "remove": "移除",
+          "open_queue": "打開排隊",
+          "password_title": "再輸入密碼",
+          "password_label": "備份密碼",
+          "action_failed": "排隊做唔到：{error}",
+          "lane": {
+            "system": "備份、應用程式同系統",
+            "zwave": "Z-Wave"
+          },
+          "state": {
+            "running": "而家做緊",
+            "done": "做完",
+            "failed": "失敗：{error}",
+            "cancelled": "取消咗，冇做"
+          },
+          "paused": {
+            "blocker_failed": "佢等緊嘅嘢（{what}）冇順利完成，所以冇做。",
+            "item_failed": "前面嘅 {title} 失敗咗，所以冇做。",
+            "needs_secret": "Home Assistant 重新啟動咗，密碼從來唔會保存。再輸入密碼就可以做。",
+            "unknown": "佢冇做，等緊你。"
+          },
+          "waiting_for": {
+            "nothing": "冇嘢，下一個就係佢",
+            "backup": "而家嘅備份",
+            "restore": "而家嘅還原",
+            "upload": "備份上載",
+            "starting": "Home Assistant 啟動完",
+            "core_update": "Home Assistant 更新",
+            "os_update": "作業系統更新",
+            "supervisor_update": "Supervisor 更新",
+            "app_update": "應用程式更新",
+            "app_install": "應用程式安裝",
+            "app_uninstall": "應用程式解除安裝",
+            "app_rebuild": "應用程式重建",
+            "data_disk": "搬資料磁碟",
+            "job": "Supervisor 工作 {job}",
+            "item": "{title}",
+            "zwave_rebuild": "Z-Wave 網絡重建路由",
+            "supervisor": "Supervisor 準備好",
+            "unknown": "一個查唔到嘅工作",
+            "unknown_job": "另一個工作"
+          },
+          "offer": {
+            "title": "改為排隊？",
+            "text": "{what}做緊，所以而家開始唔到。{action} 可以喺佢之後自己做，就算閂咗呢頁都得。之前你隨時可以喺排隊度取消。",
+            "queue": "排隊",
+            "not_now": "暫時唔好",
+            "failed": "排唔到隊",
+            "queued": "排咗隊。喺{what}之後做。"
+          },
+          "kind": {
+            "backup_create": "用你揀嘅設定備份",
+            "backup_create_automatic": "用自動設定備份",
+            "backup_restore": "還原 {name}",
+            "app_start": "啟動 {app}",
+            "app_stop": "停止 {app}",
+            "app_restart": "重新啟動 {app}",
+            "app_rebuild": "重建 {app}",
+            "app_install": "安裝 {app}",
+            "app_update": "更新 {app}",
+            "app_uninstall": "解除安裝 {app}",
+            "data_disk_move": "將資料磁碟搬去 {device}",
+            "zwave_rebuild_node_routes": "重建 {device} 嘅路由"
+          },
+          "backup": {
+            "queue_button": "排隊備份",
+            "queue_title": "排隊備份？",
+            "queue_text": "而家做緊一個備份。呢個會喺佢完咗之後自己開始。之前你隨時可以喺排隊度取消。",
+            "queue_confirm": "排隊備份"
+          },
+          "restore": {
+            "busy_note": "而家做緊備份或者還原。還原可以喺佢之後自己開始。",
+            "queue_button": "之後先還原",
+            "queued": "還原排咗隊。做嗰陣 Home Assistant 會重新啟動，頁面會自己重新連線。"
+          },
+          "wait": {
+            "keep_open": "保持呢頁打開：{what}完咗之後會自己開始。",
+            "stop": "唔再等",
+            "upload_title": "備份之後先上載？",
+            "upload_text": "{what}做緊，所以而家上載唔到。檔案喺呢部裝置，所以呢頁要保持打開：之後會自己開始上載。",
+            "upload_confirm": "之後先上載",
+            "clip_title": "錄完先測試？",
+            "clip_text": "呢部鏡頭錄緊影。錄完之後測試可以自己開始，只要呢頁保持打開。",
+            "clip_confirm": "錄完先測試",
+            "clip_waiting": "鏡頭得閒之後測試會自己開始。保持呢頁打開。"
+          },
+          "zwave": {
+            "busy_note": "Z-Wave 網絡重建緊全部路由。呢部裝置可以喺佢之後重建。",
+            "queue_button": "之後先重建",
+            "queued": "排咗隊。喺網絡重建路由之後做。"
           }
         }
       },

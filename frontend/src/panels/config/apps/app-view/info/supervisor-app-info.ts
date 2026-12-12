@@ -100,7 +100,22 @@ import { showMoreInfoDialog } from "../../../../../dialogs/more-info/show-ha-mor
 import { MobileAwareMixin } from "../../../../../mixins/mobile-aware-mixin";
 import { mdiHomeAssistant } from "../../../../../resources/home-assistant-logo-svg";
 import { haStyle } from "../../../../../resources/styles";
-import type { HomeAssistantRegistries, Route } from "../../../../../types";
+import type {
+  HomeAssistant,
+  HomeAssistantRegistries,
+  Route,
+} from "../../../../../types";
+import "../../../../../components/ha-queued-actions";
+import type {
+  QueuedActionKind,
+  QueueActionRequest,
+} from "../../../../../data/action_queue";
+import {
+  isActionQueueLoaded,
+  isBusyRefusal,
+} from "../../../../../data/action_queue";
+import { offerToQueue } from "../../../../../common/action-queue/offer-queue";
+import { modeText } from "../../../../../common/language-mode/language-mode";
 import { bytesToString } from "../../../../../util/bytes-to-string";
 import { roundWithOneDecimal } from "../../../../../util/calculate";
 import { getAppDisplayName } from "../../common/app";
@@ -129,10 +144,23 @@ const RATING_ICON = {
 
 const MAX_RATING = 8;
 
+const APP_QUEUE_KINDS: QueuedActionKind[] = [
+  "app_start",
+  "app_stop",
+  "app_restart",
+  "app_rebuild",
+  "app_install",
+  "app_update",
+  "app_uninstall",
+];
+
 const POLL_INTERVAL_SECONDS = 5;
 
 @customElement("supervisor-app-info")
 class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
+  /** Only used for the action queue; the rest of the page uses the contexts. */
+  @property({ attribute: false }) public hass?: HomeAssistant;
+
   @property({ type: Boolean }) public narrow = false;
 
   @property({ attribute: false }) public route!: Route;
@@ -420,8 +448,50 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
               : nothing
           }
         </div>
+        ${
+          this.hass && isActionQueueLoaded(this.hass)
+            ? html`<ha-queued-actions
+                .hass=${this.hass}
+                .kinds=${APP_QUEUE_KINDS}
+                .params=${{ app: this._currentAddon.slug }}
+              ></ha-queued-actions>`
+            : nothing
+        }
       </section>
     `;
+  }
+
+  /**
+   * When the Supervisor refuses an app action because another job runs,
+   * offers to queue it to run right after. Resolves true when the refusal
+   * was handled that way, whatever the person chose.
+   */
+  private async _queueOnBusy(
+    err: unknown,
+    kind: QueuedActionKind,
+    params: Record<string, unknown> = {}
+  ): Promise<boolean> {
+    const hass = this.hass;
+    if (
+      !hass ||
+      !isActionQueueLoaded(hass) ||
+      !(isBusyRefusal(err) || isBusyRefusal(extractApiErrorMessage(err)))
+    ) {
+      return false;
+    }
+    const addon = this._currentAddon;
+    const name = getAppDisplayName(addon.name, addon.stage);
+    const request: QueueActionRequest = {
+      kind,
+      title: modeText(
+        hass.localize as any,
+        `ui.panel.config.action_queue.kind.${kind}` as any,
+        { app: name } as any
+      ),
+      params: { app: addon.slug, ...params },
+    };
+    await offerToQueue(this, hass, request);
+    return true;
   }
 
   private _renderUpdateBanner() {
@@ -968,10 +1038,7 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
             (systemManaged && !this.controlEnabled) || this._uninstalling
           }
         >
-          <ha-svg-icon
-            slot="start"
-            .path=${mdiDelete}
-          ></ha-svg-icon>
+          <ha-svg-icon slot="start" .path=${mdiDelete}></ha-svg-icon>
           ${this.i18n.localize("ui.panel.config.apps.dashboard.uninstall")}
         </ha-button>
         ${
@@ -1343,6 +1410,11 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
       };
       fireEvent(this, "hass-api-called", eventdata);
     } catch (err: any) {
+      if (await this._queueOnBusy(err, "app_install")) {
+        button.progress = false;
+        this._refreshAddonInfo();
+        return;
+      }
       showConfirmationDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.install"
@@ -1377,6 +1449,11 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
       };
       fireEvent(this, "hass-api-called", eventdata);
     } catch (err: any) {
+      if (await this._queueOnBusy(err, "app_stop")) {
+        button.progress = false;
+        this._refreshAddonInfo();
+        return;
+      }
       showAlertDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.stop"
@@ -1406,6 +1483,11 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
       };
       fireEvent(this, "hass-api-called", eventdata);
     } catch (err: any) {
+      if (await this._queueOnBusy(err, "app_restart")) {
+        button.progress = false;
+        this._refreshAddonInfo();
+        return;
+      }
       showAlertDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.restart"
@@ -1432,6 +1514,11 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
         addon.name
       );
     } catch (err: any) {
+      if (await this._queueOnBusy(err, "app_rebuild")) {
+        button.progress = false;
+        this._refreshAddonInfo();
+        return;
+      }
       showAlertDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.rebuild"
@@ -1490,8 +1577,12 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
       };
       fireEvent(this, "hass-api-called", eventdata);
     } catch (err: any) {
-      button.actionError();
       button.progress = false;
+      if (await this._queueOnBusy(err, "app_start")) {
+        this._refreshAddonInfo();
+        return;
+      }
+      button.actionError();
       showAlertDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.start"
@@ -1573,6 +1664,13 @@ class SupervisorAppInfo extends MobileAwareMixin(LitElement) {
       };
       fireEvent(this, "hass-api-called", eventdata);
     } catch (err: any) {
+      if (
+        await this._queueOnBusy(err, "app_uninstall", {
+          remove_config: removeConfig,
+        })
+      ) {
+        return;
+      }
       showAlertDialog(this, {
         title: this.i18n.localize(
           "ui.panel.config.apps.dashboard.action_error.uninstall"

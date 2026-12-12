@@ -8,6 +8,14 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-12
 
+- Buttons no longer go grey or fail while a backup, an update or another job runs. New backup,
+  Back up selected recordings, Restore, the app buttons (start, stop, restart, rebuild, install,
+  uninstall), Move data disk and Rebuild routes for one Z-Wave device now offer to queue the
+  action. Home Assistant runs it by itself right after, even with the page closed, says what it
+  runs after and its place in line, and it can be cancelled until it starts. Settings, System,
+  Queue lists everything waiting, with Move up, Move down, Cancel all, and Try again or Run now
+  when what it waited for failed. Uploading a backup file and the camera test clip wait on their
+  page instead and start by themselves when the job ends.
 - The Host as a container web app and Host as an appliance buttons in the backups list open
   Host this backup again; pressing them used to do nothing. If Home Assistant doesn't answer
   within 15 seconds, for example while the Supervisor is restarting after an update, the dialog

@@ -29,6 +29,7 @@ class SupervisorAppInfoDashboard extends LitElement {
     return html`
       <div class="content">
         <supervisor-app-info
+          .hass=${this.hass}
           .narrow=${this.narrow}
           .route=${this.route}
           .addon=${this.addon}

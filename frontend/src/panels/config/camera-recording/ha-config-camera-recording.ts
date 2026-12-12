@@ -19,6 +19,7 @@ import { relativeTime } from "../../../common/datetime/relative_time";
 import { storage } from "../../../common/decorators/storage";
 import {
   composeForMode,
+  modeText,
   withLanguageMode,
 } from "../../../common/language-mode/language-mode";
 import { navigate } from "../../../common/navigate";
@@ -63,6 +64,7 @@ import {
 } from "../../../data/camera_recording";
 import { getConfigEntry } from "../../../data/config_entries";
 import { showOptionsFlowDialog } from "../../../dialogs/config-flow/show-dialog-options-flow";
+import { showConfirmationDialog } from "../../../dialogs/generic/show-dialog-box";
 import "../../../layouts/hass-subpage";
 import { haMotionKeyframes } from "../../../resources/motion-styles";
 import type { HomeAssistant } from "../../../types";
@@ -137,6 +139,12 @@ export class HaConfigCameraRecording extends LitElement {
 
   @state() private _testing = new Set<string>();
 
+  /**
+   * Tests that wait on this page for the camera to stop recording, by camera
+   * entity, with the destination they test. They start by themselves.
+   */
+  @state() private _waitingTests = new Map<string, string>();
+
   @query("ha-input-search") private _searchField?: HaInputSearch;
 
   private _timer?: number;
@@ -165,6 +173,7 @@ export class HaConfigCameraRecording extends LitElement {
     try {
       this._status = await fetchRecordingStatus(this.hass);
       this._error = undefined;
+      this._startWaitingTests();
     } catch (err: unknown) {
       // The server only knows these commands once a destination has been
       // added, so before the first one this is an empty list, not an error.
@@ -952,7 +961,11 @@ export class HaConfigCameraRecording extends LitElement {
       check.go2rtc_problem ??
       (check.core_problem === "core_https" ? "core_https" : null);
     const testing = this._testing.has(cam.entity_id);
-    const canTest = check.provider_only && !program && !check.recording_now;
+    const waitingTest = this._waitingTests.has(cam.entity_id);
+    // While the camera records, the test can wait for it instead of being
+    // greyed out.
+    const canTest = check.provider_only && !program && !waitingTest;
+    const testAfter = check.recording_now && !testing;
     const test = check.last_test;
     const rows: [string, string][] = [
       [
@@ -1026,19 +1039,38 @@ export class HaConfigCameraRecording extends LitElement {
         ${
           check.provider_only
             ? html`<div class="check-test">
-                <ha-button
-                  size="small"
-                  class="tall"
-                  appearance="filled"
-                  .disabled=${!canTest || testing}
-                  .entryId=${dest.entry_id}
-                  .entity=${cam.entity_id}
-                  @click=${this._testClip}
-                >
-                  ${this._l(testing ? "check.testing" : "check.test")}
-                </ha-button>
-                <span class="amount-note">${this._l("check.test_note")}</span>
-              </div>`
+                  <ha-button
+                    size="small"
+                    class="tall"
+                    appearance="filled"
+                    .disabled=${!canTest || testing}
+                    .entryId=${dest.entry_id}
+                    .entity=${cam.entity_id}
+                    @click=${testAfter ? this._offerTestWait : this._testClip}
+                  >
+                    ${
+                      testAfter
+                        ? this._q("wait.clip_confirm")
+                        : this._l(testing ? "check.testing" : "check.test")
+                    }
+                  </ha-button>
+                  <span class="amount-note">${this._l("check.test_note")}</span>
+                </div>
+                ${
+                  waitingTest
+                    ? html`<p class="check-result" role="status">
+                        ${this._q("wait.clip_waiting")}
+                        <ha-button
+                          size="small"
+                          appearance="plain"
+                          .entity=${cam.entity_id}
+                          @click=${this._stopTestWait}
+                        >
+                          ${this._q("wait.stop")}
+                        </ha-button>
+                      </p>`
+                    : nothing
+                }`
             : nothing
         }
         ${
@@ -1132,10 +1164,77 @@ export class HaConfigCameraRecording extends LitElement {
       entity: string;
     };
     const entity = target.entity;
+    await this._runTest(target.entryId, entity);
+  }
+
+  private _q(key: string, values?: Record<string, unknown>) {
+    return modeText(
+      this.hass.localize as any,
+      `ui.panel.config.action_queue.${key}` as any,
+      values as any
+    );
+  }
+
+  /** Asks once, then holds the test on this page until the camera is free. */
+  private async _offerTestWait(ev: Event) {
+    const target = ev.currentTarget as HTMLElement & {
+      entryId: string;
+      entity: string;
+    };
+    await this._askTestWait(target.entryId, target.entity);
+  }
+
+  private async _askTestWait(entryId: string, entity: string) {
+    const yes = await showConfirmationDialog(this, {
+      title: this._q("wait.clip_title"),
+      text: this._q("wait.clip_text"),
+      confirmText: this._q("wait.clip_confirm"),
+      dismissText: this._q("offer.not_now"),
+    });
+    if (!yes) {
+      return;
+    }
+    this._waitingTests = new Map(this._waitingTests).set(entity, entryId);
+    this._startWaitingTests();
+  }
+
+  private _stopTestWait(ev: Event) {
+    const entity = (ev.currentTarget as HTMLElement & { entity: string })
+      .entity;
+    const waiting = new Map(this._waitingTests);
+    waiting.delete(entity);
+    this._waitingTests = waiting;
+  }
+
+  /** Starts each waiting test whose camera has stopped recording. */
+  private _startWaitingTests() {
+    if (!this._waitingTests.size || !this._status) {
+      return;
+    }
+    for (const [entity, entryId] of this._waitingTests) {
+      const cam = this._status
+        .find((dest) => dest.entry_id === entryId)
+        ?.cameras.find((item) => item.entity_id === entity);
+      if (cam?.check?.recording_now || this._testing.has(entity)) {
+        continue;
+      }
+      const waiting = new Map(this._waitingTests);
+      waiting.delete(entity);
+      this._waitingTests = waiting;
+      if (cam) {
+        this._runTest(entryId, entity);
+      }
+    }
+  }
+
+  private async _runTest(entryId: string, entity: string) {
     this._testing = new Set(this._testing).add(entity);
+    let offerWait = false;
     try {
-      await recordTestClip(this.hass, target.entryId, entity);
+      const result = await recordTestClip(this.hass, entryId, entity);
       this._problem = undefined;
+      // The camera started recording first: offer to test right after it.
+      offerWait = !result.ok && result.reason === "busy";
     } catch (err: unknown) {
       this._problem = (err as Error | undefined)?.message ?? String(err);
     }
@@ -1143,6 +1242,9 @@ export class HaConfigCameraRecording extends LitElement {
     testing.delete(entity);
     this._testing = testing;
     await this._load();
+    if (offerWait) {
+      await this._askTestWait(entryId, entity);
+    }
   }
 
   private async _keepDaysChanged(ev: Event) {

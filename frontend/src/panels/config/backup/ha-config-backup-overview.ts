@@ -3,6 +3,7 @@ import {
   mdiDotsVertical,
   mdiPlus,
   mdiProgressClock,
+  mdiTrayPlus,
   mdiUpload,
 } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
@@ -20,11 +21,20 @@ import "../../../components/ha-icon";
 import "../../../components/ha-icon-next";
 import "../../../components/ha-spinner";
 import "../../../components/ha-svg-icon";
+import "../../../components/ha-queued-actions";
+import type { QueuedActionKind } from "../../../data/action_queue";
+import { isActionQueueLoaded } from "../../../data/action_queue";
+import {
+  backupOfferTexts,
+  backupQueueRequest,
+  runOrQueue,
+} from "../../../common/action-queue/queue-backup";
 import type {
   BackupAgent,
   BackupConfig,
   BackupContent,
   BackupInfo,
+  GenerateBackupParams,
 } from "../../../data/backup";
 import {
   computeBackupAgentName,
@@ -62,6 +72,12 @@ import {
 } from "./helper/backup-encryption";
 import type { Localize } from "../../../common/language-mode/language-mode";
 import { withLanguageMode } from "../../../common/language-mode/language-mode";
+
+const BACKUP_QUEUE_KINDS: QueuedActionKind[] = [
+  "backup_create",
+  "backup_create_automatic",
+  "backup_restore",
+];
 
 @customElement("ha-config-backup-overview")
 class HaConfigBackupOverview extends LitElement {
@@ -246,7 +262,9 @@ class HaConfigBackupOverview extends LitElement {
       return;
     }
 
+    const busy = this._backupInProgress;
     try {
+      let choice: GenerateBackupParams | "automatic" = "automatic";
       if (type === "manual") {
         const params = await showGenerateBackupDialog(this, {
           cloudStatus: this.cloudStatus,
@@ -255,10 +273,23 @@ class HaConfigBackupOverview extends LitElement {
         if (!params) {
           return;
         }
-
-        await generateBackup(this.hass, params);
-      } else if (type === "automatic") {
-        await generateBackupWithAutomaticSettings(this.hass);
+        choice = params;
+      } else if (type !== "automatic") {
+        return;
+      }
+      // While a backup runs, this one is queued instead of refused.
+      const result = await runOrQueue(this, this.hass, {
+        busy,
+        blocker: { kind: "backup", state: "create_backup" },
+        run: () =>
+          choice === "automatic"
+            ? generateBackupWithAutomaticSettings(this.hass)
+            : generateBackup(this.hass, choice),
+        request: () => backupQueueRequest(this.hass, choice),
+        ...backupOfferTexts(this.hass),
+      });
+      if (result !== "started") {
+        return;
       }
     } catch (err: any) {
       showAlertDialog(this, {
@@ -270,6 +301,10 @@ class HaConfigBackupOverview extends LitElement {
       return;
     }
     fireEvent(this, "ha-refresh-backup-info");
+  }
+
+  private get _backupInProgress(): boolean {
+    return "state" in this.manager && this.manager.state === "in_progress";
   }
 
   private get _runningKind() {
@@ -292,8 +327,8 @@ class HaConfigBackupOverview extends LitElement {
   }
 
   protected render(): TemplateResult {
-    const backupInProgress =
-      "state" in this.manager && this.manager.state === "in_progress";
+    const backupInProgress = this._backupInProgress;
+    const canQueue = isActionQueueLoaded(this.hass);
 
     return html`
       <hass-subpage
@@ -386,23 +421,33 @@ class HaConfigBackupOverview extends LitElement {
             <div class="actions">
               <ha-button
                 size="l"
-                .disabled=${backupInProgress}
+                .disabled=${backupInProgress && !canQueue}
                 aria-describedby=${backupInProgress ? "no-cancel" : nothing}
                 @click=${this._newBackup}
               >
                 <ha-svg-icon
                   slot="start"
-                  .path=${backupInProgress ? mdiProgressClock : mdiPlus}
+                  .path=${
+                    backupInProgress
+                      ? canQueue
+                        ? mdiTrayPlus
+                        : mdiProgressClock
+                      : mdiPlus
+                  }
                 ></ha-svg-icon>
                 ${
-                  backupInProgress
-                    ? progressText(
-                        this.hass,
-                        `button.running.${this._runningKind}`
+                  backupInProgress && canQueue
+                    ? this._modeLocalize(
+                        "ui.panel.config.action_queue.backup.queue_button" as never
                       )
-                    : this._modeLocalize(
-                        "ui.panel.config.backup.overview.new_backup"
-                      )
+                    : backupInProgress
+                      ? progressText(
+                          this.hass,
+                          `button.running.${this._runningKind}`
+                        )
+                      : this._modeLocalize(
+                          "ui.panel.config.backup.overview.new_backup"
+                        )
                 }
               </ha-button>
               ${
@@ -427,6 +472,14 @@ class HaConfigBackupOverview extends LitElement {
                   : nothing
               }
             </div>
+            ${
+              canQueue
+                ? html`<ha-queued-actions
+                    .hass=${this.hass}
+                    .kinds=${BACKUP_QUEUE_KINDS}
+                  ></ha-queued-actions>`
+                : nothing
+            }
           </div>
 
           ${

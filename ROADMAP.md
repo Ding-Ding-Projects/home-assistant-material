@@ -1356,6 +1356,16 @@ matches its board, checked side by side.
 - [x] Design canvas 53 for all of these, in `design/canvases/53-update-queue-and-recordings`
 - [ ] Estimated size of the next backup on the settings page (drawn on the board, not built)
 
+## Queue instead of waiting (12 December 2026)
+
+- [ ] Queue a backup, a restore, app actions, a data disk move and a Z-Wave device route rebuild
+      instead of waiting, with the Queue page in Settings > System
+      ([`README.md`](docs/features/action-queue/README.md)). Written; Core tests and frontend
+      checks pass; not yet seen against a real busy Supervisor
+- [ ] Upload and the camera test clip wait on their page and start by themselves (written, not yet
+      seen in a running browser)
+- [x] Design canvas 63 for all of these, in `design/canvases/63-queue-instead-of-wait`
+
 ## Later
 
 - [ ] Appliance variant of the operating system that boots straight into a single container application

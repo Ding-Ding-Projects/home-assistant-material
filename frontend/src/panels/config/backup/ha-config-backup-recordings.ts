@@ -36,6 +36,12 @@ import type {
 } from "../../../data/backup";
 import type { ManagerStateEvent } from "../../../data/backup_manager";
 import { CLOUD_AGENT, generateBackup } from "../../../data/backup";
+import { isActionQueueLoaded } from "../../../data/action_queue";
+import {
+  backupOfferTexts,
+  backupQueueRequest,
+  runOrQueue,
+} from "../../../common/action-queue/queue-backup";
 import type {
   VideoRecording,
   VideoRecordingKind,
@@ -311,7 +317,9 @@ class HaConfigBackupRecordings extends LitElement {
     const canBackUp = isComponentLoaded(this.hass.config, "hassio");
     const backupBusy =
       this._backingUp ||
-      (this.manager !== undefined && this.manager.manager_state !== "idle");
+      (!isActionQueueLoaded(this.hass) &&
+        this.manager !== undefined &&
+        this.manager.manager_state !== "idle");
 
     return html`
       <hass-tabs-subpage-data-table
@@ -681,11 +689,25 @@ class HaConfigBackupRecordings extends LitElement {
       name: this._t("backup_name", { count: files.length }),
       password,
     };
+    const busy =
+      this.manager !== undefined && this.manager.manager_state !== "idle";
     this._backingUp = true;
     try {
-      await generateBackup(this.hass, params);
-      fireEvent(this, "ha-refresh-backup-info");
-      showToast(this, { message: this._t("started") });
+      // While another backup runs, this one is queued instead of refused.
+      const result = await runOrQueue(this, this.hass, {
+        busy,
+        blocker: { kind: "backup", state: this.manager?.manager_state },
+        run: () => generateBackup(this.hass, params),
+        request: () => backupQueueRequest(this.hass, params),
+        ...backupOfferTexts(this.hass),
+      });
+      if (result === "not_now") {
+        return;
+      }
+      if (result === "started") {
+        fireEvent(this, "ha-refresh-backup-info");
+        showToast(this, { message: this._t("started") });
+      }
       this._selected = [];
     } catch (err: any) {
       showToast(this, {

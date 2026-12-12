@@ -29,6 +29,9 @@ import { haStyle, haStyleDialog } from "../../../resources/styles";
 import type { HomeAssistant } from "../../../types";
 import { bytesToString } from "../../../util/bytes-to-string";
 import type { MoveDatadiskDialogParams } from "./show-dialog-move-datadisk";
+import { isActionQueueLoaded, isBusyRefusal } from "../../../data/action_queue";
+import { offerToQueue } from "../../../common/action-queue/offer-queue";
+import { modeText } from "../../../common/language-mode/language-mode";
 
 interface MoveDatadiskFormState {
   selectedDevice: string | undefined;
@@ -215,6 +218,23 @@ class MoveDatadiskDialog extends DirtyStateProviderMixin<MoveDatadiskFormState>(
     try {
       await moveDatadisk(this.hass, this._selectedDevice!);
     } catch (err: any) {
+      if (
+        this.hass.connection.connected &&
+        isActionQueueLoaded(this.hass) &&
+        (isBusyRefusal(err) || isBusyRefusal(extractApiErrorMessage(err)))
+      ) {
+        // Another job runs: offer to move the disk right after it.
+        await offerToQueue(this, this.hass, {
+          kind: "data_disk_move",
+          title: modeText(
+            this.hass.localize as any,
+            "ui.panel.config.action_queue.kind.data_disk_move" as any,
+            { device: this._selectedDevice } as any
+          ),
+          params: { device: this._selectedDevice },
+        });
+        return;
+      }
       if (this.hass.connection.connected && !ignoreSupervisorError(err)) {
         showAlertDialog(this, {
           title: this.hass.localize(

@@ -9323,6 +9323,10 @@
           "heat_defender": {
             "main": "Heat Defender",
             "secondary": "Keep the heat off, always allow heating when it is too cold"
+          },
+          "queue": {
+            "main": "Queue",
+            "secondary": "Actions that wait for a backup, an update or another job, and run by themselves"
           }
         },
         "common": {
@@ -23943,6 +23947,127 @@
               "paused": "I am paused, so you stay within {low}° to {high}°.",
               "resumed": "I am back on duty."
             }
+          }
+        },
+        "action_queue": {
+          "title": "Queue",
+          "description": "Things that would have to wait for a backup, an update or another job wait here instead, and start by themselves in order. Home Assistant runs them even when no page is open.",
+          "search": "Search the queue",
+          "loading": "Loading the queue",
+          "not_loaded": "The action queue is not running on this system.",
+          "running": "Running now",
+          "needs_you": "Needs you",
+          "waiting": "Waiting",
+          "finished": "Finished today",
+          "empty_title": "Nothing is waiting",
+          "empty_text": "When a button would have to wait for a backup, an update or another job, it offers to queue the action instead.",
+          "no_match": "Nothing in the queue matches the search.",
+          "runs_after": "Runs after {what}",
+          "place": "Number {place} in line",
+          "queued_at": "Queued at {time}",
+          "started_at": "Started at {time}",
+          "ended": "{start} to {end}",
+          "cancel": "Cancel",
+          "cancel_all": "Cancel all",
+          "cancel_all_title": "Cancel all {count} waiting actions?",
+          "cancel_all_text": "They will not run. Anything running now carries on.",
+          "keep": "Keep them",
+          "move_up": "Move up",
+          "move_down": "Move down",
+          "retry": "Try again",
+          "run_now": "Run now",
+          "run_now_title": "Run {title} now?",
+          "run_now_text": "What it waited for did not finish well. It runs now anyway, without waiting for it again.",
+          "remove": "Remove",
+          "open_queue": "Open queue",
+          "password_title": "Enter the password again",
+          "password_label": "Backup password",
+          "action_failed": "The queue could not do that: {error}",
+          "lane": {
+            "system": "Backups, apps and the system",
+            "zwave": "Z-Wave"
+          },
+          "state": {
+            "running": "Running now",
+            "done": "Done",
+            "failed": "Failed: {error}",
+            "cancelled": "Cancelled, it did not run"
+          },
+          "paused": {
+            "blocker_failed": "What it waited for ({what}) did not finish well, so it has not run.",
+            "item_failed": "{title} failed before it, so it has not run.",
+            "needs_secret": "Home Assistant restarted, and passwords are never kept. Enter the password again to run it.",
+            "unknown": "It has not run and waits for you."
+          },
+          "waiting_for": {
+            "nothing": "nothing, it starts next",
+            "backup": "the current backup",
+            "restore": "the current restore",
+            "upload": "the backup upload",
+            "starting": "Home Assistant to finish starting",
+            "core_update": "the Home Assistant update",
+            "os_update": "the operating system update",
+            "supervisor_update": "the Supervisor update",
+            "app_update": "an app update",
+            "app_install": "an app install",
+            "app_uninstall": "an app uninstall",
+            "app_rebuild": "an app rebuild",
+            "data_disk": "the data disk move",
+            "job": "the Supervisor job {job}",
+            "item": "{title}",
+            "zwave_rebuild": "the Z-Wave network route rebuild",
+            "supervisor": "the Supervisor to be ready",
+            "unknown": "a job that could not be checked",
+            "unknown_job": "another job"
+          },
+          "offer": {
+            "title": "Queue it instead?",
+            "text": "Right now {what} is running, so this cannot start. {action} can run by itself right after it, even with this page closed. You can cancel it from the queue until then.",
+            "queue": "Queue it",
+            "not_now": "Not now",
+            "failed": "It could not be queued",
+            "queued": "Queued. It runs after {what}."
+          },
+          "kind": {
+            "backup_create": "Backup with the settings you chose",
+            "backup_create_automatic": "Backup with automatic settings",
+            "backup_restore": "Restore {name}",
+            "app_start": "Start {app}",
+            "app_stop": "Stop {app}",
+            "app_restart": "Restart {app}",
+            "app_rebuild": "Rebuild {app}",
+            "app_install": "Install {app}",
+            "app_update": "Update {app}",
+            "app_uninstall": "Uninstall {app}",
+            "data_disk_move": "Move the data disk to {device}",
+            "zwave_rebuild_node_routes": "Rebuild routes for {device}"
+          },
+          "backup": {
+            "queue_button": "Queue a backup",
+            "queue_title": "Queue a backup?",
+            "queue_text": "A backup is being made right now. This one starts by itself as soon as it finishes. You can cancel it from the queue until then.",
+            "queue_confirm": "Queue backup"
+          },
+          "restore": {
+            "busy_note": "A backup or restore is running right now. The restore can start by itself right after it.",
+            "queue_button": "Restore after it",
+            "queued": "Restore queued. Home Assistant restarts when it runs, and the page reconnects by itself."
+          },
+          "wait": {
+            "keep_open": "Keep this page open: this starts by itself when {what} ends.",
+            "stop": "Stop waiting",
+            "upload_title": "Upload after the backup?",
+            "upload_text": "Right now {what} is running, so the upload cannot start. The file is on this device, so this page has to stay open: it starts uploading by itself right after.",
+            "upload_confirm": "Upload after it",
+            "clip_title": "Test after the recording?",
+            "clip_text": "This camera is busy recording. The test can start by itself when it ends, while this page stays open.",
+            "clip_confirm": "Test after it",
+            "clip_waiting": "The test starts by itself when the camera is free. Keep this page open."
+          },
+          "zwave": {
+            "busy_note": "The Z-Wave network is rebuilding all routes. This device can be rebuilt right after it.",
+            "queue_button": "Rebuild after it",
+            "queued": "Queued. It runs after the network route rebuild."
           }
         }
       },

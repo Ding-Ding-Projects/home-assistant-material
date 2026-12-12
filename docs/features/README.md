@@ -30,6 +30,7 @@ is the older row-by-row record (10 to 13 November 2026), kept for its history.
 | [`marketplace/`](marketplace/README.md) | Adding an item from a ZIP archive, detected without a history folder |
 | [`activity-record/`](activity-record/README.md) | Permanent record of the Activity page in a Git repository: what is kept, what can still be lost, size and the Permanent record page |
 | [`camera-recording/`](camera-recording/README.md) | Recording cameras around the clock to a disk, a folder, a Windows share or an SSH server with guided setup, the event timeline under the camera player, event clips (Play only with a real clip) and live video recorded around events |
+| [`action-queue/`](action-queue/README.md) | Queueing an action that would have to wait for a backup, an update or another job, and the Queue page |
 | [`updates/`](updates/README.md) | Update progress and the queue, the "Update coming soon" card, which updates get a backup first, Notes and "What's new", automatic system updates |
 | [`defenders/`](defenders/README.md) | AC Defender and Heat Defender integrations: guards, shared comfort band, the heating floor, restart memory |
 

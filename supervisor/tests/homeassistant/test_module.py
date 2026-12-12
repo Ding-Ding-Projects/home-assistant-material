@@ -166,6 +166,7 @@ async def test_end_backup_ws_error(coresys: CoreSys, caplog: pytest.LogCaptureFi
     [
         ("backup.hosting", False, True, ".storage"),
         ("backup.hosting", True, True, ".storage"),
+        ("action_queue", False, True, ".storage"),
         ("core.uuid", False, False, ".storage"),
         ("auth", False, False, ".storage"),
         ("home-assistant.log", False, True, None),

@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-11T11:58:07-05:00",
- "commit": "3fef0859",
+ "updated": "2026-12-12T10:31:12+00:00",
+ "commit": "7df6acf2",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -569,6 +569,16 @@ window.SITE = {
    }
   },
   {
+   "id": "queue-instead-of-wait",
+   "group": "Tools",
+   "name": "Queue it instead of waiting",
+   "what": "A button that would have to wait for a backup, an update or another job offers to queue the action instead. Home Assistant runs it by itself right after, even with the page closed, says what it runs after, and lets you cancel it or see the whole queue.",
+   "here": "In Home Assistant: Settings, System, Queue, and the Queue a backup, Restore after it and Rebuild after it buttons. Not on this page: it needs a running Home Assistant.",
+   "state": "written",
+   "product": "Written and tested; not yet seen against a real busy Supervisor.",
+   "try": "features:top"
+  },
+  {
    "id": "file-converter",
    "group": "Tools",
    "name": "File converter",
@@ -801,266 +811,266 @@ window.SITE = {
  ],
  "changes": [
   {
-   "sha": "3fef0859",
-   "date": "2026-12-11T11:58:07-05:00",
-   "title": "Status: Test install and Open an installer seen on Windows",
+   "sha": "7df6acf2",
+   "date": "2026-12-12T10:31:12+00:00",
+   "title": "Updates: Core row follows the queue, and a stuck step can be stopped",
+   "body": "The Core row now follows its step in the update queue instead of\nshowing \"Waiting for the queue to finish\" and \"Update the Supervisor\nfirst\" for itself, and an old failed attempt is cleared when the update\nis started again.\n\nRight after its own update the Supervisor can refuse Core with\n\"supervisor needs to be updated first\". That answer is now tried again\non its own, and when a newer Supervisor has arrived the queue updates the\nSupervisor again before Core (at most twice per run).\n\nA Core or operating system update refused while the connection stays up\nnow stops the queue at once; it used to sit at \"Updating\" for eight\nminutes because Home Assistant marks the update as running while the\ncall is open. The running step gets \"Stop waiting\" (asks first, then\noffers Try again and Skip), a note after two minutes with nothing\nrunning, and a step whose update is gone ends after 30 minutes."
+  },
+  {
+   "sha": "90004476",
+   "date": "2026-12-12T10:29:08+00:00",
+   "title": "Design: stop waiting for a stuck update step",
+   "body": "Add a second board to canvas 62: the running queue step gets Stop\nwaiting, a quiet hint after two minutes with nothing running, a sheet\nthat asks first, and Try again or Skip afterwards."
+  },
+  {
+   "sha": "1c8a3521",
+   "date": "2026-12-12T10:27:38+00:00",
+   "title": "Design: Core row follows the update queue",
+   "body": "Add canvas 62 with an interactive phone board for the Updates page: the\nCore row follows its queue step, an old failed attempt is cleared when a\nnew one starts, a Supervisor that is still restarting is waited for, and\na newer Supervisor is updated again before Core."
+  },
+  {
+   "sha": "0d39c24f",
+   "date": "2026-12-12T09:55:20+00:00",
+   "title": "Recordings browser: open new dates on the latest day and fill the box when zoomed",
+   "body": "Picking other dates while zoomed now scrolls the timeline to the latest\nday, as zooming already did. A zoomed span shorter than the box now\nfills it instead of leaving a narrow strip."
+  },
+  {
+   "sha": "2271dd5a",
+   "date": "2026-12-12T09:47:02+00:00",
+   "title": "Recordings browser: keep camera and day names in sight on a zoomed timeline",
+   "body": "When the every-day timeline is zoomed to a day or six hours, the rows\nare wider than the box. The sticky camera names were bound to a row only\nas wide as the box, so they scrolled away, and the day names went with\ntheir columns. Let zoomed rows run their full width and keep each day's\nname pinned beside the camera names while you scroll through that day."
+  },
+  {
+   "sha": "22b0bab9",
+   "date": "2026-12-12T09:37:15+00:00",
+   "title": "Recordings browser: keep event marks from hiding recordings across days",
+   "body": "On the every-day timeline, event marks ran the full height of each lane\nand, packed into a 30-day view, covered the recording bars so you could\nnot tell what is kept here from what is only at the destination. Draw\nthem as a thin strip under the recordings instead."
+  },
+  {
+   "sha": "64c6727f",
+   "date": "2026-12-12T09:25:24+00:00",
+   "title": "Recordings browser: previews of every recording and a timeline across days",
+   "body": "Every card and list row now shows a small still, also for a recording kept\nonly at the destination. The timeline can show every loaded day side by\nside, with Fit, 1 day and 6 h zoom; picking a day's name opens that day on\nits own."
+  },
+  {
+   "sha": "7abf6910",
+   "date": "2026-12-12T09:22:38+00:00",
+   "title": "Camera recording: keep a small still of each recording for the browser",
+   "body": "Recordings kept only at the destination now have a preview. A still is\nmade before the copy here is removed, and older recordings get one made\nonce from the destination when they are first shown."
+  },
+  {
+   "sha": "a83132b9",
+   "date": "2026-12-12T09:20:05+00:00",
+   "title": "Design: add boards for destination previews and a timeline across days",
+   "body": "Canvas 60 gets a fourth page with two boards: previews of recordings\nkept only at the destination, from stills kept on this system, and\nthe timeline across every day of the dates picked with zoom."
+  },
+  {
+   "sha": "39c0212f",
+   "date": "2026-12-12T07:19:55+00:00",
+   "title": "Docs: mark the recordings browser as checked in the demo",
+   "body": "The grid, list and timeline views, filters, player, phone player,\nselection bar and delete confirmation were checked in the demo build,\nand both ways in (Camera recording and Backups > Video recordings)\nopen the page."
+  },
+  {
+   "sha": "ae1d099f",
+   "date": "2026-12-12T07:12:50+00:00",
+   "title": "Recordings: float the selection bar over the list column",
+   "body": "The page content does not scroll inside its own box in every layout, so a\nsticky bar only showed at the end of a long list. The bar is fixed to the\nbottom of the window again, placed over the list column by measuring it."
+  },
+  {
+   "sha": "c35e0f87",
+   "date": "2026-12-12T07:03:50+00:00",
+   "title": "Recordings: fix the selection bar, timeline legend and phone player",
+   "body": "- Keep the selection bar in the page flow so Back up and Delete stay visible.\n- Rename clashing class names so the timeline legend and card badges show in place.\n- Show the player inline at the top on phones and scroll to it when a recording opens.\n- Reword the delete dialog line about backups."
+  },
+  {
+   "sha": "5aab63c4",
+   "date": "2026-12-12T06:54:26+00:00",
+   "title": "Recordings: keep the date and search rows in place, and show the speed in white",
+   "body": "The timeline's recording blocks shared the bar class with the date and\nsearch rows, so those rows were placed absolutely and overlapped the top\nof the page. The timeline blocks now use their own class. The player's\nspeed button now uses white text on the dark controls."
+  },
+  {
+   "sha": "1053b4d4",
+   "date": "2026-12-12T06:38:16+00:00",
+   "title": "Recordings: browse, play, download, back up and delete every recording",
+   "body": "Adds Settings > System > Recordings (/config/recordings). It lists every\nrecording, event clip and event picture of every camera and recording\nplace in a grid, a list or a one-day timeline, with date chips, pattern\nsearch, filters and a player with scrubbing, event marks, speeds from\n0.25x to 16x, frame steps, picture in picture, full screen, keys and\nPlay on. Chosen recordings can be downloaded, backed up (Media and Share\nfiles) or deleted behind the two-key confirmation.\n\nThe Camera recording page gets a Browse recordings button and the Video\nrecordings tab of Backups links to the page. The demo lists sample\nrecordings and plays a short sample clip."
+  },
+  {
+   "sha": "5ef4365b",
+   "date": "2026-12-12T06:36:12+00:00",
+   "title": "Camera recording tests: give each test its own staging folder",
+   "body": "Every camera recording test removed the shared camera_recording folder in\nthe test configuration when it ended. With tests running in several workers\nat once, one test removed the files another was still using, so different\ntests failed on each run. Each test now stages in its own temporary folder."
+  },
+  {
+   "sha": "ad01f666",
+   "date": "2026-12-12T06:32:52+00:00",
+   "title": "Backups: settings-folder recordings follow the Video recordings switch",
+   "body": "Camera recordings saved inside the configuration folder (for example\nconfig/recordings) used to go into every backup with the Home Assistant\nsettings, whatever the Video recordings switch said. Now Core works out\nwhich of those folders a backup leaves out (all of them when the switch\nis off, the unchosen cameras under Custom) and records them in the\nbackup's extra metadata. The Supervisor leaves those folders out of the\nhomeassistant archive and, on restore, keeps the left-out recordings in\nplace instead of wiping the configuration folder.\n\nThe Backup data card lists cameras that save with the settings, marks\nthem \"Saved with the Home Assistant settings\", and the size estimate\ndrops the cameras a backup does not take. The demo gains a Hall camera\nthat saves in config/recordings and a Home Assistant disk segment."
+  },
+  {
+   "sha": "36f98e87",
+   "date": "2026-12-12T06:24:26+00:00",
+   "title": "Camera recording: keep recordings only in the cloud after a checked upload",
+   "body": "The This system switch on Where recordings go was drawn but locked. It now\nworks. Turning it off asks first; then one batch an hour removes local\nrecordings that a cloud place holds with the same size and checksum.\n\nEvery candidate is checked before anything is removed. A recording that was\nnever sent, a cloud copy that is missing, a different size, a different\nchecksum or no checksum at all keeps the file. A cloud place that does not\nanswer stops the batch with nothing removed, and with no cloud place on and\nrunning nothing is removed and the card says so. Turning the switch on again\nstops the batches.\n\nOneDrive reports SHA-256, SHA-1 or QuickXorHash, Google Drive SHA-256, SHA-1\nor MD5, and the container registry is read back with SHA-256.\n\nDesign: canvas 61, recordings only in the cloud."
+  },
+  {
+   "sha": "baf0b96a",
+   "date": "2026-12-12T06:22:07+00:00",
+   "title": "Camera recording: list every recording and delete chosen ones",
+   "body": "Adds camera_recording/library, which lists every recording in a window of\nup to 92 days across all places with where each copy is kept, and\ncamera_recording/delete, which removes chosen recordings from this\nmachine and from the destination. Both need an administrator."
+  },
+  {
+   "sha": "225d25e8",
+   "date": "2026-12-12T06:19:00+00:00",
+   "title": "Design: recordings browser",
+   "body": "Canvas 60 draws a Recordings page for every camera recording, event\nclip and event picture: grid, list and timeline views, date and camera\nchips, search with the pattern builder, advanced filters, a player with\nscrubbing, speeds and event marks, and selection with download, back up\nand delete behind the two-key confirmation."
+  },
+  {
+   "sha": "9968fe96",
+   "date": "2026-12-12T05:57:54+00:00",
+   "title": "Backups: keep Media out when the Media switch is off",
+   "body": "With Media turned off and Video recordings on with All cameras, a backup\nalso took every other video file in Media, which is the person's own Media.\nAll cameras now takes only the camera recording folders. Other video files\nin Media are still available, but only when picked under Custom.\n\nIf the Supervisor cannot read which recordings to take, it no longer backs\nup the whole folder. It leaves Media or Share out and reports the folder as\nfailed.\n\nThe estimated size counts the same files, and a backup that holds only video\nrecordings shows \"Video recordings from Media\" in its contents instead of\n\"Media\"."
+  },
+  {
+   "sha": "a232fe24",
+   "date": "2026-12-12T02:13:11+00:00",
+   "title": "Printer controls: let a never pressed button be pressed",
+   "body": "Home Assistant reports a button that was never pressed as unknown, but it\nstill works. Pause, resume and stop now count only an unavailable button\nas one that cannot be pressed, so a running print can be paused or\nstopped from the card."
+  },
+  {
+   "sha": "cc3cdf73",
+   "date": "2026-12-12T01:58:48+00:00",
+   "title": "Grow light card: name each part without the plant's device name",
+   "body": "The card already names the plant, so \"Basil grow light Light today\"\nnow reads \"Light today\". The demo's garden view gives each full grow\nlight card the whole row so the two cards no longer squeeze together."
+  },
+  {
+   "sha": "b54988a1",
+   "date": "2026-12-12T01:52:22+00:00",
+   "title": "Pages beside: keep each page in its own frame and name it",
+   "body": "A page beside picked the window around it for its address, so opening a\npage beside also moved the main page. In the demo it was also listed by\nits raw address instead of its name."
+  },
+  {
+   "sha": "9b32a0a1",
+   "date": "2026-12-12T01:49:22+00:00",
+   "title": "Devices: show a plain icon when an integration has no brand image",
    "body": ""
   },
   {
-   "sha": "e58fa1ed",
-   "date": "2026-12-11T11:57:45-05:00",
-   "title": "Deploy Assistant: docked layout for every page",
-   "body": "A Docked layout setting (off by default) makes the page area a dock:\nevery open page is a panel holding its own page section, so pages can\nsit side by side, stack or float, and every visible page stays live.\nThe tab strip and the dock follow each other; Reset layout puts the\npages back in one row; turning it off puts every page back as before.\nPage sections are kept by reference, since a dock leaves pages in\ninactive tabs out of the document."
+   "sha": "18605b6a",
+   "date": "2026-12-12T01:47:55+00:00",
+   "title": "Repairs: show a plain icon when an integration has no brand image",
+   "body": "The printer door integration has no image on the brands site, so its repair\nshowed a broken image with cut-off alt text. A missing image now falls back\nto a puzzle piece icon in the same rounded tile."
   },
   {
-   "sha": "9b692953",
-   "date": "2026-12-11T11:54:27-05:00",
-   "title": "Installer studio: MSIX packages",
-   "body": "An MSIX target (off by default) writes AppxManifest.xml, adds plain\nlogos when the project has none, and packs with MakeAppx from the\ninstalled Windows SDK, whose version is named in the log. The package\nis unsigned: its publisher uses the form Windows reserves for unsigned\npackages, so it installs only with Add-AppxPackage -AllowUnsigned. The\nWindows check builds it, checks it is unsigned, and tries that install."
+   "sha": "9d81d411",
+   "date": "2026-12-12T01:46:02+00:00",
+   "title": "Demo: show the garden view on the default dashboard",
+   "body": "The default dashboard asks for its config as \"lovelace\", not as no path,\nso the garden and printers view was never added. A dashboard saved by an\nolder demo also gets the view now."
   },
   {
-   "sha": "a1ae8b5b",
-   "date": "2026-12-11T11:52:59-05:00",
-   "title": "Web app builder: every save kept in a git history of its own",
-   "body": "Each save is also a commit in a per-project git repository in the app's\ndata folder, never in the project's own folder. Compare lists the saved\nversions; any one can be compared with the draft or restored, with\nundo. Without git, saving still works and says history is not kept."
+   "sha": "95d79bea",
+   "date": "2026-12-12T01:44:06+00:00",
+   "title": "Pages beside: load the right page in the demo",
+   "body": "The demo routes with the hash, so a page opened beside asked for /map on\nthe site root and showed a not found page. The frame now loads the demo's\nown page with the path after the hash."
   },
   {
-   "sha": "3d7a7c75",
-   "date": "2026-12-11T11:51:10-05:00",
-   "title": "Installer studio: read an NSIS installer's name and version from its version information",
-   "body": "When an NSIS installer carries no readable script, the product name,\nversion and publisher come from the program's Windows version\ninformation. Unnamed MSI custom actions are counted instead of listed\nas an empty name."
+   "sha": "c6ff5af0",
+   "date": "2026-12-12T01:38:37+00:00",
+   "title": "Demo: sample data for grow lights, printers, repairs, SSH and recording",
+   "body": "- The default demo dashboard has a \"Garden and printers\" view: two grow\n  light cards, the compact grow light overview, the 3D printer status and\n  controls cards for a printing P1S, and a printer card with no printer set\n  that asks which printer to show.\n- Settings > Repairs lists a \"printer moved\" message from the printer door\n  integration and an urgent Home Assistant Core alert with \"Update now\",\n  backed by a Core update entity that has an update waiting.\n- Settings > SSH access lists two sample keys and can add and remove keys\n  for the session.\n- Settings > Camera recording lists three cameras recorded to a network\n  share and a USB drive.\n- Mock entities can carry a translation key, so cards that find entities by\n  their key work in the demo. All addresses are from 192.0.2.0/24 and every\n  key and serial number is made up."
   },
   {
-   "sha": "32c03ab2",
-   "date": "2026-12-11T11:50:17-05:00",
-   "title": "Web app builder: deploy over SSH and push to a registry",
-   "body": "The deployer now works with any Docker it can reach. A saved SSH host\n(whose key must already be approved) receives the build files, builds\nand runs them, and is health-checked from this computer; a changed key\nstops the deploy before anything is sent. Each target keeps its own\nversions, rollback and stop. Push tags a version built here and pushes\nit with this computer's docker login.\n\nChecked for real: a deploy over SSH to a server running Docker (served,\na row posted, a wrong host key refused) and a push to a registry."
+   "sha": "6fd0973f",
+   "date": "2026-12-12T01:23:14+00:00",
+   "title": "Backups: keep left-out camera recordings on restore, fix the language test",
+   "body": "Restoring Media or Share removed everything in the folder first, so camera\nrecordings that the backup left out (because every backup leaves them out)\nwere deleted from the machine. The Supervisor now notes the left-out folders\nin the backup and keeps them, and the folders every backup leaves out now,\nwhen it restores. A folder the backup does hold is still emptied just before\nits files are extracted, so it is replaced as before. This works for\nencrypted backups, which can only be read once from start to end.\n\nThe new Video recordings strings are added to the Cantonese blocks the\nlanguage test checks, both new search fields are listed in the search\ncatalogue, and the changelog shipped with the interface is updated."
   },
   {
-   "sha": "5b269849",
-   "date": "2026-12-11T11:45:09-05:00",
-   "title": "Installer studio: open an existing installer as a project",
-   "body": "MSI (lessmsi 2.10.3, pinned), NSIS and 7-Zip self-extractors (the full\n7-Zip 24.09, pinned from its official MSI), Squirrel packages and zips\nare unpacked, never run. Product details, shortcuts and files are read\nback; custom actions, launch conditions, environment entries and\nscript commands are listed by name instead. Inno Setup 6.4 installers\nare refused with the reason. The Windows check now converts each\nbuilt installer back into a project and compares its files."
+   "sha": "904f7053",
+   "date": "2026-12-12T01:17:26+00:00",
+   "title": "Design notes: say what is now built for the finished canvases",
+   "body": "- Canvases 43, 46 and 47 say what was built on 12 December and where.\n- The feature list has one row per finished canvas, and the design\n  handoff points to it."
   },
   {
-   "sha": "462667c4",
-   "date": "2026-12-11T11:42:25-05:00",
-   "title": "Web app builder: HTML import, side-by-side previews, compare, project list",
-   "body": "- Import HTML reads a page with a small reader of its own (nothing in\n  it runs) and turns it into parts on a new page; scripts, embedded\n  pages, tables, video and styles are listed by name, not imported.\n- A Preview panel shows the page at phone, tablet and wide widths.\n- Compare matches parts by id and lists what was added, removed,\n  changed or moved since a deployed version (in the app) or since the\n  project was opened or saved (on the project page); each change can\n  be put back.\n- The start screen lists recent projects and every web app deployed\n  from this computer.\n\nTests: 262 pass. The status page records these and Test install."
-  },
-  {
-   "sha": "cea93029",
-   "date": "2026-12-11T11:36:46-05:00",
-   "title": "Installer studio: Test install from the app",
-   "body": "Installs a built Inno Setup, NSIS or MSI installer for the current user,\nchecks every file, PATH and the Apps and Features entry, uninstalls it,\nand checks everything is gone and PATH has the entries it had. It will\nnot run while the app is already installed. The Windows check now uses\nthis same code for those three types."
-  },
-  {
-   "sha": "4e0fc4aa",
-   "date": "2026-12-11T11:32:59-05:00",
-   "title": "Status: the installer studio seen building and installing on Windows",
+   "sha": "0bc7ef3d",
+   "date": "2026-12-12T01:17:25+00:00",
+   "title": "Cantonese for the new SSH access, printer card and restore step text",
    "body": ""
   },
   {
-   "sha": "d5c63140",
-   "date": "2026-12-11T11:26:29-05:00",
-   "title": "Web app builder on the project page",
-   "body": "The builder's core no longer needs Node to load: ids come from the\nWeb Crypto API and only the file-side calls load Node, when called.\nbuild-renderer.js writes a page copy of it (webapp-core.js), and the\nrenderer uses that copy when it runs outside the app. On the project\npage the builder edits the same .webapp.json files: open reads a\nchosen file, save downloads one, and the build downloads as a zip.\nDeploying says it needs the app.\n\nChecked in the site's demo: a new project, a part added, the project\nsaved, and the build downloaded; the downloaded build was built with\nDocker and served its page and health check, running as the node user.\n\nThe site build now copies webapp-core.js with the demo."
+   "sha": "3300c70c",
+   "date": "2026-12-12T01:17:25+00:00",
+   "title": "Finish the SSH access, restore, polish and package boards",
+   "body": "- SSH access: a Paste button fills the key field from the clipboard, and on a\n  phone removing a key asks in a dialog. Toasts now say when SSH turns on or\n  off, and the unsupported page lists where SSH access works.\n- Restoring while Home Assistant prepares: the backup card shows which step\n  you are on with an Upload, Check, Continue stepper, the backup details show\n  which version made it, and Show details includes a passed network check.\n- Updates page: Check now sits beside the title in the ready card, and\n  Update everything is the one large button at the end of that card.\n- Marketplace packages: a \"Have a package file?\" card on the page, a dialog\n  that explains a wrong file, and an installed list with a status pill, the\n  source, when updates were last checked, a Restart button and a short note\n  on how updates stay safe.\n- Board notes for canvases 42, 44, 50 and 51 now say what is built, where,\n  and what is still not built and why."
   },
   {
-   "sha": "79f28ee3",
-   "date": "2026-12-11T11:23:58-05:00",
-   "title": "Installer studio check: wait for an uninstaller that finishes after relaunching itself",
+   "sha": "3cf935db",
+   "date": "2026-12-12T01:17:25+00:00",
+   "title": "Finish the camera list and 3D printer card designs",
+   "body": "- 3D printer status and controls cards with no printer set now list the\n  supported printers as a radio group with a Show this printer button; the\n  pick is remembered in this browser until the card editor saves one\n- The Add to dashboard search takes a pattern from the pattern workbench,\n  tests it against card names, shows a broken pattern's error while every\n  card stays listed, counts the cards, and offers Clear the search when\n  nothing matches\n- On a phone the card editor's preview has a Preview label row with Show all\n  and Show less, and moves to the part of a 3D printer card that a switch\n  changes\n- Canvas 48 and 49 notes now say what is built and where, and what is not\n  built and why; the camera list page was already built in full"
+  },
+  {
+   "sha": "22c6afcc",
+   "date": "2026-12-12T01:17:25+00:00",
+   "title": "Cantonese for the new filter list, urgent preview and More pages text",
    "body": ""
   },
   {
-   "sha": "dcc5bf77",
-   "date": "2026-12-11T11:13:23-05:00",
-   "title": "Installer studio: Inno Setup takes its PATH entry out on uninstall",
-   "body": "Inno Setup's registry entries can add to PATH but not take part of it\nout, so the generated script now removes, after uninstalling, exactly\nthe entries the install added and leaves the rest of PATH as it was.\nThe Windows check compares PATH entries (a folder with and without a\ntrailing backslash is the same entry, as Windows Installer writes it)\nand prints PATH before and after when they differ."
+   "sha": "a5e578ef",
+   "date": "2026-12-12T01:17:24+00:00",
+   "title": "Pages beside: open a page beside the page you are on",
+   "body": "- A tab's menu now ends with Open beside (shortcut Ctrl Alt Right, also on\n  a focused tab) and Open in a new window.\n- On a wide window the page opens in a side workspace on the right of the\n  pane, with its own tabs, Close on each tab and Close beside. The page in\n  use narrows to make room.\n- The divider between them resizes the workspace by drag or with the arrow\n  keys; the page in use always keeps at least 360 px.\n- Two pages beside sit one above the other with their own divider, or as\n  tabs. The workspace can float over the page and be docked again, and a\n  page beside can be swapped with the page you are on.\n- The pages beside, their layout and where each page went are kept while\n  you move between pages and come back after a reload.\n- On a narrow window or a phone a page beside opens as a sheet from the\n  bottom; a phone page's actions offer Open beside too.\n- Profile > This browser has Pages beside: a switch for Open beside in the\n  tab menu and a reset that closes the pages beside and forgets their\n  layout. The shortcut is listed in the keyboard shortcuts dialog.\n- Each page beside is the same frontend in a frame, shown in kiosk mode\n  without the rail and the tab strip.\n- Canvas 58 notes say what is built and what is not."
   },
   {
-   "sha": "6421ebcd",
-   "date": "2026-12-11T11:08:16-05:00",
-   "title": "Installer studio: fixes from the first Windows run",
-   "body": "- WiX: per-user components now carry GUIDs derived from the upgrade\n  code (the same on every build), because Windows Installer does not\n  allow generated GUIDs for components outside Program Files.\n- Toolchain downloads try each official address twice before giving\n  up and report the underlying cause; NSIS lists SourceForge's other\n  official download addresses. The SHA-256 check is unchanged.\n- The Windows check runs Windows PowerShell without the PowerShell 7\n  module path the runner passes down, so the signature check loads."
+   "sha": "c50b671d",
+   "date": "2026-12-12T01:17:24+00:00",
+   "title": "Deploy Assistant: disk fill, remote builds, Fly.io target and tab groups",
+   "body": "- Installer studio: Fill from a virtual disk copies an ISO, VHD or VHDX into a staging folder you choose and lists its files; ISO images are read directly, VHD and VHDX are attached read-only through one Windows administrator prompt\n- Installer studio: the file list has a pattern filter and shows two entries going to the same place with Keep, Keep the other and Change its folder\n- Installer studio: a Remote builds panel writes the scripts and a GitHub Actions workflow into your repository folder, then starts the build with your own GitHub token and shows each job and its outputs with SHA-256 sums; the app never pushes\n- Web app builder: Fly.io is a deploy target that costs money; it shows an estimate and asks you to tick \"I understand Fly.io will bill me\" before anything runs, and each confirmation is used once\n- Tokens for GitHub and Fly.io stay on this computer, kept encrypted only if you ask\n- Tabs: groups that fold to their label, pin and unpin, a tab menu, find and close tabs by pattern with the pattern workbench, Ctrl Tab, Ctrl W, Ctrl Shift T and middle-click to close\n- Design canvas 57 notes now say what is built, where, and what is not"
   },
   {
-   "sha": "e85a85f4",
-   "date": "2026-12-11T11:03:01-05:00",
-   "title": "Status and site: the builders and dockview rows; refresh the demo",
-   "body": "The status page now records the installer builder, the web app builder\nstudio and dockview workspaces as partly built, with what is seen and\nwhat is missing (tally 51 partly built, 5 not built). The project\npage's Deploy Assistant demo is rebuilt with the new tabs and its\nvendored dockview, and the builder design boards are added to the\ngallery."
+   "sha": "e4981c0e",
+   "date": "2026-12-12T01:17:24+00:00",
+   "title": "Finish the polished app set: More pages row, urgent preview, Update now",
+   "body": "- The sidebar has a \"More pages (N)\" row that folds the pages hidden in the\n  sidebar settings and the pages not shown until added. It opens to list\n  them indented, reads \"Fewer pages\" while open and opens on its own when\n  the page shown is one of them. Nothing already in the sidebar moved.\n- The Show urgent notification form has a live preview of the critical card\n  that follows the title, message and link as they are typed and says\n  whether it also goes to the notification centre.\n- The urgent Home Assistant Core alert in Repairs has an Update now button\n  that installs the Core update, with a backup when supported, and shows its\n  progress under the alert: percentage or a moving bar, then finished or\n  failed with retry.\n- Every update progress card now names the version it goes from and to.\n- Canvas 56 notes say what is now built, where, and what is still a\n  proposal."
   },
   {
-   "sha": "91d66e9f",
-   "date": "2026-12-11T11:01:04-05:00",
-   "title": "Deploy Assistant: web app builder with local Docker deploys",
-   "body": "A Web app builder tab makes a small web app from pages of parts\n(sections, columns, navigation, headings, text, images, buttons, card\nlists, tables and forms), colour tokens and data tables, in docked\npanels: Add with layers, a canvas that shows the real page at wide,\ntablet and phone widths, an inspector, data and deploy. Parts can be\ndragged in or added by keyboard; every change can be undone.\n\nThe build has the pages, a dependency-free Node server (static pages,\na JSON-file-backed table API with size caps, schema-only fields, a\nstrict Content-Security-Policy and a health check), a Dockerfile that\nruns as the node user, and compose.yaml with a data volume. Deploys go\nto Docker here as numbered versions: a new version replaces the live\none only after its health check passes; otherwise it is removed and\nthe previous version keeps serving. Earlier versions can be restored.\n\nChecked with a real Docker daemon: two versions deployed, a row kept\nacross them in the volume, and a rollback restored the first page.\n\nAlso: an example address in the SSH host dialog now uses the\ndocumentation range 192.0.2.0/24.\n\nTests: 250 pass (15 new for the builder and deployer, including one\nthat runs the built server)."
+   "sha": "757bdccb",
+   "date": "2026-12-12T01:17:24+00:00",
+   "title": "Canvas 45: filter list loading and errors, printer discovery steps, card editor preview",
+   "body": "- Filter chip menus show placeholder rows shaped like the real rows while\n  their list loads, and \"could not be loaded\" with Try again when it fails;\n  the current filter stays applied. Wired to the Devices Integration chip and\n  the Automations Category and Blueprint chips.\n- A 3D printer that comes back at a new address is reconnected and a\n  message \"Printer moved to a new address and reconnected\" names the old and\n  new address; each printer has a Network address sensor saying\n  \"Auto-bound by serial\" and its previous address.\n- Adding a found printer is now two steps: the printer with its serial\n  number masked until Show is pressed, then the access code with a\n  character count for its 8 characters and a plain message when it is short.\n- Text fields can take a maximum length and show a count under them, and a\n  read-only password field in a setup dialog keeps its Show button.\n- In the card editor on a phone the preview is pinned above the form and\n  only the form scrolls; a card with no entity says so in the preview and\n  cannot be saved; a missing entity is reported at the top of the form, and\n  configuration errors now show at the top instead of below the form.\n- Canvas 45 notes say what is built, where, and what is not."
   },
   {
-   "sha": "003ee0ca",
-   "date": "2026-12-11T10:51:28-05:00",
-   "title": "Rename a workflow variable for clarity",
-   "body": ""
+   "sha": "5b88ea2e",
+   "date": "2026-12-12T01:12:28+00:00",
+   "title": "Backups: video recordings on their own, and a Video recordings tab",
+   "body": "Backups can now take video recordings without the rest of Media. Core\nadds a plan to the backup metadata naming the recording folders, chosen\nfiles and other video files in Media and Share; the Supervisor archives\nonly those parts and merges them back on restore instead of replacing\nthe folders. Automatic backups keep the choice in their settings.\n\nThe Backup data card gets a Video recordings switch with an all or\nchosen cameras picker and counts the files in the size estimate. A new\nVideo recordings tab lists every recording, grouped by camera, with a\nsearchable camera filter, kind, folder, date and size filters, and backs\nup the chosen files on their own. The My backups tab address is fixed."
   },
   {
-   "sha": "40b710d1",
-   "date": "2026-12-11T10:49:31-05:00",
-   "title": "Installer studio: build every installer type from pinned toolchains",
-   "body": "Build every type fetches each toolchain the first time: Inno Setup\n6.4.3, NSIS 3.11, WiX 5.0.2, Squirrel.Windows 2.0.1 with NuGet 6.11.1,\nand 7-Zip 24.09 (7zr, 7za and the 7zSD self-extractor module). Each is\npinned to one official download by size and SHA-256; a download that\ndoes not match is deleted before anything in it is unpacked or run.\nTools live in the app's own data folder. Outputs go into a chosen\nfolder, are never overwritten, and are listed in SHA256SUMS.txt.\n\nA new Windows job builds all six types from one project, checks each is\nunsigned, then installs, checks and uninstalls the Inno Setup, NSIS,\nMSI and Squirrel outputs for the current user and checks PATH ends\nexactly as it began. It does not gate the release.\n\nTests: 235 pass, 8 of them new for the toolchains."
-  },
-  {
-   "sha": "d5a96da7",
-   "date": "2026-12-11T10:45:42-05:00",
-   "title": "Deploy Assistant: Installer studio in docked panels",
-   "body": "One project file (.isproj.json) describes an app's installer, and the\nstudio writes the script for each installer type from it: Inno Setup,\nNSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable\nzip. Per user without an administrator prompt by default; PATH entries\nare added once and removed on uninstall; problems such as two files\ngoing to the same place are listed. Nothing is signed. Building from\nthe studio comes later.\n\nThe studio's panels use dockview-core 8.9.1 from the project's public\nfork, pinned by commit with its MIT licence and SHA-256 hashes (core\nonly; the separately licensed enterprise package is not used). A\nshared workspace layer keeps each dock between renders, reads the\napp's colour tokens, saves the layout, and folds to one group on a\nnarrow window.\n\nTests: 227 pass, including 18 for the generators and 3 that keep the\nvendored files matching their recorded hashes."
-  },
-  {
-   "sha": "d208c9bc",
-   "date": "2026-12-11T10:36:24-05:00",
-   "title": "Design the installer studio, web app builder and docked panels",
-   "body": "Ten boards on a new canvas, one page per builder:\n- Installer studio: the project, files and the virtual disk, building\n  every installer type, install tests and conversion.\n- Web app builder: the studio, previews and history, deploying with a\n  cost confirmation and rollback, projects and HTML import.\n- Docked panels and tabs: the layout both builders use.\n\nEvery board has a stage Tweak for its states, plus accent, dark and\nmotion, and a note beside it. Sources are in design/source/builders."
-  },
-  {
-   "sha": "06d198fa",
-   "date": "2026-12-11T10:23:55-05:00",
-   "title": "Make wider letter spacing reach all text",
-   "body": "The accessibility tools' wider letter spacing (for dyslexia) set\nletter-spacing on the page, which only reached text that inherits it:\nmeasured, 37 to 55% of the text on a page. Components that set their own\nspacing in a shadow root, and buttons, which the browser resets, kept theirs.\n\nEvery component letter-spacing now reads --ha-reading-letter-spacing first\n(111 declarations, plus the tile card and heading styles), which the option\nsets on the page and which inherits into every shadow root. Buttons and\nfields get a shared stylesheet, added to every shadow root as it is made and\nfilled only while the option is on; the page's own controls get the same rule\nfrom the reading options style. With the option off nothing changes.\n\nMeasured in a running build: 52 of 52 text items on Automations, 27 of 27 on\na dashboard, 209 of 213 on Personal settings; none with the option off. A\ntest fails if a literal letter-spacing comes back. The full frontend suite\npasses."
-  },
-  {
-   "sha": "89a739c0",
-   "date": "2026-12-11T09:46:37-05:00",
-   "title": "Regenerate the published guide pages from today's documentation",
-   "body": ""
-  },
-  {
-   "sha": "c2f15b09",
-   "date": "2026-12-11T09:46:19-05:00",
-   "title": "Bring the site's wiki page up to date; record the GitHub wiki as stale",
-   "body": "The site's wiki page now links to every feature article, the phone PDF,\nfeature status, the changes, the Deploy Assistant and Types and JSON. The\nGitHub wiki was checked: three pages, last changed on 4 December, links\nstill working, the newer sections missing."
-  },
-  {
-   "sha": "0577a41b",
-   "date": "2026-12-11T09:44:53-05:00",
-   "title": "Say why the Windows test machine manager is not built here",
-   "body": ""
-  },
-  {
-   "sha": "ad3f2529",
-   "date": "2026-12-11T09:44:19-05:00",
-   "title": "Add the repository's operational skill",
-   "body": "A plain-English skill for operating this repository: building the frontend\nagainst a real Core, driving the interface with Playwright through shadow\nroots, the frontend checks, the Deploy Assistant and its Windows checks, the\nrelease and update feed, the steps before a commit, and recovery. Every\nroute in it was run today; it passes the skill-creator validator."
-  },
-  {
-   "sha": "98906181",
-   "date": "2026-12-11T09:43:14-05:00",
-   "title": "Let the Cantonese source cover the Localization information text",
-   "body": "The previous change added Cantonese wording for the profile's Localization\ninformation buttons without listing those blocks, which the language-mode\ntest refuses. The full frontend test suite passes with them listed."
-  },
-  {
-   "sha": "2ebbd754",
-   "date": "2026-12-11T09:34:27-05:00",
-   "title": "Information buttons on the profile's Localization settings",
-   "body": "Language, time zone, number format, time format, date format and first day\nof the week each get the shared information button: what the setting does,\nits default as the code sets it, where it takes effect and what holds it,\nin English and Cantonese. Seen in a running build."
-  },
-  {
-   "sha": "68aa17b5",
-   "date": "2026-12-11T09:31:26-05:00",
-   "title": "Recent changes with Undo inside every dialog",
-   "body": "A dialog covers the page, so the page's History tool cannot be reached from\nit. Dialog tools gain Recent changes: the five newest local changes that can\nbe put back, each with Undo, refused while the dialog is locked. The restore\nmoves out of the page panel into restore-history.ts so both use one path;\nit still writes only the subjects whose values are kept, never locks.\n\nUnit tests cover the restore; Undo in the Create automation dialog put\npinned tabs back in a running build."
-  },
-  {
-   "sha": "5e0b4c3d",
-   "date": "2026-12-11T09:26:13-05:00",
-   "title": "Export page tables as an Excel workbook",
-   "body": "Page tools and the more-info dialog can now export an .xlsx workbook: one\nsheet per table, the header row frozen, plain numbers as numbers and values\nwith a leading zero kept as text. Every cell is a value, never a formula.\nThe workbook is a stored zip written by a small module without any added\ndependency; Copy and the preview give the chosen table as tab-separated text.\n\nUnit tests cover CRC-32, column letters, sheet names, the zip directory and\ncell types. A workbook exported from Automations in a running build opened in\nopenpyxl with its header and rows."
-  },
-  {
-   "sha": "8f3a8857",
-   "date": "2026-12-11T09:22:35-05:00",
-   "title": "Add the Material 3 motion tokens to the theme, with a reduced-motion path",
-   "body": "The theme now declares Material 3's sixteen durations (short1 to\nextra-long4), the standard and emphasized easings, and the six Expressive\nspring approximations as a curve and a duration each. With reduced motion,\nevery duration drops to 1 ms like the app's own duration variables. The\napp's existing motion variables keep their values.\n\nA unit test checks the set, the order of the durations and the reduced\npath; a running page read them back with and without reduced motion. The\nMotion editor's profiles were also seen writing their per-component values."
-  },
-  {
-   "sha": "6f80f386",
-   "date": "2026-12-11T09:18:26-05:00",
-   "title": "Guided form on Remind me every; the pick-up bar ignores in-page sticky columns",
-   "body": "Personal settings rows can now carry a worked example and a practice\ncontrol for their information panel. Remind me every (the clean-mess\nreminder) supplies three examples and a 3 to 24 hour number sandbox, in\nEnglish and Cantonese; seen working against a running Core.\n\nThe pick-up bar lifted itself above Personal settings' sticky side column,\nlanding over the information panel. A sticky element, like an absolute one,\nnow counts only when it sets its own stacking order; list action bars still\nlift it."
-  },
-  {
-   "sha": "2be26c5d",
-   "date": "2026-12-11T09:11:54-05:00",
-   "title": "Offer bar and clock settle after a resize; record the filter pane as seen",
-   "body": "After the window changes size, the pick-up bar and the clock are placed again\nonce the layout has settled (400 ms), so shrinking a window to phone width no\nlonger leaves either over the phone bar. The resizable filter pane on list\npages was seen working with the keyboard, a drag and a reload."
-  },
-  {
-   "sha": "ef82684c",
-   "date": "2026-12-11T09:06:54-05:00",
-   "title": "Locks: a lock can never shut its own unlock screen",
-   "body": "Lock this element was offered on the start cover's own Unlock button, and a\nlock stored there was applied and asked for by the cover, so the cover could\nnot be lifted. Elements inside a lock's own screens (ha-lock-start, the\nprompt, the wizard, the list) are now never offered, a stored lock on one is\nnot applied, and the start cover skips it; the list still shows it so it can\nbe removed. Unit tests cover the surface check and the start cover.\n\nSeen in a running build: the seven-step wizard with a PIN (Try it refusing a\nwrong PIN and accepting the right one), Locked on start, the element prompt\nrefusing a wrong PIN and opening on the right one, and the element working\nagain afterwards."
-  },
-  {
-   "sha": "aa43c442",
-   "date": "2026-12-11T08:48:42-05:00",
-   "title": "Record the notification centre and colour tool as seen working",
-   "body": ""
-  },
-  {
-   "sha": "4839e98d",
-   "date": "2026-12-11T08:45:58-05:00",
-   "title": "List statistics start folded everywhere and keep an active filter; offer bar avoids action bars",
-   "body": "The statistics strip above list pages only describes the list, so it now\nstarts folded on every width, not just on a phone; a person's own choice still\nwins. While a statistic filters the list, \"Showing N of M\" and Clear stay\nbeside the folded summary, so folding never hides a filter in use.\n\nThe \"Pick up where you left off\" bar sat over a list page's floating action\nbar and hid its buttons. After it appears, and again when the window changes,\nit looks under itself through shadow roots for a small fixed, sticky or\nstacked absolute layer and moves above it; with nothing there it stays put.\n\nSeen against a running Core: the not-found, error and connection-lost screens,\nthe folded strip on Automations and Entities, and the bar lifted on Entities\nand Helpers but not on the not-found page."
-  },
-  {
-   "sha": "7edcbf98",
-   "date": "2026-12-11T08:21:43-05:00",
-   "title": "Quick pack: pause and cancel a running copy; mark forge publishing not applicable",
-   "body": "robocopy now runs under a watcher that reads the control file: pause stops it\nwhere it is, resume runs it again (copying the interrupted file again), and\ncancel takes effect mid-copy. In add mode, an unfinished copy made by this\nrun is removed before resuming; files that were on the disk are never looked\nat. Progress reports bytes on the volume while the copy runs.\n\nThe forge publishing requirement applies where an app publishes a\nrepository; neither app does, so its crosswalk row is not applicable."
-  },
-  {
-   "sha": "9cd9f665",
-   "date": "2026-12-11T08:20:31-05:00",
-   "title": "Record Quick pack's add, permissions and fit proof on Windows",
-   "body": ""
-  },
-  {
-   "sha": "af2c27cc",
-   "date": "2026-12-11T08:06:05-05:00",
-   "title": "Quick pack test: start the fitted pack roomy so fitting has work to do",
-   "body": ""
-  },
-  {
-   "sha": "8cc0a47c",
-   "date": "2026-12-11T07:59:39-05:00",
-   "title": "Quick pack: reach an existing disk through a plain-named link, and count only new files",
-   "body": "DiskPart refused to grow an existing disk whose name has an apostrophe, so\nadding works through a hard link with a plain name beside the disk, removed\nat the end; the disk is never renamed. Only files that will really be copied\ncount towards the room needed, and files already on the disk are matched by\ntheir path inside the volume, so a changed drive letter after growing is fine."
-  },
-  {
-   "sha": "a7c608bf",
-   "date": "2026-12-11T07:42:16-05:00",
-   "title": "Quick pack: add to an existing disk, copy permissions, fit the disk afterwards",
-   "body": "Each detached VHD or VHDX in the library offers Add files: the disk is\nmounted, grows if it needs room, and files already on it are kept, never\nreplaced (robocopy skips them and they are listed as kept). Adding always\nshows its plan first, express or not, and a failed add never removes the disk.\n\nTwo new switches: copying permissions (robocopy /COPY:DATS), and fitting\ntightly afterwards, which shrinks the volume to its contents plus 64 MiB and\nthen resizes the disk to its smallest size with the Hyper-V module, or\ncompacts the file without it and says the virtual size stays.\n\nThe Windows round trip now also adds to the disk it made and checks the\nearlier files are unchanged, and packs with permissions and fitting on."
+   "sha": "99dd5c3d",
+   "date": "2026-12-12T00:45:32+00:00",
+   "title": "Grow light: Light today total and recent changes",
+   "body": "- New Light today sensor counts the minutes the plug has been on in the\n  current on hours, survives restarts and starts again with each window.\n- The status sensor keeps the last ten changes with their cause (on hours\n  started or ended, door opened or closed, schedule off or on).\n- The grow light card shows \"Light today 8 h 10 min of 14 h\" with a bar,\n  and the full card lists the recent changes."
   }
  ],
  "latest": [
   {
-   "sha": "3fef0859",
-   "date": "2026-12-11T11:58:07-05:00",
-   "title": "Status: Test install and Open an installer seen on Windows"
+   "sha": "7df6acf2",
+   "date": "2026-12-12T10:31:12+00:00",
+   "title": "Updates: Core row follows the queue, and a stuck step can be stopped"
   },
   {
-   "sha": "e58fa1ed",
-   "date": "2026-12-11T11:57:45-05:00",
-   "title": "Deploy Assistant: docked layout for every page"
+   "sha": "0d39c24f",
+   "date": "2026-12-12T09:55:20+00:00",
+   "title": "Recordings browser: open new dates on the latest day and fill the box when zoomed"
   },
   {
-   "sha": "9b692953",
-   "date": "2026-12-11T11:54:27-05:00",
-   "title": "Installer studio: MSIX packages"
+   "sha": "2271dd5a",
+   "date": "2026-12-12T09:47:02+00:00",
+   "title": "Recordings browser: keep camera and day names in sight on a zoomed timeline"
   },
   {
-   "sha": "a1ae8b5b",
-   "date": "2026-12-11T11:52:59-05:00",
-   "title": "Web app builder: every save kept in a git history of its own"
+   "sha": "22b0bab9",
+   "date": "2026-12-12T09:37:15+00:00",
+   "title": "Recordings browser: keep event marks from hiding recordings across days"
   }
  ],
  "hero": {},
@@ -1099,6 +1109,96 @@ window.SITE = {
     [
      "Not applicable",
      "The product has no use for it."
+    ]
+   ]
+  },
+  {
+   "title": "Half done designs finished, 12 December 2026",
+   "head": [
+    "Canvas",
+    "Status",
+    "Notes"
+   ],
+   "rows": [
+    [
+     "42 Modern polish 2",
+     "Built, not yet seen in a running build",
+     "Updates page buttons placed as drawn. Not built: a last-matched time per trigger, quick controls inside entity pickers."
+    ],
+    [
+     "43 Grow light",
+     "Built, not yet seen in a running build",
+     "Light today sensor and recent changes with their causes, on the grow light card. Not built: the 24-hour bar with the paused stretch. 3 new core tests."
+    ],
+    [
+     "44 Integration packages",
+     "Built, not yet seen in a running build",
+     "\"Have a package file?\" card, wrong-file dialog, installed list with status, source, last check, update and restart."
+    ],
+    [
+     "45 Pickers and discovery",
+     "Built, not yet seen in a running build",
+     "Filter list loading and error stages; printer moved repair issue and Network address sensor; masked serial with a reveal; access code step with a character count; card editor pinned preview, no-entity and entity-not-found states. Not built: Apply footer, wide filter pane, search across all four editor tabs."
+    ],
+    [
+     "46 Scroll fixes and polish",
+     "Built, not yet seen in a running build",
+     "Last part built: the docked media player as a rounded card."
+    ],
+    [
+     "47 Scroll fixes, round two",
+     "Built, not yet seen in a running build",
+     "Board extras built: undo notice room, title on hover, wrapping label chips, two-line quick values, 48 px touch areas in edit mode."
+    ],
+    [
+     "48 Camera list and search",
+     "Built, not yet seen in a running build",
+     "Already built in full; notes corrected."
+    ],
+    [
+     "49 3D printer cards",
+     "Built, not yet seen in a running build",
+     "Added: choose a printer on the card, pattern search in Add to dashboard, editor preview that follows the changed part."
+    ],
+    [
+     "50 SSH access",
+     "Built, not yet seen in a running build",
+     "Added: Paste button, remove asks first on a phone, toasts that say when SSH turns off or on. Not built: added dates (the key file keeps none), a port check."
+    ],
+    [
+     "51 Restore while preparing",
+     "Built, not yet seen in a running build",
+     "Added: step text and stepper, Made with row, network check in details. Not built: progress per restore step (the Supervisor reports none)."
+    ],
+    [
+     "56 Whole app polished",
+     "Built, not yet seen in a running build",
+     "More pages row in the sidebar, live preview for urgent notifications, Update now on the urgent Core alert with progress. Not built: critical cards at the top of the Settings home."
+    ],
+    [
+     "57 Builders",
+     "Built, not run on Windows or against real accounts",
+     "Fill an installer from a virtual disk, remote builds on GitHub CI with the user's own token, Fly.io as a deploy target that costs money (asks first, never spends without the user's confirmation), tab groups, tab menu and find and close tabs by pattern in the Deploy Assistant. 319 Deploy Assistant tests pass. Not built: signing, remote builds for Squirrel, 7-Zip and MSIX, live Fly.io prices."
+    ],
+    [
+     "58 Pages beside",
+     "Built, not yet seen in a running build",
+     "Open beside in the tab menu and Ctrl Alt Right, a resizable side workspace with up to two pages, floating, swap, kept across navigation and reloads, a bottom sheet on narrow windows, and a switch in Profile."
+    ],
+    [
+     "61 Recordings only in the cloud",
+     "Built, not yet seen with a real cloud drive",
+     "The This system switch on Where recordings go works. Off, one batch an hour removes local recordings that a cloud place holds with the same size and checksum; a failed check, a cloud place that does not answer, or no working cloud place removes nothing. Core and interface tests pass; checked in the demo."
+    ],
+    [
+     "62 Update queue and the Core row",
+     "Built, not yet seen in a real update run",
+     "The Core row follows the queue; a \"supervisor needs to be updated first\" answer right after a Supervisor update is tried again, and a newer Supervisor is updated again first; a refused Core update stops the queue at once; Stop waiting with Try again on the running step. Unit tests cover the queue rules."
+    ],
+    [
+     "60 Recordings browser",
+     "Built and checked in the demo",
+     "Settings > System > Recordings: every recording, event clip and event picture of every camera and place, in a grid, a list or a timeline; date chips up to 92 days; search with the pattern builder; filters for cameras, kind, where it is kept, time of day, length, size and events; a player with scrubbing, event marks, speed 0.25x to 16x, frame step, picture in picture, full screen, keys and play on; download, back up (Media and Share files) and delete with the two-key confirmation, one at a time or chosen together. Every recording has a small still, also one kept only at the destination: the system keeps a still before the copy here is removed, and makes one once from the destination for older recordings. The timeline shows One day or Every day side by side, with Fit, 1 day and 6 h zoom."
     ]
    ]
   },
@@ -2355,7 +2455,7 @@ window.SITE = {
     [
      "Universal visual installer builder",
      "Partly built",
-     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Test install, from the app, installs a built Inno Setup, NSIS or MSI installer for the current user and checks files, PATH and Apps and Features before and after uninstalling (seen passing on Windows in run 48829990343, which uses the app's own code for those three types). Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Open an installer turns an MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project (seen in run 48829990343: each built installer converted back with the same files in the same folders and, except the zip, its name and version; Inno Setup 6.4 refused with the reason). An MSIX target is built when the Windows SDK is present (not yet seen on Windows). Missing: remote builds (they need your GitHub account), signing (off by design)."
+     "Deploy Assistant has an Installer studio tab (deploy-assistant/src/backend/installer-studio.js, installer-toolchains.js, src/renderer/parts/installer-studio.js): a .isproj.json project, generators for Inno Setup, NSIS, WiX MSI, Squirrel.Windows, a 7-Zip self-extractor and a portable zip, problem checks, and Build every type with toolchains pinned by SHA-256. Designed on design/canvases/57-builders. Test install, from the app, installs a built Inno Setup, NSIS or MSI installer for the current user and checks files, PATH and Apps and Features before and after uninstalling (seen passing on Windows in run 48829990343, which uses the app's own code for those three types). Unit-tested. Seen on Windows (GitHub Actions run 48824989541, job installer-studio-check): every pinned toolchain fetched and checked, all six types built from one project and reported NotSigned; the Inno Setup, NSIS, MSI and Squirrel outputs installed per user, were listed in Apps and Features, uninstalled, and left PATH with the entries it had before (after the MSI uninstall the PATH text differs from before only in a trailing semicolon); the self-extractor and zip tested as archives. Open an installer turns an MSI, NSIS, Squirrel, 7-Zip self-extractor or zip installer into a project (seen in run 48829990343: each built installer converted back with the same files in the same folders and, except the zip, its name and version; Inno Setup 6.4 refused with the reason). An MSIX target is built when the Windows SDK is present (not yet seen on Windows). Remote builds on GitHub CI and filling from a virtual disk were built on 12 December 2026 (not yet run against a real account). Missing: signing (off by design)."
     ],
     [
      "Universal Docker-hosted web app builder studio",
@@ -2770,7 +2870,7 @@ window.SITE = {
     [
      "Workspaces use dockview",
      "Partly built",
-     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. A Docked layout setting (off by default) makes every Deploy Assistant page a dock panel; seen with two pages side by side and both live, switching from the dock and from the tab strip, and turning it off again. The project site's Deploy Assistant demo carries all of this. Missing: the project site's own pages and the frontend's tabs."
+     "dockview-core 8.9.1 from the project's public fork is vendored into the Deploy Assistant, pinned by commit with its licence and SHA-256 (deploy-assistant/src/renderer/vendor/dockview-core.provenance.json). The Installer studio and Web app builder use it through parts/workspace-dock.js: app colour tokens, saved layouts, Reset layout, and one group on a narrow window. A Docked layout setting (off by default) makes every Deploy Assistant page a dock panel; seen with two pages side by side and both live, switching from the dock and from the tab strip, and turning it off again. The project site's Deploy Assistant demo carries all of this. The project site has the same Docked layout setting for its own pages, using the same pinned files (seen with two pages side by side). Missing: the frontend's tabs."
     ],
     [
      "Every rich text box uses TinyMCE",
@@ -4088,10 +4188,6 @@ window.SITE = {
      "title": "Deploy Assistant, Minecraft servers"
     },
     {
-     "name": "DeployMinecraftConsole",
-     "title": "Deploy Assistant, a server console in the mini terminal"
-    },
-    {
      "name": "DeployMinecraftNew",
      "title": "Deploy Assistant, a new Minecraft server, step by step"
     },
@@ -4158,90 +4254,12 @@ window.SITE = {
   {
    "id": "21-dashboard-editor",
    "title": "Dashboard editor: Dashboard tools",
-   "boards": [
-    {
-     "name": "DashToolsOutline",
-     "title": "Dashboard tools: outline and bulk actions"
-    },
-    {
-     "name": "DashToolsReplaceCheck",
-     "title": "Dashboard tools: find and replace, and the check"
-    },
-    {
-     "name": "DashToolsTemplatesStats",
-     "title": "Dashboard tools: templates, statistics and the preview width"
-    },
-    {
-     "name": "DashToolsPhone",
-     "title": "Dashboard tools on a phone"
-    }
-   ]
+   "boards": []
   },
   {
    "id": "22-live-app",
    "title": "Home Assistant, drawn from a running copy",
-   "boards": [
-    {
-     "name": "LiveHome",
-     "title": "Overview: the home page"
-    },
-    {
-     "name": "LiveHomeDark",
-     "title": "Overview, dark"
-    },
-    {
-     "name": "LiveSettings",
-     "title": "Settings home"
-    },
-    {
-     "name": "LiveIntegrations",
-     "title": "Integrations"
-    },
-    {
-     "name": "LiveDevices",
-     "title": "Devices"
-    },
-    {
-     "name": "LiveAutomationEditor",
-     "title": "A new automation"
-    },
-    {
-     "name": "LiveAutomationHistory",
-     "title": "Automation history"
-    },
-    {
-     "name": "LiveScenes",
-     "title": "Scenes, empty"
-    },
-    {
-     "name": "LiveDashboards",
-     "title": "Dashboards"
-    },
-    {
-     "name": "LiveUpdates",
-     "title": "Updates"
-    },
-    {
-     "name": "LivePersonal",
-     "title": "Personal settings"
-    },
-    {
-     "name": "LiveIdentity",
-     "title": "Name and logo"
-    },
-    {
-     "name": "LiveTodo",
-     "title": "To-do lists"
-    },
-    {
-     "name": "LiveUsers",
-     "title": "Users"
-    },
-    {
-     "name": "LiveBlueprints",
-     "title": "Blueprints"
-    }
-   ]
+   "boards": []
   },
   {
    "id": "23-modern-remake",
@@ -4692,6 +4710,36 @@ window.SITE = {
      "title": "Workspaces: tabs"
     }
    ]
+  },
+  {
+   "id": "58-frontend-beside",
+   "title": "Home Assistant Material: pages beside",
+   "boards": []
+  },
+  {
+   "id": "59-video-recordings-in-backups",
+   "title": "Video recordings in backups",
+   "boards": []
+  },
+  {
+   "id": "60-recordings-browser",
+   "title": "Recordings browser",
+   "boards": []
+  },
+  {
+   "id": "61-recordings-cloud-only",
+   "title": "Recordings only in the cloud",
+   "boards": []
+  },
+  {
+   "id": "62-update-queue-core-card",
+   "title": "The Core row follows the update queue",
+   "boards": []
+  },
+  {
+   "id": "63-queue-instead-of-wait",
+   "title": "Queue it instead of waiting",
+   "boards": []
   }
  ],
  "deployVersion": "1.6.0"

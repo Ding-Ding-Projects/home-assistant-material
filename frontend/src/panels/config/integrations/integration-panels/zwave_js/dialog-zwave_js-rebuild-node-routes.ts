@@ -1,4 +1,9 @@
-import { mdiCheckCircle, mdiCloseCircle, mdiStethoscope } from "@mdi/js";
+import {
+  mdiCheckCircle,
+  mdiCloseCircle,
+  mdiStethoscope,
+  mdiTrayFull,
+} from "@mdi/js";
 import type { CSSResultGroup } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -17,6 +22,12 @@ import {
 import { haStyleDialog } from "../../../../../resources/styles";
 import type { HomeAssistant } from "../../../../../types";
 import type { ZWaveJSRebuildNodeRoutesDialogParams } from "./show-dialog-zwave_js-rebuild-node-routes";
+import "../../../../../components/ha-queued-actions";
+import {
+  isActionQueueLoaded,
+  queueAction,
+} from "../../../../../data/action_queue";
+import { modeText } from "../../../../../common/language-mode/language-mode";
 
 @customElement("dialog-zwave_js-rebuild-node-routes")
 class DialogZWaveJSRebuildNodeRoutes extends LitElement {
@@ -29,6 +40,19 @@ class DialogZWaveJSRebuildNodeRoutes extends LitElement {
   @state() private _error?: string;
 
   @state() private _open = false;
+
+  @state() private _queueing = false;
+
+  private _q = (key: string, values?: Record<string, unknown>) =>
+    modeText(
+      this.hass.localize as any,
+      `ui.panel.config.action_queue.${key}`,
+      values as any
+    );
+
+  private get _canQueue(): boolean {
+    return isActionQueueLoaded(this.hass);
+  }
 
   public showDialog(params: ZWaveJSRebuildNodeRoutesDialogParams): void {
     this.device = params.device;
@@ -173,7 +197,39 @@ class DialogZWaveJSRebuildNodeRoutes extends LitElement {
             : ``
         }
         ${
-          this._status === "rebuilding-routes"
+          this._status === "rebuilding-routes" && this._canQueue
+            ? html`
+                <div class="flex-container">
+                  <ha-svg-icon .path=${mdiTrayFull}></ha-svg-icon>
+                  <div class="status">
+                    <p>${this._q("zwave.busy_note")}</p>
+                  </div>
+                </div>
+              `
+            : ``
+        }
+        ${
+          this._status === "queued"
+            ? html`
+                <div class="flex-container">
+                  <ha-svg-icon
+                    .path=${mdiTrayFull}
+                    class="success"
+                  ></ha-svg-icon>
+                  <div class="status">
+                    <p>${this._q("zwave.queued")}</p>
+                  </div>
+                </div>
+                <ha-queued-actions
+                  .hass=${this.hass}
+                  .kinds=${["zwave_rebuild_node_routes"]}
+                  .params=${{ device_id: this.device.id }}
+                ></ha-queued-actions>
+              `
+            : ``
+        }
+        ${
+          this._status === "rebuilding-routes" && !this._canQueue
             ? html`
                 <div class="flex-container">
                   <ha-svg-icon
@@ -204,11 +260,28 @@ class DialogZWaveJSRebuildNodeRoutes extends LitElement {
                     )}
                   </ha-button>
                 `
-              : html`
-                  <ha-button slot="primaryAction" @click=${this.closeDialog}>
-                    ${this.hass.localize("ui.common.close")}
-                  </ha-button>
-                `
+              : this._status === "rebuilding-routes" && this._canQueue
+                ? html`
+                    <ha-button
+                      slot="secondaryAction"
+                      appearance="plain"
+                      @click=${this.closeDialog}
+                    >
+                      ${this.hass.localize("ui.common.close")}
+                    </ha-button>
+                    <ha-button
+                      slot="primaryAction"
+                      .loading=${this._queueing}
+                      @click=${this._queueRebuild}
+                    >
+                      ${this._q("zwave.queue_button")}
+                    </ha-button>
+                  `
+                : html`
+                    <ha-button slot="primaryAction" @click=${this.closeDialog}>
+                      ${this.hass.localize("ui.common.close")}
+                    </ha-button>
+                  `
           }
         </ha-dialog-footer>
       </ha-dialog>
@@ -242,6 +315,30 @@ class DialogZWaveJSRebuildNodeRoutes extends LitElement {
     } catch (err: any) {
       this._error = err.message;
       this._status = "failed";
+    }
+  }
+
+  private async _queueRebuild(): Promise<void> {
+    if (!this.device || this._queueing) {
+      return;
+    }
+    this._queueing = true;
+    try {
+      await queueAction(this.hass, {
+        kind: "zwave_rebuild_node_routes",
+        title: this._q("kind.zwave_rebuild_node_routes", {
+          device: computeDeviceNameDisplay(this.device, this.hass.localize),
+        }),
+        params: { device_id: this.device.id },
+      });
+      this._status = "queued";
+    } catch (err: any) {
+      this._error = this._q("action_failed", {
+        error: err?.message ?? String(err),
+      });
+      this._status = "failed";
+    } finally {
+      this._queueing = false;
     }
   }
 

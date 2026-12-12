@@ -36,6 +36,7 @@ export const YUE_PREFIXES = [
   "ui.panel.config.automation.editor.triggers.type.time_pattern.value",
   "ui.panel.config.automation.editor.triggers.type.time_pattern.expression",
   "ui.panel.config.backup.hosting.",
+  "ui.panel.config.action_queue.",
   "ui.panel.config.backup.self_check.",
   "ui.panel.config.backup.pointers.",
   "ui.panel.config.backup.delete_proof.",

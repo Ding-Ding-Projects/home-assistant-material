@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Restore after the current backup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
+.m3 *{box-sizing:border-box}
+.m3 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 input{font:inherit;color:inherit}
+.m3 h1,.m3 h2,.m3 p,.m3 dl,.m3 dd,.m3 ul,.m3 ol{margin:0;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:15px;line-height:20px}
+.sub{font-size:13px;line-height:18px;color:var(--onv)}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px}
+.c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.center{text-align:center}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none;transition:background-color .2s}
+.ib:hover{background:var(--sl3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap;transition:filter .2s,background-color .2s}
+.m3 .btn.fill{background:var(--p);color:var(--on-p)}
+.m3 .btn.tonal{background:var(--sc);color:var(--on-sc)}
+.m3 .btn.text{color:var(--p);padding:0 14px}
+.m3 .btn.text.neutral{color:var(--onv)}
+.m3 .btn.off{background:var(--sl4);color:var(--onv);cursor:not-allowed}
+.m3 .btn.danger{background:var(--errc);color:var(--on-errc)}
+.m3 a.btn{text-decoration:none}
+
+.in{animation:rise .28s cubic-bezier(.2,0,0,1) both}
+.in2{animation:rise .28s .06s cubic-bezier(.2,0,0,1) both}
+.in3{animation:rise .28s .12s cubic-bezier(.2,0,0,1) both}
+.spin{animation:spin 1s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.m3 *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,80%{transform:translateX(-2px)}40%,60%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.pg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 12px 16px}
+.card{border-radius:24px;background:var(--sl1);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px var(--outv)}
+.card.warn{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amberc) 18%,var(--sl1))}
+.card.bad{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--err) 70%,transparent)}
+.lead{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc)}
+.lead.warn{background:var(--amberc);color:var(--amber)}
+.lead.bad{background:var(--errc);color:var(--on-errc)}
+.lead.ok{background:var(--greenc);color:var(--green)}
+.pb{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden;position:relative}
+.pb>span{position:absolute;inset:0 auto 0 0;width:40%;border-radius:4px;background:var(--amber);animation:sweep 1.6s cubic-bezier(.4,0,.2,1) infinite}
+.pb.full>span{width:100%;animation:none;background:var(--p);transition:width .4s}
+.tries{display:flex;gap:4px;flex-wrap:wrap}
+.tries i{width:14px;height:14px;border-radius:7px;background:var(--sl4);transition:background-color .3s}
+.tries i.used{background:var(--amber)}
+.tries i.now{background:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+.reason{font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;line-height:16px;color:var(--onv);padding:8px 10px;border-radius:12px;background:var(--sl2);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 4px}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sl4);position:relative;flex:none;box-shadow:inset 0 0 0 2px var(--out);transition:background-color .25s,box-shadow .25s}
+.sw i{position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--out);transition:all .25s cubic-bezier(.2,1.4,.4,1)}
+.sw.on{background:var(--p);box-shadow:none}
+.sw.on i{left:24px;top:4px;width:24px;height:24px;background:var(--on-p)}
+.folders{display:flex;flex-direction:column;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:8px;background:var(--sl3);color:var(--onv);align-self:flex-start;transition:opacity .3s,text-decoration-color .3s}
+.chip.out{text-decoration:line-through;opacity:.7}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 16px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:14px;box-shadow:var(--e3)}
+.size{font-size:40px;line-height:44px;font-weight:800;letter-spacing:-.5px;transition:color .3s}
+.size small{font-size:14px;font-weight:600;color:var(--onv);margin-left:6px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--sl3);color:var(--onv);align-self:flex-start}
+.div{height:1px;background:var(--outv)}
+
+.qc{border-radius:28px;background:var(--sl2);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 60%,transparent)}
+.qbar{height:8px;border-radius:4px;background:var(--sl4);overflow:hidden}
+.qbar>span{display:block;height:100%;border-radius:4px;background:var(--p);transition:width .4s cubic-bezier(.2,0,0,1)}
+.st{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:18px;background:var(--sl0)}
+.st .hrow{min-height:32px}
+.st .state{font-size:13px;color:var(--onv);white-space:nowrap}
+.st .det{font-size:12px;line-height:16px;color:var(--onv);padding-left:36px}
+.st.queued .state{color:var(--amber)}
+.dot{width:24px;height:24px;display:grid;place-items:center;flex:none}
+.ok-dot{width:22px;height:22px;border-radius:11px;background:var(--green);color:var(--greenc);display:grid;place-items:center}
+.urow{border-radius:24px;background:var(--sl1);padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px var(--outv)}
+.ver{font-family:'Roboto Mono',ui-monospace,monospace;font-size:13px;color:var(--onv)}
+.ver b{color:var(--on)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--p)}
+.pill.amber{color:var(--amber)}
+.old{border-radius:16px;padding:12px;background:var(--sl2);display:flex;flex-direction:column;gap:6px}
+.old h3{margin:0;font-size:15px;color:var(--err)}
+.fixed{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--greenc);color:var(--green);align-self:flex-start}
+
+.quiet{border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--amberc) 30%,var(--sl1));color:var(--on);font-size:13px;line-height:18px}
+.dlg{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end}
+.sheet{width:100%;border-radius:28px 28px 0 0;background:var(--sl3);padding:24px 20px 28px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--e3)}
+.sheet .acts{justify-content:flex-end}
+.bad-t{color:var(--err)}
+
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.qchip{border-radius:20px;padding:12px 14px;background:color-mix(in srgb,var(--amberc) 22%,var(--sl1));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--amber) 55%,transparent);display:flex;flex-direction:column;gap:8px}
+.qchip.run{background:color-mix(in srgb,var(--pc) 40%,var(--sl1));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--p) 60%,transparent)}
+.qchip.ok{background:color-mix(in srgb,var(--greenc) 35%,var(--sl1));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--green) 55%,transparent)}
+.qchip.bad{background:color-mix(in srgb,var(--errc) 30%,var(--sl1));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--err) 60%,transparent)}
+.qhead{display:flex;align-items:center;gap:10px;font-weight:600}
+.qpos{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--amberc);color:var(--amber);white-space:nowrap}
+.why{border-radius:16px;padding:10px 12px;background:var(--sl2);font-size:13px;line-height:18px;display:flex;gap:10px;align-items:flex-start}
+.btn.sm{min-height:40px;padding:0 16px;font-size:13px}
+.search{display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;background:var(--sl3);padding:0 6px 0 14px;color:var(--onv)}
+.search span{flex:1}
+.lane{display:flex;flex-direction:column;gap:8px}
+.lane h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--onv)}
+.qi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);transition:transform .3s cubic-bezier(.2,0,0,1)}
+.qi .meta{font-size:12px;line-height:16px;color:var(--onv)}
+.qi.paused{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--err) 60%,transparent)}
+.qi.run{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--p) 60%,transparent)}
+.num{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--sl3);flex:none}
+.wide{width:1280px;height:860px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.wide .pg{padding:12px 32px 24px;max-width:980px;margin:0 auto;width:100%}
+.modal{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center}
+.modal .box{width:340px;border-radius:28px;background:var(--sl3);padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--e3)}
+.modal .box .acts{justify-content:flex-end}
+.dlgfull{position:absolute;inset:0;background:var(--sl1);display:flex;flex-direction:column}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 16px;color:var(--onv);text-align:center}
+</style>
+</helmet>
+<div class="{{shell}}" style="--ac: {{accent}}">
+<div class="ph">
+<div class="dlgfull">
+<div class="top"><button class="ib" aria-label="Close"><svg class="ic"  aria-hidden="true" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button><span class="tl grow c1">Restore backup</span></div>
+<main class="pg" aria-label="Restore backup">
+<section class="card"><span class="tm">Backup 2026-12-11 03:00</span><span class="sub">Home Assistant settings, history, 6 apps, Media · 4.2 GB</span></section>
+<section class="card"><span class="lm">WHAT TO RESTORE</span><span class="bl">Everything in the backup</span><span class="sub">Home Assistant restarts when the restore runs.</span></section>
+<sc-if value="{{isBefore}}" hint-placeholder-val="{{ false }}"><div class="card bad shake"><div class="hrow"><svg class="ic s bad-t"  aria-hidden="true" viewBox="0 0 24 24"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span class="bl">Backup manager busy: create_backup</span></div><p class="sub">Today: the restore fails and you have to come back later.</p></div></sc-if>
+<sc-if value="{{isBusy}}" hint-placeholder-val="{{ true }}"><div class="why in"><svg class="ic s"  aria-hidden="true" viewBox="0 0 24 24"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span>A backup is being made right now (started 05:47). The restore can start by itself right after it.</span></div></sc-if>
+<sc-if value="{{isQueued}}" hint-placeholder-val="{{ false }}"><div class="qchip pop" role="status"><div class="qhead"><svg class="ic s"  aria-hidden="true" viewBox="0 0 24 24"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="grow">Restore queued</span><span class="qpos">2nd in line</span></div><p class="sub">Runs after the current backup and the backup queued before it. Home Assistant restarts when it runs, and the page reconnects by itself.</p><div class="acts"><button class="btn sm text" onClick="{{ cancel }}">Cancel restore</button><button class="btn sm text">Open queue</button></div></div></sc-if>
+</main>
+<div class="acts" style="padding:12px 16px 20px;justify-content:flex-end">
+<sc-if value="{{isBusy}}" hint-placeholder-val="{{ true }}"><button class="btn text">Cancel</button><button class="btn fill shine" onClick="{{ queue }}"><svg class="ic s"  aria-hidden="true" viewBox="0 0 24 24"><path d="M3 16H10V14H3M18 14V10H16V14H12V16H16V20H18V16H22V14M14 6H3V8H14M14 10H3V12H14V10Z"></path></svg>Restore after the backup</button></sc-if>
+<sc-if value="{{isQueued}}" hint-placeholder-val="{{ false }}"><button class="btn fill">Close</button></sc-if>
+<sc-if value="{{isBefore}}" hint-placeholder-val="{{ false }}"><button class="btn text">Cancel</button><button class="btn fill">Restore</button></sc-if>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["busy", "queued", "before"], "default": "busy"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 0 }; this._p = null; }
+  bump() { this.setState({ n: this.state.n + 1 }); }
+  mode() { const p = this.props.stage ?? 'busy'; if (p !== this._p) { this._p = p; this.m = p; } return this.m; }
+  go(m) { return () => { this.m = m; this.bump(); }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#98CBFF';
+    const motion = this.props.motion ?? true;
+    const theme = this.props.theme ?? 'dark';
+    const m = this.mode();
+    const is = (...a) => a.includes(m);
+    return Object.assign({
+      shell: 'm3 ' + (theme === 'dark' ? 'dark ' : '') + (motion ? '' : 'still'),
+      accent,
+    }, ((m, is, t) => ({ isBusy: is('busy'), isQueued: is('queued'), isBefore: is('before'), queue: t.go('queued'), cancel: t.go('busy') }))(m, is, this));
+  }
+}
+</script>
+</body>
+</html>

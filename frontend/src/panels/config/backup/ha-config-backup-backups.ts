@@ -12,6 +12,7 @@ import {
   mdiLock,
   mdiNas,
   mdiPlus,
+  mdiTrayPlus,
   mdiUpload,
 } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
@@ -70,10 +71,17 @@ import "../../../components/ha-icon";
 import "../../../components/ha-icon-next";
 import "../../../components/ha-spinner";
 import "../../../components/ha-svg-icon";
+import { isActionQueueLoaded } from "../../../data/action_queue";
+import {
+  backupOfferTexts,
+  backupQueueRequest,
+  runOrQueue,
+} from "../../../common/action-queue/queue-backup";
 import type {
   BackupAgent,
   BackupConfig,
   BackupContent,
+  GenerateBackupParams,
 } from "../../../data/backup";
 import {
   compareAgents,
@@ -132,7 +140,10 @@ import {
 import { summarizeSelfCheck } from "./helper/backup-self-check";
 import { downloadBackup } from "./helper/download_backup";
 import { showHostBackupDialog } from "./dialogs/show-dialog-host-backup";
-import { modeText } from "../../../common/language-mode/language-mode";
+import {
+  modeText,
+  withLanguageMode,
+} from "../../../common/language-mode/language-mode";
 
 interface BackupRow extends DataTableRowData, BackupContent {
   formatted_type: string;
@@ -601,6 +612,7 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
   protected render(): TemplateResult {
     const backupInProgress =
       "state" in this.manager && this.manager.state === "in_progress";
+    const canQueue = isActionQueueLoaded(this.hass);
     const isHassio = isComponentLoaded(this.hass.config, "hassio");
     const deleteProof = summarizeDeleteProof(
       this.backups,
@@ -718,7 +730,7 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
                 <ha-button
                   slot="fab"
                   size="l"
-                  ?disabled=${backupInProgress}
+                  ?disabled=${backupInProgress && !canQueue}
                   title=${
                     backupInProgress
                       ? this.hass.localize(
@@ -729,18 +741,29 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
                   @click=${this._newBackup}
                 >
                   ${
-                    backupInProgress
-                      ? html`<div slot="start" class="loading">
-                          <ha-spinner .size=${"small"}></ha-spinner>
-                        </div>`
-                      : html`<ha-svg-icon
+                    backupInProgress && canQueue
+                      ? html`<ha-svg-icon
                           slot="start"
-                          .path=${mdiPlus}
+                          .path=${mdiTrayPlus}
                         ></ha-svg-icon>`
+                      : backupInProgress
+                        ? html`<div slot="start" class="loading">
+                            <ha-spinner .size=${"small"}></ha-spinner>
+                          </div>`
+                        : html`<ha-svg-icon
+                            slot="start"
+                            .path=${mdiPlus}
+                          ></ha-svg-icon>`
                   }
-                  ${this.hass.localize(
-                    "ui.panel.config.backup.backups.new_backup"
-                  )}
+                  ${
+                    backupInProgress && canQueue
+                      ? withLanguageMode(this.hass.localize)(
+                          "ui.panel.config.action_queue.backup.queue_button" as never
+                        )
+                      : this.hass.localize(
+                          "ui.panel.config.backup.backups.new_backup"
+                        )
+                  }
                 </ha-button>
               `
             : nothing
@@ -947,6 +970,8 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
 
   private async _newBackup(): Promise<void> {
     const config = this.config!;
+    const busy =
+      "state" in this.manager && this.manager.state === "in_progress";
 
     const type = await showNewBackupDialog(this, { config });
 
@@ -954,6 +979,7 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
       return;
     }
 
+    let choice: GenerateBackupParams | "automatic" = "automatic";
     if (type === "manual") {
       const params = await showGenerateBackupDialog(this, {
         cloudStatus: this.cloudStatus,
@@ -962,13 +988,22 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
       if (!params) {
         return;
       }
-
-      await generateBackup(this.hass, params);
-      fireEvent(this, "ha-refresh-backup-info");
+      choice = params;
+    } else if (type !== "automatic") {
       return;
     }
-    if (type === "automatic") {
-      await generateBackupWithAutomaticSettings(this.hass);
+    // While a backup runs, this one is queued instead of refused.
+    const result = await runOrQueue(this, this.hass, {
+      busy,
+      blocker: { kind: "backup", state: "create_backup" },
+      run: () =>
+        choice === "automatic"
+          ? generateBackupWithAutomaticSettings(this.hass)
+          : generateBackup(this.hass, choice),
+      request: () => backupQueueRequest(this.hass, choice),
+      ...backupOfferTexts(this.hass),
+    });
+    if (result === "started") {
       fireEvent(this, "ha-refresh-backup-info");
     }
   }

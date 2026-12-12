@@ -14,6 +14,7 @@ DATA_MANAGER: HassKey[BackupManager] = HassKey(DOMAIN)
 LOGGER = getLogger(__package__)
 
 EXCLUDE_FROM_BACKUP = [
+    ".storage/action_queue",
     ".storage/backup.hosting",
     ".storage/registry_storage.*",
     ".storage/problem_log.send_wording",

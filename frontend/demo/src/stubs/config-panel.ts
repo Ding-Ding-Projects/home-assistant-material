@@ -1,4 +1,5 @@
 import type { MockHomeAssistant } from "../../../src/fake_data/provide_hass";
+import { mockActionQueue } from "./action_queue";
 import { mockApplicationCredentials } from "./application_credentials";
 import { mockAssist } from "./assist";
 import { mockAutomation } from "./automation";
@@ -42,6 +43,7 @@ export const mockConfigPanel = (hass: MockHomeAssistant) => {
   mockSystemHealth(hass);
   mockBackup(hass);
   mockAutoUpdate(hass);
+  mockActionQueue(hass);
   mockAutomation(hass);
   mockScene(hass);
   mockSearch(hass);

@@ -1,0 +1,16 @@
+{
+  "domain": "action_queue",
+  "name": "Action queue",
+  "after_dependencies": [
+    "hassio",
+    "zwave_js"
+  ],
+  "codeowners": [],
+  "dependencies": [
+    "backup",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/Ding-Ding-Projects/home-assistant-material/blob/main/docs/features/action-queue/README.md",
+  "integration_type": "system",
+  "quality_scale": "internal"
+}

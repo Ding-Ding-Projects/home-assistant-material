@@ -300,3 +300,10 @@ picked, one column a day with zoom.
 Canvas 61, recordings only in the cloud: the This system switch on Where recordings go now works.
 Off, one batch an hour removes local recordings whose cloud copy has the same size and checksum,
 and nothing else. Built in Core and the interface; see the canvas README.
+
+## Queue it instead of waiting, 12 December 2026
+
+Canvas 63: six boards for actions that used to be greyed out or refused while a backup, an update
+or another Supervisor job ran. Each now queues, says what it runs after, can be cancelled and is
+listed on the new Queue page (Settings > System > Queue). Home Assistant runs the queue itself.
+`canvases/63-queue-instead-of-wait/README.md` lists the rules each board carries.

@@ -31,6 +31,12 @@ import type { HomeAssistant } from "../../../../types";
 import type { RestoreBackupDialogParams } from "./show-dialog-restore-backup";
 import type { Localize } from "../../../../common/language-mode/language-mode";
 import { withLanguageMode } from "../../../../common/language-mode/language-mode";
+import {
+  isActionQueueLoaded,
+  isBusyRefusal,
+  queueAction,
+} from "../../../../data/action_queue";
+import { showToast } from "../../../../util/toast";
 
 interface FormData {
   encryption_key_type: "config" | "custom";
@@ -81,6 +87,13 @@ class DialogRestoreBackup
 
   @state() private _unsub?: Promise<UnsubscribeFunc>;
 
+  /** Another backup or restore runs, so this restore can be queued. */
+  @state() private _otherJobRunning = false;
+
+  @state() private _queueing = false;
+
+  private _busyUnsub?: Promise<UnsubscribeFunc>;
+
   public async showDialog(params: RestoreBackupDialogParams) {
     this._params = params;
 
@@ -90,7 +103,10 @@ class DialogRestoreBackup
     this._error = undefined;
     this._state = undefined;
     this._stage = undefined;
+    this._otherJobRunning = false;
+    this._queueing = false;
     this._initDirtyTracking({ type: "deep" }, { userPassword: "" });
+    this._watchOtherJobs();
 
     const agentIds = Object.keys(this._params.backup.agents);
     const preferedAgent = getPreferredAgentForDownload(agentIds);
@@ -126,6 +142,8 @@ class DialogRestoreBackup
     this._stage = undefined;
     this._step = undefined;
     this._unsubscribe();
+    this._stopWatchingOtherJobs();
+    this._otherJobRunning = false;
     this._open = false;
     fireEvent(this, "dialog-closed", { dialog: this.localName });
   }
@@ -185,8 +203,19 @@ class DialogRestoreBackup
     `;
   }
 
+  private _queueNote() {
+    return this._otherJobRunning
+      ? html`<ha-alert alert-type="info">
+          ${this._modeLocalize(
+            "ui.panel.config.action_queue.restore.busy_note" as never
+          )}
+        </ha-alert>`
+      : nothing;
+  }
+
   private _renderConfirm() {
     return html`
+      ${this._queueNote()}
       <p>
         ${this._modeLocalize(
           "ui.panel.config.backup.dialogs.restore.confirm.description"
@@ -230,7 +259,7 @@ class DialogRestoreBackup
 
   private _renderEncryption() {
     return html`
-      ${this._renderEncryptionIntro()}
+      ${this._queueNote()} ${this._renderEncryptionIntro()}
 
       <ha-input
         type="password"
@@ -255,15 +284,28 @@ class DialogRestoreBackup
         >
           ${this._modeLocalize("ui.common.cancel")}
         </ha-button>
-        <ha-button
-          slot="primaryAction"
-          @click=${this._restoreBackup}
-          variant="danger"
-        >
-          ${this._modeLocalize(
-            "ui.panel.config.backup.dialogs.restore.actions.restore"
-          )}
-        </ha-button>
+        ${
+          this._otherJobRunning
+            ? html`<ha-button
+                slot="primaryAction"
+                @click=${this._queueRestore}
+                .loading=${this._queueing}
+                variant="danger"
+              >
+                ${this._modeLocalize(
+                  "ui.panel.config.action_queue.restore.queue_button" as never
+                )}
+              </ha-button>`
+            : html`<ha-button
+                slot="primaryAction"
+                @click=${this._restoreBackup}
+                variant="danger"
+              >
+                ${this._modeLocalize(
+                  "ui.panel.config.backup.dialogs.restore.actions.restore"
+                )}
+              </ha-button>`
+        }
       </ha-dialog-footer>
     `;
   }
@@ -301,6 +343,12 @@ class DialogRestoreBackup
       );
     } catch (e: any) {
       await this._unsubscribe();
+      if (isActionQueueLoaded(this.hass) && isBusyRefusal(e)) {
+        // Another job started first: offer to run the restore right after it.
+        this._otherJobRunning = true;
+        this._step = this._userPassword ? "encryption" : "confirm";
+        return;
+      }
       if (e.code === "password_incorrect" && !this._isProtected()) {
         // No key can ever work for an unprotected backup.
         this._error = this._modeLocalize(
@@ -384,19 +432,73 @@ class DialogRestoreBackup
     );
   }
 
-  private async _doRestoreBackup(password?: string) {
-    if (!this._params) {
+  /** Follows the backup manager while the dialog is open. */
+  private _watchOtherJobs() {
+    this._stopWatchingOtherJobs();
+    if (!isActionQueueLoaded(this.hass)) {
       return;
     }
+    this._busyUnsub = subscribeBackupEvents(this.hass, (event) => {
+      if ("agent_id" in event || this._step === "progress") {
+        return;
+      }
+      this._otherJobRunning = event.manager_state !== "idle";
+    });
+    this._busyUnsub.catch(() => undefined);
+  }
 
-    const agentIds = Object.keys(this._params.backup.agents);
+  private _stopWatchingOtherJobs() {
+    if (this._busyUnsub) {
+      this._busyUnsub.then((unsub) => unsub()).catch(() => undefined);
+      this._busyUnsub = undefined;
+    }
+  }
+
+  private async _queueRestore() {
+    if (!this._params || this._queueing) {
+      return;
+    }
+    this._queueing = true;
+    try {
+      const { password, ...params } = this._restoreParams(
+        this._userPassword || this._backupEncryptionKey
+      );
+      await queueAction(this.hass, {
+        kind: "backup_restore",
+        title: this._modeLocalize(
+          "ui.panel.config.action_queue.kind.backup_restore" as never,
+          { name: this._params.backup.name }
+        ),
+        params: Object.fromEntries(
+          Object.entries(params).filter(([, value]) => value !== undefined)
+        ),
+        secret: password || undefined,
+      });
+      showToast(this, {
+        message: this._modeLocalize(
+          "ui.panel.config.action_queue.restore.queued" as never
+        ),
+      });
+      this.closeDialog();
+    } catch (e: any) {
+      this._error = this._modeLocalize(
+        "ui.panel.config.action_queue.action_failed" as never,
+        { error: e?.message ?? String(e) }
+      );
+    } finally {
+      this._queueing = false;
+    }
+  }
+
+  private _restoreParams(password?: string): RestoreBackupParams {
+    const agentIds = Object.keys(this._params!.backup.agents);
     const preferedAgent = getPreferredAgentForDownload(agentIds);
 
     const { addons, database_included, homeassistant_included, folders } =
-      this._params.selectedData;
+      this._params!.selectedData;
 
     const restoreParams: RestoreBackupParams = {
-      backup_id: this._params.backup.backup_id,
+      backup_id: this._params!.backup.backup_id,
       agent_id: preferedAgent,
       password,
       restore_database: database_included,
@@ -407,8 +509,14 @@ class DialogRestoreBackup
       restoreParams.restore_addons = addons.map((addon) => addon.slug);
       restoreParams.restore_folders = folders;
     }
+    return restoreParams;
+  }
 
-    await restoreBackup(this.hass, restoreParams);
+  private async _doRestoreBackup(password?: string) {
+    if (!this._params) {
+      return;
+    }
+    await restoreBackup(this.hass, this._restoreParams(password));
   }
 
   static get styles(): CSSResultGroup {

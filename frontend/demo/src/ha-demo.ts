@@ -117,6 +117,7 @@ export class HaDemo extends HomeAssistantAppEl {
             ...(hass.config?.components ?? []),
             "backup",
             "auto_update",
+            "action_queue",
             "webhook",
             "usage_prediction",
             "assist_pipeline",
