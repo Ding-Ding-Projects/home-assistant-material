@@ -78,8 +78,15 @@ class MemoryDestination(Destination):
 
 
 @pytest.fixture(autouse=True)
-def remove_staging(hass: HomeAssistant) -> Generator[None]:
-    """Remove the staging folder the manager makes in the test configuration."""
+def remove_staging(
+    hass: HomeAssistant, tmp_path_factory: pytest.TempPathFactory
+) -> Generator[None]:
+    """Give each test its own folder for what the manager stages, and remove it after.
+
+    The shared test configuration folder would let tests that run at the same time,
+    in other workers, remove each other's staged files.
+    """
+    hass.config.config_dir = str(tmp_path_factory.mktemp("config"))
     yield
     shutil.rmtree(hass.config.path(DOMAIN), ignore_errors=True)
 
