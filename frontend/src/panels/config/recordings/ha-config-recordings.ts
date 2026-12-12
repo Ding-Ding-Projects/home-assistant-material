@@ -2387,9 +2387,21 @@ class HaConfigRecordings extends LitElement {
           align-items: center;
           gap: 2px;
         }
+        .timeline.range {
+          --lane-name-width: 140px;
+        }
         .timeline.range .axis,
         .timeline.range .lane {
-          grid-template-columns: 140px var(--track-width, minmax(480px, 1fr));
+          grid-template-columns: var(--lane-name-width) var(
+              --track-width,
+              minmax(480px, 1fr)
+            );
+        }
+        /* Zoomed rows are wider than the box, so let each row run its full
+           width; otherwise the sticky camera names scroll away with it. */
+        .timeline.range.zoomed .axis,
+        .timeline.range.zoomed .lane {
+          width: max-content;
         }
         .timeline.range .lane-name {
           position: sticky;
@@ -2423,7 +2435,7 @@ class HaConfigRecordings extends LitElement {
           font-size: var(--ha-font-size-xs, 12px);
           text-align: left;
           white-space: nowrap;
-          overflow: hidden;
+          overflow: clip;
           cursor: pointer;
           box-sizing: border-box;
         }
@@ -2448,6 +2460,13 @@ class HaConfigRecordings extends LitElement {
           line-height: 20px;
           overflow: hidden;
           text-overflow: ellipsis;
+        }
+        /* When zoomed, keep the day's name in sight while scrolling through
+           it, just right of the camera names. */
+        .timeline.range.zoomed .day-name {
+          position: sticky;
+          left: calc(var(--lane-name-width) + var(--ha-space-2));
+          width: max-content;
         }
         .day-hours {
           position: relative;
@@ -2625,9 +2644,8 @@ class HaConfigRecordings extends LitElement {
           .lane {
             grid-template-columns: 88px minmax(480px, 1fr);
           }
-          .timeline.range .axis,
-          .timeline.range .lane {
-            grid-template-columns: 88px var(--track-width, minmax(480px, 1fr));
+          .timeline.range {
+            --lane-name-width: 88px;
           }
           .range-summary {
             flex-basis: 100%;
