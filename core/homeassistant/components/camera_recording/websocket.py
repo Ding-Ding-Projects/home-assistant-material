@@ -31,6 +31,12 @@ from .manager import ModeError, RecordingManager
 from .registry_place import annotate_segments
 
 MAX_WINDOW_SECONDS = 8 * 86400
+# The recordings browser may ask for a longer window than the timeline.
+MAX_LIBRARY_SECONDS = 92 * 86400
+# Most recordings the browser gets in one answer, newest first.
+LIBRARY_LIMIT = 20000
+# Most recordings deleted in one request.
+DELETE_LIMIT = 5000
 
 
 def _managers(hass: HomeAssistant) -> list[RecordingManager]:
@@ -51,6 +57,8 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_live)
     websocket_api.async_register_command(hass, ws_test_clip)
     websocket_api.async_register_command(hass, ws_set_keep_days)
+    websocket_api.async_register_command(hass, ws_library)
+    websocket_api.async_register_command(hass, ws_delete)
 
 
 @websocket_api.websocket_command(
@@ -315,3 +323,144 @@ async def ws_set_keep_days(
     )
     await manager.async_apply_options(entry.options)
     connection.send_result(msg["id"], manager.status())
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "camera_recording/library",
+        probatio.Required("start_time"): str,
+        probatio.Required("end_time"): str,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_library(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Every recording of every camera and place in a window, for the recordings browser."""
+    start = dt_util.parse_datetime(msg["start_time"])
+    end = dt_util.parse_datetime(msg["end_time"])
+    if start is None or end is None or end <= start:
+        connection.send_error(
+            msg["id"], "invalid_time", "Give a start time before the end time"
+        )
+        return
+    if (end - start).total_seconds() > MAX_LIBRARY_SECONDS:
+        connection.send_error(
+            msg["id"], "invalid_time", "Ask for at most 92 days at a time"
+        )
+        return
+    begin, finish = start.timestamp(), end.timestamp()
+    places: list[dict[str, Any]] = []
+    cameras: list[dict[str, Any]] = []
+    recordings: list[dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
+    for manager in _managers(hass):
+        entry_id = manager.entry.entry_id
+        places.append(
+            {
+                "entry_id": entry_id,
+                "title": manager.entry.title,
+                "label": manager.destination.label,
+                "destination": manager.destination.kind,
+                "local": manager.destination.is_local,
+            }
+        )
+        for entity_id in manager.cameras:
+            cameras.append({"entity_id": entity_id, "entry_id": entry_id})
+            folder = manager.folder(entity_id)
+            recordings.extend(
+                {
+                    "entry_id": entry_id,
+                    "entity_id": entity_id,
+                    "name": seg.name,
+                    "start": seg.start,
+                    "end": seg.end,
+                    "size": seg.size,
+                    "here": seg.local,
+                    "away": seg.remote and not manager.destination.is_local,
+                    "kind": seg.kind,
+                    "path": str(folder / seg.name) if seg.local else None,
+                }
+                for seg in manager.segments_between(entity_id, begin, finish)
+            )
+            events.extend(
+                {
+                    "entity_id": entity_id,
+                    "start": record["start"],
+                    "name": record.get("name"),
+                }
+                for record in manager.events_between(entity_id, begin, finish)
+            )
+    recordings.sort(key=lambda item: item["start"], reverse=True)
+    truncated = len(recordings) > LIBRARY_LIMIT
+    connection.send_result(
+        msg["id"],
+        {
+            "places": places,
+            "cameras": cameras,
+            "recordings": recordings[:LIBRARY_LIMIT],
+            "events": sorted(events, key=lambda item: item["start"]),
+            "truncated": truncated,
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "camera_recording/delete",
+        probatio.Required("recordings"): [
+            {
+                probatio.Required("entry_id"): str,
+                probatio.Required("entity_id"): cv.entity_id,
+                probatio.Required("name"): str,
+            }
+        ],
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_delete(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Delete chosen recordings here and at their destination."""
+    items = msg["recordings"]
+    if len(items) > DELETE_LIMIT:
+        connection.send_error(
+            msg["id"],
+            "too_many",
+            f"Delete at most {DELETE_LIMIT} recordings at a time",
+        )
+        return
+    managers = {manager.entry.entry_id: manager for manager in _managers(hass)}
+    grouped: dict[tuple[str, str], list[str]] = {}
+    failed: list[dict[str, str]] = []
+    for item in items:
+        if item["entry_id"] not in managers:
+            failed.append(item)
+            continue
+        grouped.setdefault((item["entry_id"], item["entity_id"]), []).append(
+            item["name"]
+        )
+    deleted: list[dict[str, str]] = []
+    freed = 0
+    for (entry_id, entity_id), names in grouped.items():
+        manager = managers[entry_id]
+        sizes = {
+            name: seg.size
+            for name, seg in manager.segments.get(entity_id, {}).items()
+            if name in names
+        }
+        gone, missing = await manager.async_delete_segments(entity_id, names)
+        freed += sum(sizes.get(name, 0) for name in gone)
+        deleted.extend(
+            {"entry_id": entry_id, "entity_id": entity_id, "name": name}
+            for name in gone
+        )
+        failed.extend(
+            {"entry_id": entry_id, "entity_id": entity_id, "name": name}
+            for name in missing
+        )
+    connection.send_result(
+        msg["id"], {"deleted": deleted, "failed": failed, "freed": freed}
+    )

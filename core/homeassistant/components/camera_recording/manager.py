@@ -1585,6 +1585,55 @@ class RecordingManager:
         self._save()
         self._changed()
 
+    async def async_delete_segments(
+        self, entity_id: str, names: list[str]
+    ) -> tuple[list[str], list[str]]:
+        """Delete chosen recordings of a camera here and at the destination.
+
+        Returns the names deleted and the names that could not be. A name the index
+        does not know is counted as not deleted. When the destination cannot be
+        reached, nothing kept there is touched, so no file is left half removed.
+        """
+        known = self.segments.get(entity_id, {})
+        chosen = [known[name] for name in dict.fromkeys(names) if name in known]
+        missing = [name for name in dict.fromkeys(names) if name not in known]
+        if not chosen:
+            return [], missing
+        async with self._retention_lock:
+            remote = [
+                seg for seg in chosen if seg.remote and not self.destination.is_local
+            ]
+            if remote:
+                try:
+                    async with self.destination.session() as session:
+                        for seg in remote:
+                            await session.delete(remote_path(entity_id, seg.name))
+                except DestinationError as err:
+                    self.last_error = str(err)
+                    LOGGER.warning(
+                        "Could not delete recordings at %s: %s",
+                        self.destination.label,
+                        err,
+                    )
+                    return [], [seg.name for seg in chosen] + missing
+            cache_prefix = f"{camera_folder_name(entity_id)}-"
+            await self.hass.async_add_executor_job(
+                _unlink_all,
+                [self.folder(entity_id) / seg.name for seg in chosen]
+                + [self.cache_root / f"{cache_prefix}{seg.name}" for seg in chosen],
+            )
+            gone = {seg.name for seg in chosen}
+            for name in gone:
+                known.pop(name, None)
+            for record in self.ledger.get(entity_id, []):
+                if record.name in gone and record.state is ClipState.SAVED:
+                    record.state = ClipState.NONE
+                    record.reason = ClipReason.REMOVED
+                    record.name = None
+            self._save()
+            self._changed()
+        return [seg.name for seg in chosen], missing
+
     def segments_between(
         self, entity_id: str, start: float, end: float
     ) -> list[Segment]:
