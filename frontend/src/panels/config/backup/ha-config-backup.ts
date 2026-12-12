@@ -187,6 +187,11 @@ class HaConfigBackup extends SubscribeMixin(HassRouterPage) {
         tag: "ha-config-backup-backups",
         cache: true,
       },
+      recordings: {
+        tag: "ha-config-backup-recordings",
+        load: () => import("./ha-config-backup-recordings"),
+        cache: true,
+      },
       details: {
         tag: "ha-config-backup-details",
         load: () => import("./ha-config-backup-details"),

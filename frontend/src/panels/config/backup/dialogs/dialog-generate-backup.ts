@@ -278,7 +278,8 @@ class DialogGenerateBackup
       this._formData?.data.include_database ||
       (hassio && this._formData?.data.include_folders?.length) ||
       (hassio && this._formData?.data.include_all_addons) ||
-      (hassio && this._formData?.data.include_addons?.length)
+      (hassio && this._formData?.data.include_addons?.length) ||
+      (hassio && this._formData?.data.include_video_recordings)
     ) {
       return false;
     }
@@ -476,6 +477,10 @@ class DialogGenerateBackup
       params.include_folders = data.include_folders;
       params.include_all_addons = data.include_all_addons;
       params.include_addons = data.include_addons;
+      if (data.include_video_recordings) {
+        params.include_video_recordings = true;
+        params.video_recording_sources = data.video_recording_sources ?? null;
+      }
     }
 
     // Ensure we don't upload to disallowed agents if we are not including homeassistant

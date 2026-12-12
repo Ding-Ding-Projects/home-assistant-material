@@ -108,6 +108,7 @@ import {
   showConfirmationDialog,
 } from "../../../dialogs/generic/show-dialog-box";
 import "../../../layouts/hass-tabs-subpage-data-table";
+import { backupListTabs } from "./helper/backup-tabs";
 import {
   factsRowDetails,
   rowDetailsColumn,
@@ -621,15 +622,7 @@ class HaConfigBackupBackups extends SubscribeMixin(LitElement) {
     return html`
       <hass-tabs-subpage-data-table
         has-fab
-        .tabs=${[
-          {
-            name: modeText(
-              this.hass.localize,
-              "ui.panel.config.backup.backups.header"
-            ),
-            path: `/config/backup/list`,
-          },
-        ]}
+        .tabs=${backupListTabs(this.hass.localize)}
         .hass=${this.hass}
         .narrow=${this.narrow}
         back-path="/config/backup/overview"

@@ -199,6 +199,10 @@ class DialogBackupOnboarding
         this._config.create_backup.include_all_addons;
       params.create_backup!.include_addons =
         this._config.create_backup.include_addons || [];
+      params.create_backup!.include_video_recordings =
+        this._config.create_backup.include_video_recordings ?? false;
+      params.create_backup!.video_recording_sources =
+        this._config.create_backup.video_recording_sources ?? null;
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -651,6 +655,8 @@ class DialogBackupOnboarding
       include_all_addons,
       include_database,
       include_folders,
+      include_video_recordings,
+      video_recording_sources,
     } = config.create_backup;
 
     return {
@@ -659,6 +665,8 @@ class DialogBackupOnboarding
       include_folders: include_folders || undefined,
       include_all_addons,
       include_addons: include_addons || undefined,
+      include_video_recordings: include_video_recordings ?? false,
+      video_recording_sources: video_recording_sources ?? null,
     };
   }
 
@@ -672,6 +680,8 @@ class DialogBackupOnboarding
         include_folders: data.include_folders || null,
         include_all_addons: data.include_all_addons,
         include_addons: data.include_addons || null,
+        include_video_recordings: data.include_video_recordings ?? false,
+        video_recording_sources: data.video_recording_sources ?? null,
       },
     };
     this._updateDirtyState(this._config);

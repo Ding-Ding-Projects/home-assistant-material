@@ -6,7 +6,7 @@ import datetime as dt
 from datetime import datetime, timedelta
 from enum import StrEnum
 import random
-from typing import TYPE_CHECKING, Self, TypedDict
+from typing import TYPE_CHECKING, NotRequired, Self, TypedDict
 
 from cronsim import CronSim
 
@@ -117,6 +117,12 @@ class BackupConfigData:
                 include_folders=include_folders,
                 name=data["create_backup"]["name"],
                 password=data["create_backup"]["password"],
+                include_video_recordings=data["create_backup"].get(
+                    "include_video_recordings", False
+                ),
+                video_recording_sources=data["create_backup"].get(
+                    "video_recording_sources"
+                ),
             ),
             last_attempted_automatic_backup=last_attempted,
             last_completed_automatic_backup=last_completed,
@@ -653,10 +659,12 @@ class CreateBackupConfig:
     include_folders: list[Folder] | None = None
     name: str | None = None
     password: str | None = None
+    include_video_recordings: bool = False
+    video_recording_sources: list[str] | None = None
 
     def to_dict(self) -> StoredCreateBackupConfig:
         """Convert create backup config to a dict."""
-        return {
+        result: StoredCreateBackupConfig = {
             "agent_ids": self.agent_ids,
             "include_addons": self.include_addons,
             "include_all_addons": self.include_all_addons,
@@ -665,6 +673,12 @@ class CreateBackupConfig:
             "name": self.name,
             "password": self.password,
         }
+        # Only kept once video recordings are chosen, so older settings read
+        # the same as before.
+        if self.include_video_recordings or self.video_recording_sources is not None:
+            result["include_video_recordings"] = self.include_video_recordings
+            result["video_recording_sources"] = self.video_recording_sources
+        return result
 
 
 class StoredCreateBackupConfig(TypedDict):
@@ -677,6 +691,8 @@ class StoredCreateBackupConfig(TypedDict):
     include_folders: list[Folder] | None
     name: str | None
     password: str | None
+    include_video_recordings: NotRequired[bool]
+    video_recording_sources: NotRequired[list[str] | None]
 
 
 class CreateBackupParametersDict(TypedDict, total=False):
@@ -689,6 +705,8 @@ class CreateBackupParametersDict(TypedDict, total=False):
     include_folders: list[Folder] | None
     name: str | None
     password: str | None
+    include_video_recordings: bool
+    video_recording_sources: list[str] | None
 
 
 def _automatic_backups_filter(

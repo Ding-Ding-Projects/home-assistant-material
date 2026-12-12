@@ -66,20 +66,26 @@ class HaBackupConfigRecordings extends LitElement {
           <ha-svg-icon slot="start" .path=${mdiVideo}></ha-svg-icon>
           <span slot="headline">${t("title")}</span>
           <span slot="supporting-text">
-            ${this._info?.include_camera_recordings === false
-              ? t("off_description")
-              : t("on_description")}
-            ${folders.length
-              ? html`<span class="folders"
-                  >${t("folders", { folders: folders.join(", ") })}</span
-                >`
-              : nothing}
+            ${
+              this._info?.include_camera_recordings === false
+                ? t("off_description")
+                : t("on_description")
+            }
+            ${
+              folders.length
+                ? html`<span class="folders"
+                    >${t("folders", { folders: folders.join(", ") })}</span
+                  >`
+                : nothing
+            }
           </span>
         </ha-list-item-switch>
       </ha-list-base>
-      ${this._error
-        ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
-        : nothing}
+      ${
+        this._error
+          ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
+          : nothing
+      }
     `;
   }
 
@@ -89,6 +95,8 @@ class HaBackupConfigRecordings extends LitElement {
     try {
       this._info = await setBackupCameraRecordings(this.hass, include);
       this._error = undefined;
+      // The video recordings switch locks or unlocks with this setting.
+      window.dispatchEvent(new Event("backup-camera-recordings-changed"));
       showToast(this, {
         message: this.hass.localize(
           `ui.panel.config.backup.data.camera_recordings.${include ? "saved_on" : "saved_off"}` as any

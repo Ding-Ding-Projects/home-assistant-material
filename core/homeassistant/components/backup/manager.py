@@ -47,6 +47,7 @@ from homeassistant.helpers import (
     start,
 )
 from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.hassio import is_hassio
 from homeassistant.helpers.json import json_bytes
 from homeassistant.util import dt as dt_util, json as json_util
 from homeassistant.util.async_iterator import AsyncIteratorReader, async_close_iterator
@@ -69,7 +70,6 @@ from .const import (
     SECURETAR_CREATE_VERSION,
 )
 from .delete_proof import BackupDeleteProof, DeleteProofMark, DeleteProofMarks
-from .recording_excludes import RecordingExcludes
 from .models import (
     AddonInfo,
     AgentBackup,
@@ -83,6 +83,7 @@ from .models import (
     InvalidBackupFilename,
 )
 from .pointer import BackupPointers, PointerCapableAgent
+from .recording_excludes import RecordingExcludes
 from .self_check import SelfCheckRunner, decode_stored
 from .store import BackupStore
 from .util import (
@@ -94,6 +95,13 @@ from .util import (
     receive_file,
     validate_password,
     validate_password_stream,
+)
+from .video_recordings import (
+    EXTRA_KEY as VIDEO_RECORDINGS_EXTRA_KEY,
+    VideoRecordingsError,
+    build_plan as build_video_plan,
+    encode_plan as encode_video_plan,
+    plan_folders as video_plan_folders,
 )
 
 UPLOAD_PROGRESS_DEBOUNCE_SECONDS = 1
@@ -1222,6 +1230,9 @@ class BackupManager:
         name: str | None,
         password: str | None,
         with_automatic_settings: bool = False,
+        include_video_recordings: bool = False,
+        video_recording_sources: list[str] | None = None,
+        video_recording_files: list[str] | None = None,
     ) -> NewBackup:
         """Create a backup."""
         new_backup = await self.async_initiate_backup(
@@ -1236,6 +1247,9 @@ class BackupManager:
             password=password,
             raise_task_error=True,
             with_automatic_settings=with_automatic_settings,
+            include_video_recordings=include_video_recordings,
+            video_recording_sources=video_recording_sources,
+            video_recording_files=video_recording_files,
         )
         assert self._backup_finish_task
         await self._backup_finish_task
@@ -1254,6 +1268,8 @@ class BackupManager:
             name=config_data.create_backup.name,
             password=config_data.create_backup.password,
             with_automatic_settings=True,
+            include_video_recordings=config_data.create_backup.include_video_recordings,
+            video_recording_sources=config_data.create_backup.video_recording_sources,
         )
 
     async def async_initiate_backup(
@@ -1270,6 +1286,9 @@ class BackupManager:
         password: str | None,
         raise_task_error: bool = False,
         with_automatic_settings: bool = False,
+        include_video_recordings: bool = False,
+        video_recording_sources: list[str] | None = None,
+        video_recording_files: list[str] | None = None,
     ) -> NewBackup:
         """Initiate generating a backup."""
         if self.state is not BackupManagerState.IDLE:
@@ -1302,6 +1321,9 @@ class BackupManager:
                 password=password,
                 raise_task_error=raise_task_error,
                 with_automatic_settings=with_automatic_settings,
+                include_video_recordings=include_video_recordings,
+                video_recording_sources=video_recording_sources,
+                video_recording_files=video_recording_files,
             )
         except Exception as err:
             reason = err.error_code if isinstance(err, BackupError) else "unknown_error"
@@ -1317,6 +1339,52 @@ class BackupManager:
                 self._update_issue_backup_failed()
             raise
 
+    def _video_recordings_parts(
+        self,
+        *,
+        include_folders: list[Folder] | None,
+        sources: list[str] | None,
+        files: list[str] | None,
+    ) -> tuple[list[Folder] | None, dict[str, bool | str]]:
+        """Add video recordings to a backup without the rest of Media.
+
+        Returns the folders to back up and the extra data that tells the
+        Supervisor which parts of them to take.
+        """
+        if not is_hassio(self.hass):
+            if files is not None:
+                raise BackupManagerError(
+                    "Chosen video recordings can only be backed up with the Supervisor"
+                )
+            LOGGER.warning(
+                "Video recordings are only added to backups with the Supervisor"
+            )
+            return include_folders, {}
+        if files is None and not self.recording_excludes.include_recordings:
+            LOGGER.warning(
+                "Camera recordings are left out of backups, so video recordings"
+                " are not added"
+            )
+            return include_folders, {}
+        try:
+            plan = build_video_plan(
+                self.hass,
+                sources=sources,
+                files=files,
+                whole_folders={str(folder) for folder in include_folders or []},
+            )
+        except VideoRecordingsError as err:
+            raise BackupManagerError(str(err)) from err
+        if plan is None:
+            if files is not None:
+                raise BackupManagerError("No video recordings were chosen")
+            return include_folders, {}
+        folders = list(include_folders or [])
+        folders.extend(
+            folder for folder in video_plan_folders(plan) if folder not in folders
+        )
+        return folders, {VIDEO_RECORDINGS_EXTRA_KEY: encode_video_plan(plan)}
+
     async def _async_create_backup(
         self,
         *,
@@ -1331,6 +1399,9 @@ class BackupManager:
         password: str | None,
         raise_task_error: bool,
         with_automatic_settings: bool,
+        include_video_recordings: bool = False,
+        video_recording_sources: list[str] | None = None,
+        video_recording_files: list[str] | None = None,
     ) -> NewBackup:
         """Initiate generating a backup."""
         unavailable_agents = [
@@ -1360,6 +1431,13 @@ class BackupManager:
             name if name is None else name.strip()
         ) or f"{kind} backup {HAVERSION}"
         extra_metadata = extra_metadata or {}
+        if include_video_recordings or video_recording_files is not None:
+            include_folders, video_metadata = self._video_recordings_parts(
+                include_folders=include_folders,
+                sources=video_recording_sources,
+                files=video_recording_files,
+            )
+            extra_metadata = extra_metadata | video_metadata
 
         try:
             (

@@ -40,6 +40,7 @@ from .self_check import (
     could_not_check_result,
     update_issue,
 )
+from .video_recordings import LIST_LIMIT, list_recordings, video_sources
 
 
 def _with_self_check(
@@ -101,6 +102,7 @@ def async_register_websocket_handlers(hass: HomeAssistant, with_hassio: bool) ->
     websocket_api.async_register_command(hass, handle_delete_proof_set)
     websocket_api.async_register_command(hass, handle_camera_recordings_info)
     websocket_api.async_register_command(hass, handle_camera_recordings_set)
+    websocket_api.async_register_command(hass, handle_video_recordings_list)
     async_register_pointer_websocket_handlers(hass)
     websocket_api.async_register_command(hass, handle_self_check)
     websocket_api.async_register_command(hass, handle_self_check_location)
@@ -531,6 +533,13 @@ async def handle_can_decrypt_on_download(
         probatio.Optional("include_database", default=True): bool,
         probatio.Optional("include_folders"): [probatio.Coerce(Folder)],
         probatio.Optional("include_homeassistant", default=True): bool,
+        probatio.Optional("include_video_recordings", default=False): bool,
+        probatio.Optional("video_recording_sources"): probatio.Any(
+            probatio.All([str], probatio.Unique()), None
+        ),
+        probatio.Optional("video_recording_files"): probatio.All(
+            [str], probatio.Length(min=1)
+        ),
         probatio.Optional("name"): probatio.Any(str, None),
         probatio.Optional("password"): probatio.Any(str, None),
     }
@@ -552,6 +561,9 @@ async def handle_create(
         include_homeassistant=msg["include_homeassistant"],
         name=msg.get("name"),
         password=msg.get("password"),
+        include_video_recordings=msg["include_video_recordings"],
+        video_recording_sources=msg.get("video_recording_sources"),
+        video_recording_files=msg.get("video_recording_files"),
     )
     connection.send_result(msg["id"], backup)
 
@@ -581,6 +593,8 @@ async def handle_create_with_automatic_settings(
         name=config_data.create_backup.name,
         password=config_data.create_backup.password,
         with_automatic_settings=True,
+        include_video_recordings=config_data.create_backup.include_video_recordings,
+        video_recording_sources=config_data.create_backup.video_recording_sources,
     )
     connection.send_result(msg["id"], backup)
 
@@ -717,6 +731,10 @@ async def handle_config_info(
                 ),
                 probatio.Optional("name"): probatio.Any(str, None),
                 probatio.Optional("password"): probatio.Any(str, None),
+                probatio.Optional("include_video_recordings"): bool,
+                probatio.Optional("video_recording_sources"): probatio.Any(
+                    probatio.All([str], probatio.Unique()), None
+                ),
             },
         ),
         probatio.Optional("retention"): probatio.Schema(
@@ -811,3 +829,35 @@ async def handle_camera_recordings_set(
     manager = hass.data[DATA_MANAGER]
     await manager.recording_excludes.async_set(msg["include_camera_recordings"])
     connection.send_result(msg["id"], manager.recording_excludes.describe())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "backup/video_recordings/list",
+        probatio.Optional("summary", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def handle_video_recordings_list(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """List the video recordings backups can take, by camera.
+
+    With summary, only the totals for each camera are returned.
+    """
+    manager = hass.data[DATA_MANAGER]
+    sources = video_sources(hass)
+    listing = await hass.async_add_executor_job(
+        list_recordings, hass, sources, 0 if msg["summary"] else LIST_LIMIT
+    )
+    connection.send_result(
+        msg["id"],
+        {
+            "sources": [source.as_dict(hass) for source in sources],
+            "include_camera_recordings": manager.recording_excludes.include_recordings,
+            **listing,
+        },
+    )

@@ -86,6 +86,7 @@ from .const import (
     BackupType,
 )
 from .validate import SCHEMA_BACKUP
+from .video_recordings import add_part, read_plan
 
 IGNORED_COMPARISON_FIELDS = {ATTR_PROTECTED, ATTR_DOCKER}
 
@@ -860,16 +861,25 @@ class Backup(JobGroup):
 
                 return False
 
+            # Core can ask for only the video recordings in this folder.
+            video_part = read_plan(self.extra).get(str(name))
+
             with outer_secure_tarfile.create_tar(
                 f"./{tar_name}",
                 gzip=self.compressed,
             ) as tar_file:
-                atomic_contents_add(
-                    tar_file,
-                    origin_dir,
-                    file_filter=is_excluded_by_filter,
-                    arcname=".",
-                )
+                if video_part is not None:
+                    _LOGGER.info(
+                        "Backing up only the video recordings in folder %s", name
+                    )
+                    add_part(tar_file, origin_dir, video_part, is_excluded_by_filter)
+                else:
+                    atomic_contents_add(
+                        tar_file,
+                        origin_dir,
+                        file_filter=is_excluded_by_filter,
+                        arcname=".",
+                    )
 
             _LOGGER.info("Backup folder %s done", name)
             return True
@@ -912,6 +922,7 @@ class Backup(JobGroup):
             (f for slug in slugs if (f := self._get_inner_tar(slug))), None
         )
         origin_dir = name.origin_dir(self.sys_config)
+        partial_folders = read_plan(self.extra)
 
         # Perform a restore
         def _restore() -> None:
@@ -920,8 +931,10 @@ class Backup(JobGroup):
                     f"Can't find restore folder {name}", _LOGGER.warning
                 )
 
-            # Clean old stuff
-            if origin_dir.is_dir():
+            # Clean old stuff, unless the backup holds only the video
+            # recordings of this folder: then its files are added back and
+            # everything else in the folder stays.
+            if origin_dir.is_dir() and str(name) not in partial_folders:
                 remove_folder(origin_dir, content_only=True)
 
             try:

@@ -5,6 +5,11 @@ import type {
 } from "../../../src/data/backup";
 import { BackupScheduleRecurrence } from "../../../src/data/backup";
 import type { ManagerStateEvent } from "../../../src/data/backup_manager";
+import type {
+  VideoRecording,
+  VideoRecordingsList,
+} from "../../../src/data/backup_video_recordings";
+import { OTHER_VIDEO_SOURCE } from "../../../src/data/backup_video_recordings";
 import type { MockHomeAssistant } from "../../../src/fake_data/provide_hass";
 
 const CLOUD_AGENT = "cloud.cloud";
@@ -82,7 +87,104 @@ const agentsInfo: BackupAgentsInfo = {
   ],
 };
 
+// Two cameras that save recordings in Media, and one loose video file, so
+// the Video recordings tab and the backup data card have something to show.
+const DEMO_CAMERAS = [
+  { id: "camera.front_door", name: "Front door", folder: "/media/cams/front" },
+  { id: "camera.backyard", name: "Backyard", folder: "/media/cams/yard" },
+];
+
+const demoRecordings = (): VideoRecording[] => {
+  const items: VideoRecording[] = [];
+  DEMO_CAMERAS.forEach((camera, cameraIndex) => {
+    for (let day = 0; day < 6; day++) {
+      const start = new Date(now - (day * 24 + 3 + cameraIndex) * 3600 * 1000);
+      const stamp = start.toISOString().slice(0, 16).replace(/[-:T]/g, "");
+      items.push({
+        path: `${camera.folder}/${stamp}.mp4`,
+        name: `${stamp}.mp4`,
+        source: camera.id,
+        kind: "recording",
+        start: start.toISOString(),
+        size: (180 + ((day * 37 + cameraIndex * 53) % 160)) * 1000 * 1000,
+        place: "media",
+      });
+      if (day % 2 === 0) {
+        items.push({
+          path: `${camera.folder}/events/${stamp}-motion.mp4`,
+          name: `${stamp}-motion.mp4`,
+          source: camera.id,
+          kind: "event_clip",
+          start: start.toISOString(),
+          size: (8 + day) * 1000 * 1000,
+          place: "media",
+        });
+      }
+    }
+  });
+  items.push({
+    path: "/media/videos/garden-timelapse.mkv",
+    name: "garden-timelapse.mkv",
+    source: OTHER_VIDEO_SOURCE,
+    kind: "video_file",
+    start: new Date(now - 9 * 24 * 3600 * 1000).toISOString(),
+    size: 640 * 1000 * 1000,
+    place: "media",
+  });
+  return items;
+};
+
+const videoRecordingsList = (
+  summary: boolean,
+  includeCameraRecordings: boolean
+): VideoRecordingsList => {
+  const recordings = demoRecordings();
+  const totals: VideoRecordingsList["totals"] = {};
+  recordings.forEach((item) => {
+    totals[item.source] ??= { count: 0, size: 0 };
+    totals[item.source].count += 1;
+    totals[item.source].size += item.size;
+  });
+  return {
+    sources: [
+      ...DEMO_CAMERAS.map((camera) => ({
+        id: camera.id,
+        name: camera.name,
+        folders: [camera.folder],
+        places: ["media" as const],
+        in_settings: false,
+      })),
+      {
+        id: OTHER_VIDEO_SOURCE,
+        name: "Video files in media",
+        folders: ["/media"],
+        places: ["media" as const],
+        in_settings: false,
+      },
+    ],
+    recordings: summary ? [] : recordings,
+    totals,
+    truncated: false,
+    include_camera_recordings: includeCameraRecordings,
+  };
+};
+
 export const mockBackup = (hass: MockHomeAssistant) => {
+  let includeCameraRecordings = true;
+  const cameraRecordingsInfo = () => ({
+    include_camera_recordings: includeCameraRecordings,
+    config: [],
+    media: DEMO_CAMERAS.map((camera) => camera.folder.replace("/media/", "")),
+    share: [],
+  });
+  hass.mockWS("backup/camera_recordings/info", () => cameraRecordingsInfo());
+  hass.mockWS("backup/camera_recordings/set", (msg) => {
+    includeCameraRecordings = !!msg.include_camera_recordings;
+    return cameraRecordingsInfo();
+  });
+  hass.mockWS("backup/video_recordings/list", (msg) =>
+    videoRecordingsList(!!msg.summary, includeCameraRecordings)
+  );
   // Fresh objects each fetch so re-reading after a mutation actually re-renders
   // (Lit change detection is identity-based; the real WS API returns new
   // objects too).

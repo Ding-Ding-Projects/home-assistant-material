@@ -540,6 +540,9 @@ async def test_generate_calls_create(
                 "include_folders": None,
                 "name": None,
                 "password": None,
+                "include_video_recordings": False,
+                "video_recording_sources": None,
+                "video_recording_files": None,
             }
             | expected_extra_call_params
         )

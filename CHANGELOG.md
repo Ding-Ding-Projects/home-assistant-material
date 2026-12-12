@@ -6,6 +6,20 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-12
+
+- Backups can include video recordings on their own: a new Video recordings switch under Backup
+  data takes the folders camera recording saves to and the other video files in Media, without
+  the rest of Media. All cameras or chosen ones can be picked, and the estimated size counts them.
+  It needs the Supervisor, and it is locked while camera recordings are left out of every backup.
+- A Video recordings tab beside My backups lists every recording and video file, grouped by camera,
+  with a camera filter that has its own search, filters for kind, folder, start date, size and
+  "only new since the last video backup", and a Back up selected button that backs up only the
+  chosen files.
+- Restoring a backup that holds only video recordings adds them to Media and Share instead of
+  replacing those folders.
+- The My backups tab opens the backups list again; it pointed at an address the page does not use.
+
 ## 2026-12-11
 
 - Wider letter spacing, in the accessibility tools, now reaches all text, including buttons, tabs, tables,

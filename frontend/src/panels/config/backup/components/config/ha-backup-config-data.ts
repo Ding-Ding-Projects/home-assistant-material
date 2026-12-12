@@ -5,6 +5,7 @@ import {
   mdiInformationOutline,
   mdiPlayBoxMultiple,
   mdiPuzzle,
+  mdiVideo,
 } from "@mdi/js";
 import type { PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
@@ -14,6 +15,9 @@ import type { HASSDomCurrentTargetEvent } from "../../../../../common/dom/fire_e
 import { isComponentLoaded } from "../../../../../common/config/is_component_loaded";
 import { fireEvent } from "../../../../../common/dom/fire_event";
 import "../../../../../components/ha-alert";
+import "../../../../../components/ha-checkbox";
+import "../../../../../components/input/ha-input-search";
+import { searchMatcher } from "../../../../../common/regex/filter";
 import "../../../../../components/ha-button";
 import "../../../../../components/ha-expansion-panel";
 import "../../../../../components/ha-select";
@@ -27,6 +31,14 @@ import { fetchHassioAddonsInfo } from "../../../../../data/hassio/addon";
 import type { HostDisksUsage } from "../../../../../data/hassio/host";
 import { fetchHostDisksUsage } from "../../../../../data/hassio/host";
 import { getRecorderInfo } from "../../../../../data/recorder";
+import type { VideoRecordingsList } from "../../../../../data/backup_video_recordings";
+import {
+  fetchVideoRecordings,
+  OTHER_VIDEO_SOURCE,
+  shortFolder,
+  VIDEO_EXTENSIONS,
+  videoSizeByPlace,
+} from "../../../../../data/backup_video_recordings";
 import type { HomeAssistant, ValueChangedEvent } from "../../../../../types";
 import { bytesToString } from "../../../../../util/bytes-to-string";
 import "../ha-backup-addons-picker";
@@ -40,6 +52,9 @@ export interface FormData {
   local_addons: boolean;
   addons_mode: "all" | "custom" | "none";
   addons: string[];
+  video_recordings: boolean;
+  video_mode: "all" | "custom";
+  video_sources: string[];
 }
 
 const INITIAL_FORM_DATA: FormData = {
@@ -50,6 +65,9 @@ const INITIAL_FORM_DATA: FormData = {
   local_addons: false,
   addons_mode: "all",
   addons: [],
+  video_recordings: false,
+  video_mode: "all",
+  video_sources: [],
 };
 
 export interface BackupConfigData {
@@ -58,11 +76,18 @@ export interface BackupConfigData {
   include_folders?: string[];
   include_all_addons: boolean;
   include_addons?: string[];
+  /** Video recordings without the rest of Media and Share. */
+  include_video_recordings?: boolean;
+  /** Cameras whose recordings go in; null or missing means all. */
+  video_recording_sources?: string[] | null;
 }
 
 declare global {
   interface HASSDomEvents {
     "backup-addons-fetched": undefined;
+  }
+  interface WindowEventMap {
+    "backup-camera-recordings-changed": Event;
   }
 }
 
@@ -86,12 +111,42 @@ class HaBackupConfigData extends LitElement {
 
   @state() private _storageInfo?: HostDisksUsage | null;
 
+  @state() private _videoList?: VideoRecordingsList | null;
+
+  @state() private _videoSearch = "";
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener(
+      "backup-camera-recordings-changed",
+      this._fetchVideoRecordings
+    );
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener(
+      "backup-camera-recordings-changed",
+      this._fetchVideoRecordings
+    );
+  }
+
+  private _fetchVideoRecordings = async () => {
+    try {
+      this._videoList = await fetchVideoRecordings(this.hass, true);
+    } catch (_err: any) {
+      // An older backend has no video recordings to offer.
+      this._videoList = null;
+    }
+  };
+
   protected firstUpdated(changedProperties: PropertyValues<this>): void {
     super.firstUpdated(changedProperties);
     this._checkDbOption();
     if (isComponentLoaded(this.hass.config, "hassio")) {
       this._fetchAddons();
       this._fetchStorageInfo();
+      this._fetchVideoRecordings();
     }
   }
 
@@ -139,7 +194,8 @@ class HaBackupConfigData extends LitElement {
     (
       data: FormData,
       storageInfo: HostDisksUsage | null | undefined,
-      addonsLength: number
+      addonsLength: number,
+      videoList: VideoRecordingsList | null | undefined
     ): {
       compressedBytes: number;
       addonsNotAccurate: boolean;
@@ -165,6 +221,37 @@ class HaBackupConfigData extends LitElement {
         totalBytes += segments.share ?? 0;
       }
 
+      if (videoList) {
+        // Recordings left out of every backup do not count.
+        if (!videoList.include_camera_recordings) {
+          const cameras = videoList.sources
+            .filter((source) => source.id !== OTHER_VIDEO_SOURCE)
+            .map((source) => source.id);
+          const left = videoSizeByPlace(videoList, cameras);
+          if (data.homeassistant) {
+            totalBytes -= Math.min(left.config, segments.homeassistant ?? 0);
+          }
+          if (data.media) {
+            totalBytes -= Math.min(left.media, segments.media ?? 0);
+          }
+          if (data.share) {
+            totalBytes -= Math.min(left.share, segments.share ?? 0);
+          }
+        } else if (data.video_recordings) {
+          // Only the parts of Media and Share that are not in whole.
+          const video = videoSizeByPlace(
+            videoList,
+            data.video_mode === "custom" ? data.video_sources : null
+          );
+          if (!data.media) {
+            totalBytes += video.media;
+          }
+          if (!data.share) {
+            totalBytes += video.share;
+          }
+        }
+      }
+
       if (
         data.addons_mode === "all" ||
         (data.addons_mode === "custom" && data.addons.length > 0)
@@ -176,7 +263,7 @@ class HaBackupConfigData extends LitElement {
 
       return {
         // Estimate compressed size (40% reduction typical for gzip)
-        compressedBytes: Math.round(totalBytes * 0.6),
+        compressedBytes: Math.round(Math.max(totalBytes, 0) * 0.6),
         addonsNotAccurate:
           data.addons_mode === "custom" &&
           data.addons.length > 0 &&
@@ -207,6 +294,9 @@ class HaBackupConfigData extends LitElement {
             ? "custom"
             : "none",
         addons: addons,
+        video_recordings: config.include_video_recordings ?? false,
+        video_mode: config.video_recording_sources ? "custom" : "all",
+        video_sources: config.video_recording_sources?.slice() ?? [],
       };
     }
   );
@@ -227,6 +317,11 @@ class HaBackupConfigData extends LitElement {
       include_all_addons: data.addons_mode === "all",
       include_database: data.database,
       include_folders: include_folders.length ? include_folders : undefined,
+      include_video_recordings: data.video_recordings,
+      video_recording_sources:
+        data.video_recordings && data.video_mode === "custom"
+          ? data.video_sources
+          : null,
     };
 
     fireEvent(this, "value-changed", { value: this.value });
@@ -309,6 +404,8 @@ class HaBackupConfigData extends LitElement {
                     )}
                   </span>
                 </ha-list-item-switch>
+
+                ${this._renderVideoRecordings(data)}
 
                 <ha-list-item-switch
                   wrap-headline
@@ -409,6 +506,7 @@ class HaBackupConfigData extends LitElement {
             : nothing
         }
       </ha-list-base>
+      ${isHassio ? this._renderVideoSourcePicker(data) : nothing}
       ${
         isHassio && this._showAddons && this._addons.length
           ? html`
@@ -429,6 +527,203 @@ class HaBackupConfigData extends LitElement {
           : nothing
       }
     `;
+  }
+
+  private _videoLabel(key: string, values?: Record<string, string | number>) {
+    return this.hass.localize(
+      `ui.panel.config.backup.data.video_recordings.${key}` as any,
+      values
+    );
+  }
+
+  private _renderVideoRecordings(data: FormData) {
+    const list = this._videoList;
+    if (!list) {
+      return nothing;
+    }
+    const leftOut = !list.include_camera_recordings;
+    const cameras = list.sources.filter(
+      (source) => source.id !== OTHER_VIDEO_SOURCE && !source.in_settings
+    );
+    const folders = Array.from(
+      new Set(
+        cameras.flatMap((source) =>
+          source.folders
+            .filter((folder) => !folder.includes("/.buffer/"))
+            .map(shortFolder)
+        )
+      )
+    );
+    const on = data.video_recordings && !leftOut;
+    return html`
+      <ha-list-item-switch
+        wrap-headline
+        wrap-supporting-text
+        id="video_recordings"
+        @change=${this._switchChanged}
+        .checked=${on}
+        .disabled=${leftOut}
+      >
+        <ha-svg-icon slot="start" .path=${mdiVideo}></ha-svg-icon>
+        <span slot="headline">
+          ${this._videoLabel("title")}
+          <span class="new">${this._videoLabel("new")}</span>
+        </span>
+        <span slot="supporting-text">
+          ${
+            leftOut
+              ? this._videoLabel("left_out")
+              : this._videoLabel("description")
+          }
+        </span>
+      </ha-list-item-switch>
+      ${
+        on
+          ? html`
+              <div class="video-folders">
+                ${folders.map((folder) => html`<code>${folder}</code>`)}
+                <code
+                  >${this._videoLabel("other_files", {
+                    first: VIDEO_EXTENSIONS.slice(0, 3).join(", "),
+                    count: VIDEO_EXTENSIONS.length - 3,
+                  })}</code
+                >
+              </div>
+              ${
+                cameras.length
+                  ? html`
+                      <ha-list-item-base
+                        wrap-headline
+                        wrap-supporting-text
+                        class="video-cameras"
+                      >
+                        <span slot="headline"
+                          >${this._videoLabel("cameras")}</span
+                        >
+                        <span slot="supporting-text">
+                          ${this._videoLabel("cameras_description")}
+                        </span>
+                        <ha-select
+                          slot="end"
+                          @selected=${this._videoModeChanged}
+                          .value=${data.video_mode}
+                          .options=${[
+                            { value: "all", label: this._videoLabel("all") },
+                            {
+                              value: "custom",
+                              label: this._videoLabel("custom"),
+                            },
+                          ]}
+                        ></ha-select>
+                      </ha-list-item-base>
+                    `
+                  : nothing
+              }
+            `
+          : nothing
+      }
+    `;
+  }
+
+  private _renderVideoSourcePicker(data: FormData) {
+    const list = this._videoList;
+    if (
+      !list ||
+      !list.include_camera_recordings ||
+      !data.video_recordings ||
+      data.video_mode !== "custom"
+    ) {
+      return nothing;
+    }
+    const matches = searchMatcher(this._videoSearch);
+    const sources = list.sources.filter(
+      (source) =>
+        !source.in_settings &&
+        matches(source.name, source.id, ...source.folders.map(shortFolder))
+    );
+    return html`
+      <ha-expansion-panel
+        .header=${this._videoLabel("cameras")}
+        outlined
+        expanded
+      >
+        <ha-input-search
+          appearance="outlined"
+          .label=${this._videoLabel("search_cameras")}
+          .value=${this._videoSearch}
+          .patternSamples=${list.sources.map((source) => source.name)}
+          @input=${this._videoSearchChanged}
+        ></ha-input-search>
+        ${
+          sources.length
+            ? html`<div class="video-sources">
+                ${sources.map((source) => {
+                  const total = list.totals[source.id];
+                  return html`
+                    <ha-checkbox
+                      class="video-source"
+                      .checked=${data.video_sources.includes(source.id)}
+                      .value=${source.id}
+                      @change=${this._videoSourceChanged}
+                    >
+                      <span class="name">
+                        ${
+                          source.id === OTHER_VIDEO_SOURCE
+                            ? this._videoLabel("other_source")
+                            : source.name
+                        }
+                        <span class="detail">
+                          ${this._videoLabel("source_total", {
+                            count: total?.count ?? 0,
+                            size: bytesToString(total?.size ?? 0),
+                          })}
+                        </span>
+                      </span>
+                    </ha-checkbox>
+                  `;
+                })}
+              </div>`
+            : html`<p class="empty">${this._videoLabel("no_cameras_match")}</p>`
+        }
+      </ha-expansion-panel>
+    `;
+  }
+
+  private _videoSearchChanged(ev: Event) {
+    this._videoSearch = (ev.target as HTMLInputElement).value ?? "";
+  }
+
+  private _videoModeChanged(
+    ev: ValueChangedEvent<"all" | "custom" | undefined>
+  ) {
+    const value = ev.detail.value;
+    if (!value) {
+      return;
+    }
+    const data = this._getData(this.value, this._showAddons);
+    if (data.video_mode === value) {
+      return;
+    }
+    this._setData({
+      ...data,
+      video_mode: value,
+      video_sources:
+        value === "custom" && !data.video_sources.length
+          ? (this._videoList?.sources ?? [])
+              .filter((source) => !source.in_settings)
+              .map((source) => source.id)
+          : data.video_sources,
+    });
+  }
+
+  private _videoSourceChanged(ev: Event) {
+    const target = ev.currentTarget as HTMLInputElement;
+    const data = this._getData(this.value, this._showAddons);
+    const sources = data.video_sources.filter((id) => id !== target.value);
+    if (target.checked) {
+      sources.push(target.value);
+    }
+    this._setData({ ...data, video_sources: sources });
   }
 
   private _switchChanged(ev: HASSDomCurrentTargetEvent<HaListItemSwitch>) {
@@ -480,6 +775,7 @@ class HaBackupConfigData extends LitElement {
       data.media ||
       data.share ||
       data.local_addons ||
+      data.video_recordings ||
       data.addons_mode === "all" ||
       (data.addons_mode === "custom" && data.addons.length > 0)
     )) {
@@ -504,7 +800,8 @@ class HaBackupConfigData extends LitElement {
     const result = this._estimateBackupSize(
       data,
       this._storageInfo,
-      this._addons.length
+      this._addons.length,
+      this._videoList
     );
     if (result === null) {
       return nothing;
@@ -582,6 +879,64 @@ class HaBackupConfigData extends LitElement {
     }
     ha-expansion-panel {
       margin-bottom: var(--ha-space-4);
+    }
+    .new {
+      display: inline-block;
+      margin-inline-start: var(--ha-space-2);
+      padding: 0 var(--ha-space-2);
+      border-radius: var(--ha-border-radius-pill, 999px);
+      background: var(
+        --ha-color-fill-primary-quiet-resting,
+        rgba(0, 0, 0, 0.08)
+      );
+      color: var(--ha-color-on-primary-quiet, var(--primary-color));
+      font-size: var(--ha-font-size-s);
+      font-weight: var(--ha-font-weight-medium, 500);
+      line-height: 20px;
+      vertical-align: middle;
+    }
+    .video-folders {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ha-space-2);
+      padding-inline-start: 40px;
+      margin-bottom: var(--ha-space-2);
+    }
+    .video-folders code {
+      padding: 2px var(--ha-space-2);
+      border-radius: var(--ha-border-radius-sm, 6px);
+      background: var(
+        --ha-color-fill-neutral-quiet-resting,
+        rgba(0, 0, 0, 0.06)
+      );
+      font-family: var(--ha-font-family-code, monospace);
+      font-size: var(--ha-font-size-s);
+      overflow-wrap: anywhere;
+    }
+    .video-cameras {
+      padding-inline-start: 40px;
+    }
+    ha-input-search {
+      display: block;
+      margin-bottom: var(--ha-space-2);
+    }
+    .video-sources {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .video-source {
+      display: block;
+      padding: var(--ha-space-2) 0;
+    }
+    .video-source .name {
+      display: flex;
+      flex-direction: column;
+    }
+    .video-source .detail,
+    .empty {
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s);
     }
   `;
 }

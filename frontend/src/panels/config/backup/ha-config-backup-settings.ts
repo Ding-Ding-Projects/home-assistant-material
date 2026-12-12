@@ -371,6 +371,8 @@ class HaConfigBackupSettings extends LitElement {
       include_all_addons,
       include_database,
       include_folders,
+      include_video_recordings,
+      video_recording_sources,
     } = this._config!.create_backup;
 
     return {
@@ -379,6 +381,8 @@ class HaConfigBackupSettings extends LitElement {
       include_folders: include_folders || undefined,
       include_all_addons,
       include_addons: include_addons || undefined,
+      include_video_recordings: include_video_recordings ?? false,
+      video_recording_sources: video_recording_sources ?? null,
     };
   }
 
@@ -392,6 +396,8 @@ class HaConfigBackupSettings extends LitElement {
         include_folders: data.include_folders || null,
         include_all_addons: data.include_all_addons,
         include_addons: data.include_addons || null,
+        include_video_recordings: data.include_video_recordings ?? false,
+        video_recording_sources: data.video_recording_sources ?? null,
       },
     };
     this._debounceSave();

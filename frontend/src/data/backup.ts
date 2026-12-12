@@ -56,6 +56,10 @@ export interface BackupConfig {
     include_folders: string[] | null;
     name: string | null;
     password: string | null;
+    /** Video recordings without the rest of Media; missing means off. */
+    include_video_recordings?: boolean;
+    /** Cameras whose recordings go in; null or missing means all. */
+    video_recording_sources?: string[] | null;
   };
   retention: Retention;
   schedule: {
@@ -76,6 +80,8 @@ export interface BackupMutableConfig {
     include_folders?: string[];
     name?: string | null;
     password?: string | null;
+    include_video_recordings?: boolean;
+    video_recording_sources?: string[] | null;
   };
   retention?: Retention;
   schedule?: {
@@ -250,6 +256,10 @@ export interface GenerateBackupParams {
   include_database?: boolean;
   include_folders?: string[];
   include_homeassistant?: boolean;
+  include_video_recordings?: boolean;
+  video_recording_sources?: string[] | null;
+  /** Chosen files to back up, from the Video recordings tab. */
+  video_recording_files?: string[];
   name?: string;
   password?: string;
 }
@@ -299,6 +309,14 @@ export const saveBackupConfig = (hass: HomeAssistant, config: BackupConfig) =>
       include_addons: config.create_backup.include_addons ?? [],
       include_all_addons: config.create_backup.include_all_addons,
       password: config.create_backup.password,
+      ...(config.create_backup.include_video_recordings !== undefined
+        ? {
+            include_video_recordings:
+              config.create_backup.include_video_recordings,
+            video_recording_sources:
+              config.create_backup.video_recording_sources ?? null,
+          }
+        : {}),
     },
     retention: config.retention,
     schedule: config.schedule,

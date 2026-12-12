@@ -21,7 +21,9 @@ import "./ha-expansion-panel";
 import "./ha-icon";
 import "./ha-icon-button";
 import "./ha-svg-icon";
+import "./input/ha-input-search";
 import "./item/ha-list-item-option";
+import { searchMatcher } from "../common/regex/filter";
 import "./list/ha-list-selectable";
 import type { HaListSelectable } from "./list/ha-list-selectable";
 
@@ -50,6 +52,11 @@ export class HaFilterStates extends LitElement {
 
   @property({ type: Boolean, reflect: true }) public expanded = false;
 
+  /** Shows a search field, with the pattern builder, above the options. */
+  @property({ type: Boolean }) public searchable = false;
+
+  @state() private _search = "";
+
   private _content = createRef<HTMLElement>();
 
   private _panel = new FilterPanelController(this, this._content);
@@ -58,6 +65,7 @@ export class HaFilterStates extends LitElement {
     if (!this.states) {
       return nothing;
     }
+    const states = this._shownStates();
     return html`
       <ha-expansion-panel
         left-chevron
@@ -84,6 +92,18 @@ export class HaFilterStates extends LitElement {
         this._panel.showContent
           ? html`
               <div class="content" ${ref(this._content)}>
+                ${
+                  this.searchable
+                    ? html`<ha-input-search
+                        appearance="outlined"
+                        .value=${this._search}
+                        .patternSamples=${this.states.map(
+                          (item) => item.label ?? String(item.value)
+                        )}
+                        @input=${this._searchChanged}
+                      ></ha-input-search>`
+                    : nothing
+                }
                 <ha-list-selectable
                   multi
                   controlled
@@ -91,7 +111,7 @@ export class HaFilterStates extends LitElement {
                   @ha-list-item-selected=${this._handleItemToggled}
                   @ha-list-item-deselected=${this._handleItemToggled}
                 >
-                  ${this.states.map(
+                  ${states.map(
                     (item) =>
                       html`<ha-list-item-option
                         appearance="checkbox"
@@ -123,6 +143,20 @@ export class HaFilterStates extends LitElement {
     `;
   }
 
+  private _shownStates(): FilterStateOption[] {
+    if (!this.states || !this.searchable || !this._search) {
+      return this.states ?? [];
+    }
+    const matches = searchMatcher(this._search);
+    return this.states.filter((item) =>
+      matches(item.label, String(item.value))
+    );
+  }
+
+  private _searchChanged(ev: Event) {
+    this._search = (ev.target as HTMLInputElement).value ?? "";
+  }
+
   private _expandedChanged(ev) {
     this.expanded = ev.detail.expanded;
   }
@@ -130,7 +164,7 @@ export class HaFilterStates extends LitElement {
   private _handleItemToggled(
     ev: HASSDomEvent<number> & HASSDomCurrentTargetEvent<HaListSelectable>
   ) {
-    const item = this.states?.[ev.detail];
+    const item = this._shownStates()[ev.detail];
     if (!item) {
       return;
     }
@@ -172,6 +206,10 @@ export class HaFilterStates extends LitElement {
         .header {
           display: flex;
           align-items: center;
+        }
+        ha-input-search {
+          display: block;
+          padding: 8px 8px 0;
         }
         .header ha-icon-button {
           margin-inline-start: auto;
