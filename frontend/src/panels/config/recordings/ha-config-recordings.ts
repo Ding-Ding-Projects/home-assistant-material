@@ -312,6 +312,8 @@ class HaConfigRecordings extends LitElement {
       this._library = library;
       this._error = undefined;
       this._notSetUp = false;
+      // New dates: open a zoomed timeline on the latest day, not the oldest.
+      this._timelineToEnd = true;
       const keys = new Set(library.recordings.map(recordingKey));
       this._selected = new Set(
         [...this._selected].filter((key) => keys.has(key))
@@ -1127,7 +1129,10 @@ class HaConfigRecordings extends LitElement {
       label: this._l(`timeline.zoom_${value}`),
       value,
     }));
-    const style = dayWidth ? `--track-width:${dayWidth * count}px` : "";
+    // A short zoomed span still fills the box; a long one scrolls.
+    const style = dayWidth
+      ? `--track-width:minmax(${dayWidth * count}px, 1fr)`
+      : "";
     return html`
       <div class="timeline-bar">
         ${span}
@@ -2402,6 +2407,7 @@ class HaConfigRecordings extends LitElement {
         .timeline.range.zoomed .axis,
         .timeline.range.zoomed .lane {
           width: max-content;
+          min-width: 100%;
         }
         .timeline.range .lane-name {
           position: sticky;
