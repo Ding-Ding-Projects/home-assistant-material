@@ -2,49 +2,67 @@
 
 ## Objective
 
-Let people queue an action instead of waiting while a backup, an update or another job runs,
-everywhere in Home Assistant Material and on its project page. Every queued action says what it
-runs after, can be cancelled, and is listed on one page.
+Usage-limit closeout for Home Assistant Material, requested by the owner on 12 December 2026
+at 17:05 Eastern: preserve all work, then prepare a branch cleanup. This pass is preservation
+first; no branch has been deleted.
 
 ## Latest user direction (12 December 2026)
 
-- Make updates able to queue and run right after a backup or another task completes. The Updates
-  page queue is handled by separate work (`e23cef810`, `2c1f05527`); this work does not touch
-  `frontend/src/panels/config/core/updates/`, `ha-config-section-updates.ts`,
-  `more-info-update.ts` or `frontend/src/dialogs/restart/`.
-- See what else can be queued so the person is not forced to wait, and treat this as a
-  requirement in every app and site.
-- Start a release when the work is worth one, and report its result.
+- Usage-limit closeout plus the one-pass branch cleanup for this repository and two others.
+- Deletions on the remote wait for the owner's own confirmation of the exact list below.
+- Never remove features.
+- Start a release when the merged work is worth one.
 
 ## Current source state
 
-Main is `c1a872bc8` ("Queue actions that would wait for a backup, an update or another job"),
-confirmed with `git ls-remote`. The push started Release run 48967930823 and Project page run
-48967930802.
+Main was `40d6e1187` ("Release notes: keep older releases in the change list and refresh the
+notes site") before this prompt, confirmed on the remote. Every task session that worked on
+this repository today has finished; their notes record their commits on main, read back.
+No local work, stash or worktree was found to preserve on the closeout machine.
 
-- Core: `core/homeassistant/components/action_queue/` (manager, executors, WebSocket commands),
-  loaded by default, its store left out of backups by Core and the Supervisor. 17 tests in
-  `core/tests/components/action_queue/` pass; ruff is clean. The Supervisor test case for the
-  backup exclusion was added but not run (no Supervisor environment here).
-- Frontend: queue offers on New backup (overview and list), Back up selected recordings,
-  Restore, app start/stop/restart/rebuild/install/uninstall, Move data disk and the Z-Wave device
-  route rebuild; page-held waits for backup upload and the camera test clip; the Queue page at
-  `/config/queue`; demo stubs. Types, ESLint and Prettier are clean; vitest for the queue helpers,
-  language modes and the backup panel passes.
-- Design canvas 63 (`design/canvases/63-queue-instead-of-wait`), feature doc
-  `docs/features/action-queue/README.md`, ROADMAP section "Queue instead of waiting", site data
-  and changelog are updated.
+The newest published release is `v2026.12.2.735` (commit `17fb0f84d`). Main adds the queue
+fixes (`c76322e73`, `ee7b68973`) and the release notes pipeline change (`40d6e1187`) on top,
+so a Release run is dispatched on main right after this prompt lands.
 
-## Not yet verified
+## Branch cleanup candidates (tip is an ancestor of main)
 
-- Nothing has been seen against a real busy Supervisor, a real Z-Wave network rebuild or a real
-  camera recording.
-- The Queue page and queued actions have not yet been seen in a browser; this machine has no
-  browser. Check them in the published demo after the release (Settings > System > Queue, the
-  Backups overview, the restore dialog) at full width and at 360 pixels.
+| Branch | Tip | Last commit |
+| --- | --- | --- |
+| `ai/feature/20261204-upstream-update` | `47590fb3f` | 2026-12-04 |
+| `ai/feature/20261209-backup-api-postman` | `afea54057` | 2026-12-10 |
+| `ai/feature/20261209-backup-cloud-retention` | `dff17d5fd` | 2026-12-10 |
+| `chicken-ai/dew-test` | `cf667c0d0` | 2026-12-11 |
+
+A deleted branch can be recreated from its tip with
+`git push origin <tip>:refs/heads/<branch>`, since every tip stays reachable from main.
+
+## Kept: work that is not on main
+
+- `ai/integration/20261129-issue-sweep` (`021814b97`, 23 commits not on main) and the
+  branches it contains: `ai/feature/20261129-appliance-build-mode`,
+  `ai/feature/20261129-dashboard-resource-state`, `ai/feature/20261129-grow-light-recorded-day`,
+  `ai/feature/20261129-world-generation`, `ai/fix/20261129-dashboard-touch-and-playback`,
+  `ai/fix/20261129-portable-source-cache`, `ai/fix/20261129-public-design-identifiers`,
+  `ai/fix/20261129-readable-controls`, `ai/fix/20261129-speech-options`,
+  `ai/release/20261129-material-candidate`.
+- `ai/wip/20261127-issue-sweep` (`442a7cf47`), unfinished sweep checkpoint.
+- `ai/prepare-restore-acceptance-572` (`67057e037`) and `ai/prepare-restore-acceptance-571`
+  (`1b076a8e0`, contained in 572).
+- `worktree-wf_d6ee1ac0-504-1` (`3eafb6dcd`), unfinished card editor follow-up.
+- `channel`: the update feed branch, used by the release pipeline. Never delete it.
+
+## Not done here
+
+- Screenshot gallery publication for this pass: no image-gallery helper is available in the
+  closeout session.
+- The local archive backstop folder is not reachable from the cloud closeout machine; the tip
+  table above is the restore record for the four candidates.
 
 ## Next steps
 
-1. Read the Release run's result and check the published demo as above.
-2. Host restart and shutdown queue kinds (`host_reboot`, `host_shutdown`) exist on the server;
-   the restart dialog that would offer them belongs to the Updates queue work.
+1. After the owner confirms, delete exactly the four candidate branches and read back the
+   branch list.
+2. Read the Release run's result and the published release (not draft, not prerelease).
+3. Decide with the owner whether the 29 November issue sweep branches should be merged into
+   main, since part of that work (grow light history, docked media controls) was later rebuilt
+   on main in a different way.
