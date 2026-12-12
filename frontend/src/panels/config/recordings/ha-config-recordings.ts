@@ -2464,6 +2464,15 @@ class HaConfigRecordings extends LitElement {
         .lane .range-track {
           background: var(--secondary-background-color);
         }
+        /* Across many days, events sit in a thin strip under the recordings
+           so they never hide which recordings are kept where. */
+        .range-track .lane-tick {
+          top: auto;
+          bottom: 0;
+          height: 4px;
+          width: 1px;
+          margin-left: 0;
+        }
         .day-line {
           position: absolute;
           top: 0;
