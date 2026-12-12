@@ -21,6 +21,7 @@ import { styleMap } from "lit/directives/style-map";
 import type { BesideMode, BesideState } from "../../common/beside/beside-state";
 import {
   BESIDE_STORAGE_KEY,
+  besideFrameAddress,
   DEFAULT_SIDE_FRACTION,
   MIN_SIDE_WIDTH,
   SASH_WIDTH,
@@ -758,7 +759,11 @@ export class HaBesidePages extends LitElement {
                     hidden: !stacked && page.id !== active,
                   })}
                   title=${this._t("frame_title", { name: this._label(page.path) })}
-                  src=${this._srcs.get(page.id)?.src ?? page.path}
+                  src=${besideFrameAddress(
+                    this._srcs.get(page.id)?.src ?? page.path,
+                    __DEMO__,
+                    window.location.pathname
+                  )}
                   @load=${this._frameLoaded}
                 ></iframe>
               `

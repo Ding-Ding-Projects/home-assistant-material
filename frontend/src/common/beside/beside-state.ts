@@ -116,6 +116,23 @@ export const isSafeBesidePath = (path: unknown): path is string =>
     return code < 32 || code === 127 || char === "\\";
   });
 
+/**
+ * The address a frame beside loads. The demo routes with the hash, so a plain
+ * path such as /map becomes the demo's own page with #/map after it; a path
+ * that already has a hash, and every path outside the demo, stays as it is.
+ */
+export const besideFrameAddress = (
+  path: string,
+  hashRouting: boolean,
+  basePath: string
+): string => {
+  if (!hashRouting || path.includes("#")) {
+    return path;
+  }
+  const url = new URL(path, "http://beside.invalid");
+  return `${basePath}${url.search}#${url.pathname}`;
+};
+
 const isSafeId = (id: unknown): id is string =>
   typeof id === "string" && /^[a-z0-9_-]{1,40}$/i.test(id);
 

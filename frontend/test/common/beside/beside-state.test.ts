@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getStorage } from "../../../src/common/decorators/storage";
 import {
+  besideFrameAddress,
   BESIDE_MENU_STORAGE_KEY,
   BESIDE_STORAGE_KEY,
   DEFAULT_SIDE_FRACTION,
@@ -246,5 +247,26 @@ describe("the layout", () => {
     expect(
       keyFloat({ x: 100, y: 100, width: 380, height: 300 }, "q", true, viewport)
     ).toBeUndefined();
+  });
+});
+
+describe("besideFrameAddress", () => {
+  it("keeps the path outside the demo", () => {
+    expect(besideFrameAddress("/map?x=1", false, "/demo/")).toBe("/map?x=1");
+  });
+
+  it("moves the path into the hash in the demo", () => {
+    expect(besideFrameAddress("/map", true, "/repo/demo/")).toBe(
+      "/repo/demo/#/map"
+    );
+    expect(besideFrameAddress("/config/areas?tab=2", true, "/demo/")).toBe(
+      "/demo/?tab=2#/config/areas"
+    );
+  });
+
+  it("keeps a demo path that already has a hash", () => {
+    expect(besideFrameAddress("/demo/#/energy", true, "/demo/")).toBe(
+      "/demo/#/energy"
+    );
   });
 });
