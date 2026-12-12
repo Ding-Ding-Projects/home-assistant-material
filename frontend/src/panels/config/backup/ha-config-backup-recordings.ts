@@ -1,4 +1,9 @@
-import { mdiBackupRestore, mdiFilterVariantRemove, mdiRefresh } from "@mdi/js";
+import {
+  mdiBackupRestore,
+  mdiFilterVariantRemove,
+  mdiMovieOpenPlayOutline,
+  mdiRefresh,
+} from "@mdi/js";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -6,6 +11,7 @@ import memoizeOne from "memoize-one";
 import { isComponentLoaded } from "../../../common/config/is_component_loaded";
 import { formatDateTime } from "../../../common/datetime/format_date_time";
 import { fireEvent } from "../../../common/dom/fire_event";
+import { navigate } from "../../../common/navigate";
 import { modeText } from "../../../common/language-mode/language-mode";
 import "../../../components/chips/ha-chip-set";
 import "../../../components/chips/ha-filter-chip";
@@ -357,6 +363,10 @@ class HaConfigBackupRecordings extends LitElement {
           ></ha-icon-button>
         </div>
         <div slot="top-header" class="top">
+          <a class="browse" href="/config/recordings" @click=${this._browse}
+            ><ha-svg-icon .path=${mdiMovieOpenPlayOutline}></ha-svg-icon>
+            ${this._t("browse")}</a
+          >
           ${
             list && !list.include_camera_recordings
               ? html`<ha-alert alert-type="warning"
@@ -614,6 +624,14 @@ class HaConfigBackupRecordings extends LitElement {
     this._filters = NO_FILTERS;
   }
 
+  private _browse(ev: MouseEvent) {
+    if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) {
+      return;
+    }
+    ev.preventDefault();
+    navigate("/config/recordings");
+  }
+
   private async _backUpSelected() {
     const list = this._list;
     if (!list || !this.config) {
@@ -690,6 +708,19 @@ class HaConfigBackupRecordings extends LitElement {
         }
         .top:empty {
           display: none;
+        }
+        .browse {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--ha-space-1);
+          align-self: flex-start;
+          color: var(--primary-color);
+          text-decoration: none;
+          font-weight: var(--ha-font-weight-medium, 500);
+          --mdc-icon-size: 20px;
+        }
+        .browse:hover {
+          text-decoration: underline;
         }
         .filter-panel {
           --expansion-panel-summary-padding: 0 var(--ha-space-4);

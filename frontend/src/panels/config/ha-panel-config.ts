@@ -67,6 +67,10 @@ class HaPanelConfig extends HassRouterPage {
         tag: "ha-config-camera-recording",
         load: () => import("./camera-recording/ha-config-camera-recording"),
       },
+      recordings: {
+        tag: "ha-config-recordings",
+        load: () => import("./recordings/ha-config-recordings"),
+      },
       "activity-record": {
         tag: "ha-config-activity-record",
         load: () => import("./activity-record/ha-config-activity-record"),

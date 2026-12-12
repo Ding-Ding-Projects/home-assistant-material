@@ -39,6 +39,7 @@ import {
   mdiPalette,
   mdiArchiveClockOutline,
   mdiCctv,
+  mdiMovieOpenPlayOutline,
   mdiHistory,
   mdiPaletteSwatch,
   mdiPuzzle,
@@ -685,6 +686,14 @@ export const configSections: Record<string, PageNavigation[]> = {
       path: "/config/camera_recording",
       translationKey: "camera_recording",
       iconPath: mdiCctv,
+      iconColor: "#2E7D63",
+      adminOnly: true,
+    },
+    {
+      // Every recording of every camera, to play, download, back up or delete.
+      path: "/config/recordings",
+      translationKey: "recordings",
+      iconPath: mdiMovieOpenPlayOutline,
       iconColor: "#2E7D63",
       adminOnly: true,
     },

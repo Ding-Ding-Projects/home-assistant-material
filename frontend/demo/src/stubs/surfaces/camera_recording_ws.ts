@@ -1,6 +1,8 @@
 import type {
   RecordingCameraStatus,
   RecordingDestinationStatus,
+  RecordingLibrary,
+  RecordingLibraryItem,
   TestClipResult,
 } from "../../../../src/data/camera_recording";
 import type {
@@ -9,6 +11,7 @@ import type {
 } from "../../../../src/data/camera_recording_cloud";
 import { DEFAULT_WATCH_SETTINGS } from "../../../../src/data/camera_watched";
 import type { MockHomeAssistant } from "../../../../src/fake_data/provide_hass";
+import { demoAssetUrl } from "../../util/demo-asset-url";
 import { CAMERAS, NAS_ENTRY, USB_ENTRY } from "./camera_recording";
 
 const GB = 1024 ** 3;
@@ -170,8 +173,166 @@ const cloudStatus = (): CloudUploadStatus => ({
     next_batch_at: thisSystem.keep ? null : now() + 40 * 60,
   },
 });
+// Where each sample camera records to, for the recordings browser.
+const LIBRARY_CAMERAS: {
+  entity_id: string;
+  entry_id: string;
+  every: number;
+}[] = [
+  { entity_id: "camera.garden_gate", entry_id: NAS_ENTRY, every: 15 },
+  { entity_id: "camera.side_path", entry_id: NAS_ENTRY, every: 30 },
+  { entity_id: "camera.workshop", entry_id: USB_ENTRY, every: 20 },
+];
+
+// A steady, made-up number from 0 to 1, so the sample looks the same on
+// every visit.
+const steady = (seed: number) => {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+const segmentName = (start: number) =>
+  new Date(start * 1000).toISOString().slice(0, 19).replace(/[-:T]/g, "") +
+  ".mp4";
+
+/** Recordings for the browser: one file a camera every few minutes. */
+const library = (msg: { start_time: string; end_time: string }) => {
+  const begin = Math.floor(new Date(msg.start_time).getTime() / 1000);
+  const end = Math.min(
+    now() - 60,
+    Math.floor(new Date(msg.end_time).getTime() / 1000)
+  );
+  const recordings: RecordingLibraryItem[] = [];
+  const events: RecordingLibrary["events"] = [];
+  for (const cam of LIBRARY_CAMERAS) {
+    const step = cam.every * 60;
+    const folder = cam.entity_id.replace("camera.", "");
+    for (
+      let start = Math.ceil(begin / step) * step;
+      start < end;
+      start += step
+    ) {
+      if (recordings.length > 4000) {
+        break;
+      }
+      const roll = steady(start / step + folder.length);
+      if (roll < 0.08) {
+        continue;
+      }
+      const length = step - (roll < 0.2 ? Math.round(roll * step) : 0);
+      const old = now() - start > 2 * 86400;
+      const name = segmentName(start);
+      const awayOnly = cam.entry_id === NAS_ENTRY && old && roll > 0.3;
+      recordings.push({
+        entry_id: cam.entry_id,
+        entity_id: cam.entity_id,
+        name,
+        start,
+        end: start + length,
+        size: Math.round((length / 60) * (2.4 + roll * 3) * 1024 * 1024),
+        here: !awayOnly,
+        away: cam.entry_id === NAS_ENTRY,
+        kind: "recording",
+        path: awayOnly
+          ? null
+          : cam.entry_id === USB_ENTRY
+            ? `/media/usb-recordings/${folder}/${name}`
+            : `/media/camera_recording/${folder}/${name}`,
+      });
+      if (roll > 0.6) {
+        const at = start + Math.round(steady(start) * length);
+        events.push({ entity_id: cam.entity_id, start: at, name });
+        if (roll > 0.85) {
+          events.push({
+            entity_id: cam.entity_id,
+            start: Math.min(start + length - 5, at + 90),
+            name,
+          });
+        }
+      }
+      if (roll > 0.93 && cam.entity_id === "camera.side_path") {
+        recordings.push({
+          entry_id: cam.entry_id,
+          entity_id: cam.entity_id,
+          name: name.replace(".mp4", "-event.jpg"),
+          start: start + 30,
+          end: start + 30,
+          size: 180 * 1024,
+          here: true,
+          away: true,
+          kind: "event_image",
+          path: `/media/camera_recording/${folder}/${name.replace(".mp4", "-event.jpg")}`,
+        });
+      }
+    }
+  }
+  recordings.sort((a, b) => b.start - a.start);
+  events.sort((a, b) => a.start - b.start);
+  return {
+    places: [
+      {
+        entry_id: NAS_ENTRY,
+        title: "Network share",
+        label: "Network share",
+        destination: "smb",
+        local: false,
+      },
+      {
+        entry_id: USB_ENTRY,
+        title: "USB drive",
+        label: "USB drive",
+        destination: "usb",
+        local: true,
+      },
+    ],
+    cameras: LIBRARY_CAMERAS.map(({ entity_id, entry_id }) => ({
+      entity_id,
+      entry_id,
+    })),
+    recordings,
+    events,
+    truncated: false,
+  } satisfies RecordingLibrary;
+};
+
+// Files the demo deleted, so they stay gone until the page is reloaded.
+const deleted = new Set<string>();
 
 export const mockCameraRecording = (hass: MockHomeAssistant) => {
+  hass.mockWS("camera_recording/library", (msg) => {
+    const result = library(msg);
+    return {
+      ...result,
+      recordings: result.recordings.filter(
+        (item) =>
+          !deleted.has(`${item.entry_id}/${item.entity_id}/${item.name}`)
+      ),
+    };
+  });
+  hass.mockWS(
+    "camera_recording/delete",
+    (msg: {
+      recordings: { entry_id: string; entity_id: string; name: string }[];
+    }) => {
+      for (const item of msg.recordings) {
+        deleted.add(`${item.entry_id}/${item.entity_id}/${item.name}`);
+      }
+      return {
+        deleted: msg.recordings,
+        failed: [],
+        freed: msg.recordings.length * 48 * 1024 ** 2,
+      };
+    }
+  );
+  // Every recording plays the same short sample clip, and an event picture
+  // shows a still from the sample cameras.
+  hass.mockWS("auth/sign_path", (msg: { path: string }) => ({
+    path: msg.path.startsWith("/api/camera_recording/segment/")
+      ? msg.path.endsWith(".jpg")
+        ? demoAssetUrl("recordings/event.jpg")
+        : demoAssetUrl("recordings/sample.mp4")
+      : msg.path,
+  }));
   hass.mockWS("camera_recording/status", destinations);
   hass.mockWS("camera_recording/cloud/status", cloudStatus);
   hass.mockWS("camera_recording/cloud/set", cloudStatus);

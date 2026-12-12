@@ -9,6 +9,7 @@
 *.png binary
 *.zip binary
 *.mp3 binary
+*.mp4 binary
 
 demo/public/api/camera_proxy_stream/* binary
 demo/public/api/media_player_proxy/* binary

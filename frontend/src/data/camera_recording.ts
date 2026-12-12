@@ -599,3 +599,90 @@ export const setKeepDays = (
     entry_id: entryId,
     keep_days: keepDays,
   });
+
+/** A recording place as the recordings browser lists it. */
+export interface RecordingLibraryPlace {
+  entry_id: string;
+  title: string;
+  label: string;
+  /** The kind of destination, such as local, sftp, smb or usb */
+  destination: string;
+  /** True when the destination is a folder on this machine */
+  local: boolean;
+}
+
+/** One recording, event clip or event picture in the recordings browser. */
+export interface RecordingLibraryItem {
+  entry_id: string;
+  entity_id: string;
+  name: string;
+  /** UNIX seconds */
+  start: number;
+  /** UNIX seconds */
+  end: number;
+  size: number;
+  /** Kept on this machine, so it plays without a download */
+  here: boolean;
+  /** Kept at a destination that is not on this machine */
+  away: boolean;
+  kind: "recording" | "event_clip" | "event_image";
+  /** Where the file is on this machine, when it is kept here */
+  path: string | null;
+}
+
+export interface RecordingLibraryEvent {
+  entity_id: string;
+  /** UNIX seconds */
+  start: number;
+  /** The recording that kept it, when one did */
+  name: string | null;
+}
+
+export interface RecordingLibrary {
+  places: RecordingLibraryPlace[];
+  cameras: { entity_id: string; entry_id: string }[];
+  /** Newest first */
+  recordings: RecordingLibraryItem[];
+  /** Oldest first */
+  events: RecordingLibraryEvent[];
+  /** True when the window held more recordings than were sent */
+  truncated: boolean;
+}
+
+/** The longest window the recordings browser asks for at once. */
+export const LIBRARY_MAX_DAYS = 92;
+
+export const fetchRecordingLibrary = (
+  hass: Pick<HomeAssistant, "callWS">,
+  start: Date,
+  end: Date
+) =>
+  hass.callWS<RecordingLibrary>({
+    type: "camera_recording/library",
+    start_time: start.toISOString(),
+    end_time: end.toISOString(),
+  });
+
+export interface DeletedRecordings {
+  deleted: { entry_id: string; entity_id: string; name: string }[];
+  failed: { entry_id: string; entity_id: string; name: string }[];
+  /** Bytes freed */
+  freed: number;
+}
+
+export const deleteRecordings = (
+  hass: Pick<HomeAssistant, "callWS">,
+  recordings: Pick<RecordingLibraryItem, "entry_id" | "entity_id" | "name">[]
+) =>
+  hass.callWS<DeletedRecordings>({
+    type: "camera_recording/delete",
+    recordings: recordings.map(({ entry_id, entity_id, name }) => ({
+      entry_id,
+      entity_id,
+      name,
+    })),
+  });
+
+/** The address that plays or downloads one recording, before it is signed. */
+export const libraryItemPath = (item: RecordingLibraryItem) =>
+  `/api/camera_recording/segment/${item.entry_id}/${item.entity_id}/${item.name}`;

@@ -35,6 +35,12 @@ const GRAPH = "components/chart/ha-network-graph.ts";
 
 export const SEARCH_SURFACES: SearchSurface[] = [
   {
+    file: "panels/config/recordings/ha-config-recordings.ts",
+    searches:
+      "Every recording on the Recordings page (camera name, entity ID, time, kind, place, file name)",
+    matcher: "panels/config/recordings/recordings-library.ts",
+  },
+  {
     file: "panels/config/camera-recording/ha-config-camera-recording.ts",
     searches:
       "Cameras of every recording place on the Camera recording page (name, entity ID, state, amount, place)",

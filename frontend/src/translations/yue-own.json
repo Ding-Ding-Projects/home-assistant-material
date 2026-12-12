@@ -1156,6 +1156,10 @@
             "main": "鏡頭錄影",
             "secondary": "全日候錄影嘅鏡頭，同錄影存放喺邊"
           },
+          "recordings": {
+            "main": "錄影",
+            "secondary": "睇、播、下載、備份同刪除鏡頭錄落嘅嘢"
+          },
           "ollama": {
             "main": "Ollama",
             "secondary": "管理你嘅 Ollama 伺服器同模型"
@@ -3137,6 +3141,7 @@
           },
           "recordings": {
             "header": "影片錄影",
+            "browse": "睇同播錄影",
             "search": "搜尋錄影",
             "refresh": "重新整理",
             "name": "名稱",
@@ -4354,6 +4359,7 @@
           "none": "未有鏡頭錄影。",
           "set_up": "設定錄影",
           "add_another": "錄去另一個地方",
+          "browse_recordings": "睇錄影",
           "count_of": "{total} 部入面有 {count} 部",
           "recording": "錄緊影嘅鏡頭",
           "used": "已用空間",

@@ -347,6 +347,16 @@ export const SYNCED_KEY_RULES: SyncedKeyRule[] = [
     kind: "json",
     holds: "Camera recording rows left open",
   },
+  {
+    exact: "recordings-browser-view",
+    kind: "json",
+    holds: "Recordings page view: grid, list or timeline",
+  },
+  {
+    exact: "recordings-browser-play-on",
+    kind: "json",
+    holds: "Whether the recordings player plays on into the next recording",
+  },
   { exact: "selectedTodoEntity", kind: "json", holds: "To-do list picked" },
   {
     exact: "logs-raw",

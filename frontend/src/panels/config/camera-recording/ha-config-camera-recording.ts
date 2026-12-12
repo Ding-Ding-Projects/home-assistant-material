@@ -3,6 +3,7 @@ import {
   mdiChevronDown,
   mdiCog,
   mdiMagnify,
+  mdiMovieOpenPlayOutline,
   mdiPause,
   mdiPlay,
   mdiPlus,
@@ -194,6 +195,23 @@ export class HaConfigCameraRecording extends LitElement {
         <div class="content" aria-busy=${this._status ? "false" : "true"}>
           <p class="intro">${this._l("description")}</p>
           ${
+            this._status?.length
+              ? html`<div class="browse">
+                  <ha-button
+                    appearance="filled"
+                    size="small"
+                    @click=${this._browseRecordings}
+                  >
+                    <ha-svg-icon
+                      slot="start"
+                      .path=${mdiMovieOpenPlayOutline}
+                    ></ha-svg-icon>
+                    ${this._l("browse_recordings")}
+                  </ha-button>
+                </div>`
+              : nothing
+          }
+          ${
             this._error
               ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
               : nothing
@@ -378,6 +396,10 @@ export class HaConfigCameraRecording extends LitElement {
         }
       </div>
     `;
+  }
+
+  private _browseRecordings() {
+    navigate("/config/recordings");
   }
 
   private _queryChanged(ev: Event) {
@@ -1470,6 +1492,9 @@ export class HaConfigCameraRecording extends LitElement {
       .intro {
         margin: 0;
         color: var(--secondary-text-color);
+      }
+      .browse {
+        display: flex;
       }
       .empty {
         display: flex;

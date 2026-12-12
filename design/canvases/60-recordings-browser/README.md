@@ -65,3 +65,15 @@ switch thumb springs, the selection bar rises, and the two keys turn before the 
 ## Not drawn
 
 No frames were rendered for these boards: the machine that drew them had no browser.
+
+## Built
+
+Built on 12 December 2026 in `frontend/src/panels/config/recordings/` with the server commands
+`camera_recording/library` and `camera_recording/delete`. The demo lists sample recordings for three
+cameras and plays one short sample clip for each of them.
+
+Differences from the boards:
+
+- The time of day filter picks a first and a last hour; a window such as 22 to 6 runs over midnight.
+- The arrow keys move 5 seconds; up and down change the speed; Escape closes the player.
+- At most 25 files download at once; the page says so when more are chosen.

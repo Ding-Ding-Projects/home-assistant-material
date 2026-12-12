@@ -9123,6 +9123,10 @@
             "main": "Camera recording",
             "secondary": "Cameras recorded around the clock and where recordings go"
           },
+          "recordings": {
+            "main": "Recordings",
+            "secondary": "Browse, play, download, back up and delete what your cameras recorded"
+          },
           "ollama": {
             "main": "Ollama",
             "secondary": "Manage your Ollama servers and models"
@@ -11757,6 +11761,7 @@
           },
           "recordings": {
             "header": "Video recordings",
+            "browse": "Browse and play recordings",
             "search": "Search recordings",
             "refresh": "Refresh",
             "name": "Name",
@@ -14267,6 +14272,159 @@
             }
           }
         },
+        "recordings": {
+          "caption": "Recordings",
+          "description": "Every recording, event clip and event picture of every camera, from every recording place. Pick a recording to play it.",
+          "refresh": "Refresh",
+          "not_set_up": "No camera is recorded yet. Set up camera recording to see recordings here.",
+          "set_up": "Set up camera recording",
+          "dates": {
+            "label": "Dates",
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "week": "Last 7 days",
+            "month": "Last 30 days",
+            "custom": "Pick dates",
+            "from": "From",
+            "to": "To",
+            "too_long": "Pick at most {days} days at a time."
+          },
+          "search": "Search camera, time, kind or place",
+          "view": {
+            "grid": "Grid",
+            "list": "List",
+            "timeline": "Timeline"
+          },
+          "filters": "Filters",
+          "filters_count": "Filters ({count})",
+          "pattern_error": "This pattern cannot be used: {reason}",
+          "cameras": "Cameras",
+          "tile": {
+            "recordings": "Recordings",
+            "size": "Total size",
+            "here": "On this system",
+            "away_only": "At the destination only"
+          },
+          "truncated": "Only the newest {count} recordings are shown. Pick fewer days to see the rest.",
+          "loading": "Loading recordings",
+          "empty": {
+            "no_match": "No recording matches the search and filters.",
+            "none": "Nothing was recorded for {range}.",
+            "look_further": "Look at the last 30 days"
+          },
+          "clear_filters": "Clear filters",
+          "filter": {
+            "cameras": "Cameras",
+            "kind": "Kind",
+            "where": "Where it is kept",
+            "time_of_day": "Time of day",
+            "from_hour": "From",
+            "to_hour": "Until",
+            "any": "Any time",
+            "length": "Length",
+            "at_least_min": "At least (min)",
+            "at_most_min": "At most (min)",
+            "size": "Size",
+            "at_least_mb": "At least (MB)",
+            "at_most_mb": "At most (MB)",
+            "with_events": "Only recordings with events"
+          },
+          "kind": {
+            "recording": "Recording",
+            "event_clip": "Event clip",
+            "event_image": "Event picture"
+          },
+          "where": {
+            "here": "On this system",
+            "away_only": "At the destination only"
+          },
+          "day_meta": "{count, plural, one {# recording} other {# recordings}} · {size}",
+          "select_day": "Select day",
+          "unselect_day": "Unselect day",
+          "show_more": "Show more ({shown} of {total})",
+          "play_named": "Play {camera} at {time}",
+          "choose": "Choose this recording",
+          "events": "{count, plural, one {# event} other {# events}}",
+          "timeline": {
+            "day": "Day",
+            "event": "Event"
+          },
+          "details": {
+            "start": "Started",
+            "length": "Length",
+            "size": "Size",
+            "kind": "Kind",
+            "kept": "Kept",
+            "kept_here": "On this system",
+            "kept_at": "At {place}",
+            "events": "Events",
+            "no_events": "None",
+            "file": "File"
+          },
+          "actions": {
+            "download": "Download",
+            "back_up": "Back up",
+            "delete": "Delete"
+          },
+          "backup_config_folder": "This recording is in the configuration folder, so every backup that has the Home Assistant settings already takes it.",
+          "selection": {
+            "label": "Chosen recordings",
+            "clear": "Clear the choice",
+            "count": "{count, plural, one {# chosen} other {# chosen}} · {size}",
+            "away_only": "{count, plural, one {# is} other {# are}} kept only at the destination",
+            "backup_some": "{count} can be backed up on their own",
+            "deleting": "Deleting..."
+          },
+          "play_failed": "The recording could not be opened: {error}",
+          "download_limit": "Downloading the first {count}. Choose fewer to download the rest.",
+          "download_failed": "The download could not start: {error}",
+          "backup": {
+            "only_media": "Only recordings in Media or Share can be backed up on their own.",
+            "failed": "The backup could not start: {error}",
+            "no_locations": "Pick a backup location other than Home Assistant Cloud in the backup settings first.",
+            "title": "Back up {count, plural, one {# recording} other {# recordings}}?",
+            "text": "A backup with only {count, plural, one {this recording} other {these # recordings}} ({size}) goes to your backup locations.",
+            "skipped": "{count, plural, one {# chosen recording is} other {# chosen recordings are}} left out because only Media and Share files can be backed up on their own.",
+            "name": "{count, plural, one {# recording} other {# recordings}}",
+            "started": "The backup has started.",
+            "open": "Open backups"
+          },
+          "delete": {
+            "title": "Delete {count, plural, one {# recording} other {# recordings}}?",
+            "text": "{count, plural, one {This recording} other {These # recordings}} ({size}) will be removed from this system.",
+            "away": "{count, plural, one {# is} other {# are}} also removed from the recording place.",
+            "backups": "Backups that already hold them keep their copies.",
+            "confirm": "Delete {count, plural, one {# recording} other {# recordings}}",
+            "partly": "{deleted} deleted. {failed} could not be deleted; the recording place may be offline.",
+            "done": "{count, plural, one {# recording} other {# recordings}} deleted, {size} freed.",
+            "failed": "The recordings could not be deleted: {error}"
+          },
+          "player": {
+            "play": "Play",
+            "pause": "Pause",
+            "picture": "Event picture",
+            "failed": "This recording could not be played.",
+            "retry": "Try again",
+            "close": "Close",
+            "play_on": "Play on into the next recording",
+            "position": "Position",
+            "event_at": "Event at {time}",
+            "previous": "Previous recording",
+            "back_10": "Back 10 seconds",
+            "forward_10": "Forward 10 seconds",
+            "next": "Next recording",
+            "next_frame": "Next frame",
+            "speed": "Speed {speed}x",
+            "unmute": "Sound on",
+            "mute": "Sound off",
+            "picture_in_picture": "Picture in picture",
+            "full_screen": "Full screen",
+            "exit_full_screen": "Leave full screen"
+          },
+          "preview": {
+            "show": "Show preview"
+          }
+        },
         "camera_recording": {
           "watched": {
             "title": "Keep what is watched",
@@ -14521,6 +14679,7 @@
           "none": "No camera is recorded yet.",
           "set_up": "Set up recording",
           "add_another": "Record to another place",
+          "browse_recordings": "Browse recordings",
           "count_of": "{count} of {total}",
           "recording": "Cameras recording",
           "used": "Space used",

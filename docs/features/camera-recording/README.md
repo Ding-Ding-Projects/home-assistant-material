@@ -103,3 +103,26 @@ speed, and a download of the file being played. Playback moves to the next file 
 [`event-clips-and-live-recording.md`](event-clips-and-live-recording.md): each event has its own record and Play appears only with a real clip, clips are copied in from the camera service, and live video is recorded around each event (proven only against a pretend camera service, never a real camera).
 
 [`live-sharing-and-light-recording.md`](live-sharing-and-light-recording.md): one shared live view per camera, the calm "limited" state when a provider refuses, light recording and event clips for provider-only cameras.
+
+## Browsing recordings
+
+Settings > System > Recordings (`/config/recordings`) lists every recording, event clip and event
+picture of every camera, from every recording place, including recordings kept only at the
+destination. The Camera recording page has a Browse recordings button, and the Video recordings tab
+of Backups links to it.
+
+- Pick Today, Yesterday, Last 7 days, Last 30 days or two dates (at most 92 days).
+- Search the camera's name, entity ID, time, kind, place or file name; a `/pattern/flags` search
+  and the pattern builder work as in other lists.
+- Filters: cameras, kind, where it is kept, time of day, length, size and only recordings with events.
+- Views: Grid, List and Timeline (one lane a camera for one day, events marked). The view is
+  remembered on this device.
+- The player has scrubbing with events marked, back and forward 10 seconds, previous and next
+  recording, speed from 0.25x to 16x, next frame, picture in picture, full screen and Play on into the
+  next recording. Keys: space or K, J, L, the arrow keys, comma, full stop, F, M and Escape.
+- Download, Back up and Delete act on the recording playing or on the ones chosen. Delete asks with
+  the two-key confirmation and removes the files from this system and from the recording place;
+  backups that already hold them keep their copies. Back up takes only files in Media or Share.
+
+Both server commands need an administrator: `camera_recording/library` (`start_time`, `end_time`) and
+`camera_recording/delete` (`recordings`: a list of `entry_id`, `entity_id` and `name`, at most 5000).
