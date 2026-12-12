@@ -6,6 +6,7 @@ import {
   mdiClockOutline,
   mdiNewBox,
   mdiSkipNextCircle,
+  mdiStop,
 } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
 import { LitElement, css, html, nothing } from "lit";
@@ -22,6 +23,8 @@ import { fireEvent } from "../../../../common/dom/fire_event";
 import { playTickDraw } from "../../../../common/motion/moments";
 import { motionKindTiming } from "../../../../common/motion/page-entry";
 import { LanguageModeController } from "../../../../common/language-mode/language-mode-controller";
+import { formatQueueTime } from "../../../../components/update-progress/update-install-tracker";
+import { showConfirmationDialog } from "../../../../dialogs/generic/show-dialog-box";
 import "../../../../components/graphics/ha-drama-badge";
 import "../../../../components/ha-button";
 import "../../../../components/ha-spinner";
@@ -46,6 +49,7 @@ import {
   queueProgress,
   queueRunTime,
   roleRestartsSystem,
+  STEP_QUIET_MS,
   updateRoleForIdentity,
 } from "./update-queue";
 import { ringFromSteps, ringOffset } from "./update-glance";
@@ -391,6 +395,12 @@ class HaUpdateQueueCard extends LitElement {
       ? (this.hass.states[current.entityId] as UpdateEntity | undefined)
       : undefined;
     const stepPercent = currentEntity?.attributes.update_percentage;
+    // The running step, and how long nothing has run for it.
+    const runningStep = queue.steps.find((step) => step.state === "updating");
+    const quietFrom = this.controller.quietSince();
+    const quietMs =
+      quietFrom !== undefined ? Math.max(0, this._now - quietFrom) : 0;
+    const quiet = quietFrom !== undefined && quietMs >= STEP_QUIET_MS;
 
     let title: string;
     let text: string | undefined;
@@ -520,6 +530,31 @@ class HaUpdateQueueCard extends LitElement {
                   `
                 : active
                   ? html`
+                      ${
+                        quiet
+                          ? html`<p class="quiet" role="status">
+                              ${this._t("quiet", {
+                                name: currentName,
+                                time: formatElapsed(quietMs),
+                              })}
+                            </p>`
+                          : nothing
+                      }
+                      ${
+                        runningStep
+                          ? html`<ha-button
+                              appearance=${quiet ? "filled" : "plain"}
+                              variant=${quiet ? "warning" : "neutral"}
+                              @click=${this._stopWaiting}
+                            >
+                              <ha-svg-icon
+                                slot="start"
+                                .path=${mdiStop}
+                              ></ha-svg-icon>
+                              ${this._t("stop_waiting")}
+                            </ha-button>`
+                          : nothing
+                      }
                       <ha-button
                         appearance="outlined"
                         .disabled=${queue.stopRequested}
@@ -838,6 +873,12 @@ class HaUpdateQueueCard extends LitElement {
         ? "checking"
         : step.state;
     const icon = STATE_ICON[step.state];
+    // The install waits for an automatic try (the Supervisor was not ready):
+    // the step says when, instead of a clock that runs on.
+    const nextTry =
+      shownState === "updating"
+        ? this.controller.nextTryAt(step.entityId)
+        : undefined;
     return html`
       <li class="step ${shownState}">
         <span class="step-icon" aria-hidden="true">
@@ -862,14 +903,33 @@ class HaUpdateQueueCard extends LitElement {
           >${updateDisplayName(this.hass, step.entityId, step.title)}</span
         >
         <span class="step-state"
-          >${this._t(`state_${shownState}`)}${
-            shownState === "updating" && typeof step.startedAt === "number"
-              ? html` ·
-                ${formatElapsed(Math.max(0, this._now - step.startedAt))}`
-              : nothing
+          >${
+            nextTry !== undefined
+              ? this._t("state_next_try", { time: formatQueueTime(nextTry) })
+              : html`${this._t(
+                  shownState === "failed" &&
+                    this.controller.queue?.failure?.reason === "stopped" &&
+                    this.controller.queue.failure.entityId === step.entityId
+                    ? "state_stopped"
+                    : `state_${shownState}`
+                )}${
+                  shownState === "updating" &&
+                  typeof step.startedAt === "number"
+                    ? html` ·
+                      ${formatElapsed(Math.max(0, this._now - step.startedAt))}`
+                    : nothing
+                }`
           }</span
         >
-        ${step.state === "waiting" ? this._renderWaiting(step) : nothing}
+        ${
+          step.again && (step.state === "waiting" || step.state === "updating")
+            ? html`<span class="step-detail"
+                >${this._t("supervisor_again")}</span
+              >`
+            : step.state === "waiting"
+              ? this._renderWaiting(step)
+              : nothing
+        }
         ${step.state === "done" ? this._renderDone(step) : nothing}
       </li>
     `;
@@ -920,7 +980,7 @@ class HaUpdateQueueCard extends LitElement {
     const url =
       role === "other"
         ? entity?.attributes.release_url || undefined
-        : notesPageUrlForVersion(step.targetVersion, role) ?? notesIndexUrl();
+        : (notesPageUrlForVersion(step.targetVersion, role) ?? notesIndexUrl());
     if (!to && !url) {
       return nothing;
     }
@@ -963,6 +1023,25 @@ class HaUpdateQueueCard extends LitElement {
 
   private _retry(): void {
     this.controller.retry();
+  }
+
+  private async _stopWaiting(): Promise<void> {
+    const current = this.controller.queue?.steps.find(
+      (step) => step.state === "updating"
+    );
+    if (!current) {
+      return;
+    }
+    const name = updateDisplayName(this.hass, current.entityId, current.title);
+    const confirmed = await showConfirmationDialog(this, {
+      title: this._t("stop_waiting_title", { name }),
+      text: this._t("stop_waiting_text"),
+      confirmText: this._t("stop_waiting"),
+      dismissText: this._t("keep_waiting"),
+    });
+    if (confirmed) {
+      this.controller.stopWaiting();
+    }
   }
 
   private _skip(): void {
@@ -1210,6 +1289,20 @@ class HaUpdateQueueCard extends LitElement {
           flex: 1 1 200px;
           font-size: var(--ha-font-size-s);
           color: var(--secondary-text-color);
+        }
+        .quiet {
+          flex: 1 1 100%;
+          margin: 0;
+          padding: var(--ha-space-2) var(--ha-space-3);
+          border-radius: var(--ha-border-radius-lg);
+          background: color-mix(
+            in srgb,
+            var(--warning-color) 16%,
+            var(--card-background-color)
+          );
+          color: var(--primary-text-color);
+          font-size: var(--ha-font-size-s);
+          line-height: var(--ha-line-height-normal);
         }
         @media (prefers-reduced-motion: reduce) {
           .card.rise {

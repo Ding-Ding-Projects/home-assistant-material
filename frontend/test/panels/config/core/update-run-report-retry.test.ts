@@ -13,7 +13,11 @@ vi.mock(
   "../../../../src/components/update-progress/update-install-tracker",
   () => ({
     installUpdatesTracked: vi.fn(),
-    updateInstallTracker: { isQueued: () => false },
+    updateInstallTracker: {
+      isQueued: () => false,
+      get: () => undefined,
+      cancelQueued: () => undefined,
+    },
   })
 );
 

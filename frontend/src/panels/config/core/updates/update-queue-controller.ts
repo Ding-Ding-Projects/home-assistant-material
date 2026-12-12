@@ -3,6 +3,7 @@ import { supportsFeature } from "../../../../common/entity/supports-feature";
 import { clearUpdateRun, setUpdateRun } from "../../../../data/auto-update";
 import {
   installUpdatesTracked,
+  isSupervisorFirstRefusal,
   updateInstallTracker,
 } from "../../../../components/update-progress/update-install-tracker";
 import { isConnectionLostError } from "../../../../components/update-progress/update-progress-logic";
@@ -17,6 +18,8 @@ import {
   evaluateStep,
   loadStoredQueue,
   queueIsActive,
+  requeueSupervisorFirst,
+  stepQuietSince,
   resolveStepEnd,
   roleRestartsSystem,
   stepDone,
@@ -24,6 +27,9 @@ import {
   SYSTEM_STEP_SETTLE_MS,
 } from "./update-queue";
 import { runReportFromQueue, shareDue } from "./update-run-share";
+
+/** The entity id the hassio integration gives the Supervisor's update. */
+const SUPERVISOR_ENTITY_ID = "update.home_assistant_supervisor_update";
 
 /** How often a running step is looked at when no state change arrives. */
 const TICK_MS = 5000;
@@ -188,6 +194,19 @@ export class UpdateQueueController implements ReactiveController {
     return queueIsActive(this.queue);
   }
 
+  /** The step of this run for an update, when the run has one. */
+  public stepOf(entityId: string): QueueStep | undefined {
+    return this.queue?.steps.find((step) => step.entityId === entityId);
+  }
+
+  /** When the queued try of a running step is sent, if it waits for one. */
+  public nextTryAt(entityId: string): number | undefined {
+    const step = this.stepOf(entityId);
+    return step?.state === "updating"
+      ? updateInstallTracker.get(entityId)?.queuedUntil
+      : undefined;
+  }
+
   /** Builds the queue from the updates that are ready and starts the first. */
   public start(
     entities: UpdateEntity[],
@@ -214,6 +233,54 @@ export class UpdateQueueController implements ReactiveController {
     }
     this._commit({ ...this.queue, stopRequested: true });
     this.tick();
+  }
+
+  /**
+   * Stops waiting for the running step: it is shown as stopped, the steps
+   * after it are not started, and Try again and Skip are offered. An install
+   * the Supervisor has already started cannot be taken back; if its new
+   * version arrives anyway, the step counts as done after all.
+   */
+  public stopWaiting(): void {
+    const queue = this.queue;
+    const current = queue?.steps.find((step) => step.state === "updating");
+    if (!queue || !current || queue.failure) {
+      return;
+    }
+    updateInstallTracker.cancelQueued(current.entityId);
+    this.failureMessage = undefined;
+    this.announcement = { kind: "failed", entityId: current.entityId };
+    this._commit({
+      ...queue,
+      failure: { entityId: current.entityId, reason: "stopped" },
+      steps: queue.steps.map((step) =>
+        step.entityId === current.entityId
+          ? { ...step, state: "failed" as const, endedAt: Date.now() }
+          : step
+      ),
+    });
+  }
+
+  /**
+   * Since when nothing has run for the running step, when that is the case;
+   * undefined while it runs, while its call is open or while it waits for a
+   * planned try.
+   */
+  public quietSince(): number | undefined {
+    const current = this.queue?.steps.find((step) => step.state === "updating");
+    if (!current || this.queue?.failure) {
+      return undefined;
+    }
+    const entity = this._getHass()?.states?.[current.entityId] as
+      UpdateEntity | undefined;
+    if (entity?.attributes.in_progress) {
+      return undefined;
+    }
+    return stepQuietSince(
+      current,
+      this._calling.has(current.entityId),
+      updateInstallTracker.isQueued(current.entityId)
+    );
   }
 
   /** Sends the failed step again. */
@@ -339,6 +406,38 @@ export class UpdateQueueController implements ReactiveController {
     let announcement: QueueAnnouncement | undefined;
     let toStart: QueueStep | undefined;
 
+    // Core was refused because the Supervisor wants to be updated first, and
+    // a newer Supervisor is indeed on offer: run the Supervisor again, then
+    // Core. Without a newer one on offer the refusal is only the Supervisor
+    // restarting, and the queued try is left to run.
+    const running = steps.find((step) => step.state === "updating");
+    const queuedRun = running
+      ? updateInstallTracker.get(running.entityId)
+      : undefined;
+    if (
+      connected &&
+      running?.role === "core" &&
+      queuedRun?.queuedUntil !== undefined &&
+      isSupervisorFirstRefusal(queuedRun.queuedReason)
+    ) {
+      const supervisorId =
+        steps.find((step) => step.role === "supervisor")?.entityId ??
+        SUPERVISOR_ENTITY_ID;
+      const requeued = requeueSupervisorFirst(
+        { ...queue, steps },
+        running.entityId,
+        hass.states[supervisorId] as UpdateEntity | undefined
+      );
+      if (requeued) {
+        updateInstallTracker.cancelQueued(running.entityId);
+        this.failureMessage = undefined;
+        this.announcement = { kind: "start", entityId: supervisorId };
+        this._commit(requeued);
+        this.tick();
+        return;
+      }
+    }
+
     for (;;) {
       const current = steps.find((step) => step.state === "updating");
       if (current) {
@@ -373,6 +472,31 @@ export class UpdateQueueController implements ReactiveController {
         } else if (!idleNow && current.idleSince !== null) {
           current.idleSince = null;
           changed = true;
+        }
+        // The install of this step was refused for good (its automatic
+        // tries ran out, or it was stopped): nothing is running, so the
+        // queue stops now instead of after the long wait for a restart.
+        const tracked = updateInstallTracker.get(current.entityId);
+        if (
+          connected &&
+          tracked?.stage === "failed" &&
+          tracked.notStarted &&
+          typeof current.startedAt === "number" &&
+          tracked.startedAt >= current.startedAt - 1000 &&
+          !this._calling.has(current.entityId) &&
+          // The Supervisor's own restart can cut its call off; a step whose
+          // connection dropped may have been cut off the same way.
+          current.role !== "supervisor" &&
+          current.connectionLostAt === undefined
+        ) {
+          current.state = "failed";
+          failure = { entityId: current.entityId, reason: "error" };
+          announcement = { kind: "failed", entityId: current.entityId };
+          this.failureMessage = tracked.error
+            ? tracked.error
+            : hass.localize("ui.panel.config.updates.queue.error_unknown");
+          changed = true;
+          break;
         }
         const outcome = evaluateStep(
           entity,
@@ -501,8 +625,17 @@ export class UpdateQueueController implements ReactiveController {
           now ?? { targetVersion: null, role: "other" },
           current.config?.version
         );
+      // A Supervisor update can be cut off by the Supervisor's own restart
+      // while this page stays connected, so once it was seen running its
+      // refusal says nothing. Core and the operating system restart the
+      // system this page talks to: a refusal that arrives while the
+      // connection never dropped is a real answer, even though Home
+      // Assistant marks the update as running while the call is open.
       const genuine = restarts
-        ? healthy && settled && !now?.seenInProgress
+        ? healthy &&
+          settled &&
+          (!now?.seenInProgress ||
+            (step?.role !== "supervisor" && now.connectionLostAt === undefined))
         : settled || !latest;
       if (genuine) {
         this._failStep(

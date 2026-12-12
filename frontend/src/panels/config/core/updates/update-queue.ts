@@ -45,11 +45,16 @@ export interface QueueStep {
   idleSince: number | null;
   /** The name shown for the step, kept for when its entity is gone. */
   title?: string;
+  /**
+   * The Supervisor step was put back in line because a newer Supervisor
+   * arrived after it finished and Core was refused for it.
+   */
+  again?: boolean;
 }
 
 export interface QueueFailure {
   entityId: string;
-  reason: "failed" | "timeout" | "not_started" | "error";
+  reason: "failed" | "timeout" | "not_started" | "error" | "stopped";
   /** Error text of a rejected call, shown in plain words. */
   message?: string;
 }
@@ -68,6 +73,8 @@ export interface QueueState {
   backupSteps?: string[];
   /** When the queue finished; a finished queue is kept for an hour. */
   finishedAt?: number;
+  /** How often the Supervisor was put back in line before Core in this run. */
+  supervisorAgain?: number;
   /**
    * When the queue was started, in milliseconds. Missing in a queue stored by
    * an older build.
@@ -116,7 +123,8 @@ export const updateRoleForIdentity = (
 /** What kind of update an entity is: one of the three system ones, or other. */
 export const updateRole = (
   entity: Pick<UpdateEntity, "entity_id" | "attributes">
-): UpdateRole => updateRoleForIdentity(entity.entity_id, entity.attributes?.title);
+): UpdateRole =>
+  updateRoleForIdentity(entity.entity_id, entity.attributes?.title);
 
 /** The time one step may take before the queue stops. */
 export const STEP_TIMEOUT_MS = 30 * 60 * 1000;
@@ -370,10 +378,14 @@ export const evaluateStep = (
   /** The Supervisor was not ready; the install waits for an automatic try. */
   queued = false
 ): StepOutcome => {
+  const elapsed = step.startedAt === null ? 0 : now - step.startedAt;
+  if (connected && !entity && elapsed > STEP_TIMEOUT_MS) {
+    // The update is gone and has stayed gone: waiting longer cannot end.
+    return { kind: "failed", reason: "timeout" };
+  }
   if (!connected || !entity || (queued && !isInProgress(entity))) {
     return { kind: "waiting" };
   }
-  const elapsed = step.startedAt === null ? 0 : now - step.startedAt;
   if (isInProgress(entity)) {
     return elapsed > STEP_TIMEOUT_MS
       ? { kind: "failed", reason: "timeout" }
@@ -451,6 +463,124 @@ export const updateBlockReason = (
     return { kind: "update_running", entityId: others[0].entity_id };
   }
   return queueActive ? { kind: "queue_running" } : undefined;
+};
+
+/** How long a running step may show nothing running before the card says so. */
+export const STEP_QUIET_MS = 2 * 60 * 1000;
+
+/**
+ * Since when nothing has run for a step that is meant to be updating, or
+ * undefined while something runs or the step waits for a planned retry.
+ */
+export const stepQuietSince = (
+  step: Pick<QueueStep, "state" | "idleSince" | "seenInProgress" | "startedAt">,
+  callPending: boolean,
+  queued: boolean
+): number | undefined => {
+  if (step.state !== "updating" || callPending || queued) {
+    return undefined;
+  }
+  if (step.idleSince !== null) {
+    return step.idleSince;
+  }
+  return !step.seenInProgress && typeof step.startedAt === "number"
+    ? step.startedAt
+    : undefined;
+};
+
+/** How often one run puts the Supervisor back in line before Core. */
+export const SUPERVISOR_AGAIN_MAX = 2;
+
+/**
+ * Puts the Supervisor back in line before a Core step that the Supervisor
+ * refused because a newer Supervisor is waiting. The Core step goes back to
+ * waiting; the Supervisor step is reused when the run has one, otherwise it
+ * is added right before Core. Returns undefined when nothing should change:
+ * no newer Supervisor is offered, it is already running or skipped, or the
+ * run has already done this as often as it may (a channel that publishes a
+ * new Supervisor every few minutes must not loop for ever).
+ */
+export const requeueSupervisorFirst = (
+  queue: QueueState,
+  coreEntityId: string,
+  supervisor: UpdateEntity | undefined
+): QueueState | undefined => {
+  const coreIndex = queue.steps.findIndex(
+    (step) => step.entityId === coreEntityId
+  );
+  const core = queue.steps[coreIndex];
+  if (
+    !core ||
+    core.role !== "core" ||
+    core.state !== "updating" ||
+    !supervisor ||
+    updateRole(supervisor) !== "supervisor" ||
+    supervisor.state !== "on" ||
+    isInProgress(supervisor) ||
+    latestVersionIsSkipped(supervisor) ||
+    !supervisor.attributes.latest_version ||
+    supervisor.attributes.latest_version ===
+      supervisor.attributes.installed_version ||
+    (queue.supervisorAgain ?? 0) >= SUPERVISOR_AGAIN_MAX
+  ) {
+    return undefined;
+  }
+  const fresh = {
+    targetVersion: supervisor.attributes.latest_version,
+    fromVersion: supervisor.attributes.installed_version,
+    state: "waiting" as const,
+    seenInProgress: false,
+    startedAt: null,
+    endedAt: undefined,
+    endedApprox: undefined,
+    connectionLostAt: undefined,
+    idleSince: null,
+    again: true,
+  };
+  const coreBack: QueueStep = {
+    ...core,
+    state: "waiting",
+    seenInProgress: false,
+    startedAt: null,
+    endedAt: undefined,
+    endedApprox: undefined,
+    connectionLostAt: undefined,
+    idleSince: null,
+  };
+  const existing = queue.steps.findIndex(
+    (step) => step.entityId === supervisor.entity_id
+  );
+  let steps: QueueStep[];
+  if (existing >= 0) {
+    steps = queue.steps.map((step, index) =>
+      index === existing
+        ? { ...step, ...fresh }
+        : index === coreIndex
+          ? coreBack
+          : step
+    );
+    if (existing > coreIndex) {
+      // Keep the Supervisor ahead of Core.
+      const [sup] = steps.splice(existing, 1);
+      steps.splice(coreIndex, 0, sup);
+    }
+  } else {
+    steps = [...queue.steps];
+    steps[coreIndex] = coreBack;
+    steps.splice(coreIndex, 0, {
+      entityId: supervisor.entity_id,
+      role: "supervisor",
+      title:
+        supervisor.attributes.title ||
+        (supervisor.attributes.friendly_name as string | undefined),
+      ...fresh,
+    });
+  }
+  return {
+    ...queue,
+    steps,
+    supervisorAgain: (queue.supervisorAgain ?? 0) + 1,
+  };
 };
 
 /**
@@ -558,6 +688,7 @@ export const parseStoredQueue = (
         idleSince: typeof step.idleSince === "number" ? step.idleSince : null,
         title:
           typeof step.title === "string" ? step.title.slice(0, 200) : undefined,
+        ...(step.again === true ? { again: true } : {}),
       });
     }
     const failure = data.failure;
@@ -588,13 +719,22 @@ export const parseStoredQueue = (
           )
         : undefined,
       stopRequested: data.stopRequested === true,
+      ...(typeof data.supervisorAgain === "number" &&
+      Number.isInteger(data.supervisorAgain) &&
+      data.supervisorAgain > 0
+        ? { supervisorAgain: Math.min(data.supervisorAgain, 10) }
+        : {}),
       failure:
         failure && typeof failure.entityId === "string"
           ? {
               entityId: failure.entityId,
-              reason: ["failed", "timeout", "not_started", "error"].includes(
-                failure.reason
-              )
+              reason: [
+                "failed",
+                "timeout",
+                "not_started",
+                "error",
+                "stopped",
+              ].includes(failure.reason)
                 ? failure.reason
                 : "failed",
             }

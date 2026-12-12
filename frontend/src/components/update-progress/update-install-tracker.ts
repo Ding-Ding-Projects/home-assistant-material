@@ -64,8 +64,24 @@ export { VERSION_CHECK_GRACE_MS };
 const BUSY_REFUSAL =
   /not ready|try again later|is busy|already (?:running|in progress)|another (?:job|update|backup|operation)|wait until/i;
 
+/**
+ * The Supervisor refuses a Core update while it knows of a newer version of
+ * itself. Right after its own update it says so for a short while: the old
+ * Supervisor is still answering, or the new one has not reloaded its version
+ * information yet. The page only offers Core once the Supervisor looks
+ * current, so this answer means "not yet" and is tried again like the others.
+ * When a newer Supervisor really is waiting, the update queue notices and
+ * updates it first.
+ */
+const SUPERVISOR_FIRST_REFUSAL = /supervisor needs to be updated first/i;
+
+export const isSupervisorFirstRefusal = (
+  message: string | undefined
+): boolean => !!message && SUPERVISOR_FIRST_REFUSAL.test(message);
+
 export const isBusyRefusal = (message: string | undefined): boolean =>
-  !!message && BUSY_REFUSAL.test(message);
+  !!message &&
+  (BUSY_REFUSAL.test(message) || SUPERVISOR_FIRST_REFUSAL.test(message));
 
 /** Tries after the first refusal, unless the settings say otherwise. */
 export const AUTO_RETRY_MAX = DEFAULT_AUTO_RETRY.tries;
@@ -290,6 +306,22 @@ class UpdateInstallTracker {
     }
     this._clearAutoRetry(run);
     await this._send(run);
+  }
+
+  /**
+   * Drop a queued install without showing it as failed: the update queue
+   * takes the step back because something else has to go first.
+   */
+  public cancelQueued(entityId: string): void {
+    const run = this._runs.get(entityId);
+    if (run?.queuedUntil === undefined) {
+      return;
+    }
+    this._clearAutoRetry(run);
+    finishActivity(run.activityId, "cancelled");
+    this._close(run);
+    this._runs.delete(entityId);
+    this._notify();
   }
 
   /** Stop the automatic tries; the refusal is then shown as a failure. */

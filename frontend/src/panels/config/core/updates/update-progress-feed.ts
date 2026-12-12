@@ -4,6 +4,7 @@ import { redactDetails } from "../../../../common/activity/redact-details";
 import { isComponentLoaded } from "../../../../common/config/is_component_loaded";
 import type { SupervisorJobData } from "../../../../common/app-jobs/app-job-logic";
 import { updateInstallTracker } from "../../../../components/update-progress/update-install-tracker";
+import { isFinalStage } from "../../../../components/update-progress/update-progress-logic";
 import { fetchErrorLog } from "../../../../data/error_log";
 import { fetchHassioLogs } from "../../../../data/hassio/supervisor";
 import type { UpdateEntity } from "../../../../data/update";
@@ -41,6 +42,30 @@ import {
   STEP_SETTLE_MS,
   SYSTEM_STEP_SETTLE_MS,
 } from "./update-queue";
+
+/** The step of the stored update queue for an update, if it has one. */
+const queueStepOf = (entityId: string) =>
+  loadStoredQueue()?.steps.find((step) => step.entityId === entityId);
+
+/**
+ * Whether the update has been started again after `since`: by an install
+ * this page follows that has not ended, or by the update queue.
+ */
+const newAttemptSince = (
+  entityId: string,
+  run: ReturnType<typeof updateInstallTracker.get>,
+  since: number
+): boolean => {
+  if (run && !isFinalStage(run.stage) && run.startedAt > since) {
+    return true;
+  }
+  const step = queueStepOf(entityId);
+  return (
+    step?.state === "updating" &&
+    typeof step.startedAt === "number" &&
+    step.startedAt > since
+  );
+};
 
 /** How often the log of a running update is read. */
 export const LOG_POLL_MS = 3000;
@@ -323,6 +348,33 @@ export class UpdateProgressFeed implements ReactiveController {
       }
       let record = this._records.get(id);
       const run = updateInstallTracker.get(id);
+      if (
+        record?.result === "failed" &&
+        newAttemptSince(id, run, record.finishedAt ?? record.startedAt)
+      ) {
+        // The update is being tried again: the old failure no longer says
+        // how things stand, so it goes.
+        this._records.delete(id);
+        this._logs.delete(id);
+        this._idleSince.delete(id);
+        record = undefined;
+        changed = true;
+      }
+      if (
+        record &&
+        !record.result &&
+        !installing &&
+        !run &&
+        queueStepOf(id)?.state === "waiting"
+      ) {
+        // The update queue took the step back before it really started (the
+        // Supervisor had to go first): there is nothing to conclude.
+        this._records.delete(id);
+        this._logs.delete(id);
+        this._idleSince.delete(id);
+        record = undefined;
+        changed = true;
+      }
       if (installing && (!record || record.result)) {
         // The real start: an install this page started itself (a run the
         // page only adopted after a reload carries the time it was noticed,
@@ -464,9 +516,11 @@ export class UpdateProgressFeed implements ReactiveController {
     } else if (
       entity.state === "unavailable" ||
       entity.state === "unknown" ||
-      this._getHass().connected === false
+      this._getHass().connected === false ||
+      run?.queuedUntil !== undefined
     ) {
-      // Restarting: nothing is concluded.
+      // Restarting, or the install waits for an automatic try:
+      // nothing is concluded.
       this._idleSince.delete(record.entityId);
       return;
     } else {

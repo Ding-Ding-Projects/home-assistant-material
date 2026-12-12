@@ -3,6 +3,7 @@ import {
   mdiChevronDown,
   mdiChevronRight,
   mdiChevronUp,
+  mdiClockOutline,
   mdiDotsVertical,
   mdiHistory,
   mdiLocationEnter,
@@ -35,7 +36,10 @@ import "../../../components/animation/ha-fade-in";
 import "../../../components/entity/ha-more-details-facts";
 import "../../../components/entity/state-badge";
 import "../../../components/ha-alert";
-import { installUpdatesTracked } from "../../../components/update-progress/update-install-tracker";
+import {
+  formatQueueTime,
+  installUpdatesTracked,
+} from "../../../components/update-progress/update-install-tracker";
 import "../../../components/ha-button";
 import "../../../components/ha-dropdown";
 import type { HaDropdownSelectEvent } from "../../../components/ha-dropdown";
@@ -882,7 +886,16 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
       title && title !== name ? title : entity.attributes.release_summary || "";
     const installed = entity.attributes.installed_version;
     const latest = entity.attributes.latest_version;
-    const installing = updateIsInstalling(entity);
+    // A step the update queue is working on counts as installing, even while
+    // Home Assistant does not mark the update as running: between tries, and
+    // while the Supervisor restarts before Core.
+    const queueStep = this._queue.stepOf(entity.entity_id);
+    const queueRunning =
+      queueStep?.state === "updating" && !this._queue.queue?.failure;
+    const nextTry = queueRunning
+      ? this._queue.nextTryAt(entity.entity_id)
+      : undefined;
+    const installing = updateIsInstalling(entity) || queueRunning;
     const systemKind = getSystemUpdateKind(entity);
     const system = systemKind !== undefined;
     // Core, Supervisor and the operating system open their page on the
@@ -897,8 +910,11 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
       !!notesUrl || supportsFeature(entity, UpdateEntityFeature.RELEASE_NOTES);
     const showNotes =
       variant === "install" || variant === "manual" || variant === "current";
+    // While the queue holds this update, the queue keeps the Supervisor first.
     const supervisorFirst =
-      variant === "install"
+      variant === "install" &&
+      queueStep?.state !== "waiting" &&
+      queueStep?.state !== "updating"
         ? supervisorUpdateFirst(
             entity,
             this._filterInstallableUpdateEntities(
@@ -997,10 +1013,17 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
                 ${
                   variant === "install"
                     ? installing
-                      ? html`<span class="installing">
-                          <ha-spinner size="small"></ha-spinner>
-                          ${localize("ui.panel.config.updates.update_in_progress")}
-                        </span>`
+                      ? nextTry !== undefined
+                        ? html`<span class="installing queued" role="status">
+                            <ha-svg-icon .path=${mdiClockOutline}></ha-svg-icon>
+                            ${this._text("next_try", {
+                              time: formatQueueTime(nextTry),
+                            })}
+                          </span>`
+                        : html`<span class="installing">
+                            <ha-spinner size="small"></ha-spinner>
+                            ${localize("ui.panel.config.updates.update_in_progress")}
+                          </span>`
                       : supervisorFirst
                         ? html`<ha-button
                             appearance="accent"
@@ -2527,6 +2550,13 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         gap: var(--ha-space-2);
         font-size: var(--ha-font-size-s);
         color: var(--secondary-text-color);
+      }
+      .installing.queued {
+        color: var(--warning-color);
+      }
+      .installing.queued ha-svg-icon {
+        --mdc-icon-size: 18px;
+        flex: none;
       }
       .columns {
         display: grid;

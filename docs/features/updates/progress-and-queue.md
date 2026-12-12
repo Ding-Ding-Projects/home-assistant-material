@@ -72,6 +72,21 @@ The automatic updates card rests as one summary row instead of taking most of a 
   moment the running version is the target. Up-to-date system rows are compact.
 - Starting "Update everything" asks for the two-key confirmation. Updates are never started
   together; the queue runs them in a safe order.
+- The row of an update the queue is working on follows the queue: it shows "Update in progress",
+  or the next automatic try, and never "Waiting for the queue to finish" or "Update the
+  Supervisor first" for itself. A failed attempt still shown on a row is cleared as soon as the
+  update is started again.
+- Right after its own update the Supervisor can answer a Core update with "supervisor needs to be
+  updated first". That answer is now queued and tried again like "not ready, try again later".
+  If a newer Supervisor has arrived meanwhile, the queue updates the Supervisor again before Core,
+  at most twice in one run.
+- A Core or operating system update refused while the connection stays up stops the queue at
+  once. It used to show "Updating" for eight minutes while nothing ran, because Home Assistant
+  marks the update as running while the call is open.
+- The running step has "Stop waiting". After two minutes with nothing running for it the card
+  says so in amber. Stop waiting asks first, then offers Try again and Skip. It cannot take back
+  an install the Supervisor already started; if that install finishes, the step counts as done.
+  A step whose update entity is gone ends after 30 minutes instead of waiting for ever.
 
 ## On a phone
 
