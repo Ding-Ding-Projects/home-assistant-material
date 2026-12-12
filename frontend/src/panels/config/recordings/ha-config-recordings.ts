@@ -1037,7 +1037,7 @@ class HaConfigRecordings extends LitElement {
               ${lane.map(
                 (item) =>
                   html`<button
-                    class="bar ${item.here ? "" : "away"} ${item.kind} ${this._selected.has(recordingKey(item)) ? "selected" : ""}"
+                    class="lane-item ${item.here ? "" : "away"} ${item.kind} ${this._selected.has(recordingKey(item)) ? "selected" : ""}"
                     style="left:${pos(item.start)}%;width:max(3px, ${pos(item.end) - pos(item.start)}%)"
                     title=${`${this._timeLabel(item.start)} · ${length(item.end - item.start)} · ${this._kindLabel(item.kind)}`}
                     aria-label=${this._l("play_named", {
@@ -2018,7 +2018,7 @@ class HaConfigRecordings extends LitElement {
           );
           border-radius: 6px;
         }
-        .bar {
+        .lane-item {
           position: absolute;
           top: 4px;
           height: 20px;
@@ -2029,18 +2029,18 @@ class HaConfigRecordings extends LitElement {
           cursor: pointer;
           opacity: 0.85;
         }
-        .bar.away {
+        .lane-item.away {
           background: var(--secondary-text-color);
         }
-        .bar.event_clip,
-        .bar.event_image {
+        .lane-item.event_clip,
+        .lane-item.event_image {
           background: var(--warning-color, #ffb300);
         }
-        .bar.selected {
+        .lane-item.selected {
           outline: 2px solid var(--primary-text-color);
         }
-        .bar:hover,
-        .bar:focus-visible {
+        .lane-item:hover,
+        .lane-item:focus-visible {
           opacity: 1;
           outline: 2px solid var(--primary-text-color);
         }

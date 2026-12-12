@@ -628,7 +628,7 @@ export class HaRecordingPlayer extends LitElement {
           padding: var(--ha-space-4);
         }
         .failed ha-button {
-          --ha-button-label-color: #fff;
+          --wa-color-on-normal: #fff;
         }
         .close {
           position: absolute;
@@ -730,7 +730,7 @@ export class HaRecordingPlayer extends LitElement {
           flex: 1;
         }
         .speed {
-          --ha-button-label-color: #fff;
+          --wa-color-on-normal: #fff;
           min-width: 52px;
         }
         .play-on {
