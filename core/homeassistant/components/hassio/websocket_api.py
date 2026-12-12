@@ -49,6 +49,12 @@ from .handler import (
     get_supervisor_client,
     get_supervisor_passthrough_client,
 )
+from .supervisor_recovery import (
+    RecoveryError,
+    async_force_restart_supervisor,
+    async_reboot_host,
+    async_recovery_info,
+)
 from .update_helper import update_addon, update_core
 
 SCHEMA_WEBSOCKET_EVENT = probatio.Schema(
@@ -78,6 +84,9 @@ def async_load_websocket_api(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_update_core)
     websocket_api.async_register_command(hass, websocket_update_config_info)
     websocket_api.async_register_command(hass, websocket_update_config_update)
+    websocket_api.async_register_command(hass, websocket_recovery_info)
+    websocket_api.async_register_command(hass, websocket_recovery_restart_supervisor)
+    websocket_api.async_register_command(hass, websocket_recovery_reboot_host)
 
 
 @callback
@@ -365,3 +374,63 @@ def websocket_update_config_update(
         },
     )
     connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {probatio.Required(WS_TYPE): "hassio/supervisor_recovery/info"}
+)
+@websocket_api.async_response
+async def websocket_recovery_info(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Say whether the Supervisor answers and what can be asked without it."""
+    info = await async_recovery_info(hass)
+    connection.send_result(msg[WS_ID], info.as_dict())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {probatio.Required(WS_TYPE): "hassio/supervisor_recovery/restart_supervisor"}
+)
+@websocket_api.async_response
+async def websocket_recovery_restart_supervisor(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Restart the Supervisor service through the machine, not the Supervisor."""
+    _LOGGER.warning(
+        "Force restart of the Supervisor asked by user %s", connection.user.id
+    )
+    try:
+        unit = await async_force_restart_supervisor(hass)
+    except RecoveryError as err:
+        connection.send_error(msg[WS_ID], err.code, str(err))
+        return
+    connection.send_result(msg[WS_ID], {"unit": unit})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {probatio.Required(WS_TYPE): "hassio/supervisor_recovery/reboot_host"}
+)
+@websocket_api.async_response
+async def websocket_recovery_reboot_host(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Reboot the machine through the machine, not the Supervisor."""
+    _LOGGER.warning(
+        "Reboot of the machine without the Supervisor asked by user %s",
+        connection.user.id,
+    )
+    try:
+        await async_reboot_host(hass)
+    except RecoveryError as err:
+        connection.send_error(msg[WS_ID], err.code, str(err))
+        return
+    connection.send_result(msg[WS_ID])

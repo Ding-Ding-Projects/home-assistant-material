@@ -150,7 +150,7 @@ body{margin:0}
 <li class="in"><span class="n">1</span><div class="grow"><span class="bl">Wait a few minutes</span><span class="sub">This page asks the Supervisor every 15 seconds and tells you as soon as it answers.</span></div></li>
 <sc-if value="{{hasHost}}" hint-placeholder-val="{{ true }}">
 <li class="in2"><span class="n">2</span><div class="grow"><span class="bl">Force restart the Supervisor</span><span class="sub">Home Assistant asks the machine to restart the Supervisor directly, without going through it.</span><button class="btn tonal sm" onClick="{{ force }}">Force restart</button></div></li>
-<li class="in3"><span class="n">3</span><div class="grow"><span class="bl">Still nothing: reboot the machine</span><span class="sub">Everything on it restarts, add-ons included.</span><button class="btn text sm" style="align-self:flex-start;padding:0">Reboot the machine</button></div></li>
+<li class="in3"><span class="n">3</span><div class="grow"><span class="bl">Still nothing: reboot the machine</span><span class="sub">Everything on it restarts, apps included.</span><button class="btn text sm" style="align-self:flex-start;padding:0">Reboot the machine</button></div></li>
 </sc-if>
 <sc-if value="{{noHost}}" hint-placeholder-val="{{ false }}">
 <li class="in2"><span class="n">2</span><div class="grow"><span class="bl">Force restart is not possible here</span><span class="sub">Home Assistant can't reach this machine's service manager, so only the steps below can restart the Supervisor.</span></div></li>

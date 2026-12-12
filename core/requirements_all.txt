@@ -866,6 +866,7 @@ datadog==0.52.1
 datapoint==0.12.1
 
 # homeassistant.components.bluetooth
+# homeassistant.components.hassio
 dbus-fast==5.2.0
 
 # homeassistant.components.debugpy

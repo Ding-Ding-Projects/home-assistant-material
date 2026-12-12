@@ -11,6 +11,7 @@ in `core/homeassistant/components/auto_update/`.
 | [`backup-before-updating.md`](backup-before-updating.md) | Choosing which updates get a backup first: system updates only, every update, none, or chosen apps | Written and tested; not yet seen in a browser or on a real update |
 | [`going-back.md`](going-back.md) | Going back to an earlier build: a backup is always made and checked first, held by the Supervisor; the super confirmation with four games is the only way past it | Built and unit tested; not yet seen in a browser, no real going back run |
 | [`whats-new-and-notes.md`](whats-new-and-notes.md) | System update detail links, offered-update Notes, completed-update links, and "What's new in build N" use the project updates log | Source updated; build-specific routing and live behavior remain unverified |
+| [`supervisor-not-answering.md`](supervisor-not-answering.md) | The sheet shown when Restart, Reboot or Shut down fails because the Supervisor is not answering; Force restart and Reboot straight through the host | Built and unit tested; not tried on a real machine |
 
 On the Updates page the search of the "What changed" list also lives in the top bar; see
 [`../interface/top-bar-search.md`](../interface/top-bar-search.md).

@@ -181,7 +181,7 @@ class Component extends DCLogic {
       isConfirm: m === 'confirm' || m === 'reboot-confirm',
       confirmTitle: reboot ? 'Reboot the machine?' : 'Force restart the Supervisor?',
       confirmText: reboot
-        ? 'Home Assistant asks the machine to reboot, without the Supervisor. Everything on it stops and starts again, add-ons included, and this page loses its connection for a few minutes.'
+        ? 'Home Assistant asks the machine to reboot, without the Supervisor. Everything on it stops and starts again, apps included, and this page loses its connection for a few minutes.'
         : 'Home Assistant asks the machine to restart the Supervisor, without going through it. An update the Supervisor is in the middle of may be cut short and tried again later. Home Assistant itself keeps running.',
       isRun: !(m === 'confirm' || m === 'reboot-confirm'),
       isOk: ok, isStill: still, isBusy: m === 'restarting' || m === 'rebooting',

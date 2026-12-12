@@ -1017,6 +1017,8 @@ async def test_update_core(
                 "name": "cool_backup",
                 "password": "hunter2",
                 "with_automatic_settings": True,
+                "include_video_recordings": False,
+                "video_recording_sources": None,
             },
         ),
     ],
@@ -1329,3 +1331,217 @@ async def test_websocket_other_endpoint_has_no_holder(
     )
     assert (await websocket_client.receive_json())["success"]
     assert aioclient_mock.mock_calls[-1][2] == {"safe_mode": False}
+
+
+class _FakeBus:
+    """A system bus that answers like systemd and logind."""
+
+    def __init__(self, units: dict[str, str], refuse: set[str] | None = None) -> None:
+        """Keep the load state of each unit and the methods that are refused."""
+        self.units = units
+        self.refuse = refuse or set()
+        self.calls: list[tuple[str, str, list[Any]]] = []
+        self.disconnected = False
+
+    async def call(self, message: Any) -> Any:
+        """Answer one method call."""
+        from dbus_fast import Message, Variant  # noqa: PLC0415
+
+        self.calls.append((message.interface, message.member, list(message.body)))
+        message.serial = len(self.calls)
+        if message.member in self.refuse:
+            return Message.new_error(
+                message, "org.freedesktop.DBus.Error.AccessDenied", "Access denied"
+            )
+        if message.member == "LoadUnit":
+            name = message.body[0]
+            # systemd escapes "-" and "." in unit object paths.
+            escaped = name.replace("-", "_2d").replace(".", "_2e")
+            return Message.new_method_return(
+                message, "o", [f"/org/freedesktop/systemd1/unit/{escaped}"]
+            )
+        if message.member == "Get":
+            name = message.path.rsplit("/", 1)[1]
+            name = name.replace("_2d", "-").replace("_2e", ".")
+            return Message.new_method_return(
+                message, "v", [Variant("s", self.units.get(name, "not-found"))]
+            )
+        if message.member == "RestartUnit":
+            return Message.new_method_return(
+                message, "o", ["/org/freedesktop/systemd1/job/1"]
+            )
+        if message.member == "Reboot":
+            return Message.new_method_return(message)
+        raise AssertionError(f"unexpected call {message.member}")  # pragma: no cover
+
+    def disconnect(self) -> None:
+        """Close the fake connection."""
+        self.disconnected = True
+
+
+async def _setup_hassio(hass: HomeAssistant) -> None:
+    """Set up the integration the way the other websocket tests do."""
+    config_entry = MockConfigEntry(domain=DOMAIN, data={}, unique_id=DOMAIN)
+    config_entry.add_to_hass(hass)
+    with patch.dict(os.environ, MOCK_ENVIRON):
+        assert await async_setup_component(hass, DOMAIN, {"hassio": {}})
+    await hass.async_block_till_done()
+
+
+RECOVERY = "homeassistant.components.hassio.supervisor_recovery"
+
+
+@pytest.mark.parametrize(
+    ("units", "answers", "expected_unit"),
+    [
+        ({"hassos-supervisor.service": "loaded"}, False, "hassos-supervisor.service"),
+        ({"hassio-supervisor.service": "loaded"}, True, "hassio-supervisor.service"),
+        ({}, False, None),
+    ],
+)
+async def test_supervisor_recovery_info(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    supervisor_client: AsyncMock,
+    units: dict[str, str],
+    answers: bool,
+    expected_unit: str | None,
+) -> None:
+    """The page learns whether the Supervisor answers and what can be done."""
+    await _setup_hassio(hass)
+    client = await hass_ws_client(hass)
+    bus = _FakeBus(units)
+    supervisor_client.supervisor.ping.side_effect = (
+        None if answers else SupervisorError("Error occurred connecting to supervisor")
+    )
+    with (
+        patch(f"{RECOVERY}._bus_socket_exists", return_value=True),
+        patch(f"{RECOVERY}._connect", AsyncMock(return_value=bus)),
+    ):
+        await client.send_json_auto_id({"type": "hassio/supervisor_recovery/info"})
+        result = await client.receive_json()
+    assert result["success"]
+    assert result["result"] == {
+        "answers": answers,
+        "host_bus": True,
+        "unit": expected_unit,
+        "force_restart": expected_unit is not None,
+        "reboot": True,
+    }
+    assert bus.disconnected
+
+
+async def test_supervisor_recovery_info_no_bus(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    supervisor_client: AsyncMock,
+) -> None:
+    """Without the host's system bus only the console steps are left."""
+    await _setup_hassio(hass)
+    client = await hass_ws_client(hass)
+    supervisor_client.supervisor.ping.side_effect = SupervisorError("down")
+    with patch(f"{RECOVERY}._bus_socket_exists", return_value=False):
+        await client.send_json_auto_id({"type": "hassio/supervisor_recovery/info"})
+        result = await client.receive_json()
+    assert result["result"] == {
+        "answers": False,
+        "host_bus": False,
+        "unit": None,
+        "force_restart": False,
+        "reboot": False,
+    }
+
+
+async def test_supervisor_recovery_restart(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Force restart asks systemd to restart the Supervisor service."""
+    await _setup_hassio(hass)
+    client = await hass_ws_client(hass)
+    bus = _FakeBus({"hassos-supervisor.service": "loaded"})
+    with (
+        patch(f"{RECOVERY}._bus_socket_exists", return_value=True),
+        patch(f"{RECOVERY}._connect", AsyncMock(return_value=bus)),
+    ):
+        await client.send_json_auto_id(
+            {"type": "hassio/supervisor_recovery/restart_supervisor"}
+        )
+        result = await client.receive_json()
+    assert result["success"]
+    assert result["result"] == {"unit": "hassos-supervisor.service"}
+    assert (
+        "org.freedesktop.systemd1.Manager",
+        "RestartUnit",
+        ["hassos-supervisor.service", "replace"],
+    ) in bus.calls
+    assert bus.disconnected
+
+
+@pytest.mark.parametrize(
+    ("units", "refuse", "socket", "code"),
+    [
+        ({}, set(), True, "no_unit"),
+        ({"hassos-supervisor.service": "loaded"}, {"RestartUnit"}, True, "refused"),
+        ({"hassos-supervisor.service": "loaded"}, set(), False, "no_host_bus"),
+    ],
+)
+async def test_supervisor_recovery_restart_fails(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    units: dict[str, str],
+    refuse: set[str],
+    socket: bool,
+    code: str,
+) -> None:
+    """A force restart that cannot be done says why."""
+    await _setup_hassio(hass)
+    client = await hass_ws_client(hass)
+    bus = _FakeBus(units, refuse)
+    with (
+        patch(f"{RECOVERY}._bus_socket_exists", return_value=socket),
+        patch(f"{RECOVERY}._connect", AsyncMock(return_value=bus)),
+    ):
+        await client.send_json_auto_id(
+            {"type": "hassio/supervisor_recovery/restart_supervisor"}
+        )
+        result = await client.receive_json()
+    assert not result["success"]
+    assert result["error"]["code"] == code
+    assert not any(call[1] == "RestartUnit" for call in bus.calls if code != "refused")
+
+
+async def test_supervisor_recovery_reboot(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Reboot asks logind, not the Supervisor."""
+    await _setup_hassio(hass)
+    client = await hass_ws_client(hass)
+    bus = _FakeBus({})
+    with (
+        patch(f"{RECOVERY}._bus_socket_exists", return_value=True),
+        patch(f"{RECOVERY}._connect", AsyncMock(return_value=bus)),
+    ):
+        await client.send_json_auto_id(
+            {"type": "hassio/supervisor_recovery/reboot_host"}
+        )
+        result = await client.receive_json()
+    assert result["success"]
+    assert bus.calls == [("org.freedesktop.login1.Manager", "Reboot", [False])]
+
+
+async def test_supervisor_recovery_needs_admin(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+) -> None:
+    """Only an administrator can restart the Supervisor or reboot the machine."""
+    await _setup_hassio(hass)
+    hass_admin_user.groups = []
+    client = await hass_ws_client(hass)
+    for command in ("restart_supervisor", "reboot_host", "info"):
+        await client.send_json_auto_id(
+            {"type": f"hassio/supervisor_recovery/{command}"}
+        )
+        result = await client.receive_json()
+        assert not result["success"]
+        assert result["error"]["code"] == "unauthorized"

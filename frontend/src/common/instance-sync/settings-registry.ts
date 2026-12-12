@@ -357,6 +357,16 @@ export const SYNCED_KEY_RULES: SyncedKeyRule[] = [
     kind: "json",
     holds: "Whether the recordings player plays on into the next recording",
   },
+  {
+    exact: "recordings-browser-timeline-span",
+    kind: "json",
+    holds: "Recordings timeline: one range or every day",
+  },
+  {
+    exact: "recordings-browser-timeline-zoom",
+    kind: "json",
+    holds: "Recordings timeline zoom: fit, 1 day or 6 hours",
+  },
   { exact: "selectedTodoEntity", kind: "json", holds: "To-do list picked" },
   {
     exact: "logs-raw",

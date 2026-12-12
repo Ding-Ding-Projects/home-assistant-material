@@ -42,6 +42,11 @@ import {
   showConfirmationDialog,
 } from "../generic/show-dialog-box";
 import { showRestartWaitDialog } from "./show-dialog-restart";
+import { showSupervisorUnreachableDialog } from "../supervisor-unreachable/show-dialog-supervisor-unreachable";
+import {
+  supervisorErrorText,
+  supervisorUnreachable,
+} from "../../data/hassio/supervisor-recovery";
 import "./automation-restart-status";
 
 type RestartAction =
@@ -300,18 +305,68 @@ class DialogRestart extends LitElement {
       service: ServiceCallRequest["service"],
       errorTitle: string,
 
-      serviceData?: ServiceCallRequest["serviceData"]
+      serviceData?: ServiceCallRequest["serviceData"],
+      actionLabel?: string
     ) =>
     async () => {
       try {
-        await this.hass.callService(domain, service, serviceData);
+        // The failure is shown here, so the page adds no toast of its own.
+        await this.hass.callService(
+          domain,
+          service,
+          serviceData,
+          undefined,
+          false
+        );
       } catch (err: any) {
+        if (
+          service !== "reload_all" &&
+          (await this._supervisorUnreachable(err, actionLabel, () =>
+            this._restartAction(
+              domain,
+              service,
+              errorTitle,
+              serviceData,
+              actionLabel
+            )()
+          ))
+        ) {
+          return;
+        }
         showAlertDialog(this, {
           title: errorTitle,
           text: err.message,
         });
       }
     };
+
+  /**
+   * When the Supervisor is the reason an action failed, show what to do about
+   * it instead of the raw error. Returns whether it did.
+   */
+  private async _supervisorUnreachable(
+    err: unknown,
+    actionLabel: string | undefined,
+    again: () => Promise<void>
+  ): Promise<boolean> {
+    if (!isComponentLoaded(this.hass.config, "hassio")) {
+      return false;
+    }
+    const failedAt = Date.now();
+    const info = await supervisorUnreachable(this.hass, err);
+    if (!info) {
+      return false;
+    }
+    showSupervisorUnreachableDialog(this, {
+      info,
+      actionLabel:
+        actionLabel ?? this.hass.localize("ui.dialogs.restart.restart.title"),
+      error: supervisorErrorText(err) || undefined,
+      failedAt,
+      again,
+    });
+    return true;
+  }
 
   private _hostAction =
     (toastMessage: string, action: "reboot" | "shutdown") => async () => {
@@ -335,6 +390,15 @@ class DialogRestart extends LitElement {
             message: "",
             duration: 0,
           });
+          if (
+            await this._supervisorUnreachable(
+              err,
+              this.hass.localize(`ui.dialogs.restart.${action}.title`),
+              this._hostAction(toastMessage, action)
+            )
+          ) {
+            return;
+          }
           showAlertDialog(this, {
             title: this.hass.localize(`ui.dialogs.restart.${action}.failed`),
             text: extractApiErrorMessage(err),
@@ -387,7 +451,8 @@ class DialogRestart extends LitElement {
         "homeassistant",
         "restart",
         this.hass.localize(`ui.dialogs.restart.${action}.failed`),
-        serviceData
+        serviceData,
+        this.hass.localize(`ui.dialogs.restart.${action}.title`)
       );
     } else {
       actionFunc = this._hostAction(
