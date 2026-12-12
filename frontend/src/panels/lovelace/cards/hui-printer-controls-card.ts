@@ -25,7 +25,7 @@ import {
 import type { HassEntity } from "home-assistant-js-websocket";
 import type { PropertyValues, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators";
+import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { LanguageModeController } from "../../../common/language-mode/language-mode-controller";
 import "../../../components/ha-button";
@@ -50,6 +50,7 @@ import {
   stepTarget,
   TARGET_STEP,
   temperatureTrend,
+  validPrinterChoice,
 } from "../../../data/printer_3d";
 import type { HomeAssistant } from "../../../types";
 import { createEntityNotFoundWarning } from "../components/hui-warning";
@@ -67,9 +68,12 @@ import {
   printer3DSharedStyles,
   printerDeviceName,
   radioKeyTarget,
+  readPrinterChoice,
+  savePrinterChoice,
   stateNumber,
   TONE_CLASS,
 } from "./printer-3d/printer-3d-common";
+import "./printer-3d/hui-printer-3d-choose";
 import type { PrinterControlsCardConfig } from "./types";
 
 type GroupKey = "print" | "speed" | "temp" | "fans" | "lights" | "more";
@@ -165,6 +169,12 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
 
   @state() private _closed: Partial<Record<GroupKey, boolean>> = {};
 
+  /** The printer picked on the card itself, when its settings name none. */
+  @state() private _chosen?: string;
+
+  @query(".card-body button:not([disabled])")
+  private _firstButton?: HTMLElement;
+
   /** The speed each fan returns to when it is switched back on. */
   private _fanLast: Record<string, number> = {};
 
@@ -175,6 +185,11 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
 
   public setConfig(config: PrinterControlsCardConfig): void {
     this._config = config;
+  }
+
+  /** The printer controlled: the one in the settings, or else the one picked here. */
+  private get _deviceId(): string | undefined {
+    return this._config?.device_id ?? this._chosen;
   }
 
   public getCardSize(): number {
@@ -190,11 +205,24 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     if (
       this._config &&
       this.hass &&
-      (changed.has("_config") || this._entitiesSource !== this.hass.entities)
+      (changed.has("_config") ||
+        changed.has("_chosen") ||
+        this._entitiesSource !== this.hass.entities)
     ) {
-      this._entitiesSource = this.hass.entities;
-      this._entities = this._config.device_id
-        ? resolvePrinter3DEntities(this.hass, this._config.device_id)
+      const hass = this.hass;
+      this._entitiesSource = hass.entities;
+      if (!this._config.device_id && !this.preview) {
+        const printers = listPrinter3DDevices(hass, (id) =>
+          printerDeviceName(hass, id)
+        );
+        // Without storage the pick made here still holds until a reload.
+        this._chosen =
+          validPrinterChoice(readPrinterChoice(this._config.type), printers) ??
+          validPrinterChoice(this._chosen, printers);
+      }
+      const deviceId = this._deviceId;
+      this._entities = deviceId
+        ? resolvePrinter3DEntities(hass, deviceId)
         : undefined;
     }
   }
@@ -226,6 +254,20 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
   private _state(field: Printer3DField): HassEntity | undefined {
     const id = this._entities?.[field];
     return id ? this.hass?.states[id] : undefined;
+  }
+
+  /** Shows the printer picked on the card, and remembers it in this browser. */
+  private async _printerChosen(ev: CustomEvent<{ deviceId: string }>) {
+    if (!this._config) {
+      return;
+    }
+    if (!this.preview) {
+      savePrinterChoice(this._config.type, ev.detail.deviceId);
+    }
+    this._chosen = ev.detail.deviceId;
+    // The button pressed is gone with the list: focus goes to the first group.
+    await this.updateComplete;
+    this._firstButton?.focus();
   }
 
   private _toast(key: string) {
@@ -281,42 +323,16 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     }
     const hass = this.hass;
     const localize = this._lang.localizer(hass.localize);
-    const deviceId = this._config.device_id;
+    const deviceId = this._deviceId;
     if (!deviceId) {
-      const found = listPrinter3DDevices(hass, (id) =>
-        printerDeviceName(hass, id)
-      );
       return html`<ha-card class=${classMap({ still: motionReduced() })}>
         <div class="card-body">
-          <div class="why">
-            <ha-svg-icon .path=${mdiInformationOutline}></ha-svg-icon>
-            ${localize(`${P}.choose_printer`)}
-            ${
-              found.length
-                ? localize(`${P}.choose_printer_hint`)
-                : localize(`${P}.no_printer_found`)
-            }
-          </div>
-          ${
-            found.length
-              ? html`<ul class="found">
-                  ${found.map(
-                    (printer) =>
-                      html`<li>
-                        <ha-svg-icon .path=${mdiPrinter3d}></ha-svg-icon>
-                        <span class="grow">
-                          <span class="tnm">${printer.name}</span>
-                          ${
-                            printer.model
-                              ? html`<span class="sub">${printer.model}</span>`
-                              : nothing
-                          }
-                        </span>
-                      </li>`
-                  )}
-                </ul>`
-              : nothing
-          }
+          <hui-printer-3d-choose
+            .hass=${hass}
+            .cardType=${this._config.type}
+            .prefix=${P}
+            @printer-chosen=${this._printerChosen}
+          ></hui-printer-3d-choose>
         </div>
       </ha-card>`;
     }
@@ -451,7 +467,7 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     _ctx: unknown
   ) {
     const open = !this._closed[key];
-    return html`<section class="group">
+    return html`<section class="group" data-preview-part=${key}>
       <h3>
         <button
           class="ghead"
@@ -673,9 +689,7 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     }
     const localize = this._lang.localizer(hass.localize);
     const jobObj = this._state("jobName");
-    const name = this._config?.device_id
-      ? printerDeviceName(hass, this._config.device_id)
-      : "";
+    const name = this._deviceId ? printerDeviceName(hass, this._deviceId) : "";
     const layer = stateNumber(this._state("currentLayer"));
     const total = stateNumber(this._state("totalLayers"));
     const percent = stateNumber(this._state("progress"));
@@ -1498,22 +1512,6 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
       }
       .cv {
         transition: transform var(--ha-animation-duration-fast, 0.2s) ease;
-      }
-      .found {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: var(--ha-space-2, 8px);
-      }
-      .found li {
-        display: flex;
-        align-items: center;
-        gap: var(--ha-space-3, 12px);
-        padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
-        border-radius: var(--ha-border-radius-lg, 12px);
-        background: var(--printer-tile);
       }
       .cv.open {
         transform: rotate(180deg);

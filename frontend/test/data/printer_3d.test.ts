@@ -8,6 +8,7 @@ import {
   listPrinter3DDevices,
   parseHmsProblems,
   parsePrintError,
+  printerChoiceKey,
   progressTicks,
   resolvePrinter3DEntities,
   safeWikiUrl,
@@ -15,6 +16,7 @@ import {
   stageLook,
   stepTarget,
   temperatureTrend,
+  validPrinterChoice,
 } from "../../src/data/printer_3d";
 
 const entry = (
@@ -263,5 +265,29 @@ describe("Fahrenheit", () => {
     expect(temperatureTrend(80, 0, { unit: "°F" })).toBe("target_off");
     expect(temperatureTrend(120, 0, { unit: "°F" })).toBe("target_off_cooling");
     expect(temperatureTrend(80, 0)).toBe("target_off_cooling");
+  });
+});
+
+describe("printer picked on a card", () => {
+  const printers = [{ deviceId: "h2d" }, { deviceId: "p1s" }];
+
+  it("keeps one pick per dashboard page and card type", () => {
+    expect(printerChoiceKey("/home/workshop", "printer-status-card")).not.toBe(
+      printerChoiceKey("/home/workshop", "printer-controls-card")
+    );
+    expect(printerChoiceKey("/home/workshop", "printer-status-card")).not.toBe(
+      printerChoiceKey("/home/office", "printer-status-card")
+    );
+  });
+
+  it("uses a remembered printer that is still supported", () => {
+    expect(validPrinterChoice("p1s", printers)).toBe("p1s");
+  });
+
+  it("drops a printer that is gone and anything that is not a device id", () => {
+    expect(validPrinterChoice("gone", printers)).toBeUndefined();
+    expect(validPrinterChoice(undefined, printers)).toBeUndefined();
+    expect(validPrinterChoice(["h2d"], printers)).toBeUndefined();
+    expect(validPrinterChoice("h2d", [])).toBeUndefined();
   });
 });

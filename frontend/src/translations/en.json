@@ -24132,7 +24132,8 @@
           "printer_status": {
             "title": "3D printer status",
             "choose_printer": "Choose the printer this card shows.",
-            "choose_printer_hint": "Edit the card and pick one of these printers.",
+            "choose_printer_hint": "The printer picked here is remembered in this browser. To save it on the dashboard for everyone, edit the card.",
+            "show_this_printer": "Show this printer",
             "no_printer_found": "No supported 3D printer is set up yet.",
             "open_details": "Show details of {name}",
             "preview_only": "Preview only. Nothing was sent to the printer.",
@@ -24193,7 +24194,8 @@
           },
           "printer_controls": {
             "choose_printer": "Choose the printer this card controls.",
-            "choose_printer_hint": "Edit the card and pick one of these printers.",
+            "choose_printer_hint": "The printer picked here is remembered in this browser. To save it on the dashboard for everyone, edit the card.",
+            "show_this_printer": "Show this printer",
             "no_printer_found": "No supported 3D printer is set up yet.",
             "preview_only": "Preview only. Nothing was sent to the printer.",
             "action_failed": "The printer did not accept that. Try again.",
@@ -24747,6 +24749,15 @@
             "increase_position": "Increase card position",
             "options": "More options",
             "search_cards": "Search cards",
+            "search": {
+              "count": "{count, plural,\n  one {# card}\n  other {# cards}\n}",
+              "count_of": "{shown} of {total, plural,\n  one {# card}\n  other {# cards}\n}",
+              "count_pattern": "{shown, plural,\n  one {# of {total} cards matches the pattern}\n  other {# of {total} cards match the pattern}\n}",
+              "count_all": "{total, plural,\n  one {Showing the # card}\n  other {Showing all # cards}\n}",
+              "pattern_error": "{reason} Nothing is filtered until it is fixed.",
+              "no_match": "No card matches \"{query}\".",
+              "clear": "Clear the search"
+            },
             "tab_config": "Config",
             "tab_visibility": "Visibility",
             "tab_layout": "Layout",
@@ -24766,7 +24777,13 @@
             "preview_no_entity": "Pick an entity in the form to see the card here. Save is available once one is picked.",
             "entity_missing_title": "Entity not found",
             "entity_missing": "{entity} is not in Home Assistant now. It may have been removed or renamed, or its integration may not be loaded. Pick another entity in the Entity field below.",
-            "preview_label": "Card preview"
+            "preview_label": "Card preview",
+            "preview_title": "Preview",
+            "preview_updates": "Updates as you change the settings",
+            "preview_show_all": "Show all",
+            "preview_show_less": "Show less",
+            "preview_show_all_label": "Show the whole preview",
+            "preview_show_less_label": "Show less of the preview"
           },
           "edit_badge": {
             "header": "Badge configuration",

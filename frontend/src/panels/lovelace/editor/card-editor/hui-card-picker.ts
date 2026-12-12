@@ -1,4 +1,10 @@
-import { mdiSort, mdiStar, mdiStarOutline } from "@mdi/js";
+import {
+  mdiAlertCircleOutline,
+  mdiMagnify,
+  mdiSort,
+  mdiStar,
+  mdiStarOutline,
+} from "@mdi/js";
 import type { IFuseOptions } from "fuse.js";
 import type { CSSResultGroup, PropertyValues, TemplateResult } from "lit";
 import { LitElement, css, html, nothing } from "lit";
@@ -15,10 +21,12 @@ import { PreserveScrollPositionController } from "../../../../common/controllers
 import { fireEvent } from "../../../../common/dom/fire_event";
 import { stopPropagation } from "../../../../common/dom/stop_propagation";
 import { stringCompare } from "../../../../common/string/compare";
+import "../../../../components/ha-button";
 import "../../../../components/ha-expansion-panel";
 import "../../../../components/ha-icon-button";
 import "../../../../components/ha-ripple";
 import "../../../../components/ha-spinner";
+import "../../../../components/ha-svg-icon";
 import "../../../../components/input/ha-input-search";
 import type { HaInputSearch } from "../../../../components/input/ha-input-search";
 import { UNAVAILABLE, UNKNOWN } from "../../../../data/entity/entity";
@@ -43,7 +51,14 @@ import type { LovelaceCard } from "../../types";
 import { getCardStubConfig } from "../get-card-stub-config";
 import { coreCards, energyCards } from "../lovelace-cards";
 import type { Card, CardPickTarget } from "../types";
+import { cardCountLine, cardSearch } from "./card-picker-search";
 import { showReorderFavoriteCardsDialog } from "./show-reorder-favorite-cards-dialog";
+
+const isListed = (cardElement: CardElement): boolean =>
+  cardElement.card.type !== "manual";
+
+const cardName = (cardElement: CardElement): string =>
+  cardElement.card.name || cardElement.card.type;
 
 interface CardElement {
   card: Card;
@@ -126,6 +141,15 @@ export class HuiCardPicker extends LitElement {
     (cardElements: CardElement[], filter?: string): CardElement[] => {
       if (!filter) {
         return cardElements;
+      }
+      // A pattern from the pattern workbench is tested against card names;
+      // one that cannot be used filters nothing until it is fixed.
+      const search = cardSearch(cardElements, filter, cardName);
+      if (search.kind === "pattern") {
+        return search.matches.filter(isListed);
+      }
+      if (search.kind === "invalid") {
+        return cardElements.filter(isListed);
       }
       let cards = cardElements.map(
         (cardElement: CardElement) => cardElement.card
@@ -227,19 +251,17 @@ export class HuiCardPicker extends LitElement {
       <ha-input-search
         appearance="outlined"
         .value=${this._filter}
+        .patternSamples=${this._cardNames(this._cards)}
         @input=${this._handleSearchChange}
         .placeholder=${this.hass.localize(
           "ui.panel.lovelace.editor.edit_card.search_cards"
         )}
       ></ha-input-search>
+      ${this._renderSearchStatus()}
       <div id="content" class="ha-scrollbar">
         ${
           this._filter
-            ? html`<div class="cards-container">
-                ${this._filterCards(this._cards, this._filter).map(
-                  (cardElement: CardElement) => this._renderCard(cardElement)
-                )}
-              </div>`
+            ? this._renderFiltered()
             : html`
                 <div ${ref(this._topSection)}>
                   ${
@@ -590,6 +612,86 @@ export class HuiCardPicker extends LitElement {
     this._filter = (ev.target as HaInputSearch).value ?? "";
   }
 
+  private _cardNames = memoizeOne((cardElements: CardElement[]): string[] =>
+    cardElements.filter(isListed).map(cardName)
+  );
+
+  private _renderFiltered(): TemplateResult {
+    const found = this._filterCards(this._cards, this._filter);
+    if (!found.length) {
+      return html`<div class="no-match" role="status">
+        <ha-svg-icon .path=${mdiMagnify}></ha-svg-icon>
+        <p>
+          ${this.hass!.localize(
+            "ui.panel.lovelace.editor.edit_card.search.no_match",
+            { query: this._filter.trim() }
+          )}
+        </p>
+        <ha-button
+          appearance="filled"
+          variant="neutral"
+          @click=${this._clearSearch}
+        >
+          ${this.hass!.localize(
+            "ui.panel.lovelace.editor.edit_card.search.clear"
+          )}
+        </ha-button>
+      </div>`;
+    }
+    return html`<div class="cards-container">
+      ${found.map((cardElement: CardElement) => this._renderCard(cardElement))}
+    </div>`;
+  }
+
+  /** The pattern's error, when it has one, and how many cards are listed. */
+  private _renderSearchStatus() {
+    const listed = this._cards.filter(isListed);
+    if (!listed.length) {
+      return nothing;
+    }
+    const search = cardSearch(listed, this._filter, cardName);
+    const shown =
+      search.kind === "empty"
+        ? listed.length
+        : this._filterCards(this._cards, this._filter).length;
+    const line = cardCountLine(search.kind, shown, listed.length);
+    const localize = withLanguageMode(this.hass!.localize);
+    return html`<div class="search-status">
+      ${
+        search.kind === "invalid"
+          ? html`<p class="pattern-error" role="alert">
+              <ha-svg-icon .path=${mdiAlertCircleOutline}></ha-svg-icon>
+              <span
+                >${localize(
+                  "ui.panel.lovelace.editor.edit_card.search.pattern_error",
+                  {
+                    reason: localize(
+                      `ui.regex.filter_error.${search.error}` as "ui.regex.open"
+                    ),
+                  }
+                )}</span
+              >
+            </p>`
+          : nothing
+      }
+      <span class="count" role="status"
+        >${localize(
+          `ui.panel.lovelace.editor.edit_card.search.${line.key}` as "ui.panel.lovelace.editor.edit_card.search.count",
+          line.values
+        )}</span
+      >
+    </div>`;
+  }
+
+  private async _clearSearch() {
+    this._filter = "";
+    // The button that was pressed leaves with the message, so focus goes back
+    // to the search field.
+    await this.updateComplete;
+    await this._searchInput?.updateComplete;
+    this._searchInput?.focus();
+  }
+
   private _cardPicked(ev: Event): void {
     const config: LovelaceCardConfig = (ev.currentTarget! as CardPickTarget)
       .config;
@@ -711,6 +813,60 @@ export class HuiCardPicker extends LitElement {
           position: sticky;
           top: 0;
           z-index: 10;
+        }
+
+        .search-status {
+          display: flex;
+          flex-direction: column;
+          gap: var(--ha-space-1);
+          padding: var(--ha-space-1) var(--ha-space-4) 0;
+        }
+
+        .search-status .count {
+          color: var(--secondary-text-color);
+          font-size: var(--ha-font-size-s);
+        }
+
+        .pattern-error {
+          display: flex;
+          align-items: flex-start;
+          gap: var(--ha-space-2);
+          margin: 0;
+          color: var(--error-color);
+          font-size: var(--ha-font-size-s);
+          overflow-wrap: anywhere;
+        }
+
+        .pattern-error ha-svg-icon {
+          --mdc-icon-size: 18px;
+          flex: none;
+        }
+
+        .no-match {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: var(--ha-space-2);
+          margin: var(--ha-space-3);
+          padding: var(--ha-space-6) var(--ha-space-4);
+          border-radius: var(--ha-border-radius-xl);
+          background: var(--secondary-background-color);
+          color: var(--secondary-text-color);
+          text-align: center;
+        }
+
+        .no-match ha-svg-icon {
+          --mdc-icon-size: 40px;
+        }
+
+        .no-match p {
+          margin: 0;
+          color: var(--primary-text-color);
+          overflow-wrap: anywhere;
+        }
+
+        .no-match ha-button {
+          --ha-button-height: 48px;
         }
 
         .cards-container-header {

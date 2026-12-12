@@ -1,5 +1,5 @@
 import { mdiPrinter3d } from "@mdi/js";
-import type { TemplateResult, PropertyValues  } from "lit";
+import type { TemplateResult, PropertyValues } from "lit";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
@@ -25,6 +25,7 @@ import type {
   PrinterStatusCardConfig,
 } from "../../cards/types";
 import type { LovelaceCardEditor } from "../../types";
+import { previewPartOf } from "../card-editor/preview-part";
 import { baseLovelaceCardConfig } from "../structs/base-card-struct";
 
 const statusStruct = assign(
@@ -237,12 +238,16 @@ abstract class PrinterCardEditor<
     fireEvent(this, "config-changed", {
       config: { ...this._config!, device_id: deviceId },
     });
+    // A new printer changes the whole card, so the preview goes to its top.
+    fireEvent(this, "preview-part", { part: "" });
   }
 
   private _set(key: string, value: boolean) {
     fireEvent(this, "config-changed", {
       config: { ...this._config!, [key]: value },
     });
+    // The preview moves to the part the switch changes.
+    fireEvent(this, "preview-part", { part: previewPartOf(key) });
   }
 
   static styles = css`

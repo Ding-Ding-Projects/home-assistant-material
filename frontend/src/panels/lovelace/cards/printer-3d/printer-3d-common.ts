@@ -4,6 +4,7 @@ import { css } from "lit";
 import { computeDeviceNameDisplay } from "../../../../common/entity/compute_device_name";
 import { formatNumberWithUnit } from "../../../../common/number/format_number";
 import type { StageTone } from "../../../../data/printer_3d";
+import { printerChoiceKey } from "../../../../data/printer_3d";
 import type { HomeAssistant } from "../../../../types";
 
 export const isKnownState = (stateObj?: HassEntity): stateObj is HassEntity =>
@@ -250,4 +251,28 @@ export const motionReduced = (): boolean => {
     root.hasAttribute("data-a11y-reduce-motion") ||
     root.hasAttribute("data-low-stimulation")
   );
+};
+
+/** The printer remembered for a card with none set, on this dashboard page. */
+export const readPrinterChoice = (cardType: string): unknown => {
+  try {
+    const raw = window.localStorage.getItem(
+      printerChoiceKey(window.location.pathname, cardType)
+    );
+    return raw === null ? undefined : JSON.parse(raw);
+  } catch (_err) {
+    return undefined;
+  }
+};
+
+/** Remembers the printer picked on a card with none set, in this browser. */
+export const savePrinterChoice = (cardType: string, deviceId: string): void => {
+  try {
+    window.localStorage.setItem(
+      printerChoiceKey(window.location.pathname, cardType),
+      JSON.stringify(deviceId)
+    );
+  } catch (_err) {
+    // Storage is full or switched off: the pick lasts until the page reloads.
+  }
 };

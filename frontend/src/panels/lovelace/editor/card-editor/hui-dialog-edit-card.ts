@@ -50,6 +50,7 @@ import { getCardDocumentationURL } from "../get-dashboard-documentation-url";
 import type { ConfigChangedEvent } from "../hui-element-editor";
 import type { GUIModeChangedEvent } from "../types";
 import { cardPreviewNotice } from "./card-preview-notice";
+import { findPreviewPart, previewScrollTop } from "./preview-part";
 import "./hui-card-element-editor";
 import type { HuiCardElementEditor } from "./hui-card-element-editor";
 import type { EditCardDialogParams } from "./show-edit-card-dialog";
@@ -115,6 +116,11 @@ export class HuiDialogEditCard
 
   @state() private _documentationURL?: string;
 
+  /** On a phone the preview is a short window; this shows it whole. */
+  @state() private _previewAll = false;
+
+  @query(".element-preview") private _previewBox?: HTMLElement;
+
   public async showDialog(params: EditCardDialogParams): Promise<void> {
     this._params = params;
     this._draftScope =
@@ -130,6 +136,7 @@ export class HuiDialogEditCard
     this._GUImode = true;
     this._guiModeAvailable = true;
     this._open = true;
+    this._previewAll = false;
 
     this._sectionConfig = this._params.sectionConfig;
 
@@ -324,15 +331,48 @@ export class HuiDialogEditCard
               @config-changed=${this._handleConfigChanged}
               @GUImode-changed=${this._handleGUIModeChanged}
               @editor-save=${this._save}
+              @preview-part=${this._showPreviewPart}
             ></hui-card-element-editor>
           </div>
           <div
-            class=${`element-preview ha-scrollbar${notice === "entity_missing" ? " missing" : ""}`}
+            class=${`element-preview ha-scrollbar${notice === "entity_missing" ? " missing" : ""}${this._previewAll ? " all" : ""}`}
+            id="card-preview"
             role="region"
             aria-label=${this.hass.localize(
               "ui.panel.lovelace.editor.edit_card.preview_label"
             )}
           >
+            <div class="preview-bar">
+              <span class="preview-bar-text">
+                <span class="preview-bar-title"
+                  >${this.hass.localize(
+                    "ui.panel.lovelace.editor.edit_card.preview_title"
+                  )}</span
+                >
+                <span class="preview-bar-sub"
+                  >${this.hass.localize(
+                    "ui.panel.lovelace.editor.edit_card.preview_updates"
+                  )}</span
+                >
+              </span>
+              <ha-button
+                appearance="plain"
+                size="small"
+                aria-expanded=${this._previewAll ? "true" : "false"}
+                aria-controls="card-preview"
+                aria-label=${this.hass.localize(
+                  this._previewAll
+                    ? "ui.panel.lovelace.editor.edit_card.preview_show_less_label"
+                    : "ui.panel.lovelace.editor.edit_card.preview_show_all_label"
+                )}
+                @click=${this._togglePreviewAll}
+                >${this.hass.localize(
+                  this._previewAll
+                    ? "ui.panel.lovelace.editor.edit_card.preview_show_less"
+                    : "ui.panel.lovelace.editor.edit_card.preview_show_all"
+                )}</ha-button
+              >
+            </div>
             ${
               notice === "no_entity"
                 ? html`<div class="preview-empty" role="status">
@@ -543,6 +583,51 @@ export class HuiDialogEditCard
   private _discardDraft() {
     this._clearDraft(true);
     if (this.isDirtyState) this._persistDraft();
+  }
+
+  private _togglePreviewAll() {
+    this._previewAll = !this._previewAll;
+    if (!this._previewAll) {
+      this._previewBox?.scrollTo({ top: 0 });
+    }
+  }
+
+  /**
+   * Moves the short preview window on a phone to the part of the card a
+   * setting changed, so the change can be seen without scrolling.
+   */
+  private async _showPreviewPart(ev: HASSDomEvent<{ part: string }>) {
+    ev.stopPropagation();
+    const part = ev.detail.part;
+    // Let the preview draw the new settings first.
+    await this.updateComplete;
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    const box = this._previewBox;
+    if (!box || this._previewAll || box.scrollHeight <= box.clientHeight) {
+      return;
+    }
+    let top = 0;
+    if (part) {
+      const target = findPreviewPart(box, part);
+      if (!target) {
+        return;
+      }
+      const bar = box.querySelector(".preview-bar");
+      top = previewScrollTop(
+        target.getBoundingClientRect().top,
+        box.getBoundingClientRect().top,
+        box.scrollTop,
+        (bar?.getBoundingClientRect().height ?? 0) + 8
+      );
+    }
+    const root = document.documentElement;
+    const still =
+      root.hasAttribute("data-a11y-reduce-motion") ||
+      root.hasAttribute("data-low-stimulation") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollTo({ top, behavior: still ? "auto" : "smooth" });
   }
 
   private _handleGUIModeChanged(ev: HASSDomEvent<GUIModeChangedEvent>): void {
@@ -817,6 +902,52 @@ export class HuiDialogEditCard
             box-shadow: 0 var(--ha-space-2) var(--ha-space-2)
               calc(-1 * var(--ha-space-2)) rgba(0, 0, 0, 0.2);
           }
+          /* The label row stays at the top of the short preview window, with
+             the button that shows the whole preview. */
+          .preview-bar {
+            position: sticky;
+            top: -4px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: var(--ha-space-2);
+            margin: -4px -4px 0;
+            padding: var(--ha-space-1) var(--ha-space-1) var(--ha-space-1)
+              var(--ha-space-3);
+            background: var(--primary-background-color);
+          }
+          .preview-bar-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+          }
+          .preview-bar-title {
+            font-size: var(--ha-font-size-s);
+            font-weight: var(--ha-font-weight-medium);
+            color: var(--secondary-text-color);
+          }
+          .preview-bar-sub {
+            font-size: var(--ha-font-size-s);
+            color: var(--secondary-text-color);
+            overflow-wrap: anywhere;
+          }
+          .preview-bar ha-button {
+            --ha-button-height: 48px;
+            flex: none;
+          }
+          .element-preview.all .preview-bar {
+            position: static;
+          }
+        }
+        .preview-bar {
+          display: none;
+        }
+        .content > .element-preview.all {
+          position: static;
+          max-height: none;
+          overflow: visible;
+          box-shadow: none;
         }
         .element-preview ha-spinner {
           top: calc(50% - 24px);

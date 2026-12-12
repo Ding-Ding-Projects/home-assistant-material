@@ -16,7 +16,7 @@ import {
 import type { HassEntity } from "home-assistant-js-websocket";
 import type { PropertyValues, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators";
+import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { styleMap } from "lit/directives/style-map";
 import { formatTime } from "../../../common/datetime/format_time";
@@ -41,6 +41,7 @@ import {
   splitMinutes,
   stageLook,
   temperatureTrend,
+  validPrinterChoice,
 } from "../../../data/printer_3d";
 import type { HomeAssistant } from "../../../types";
 import { createEntityNotFoundWarning } from "../components/hui-warning";
@@ -57,9 +58,12 @@ import {
   motionReduced,
   printer3DSharedStyles,
   printerDeviceName,
+  readPrinterChoice,
+  savePrinterChoice,
   stateNumber,
   TONE_CLASS,
 } from "./printer-3d/printer-3d-common";
+import "./printer-3d/hui-printer-3d-choose";
 import type { PrinterStatusCardConfig } from "./types";
 
 interface Tile {
@@ -119,6 +123,11 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
 
   @state() private _problemsOpen = true;
 
+  /** The printer picked on the card itself, when its settings name none. */
+  @state() private _chosen?: string;
+
+  @query("button.head") private _headButton?: HTMLElement;
+
   private _entities?: Printer3DEntities;
 
   /** The entity registry the entities were resolved from. */
@@ -126,6 +135,11 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
 
   public setConfig(config: PrinterStatusCardConfig): void {
     this._config = config;
+  }
+
+  /** The printer shown: the one in the settings, or else the one picked here. */
+  private get _deviceId(): string | undefined {
+    return this._config?.device_id ?? this._chosen;
   }
 
   public getCardSize(): number {
@@ -140,11 +154,24 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
     if (
       this._config &&
       this.hass &&
-      (changed.has("_config") || this._entitiesSource !== this.hass.entities)
+      (changed.has("_config") ||
+        changed.has("_chosen") ||
+        this._entitiesSource !== this.hass.entities)
     ) {
-      this._entitiesSource = this.hass.entities;
-      this._entities = this._config.device_id
-        ? resolvePrinter3DEntities(this.hass, this._config.device_id)
+      const hass = this.hass;
+      this._entitiesSource = hass.entities;
+      if (!this._config.device_id && !this.preview) {
+        const printers = listPrinter3DDevices(hass, (id) =>
+          printerDeviceName(hass, id)
+        );
+        // Without storage the pick made here still holds until a reload.
+        this._chosen =
+          validPrinterChoice(readPrinterChoice(this._config.type), printers) ??
+          validPrinterChoice(this._chosen, printers);
+      }
+      const deviceId = this._deviceId;
+      this._entities = deviceId
+        ? resolvePrinter3DEntities(hass, deviceId)
         : undefined;
     }
   }
@@ -205,47 +232,16 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
     }
     const hass = this.hass;
     const localize = this._lang.localizer(hass.localize);
-    const deviceId = this._config.device_id;
+    const deviceId = this._deviceId;
     if (!deviceId) {
-      const found = listPrinter3DDevices(hass, (id) =>
-        printerDeviceName(hass, id)
-      );
       return html`<ha-card class=${classMap({ still: motionReduced() })}>
         <div class="card-body">
-          <div class="quiet">
-            <ha-svg-icon .path=${mdiPrinter3d}></ha-svg-icon>
-            <span class="grow">
-              <span class="quiet-title">${localize(`${P}.title`)}</span>
-              <span class="sub">${localize(`${P}.choose_printer`)}</span>
-              <span class="sub"
-                >${
-                  found.length
-                    ? localize(`${P}.choose_printer_hint`)
-                    : localize(`${P}.no_printer_found`)
-                }</span
-              >
-            </span>
-          </div>
-          ${
-            found.length
-              ? html`<ul class="found">
-                  ${found.map(
-                    (printer) =>
-                      html`<li>
-                        <ha-svg-icon .path=${mdiPrinter3d}></ha-svg-icon>
-                        <span class="grow">
-                          <span class="name">${printer.name}</span>
-                          ${
-                            printer.model
-                              ? html`<span class="sub">${printer.model}</span>`
-                              : nothing
-                          }
-                        </span>
-                      </li>`
-                  )}
-                </ul>`
-              : nothing
-          }
+          <hui-printer-3d-choose
+            .hass=${hass}
+            .cardType=${this._config.type}
+            .prefix=${P}
+            @printer-chosen=${this._printerChosen}
+          ></hui-printer-3d-choose>
         </div>
       </ha-card>`;
     }
@@ -378,7 +374,7 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
         }
         ${
           online && !problemCount && this._config.show_problems !== false
-            ? html`<div class="ok-line">
+            ? html`<div class="ok-line" data-preview-part="problems">
                 <ha-svg-icon .path=${mdiCheckCircleOutline}></ha-svg-icon>
                 <span>${localize(`${P}.no_problems`)}</span>
               </div>`
@@ -386,6 +382,7 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
         }
         <div
           class="tiles"
+          data-preview-part="chamber"
           role="group"
           aria-label=${localize(`${P}.temperatures`)}
         >
@@ -419,7 +416,7 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
             string | undefined)
         : undefined;
     const showThumb = this._config?.show_image !== false;
-    return html`<div class="job">
+    return html`<div class="job" data-preview-part="image">
       ${
         showThumb
           ? html`<span
@@ -594,7 +591,7 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
     count: number,
     localize: ReturnType<LanguageModeController["localizer"]>
   ) {
-    return html`<div class="problems">
+    return html`<div class="problems" data-preview-part="problems">
       <button
         class="problems-head"
         aria-expanded=${this._problemsOpen ? "true" : "false"}
@@ -824,12 +821,27 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
     this._problemsOpen = !this._problemsOpen;
   }
 
+  /** Shows the printer picked on the card, and remembers it in this browser. */
+  private async _printerChosen(ev: CustomEvent<{ deviceId: string }>) {
+    if (!this._config) {
+      return;
+    }
+    if (!this.preview) {
+      savePrinterChoice(this._config.type, ev.detail.deviceId);
+    }
+    this._chosen = ev.detail.deviceId;
+    // The button pressed is gone with the list: focus goes to the card header.
+    await this.updateComplete;
+    this._headButton?.focus();
+  }
+
   private _openDevice() {
-    if (this.preview || !this._config?.device_id || !this.hass) {
+    const deviceId = this._deviceId;
+    if (this.preview || !deviceId || !this.hass) {
       return;
     }
     if (this.hass.user?.is_admin !== false) {
-      navigate(`/config/devices/device/${this._config.device_id}`);
+      navigate(`/config/devices/device/${deviceId}`);
       return;
     }
     // The device page is for administrators; others get the more info dialog.
@@ -853,22 +865,6 @@ export class HuiPrinterStatusCard extends LitElement implements LovelaceCard {
         padding: var(--ha-space-4, 16px);
         box-sizing: border-box;
         container-type: inline-size;
-      }
-      .found {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: var(--ha-space-2, 8px);
-      }
-      .found li {
-        display: flex;
-        align-items: center;
-        gap: var(--ha-space-3, 12px);
-        padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
-        border-radius: var(--ha-border-radius-lg, 12px);
-        background: var(--printer-tile);
       }
       .preview-note {
         margin: 0;

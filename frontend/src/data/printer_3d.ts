@@ -473,3 +473,28 @@ export const stepTarget = (
   }
   return Math.min(max, Math.max(min, target + direction * TARGET_STEP));
 };
+
+// ---------------------------------------------------------------------------
+// A printer picked on a card that has none set
+
+/**
+ * Where a card with no printer in its settings keeps the printer picked on
+ * it, per dashboard page and card type. A card cannot change the dashboard's
+ * saved settings itself, so the pick is kept in this browser.
+ */
+export const printerChoiceKey = (path: string, cardType: string): string =>
+  `printer-3d-choice:${cardType}:${path}`;
+
+/**
+ * The remembered printer, when it is still one of the supported printers.
+ * Storage can hold anything (a removed printer, a hand edit), so anything
+ * else is no choice.
+ */
+export const validPrinterChoice = (
+  stored: unknown,
+  printers: readonly Pick<Printer3DDevice, "deviceId">[]
+): string | undefined =>
+  typeof stored === "string" &&
+  printers.some((printer) => printer.deviceId === stored)
+    ? stored
+    : undefined;
