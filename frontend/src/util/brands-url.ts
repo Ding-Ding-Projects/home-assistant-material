@@ -1,3 +1,4 @@
+import { mdiPuzzleOutline } from "@mdi/js";
 import { waitForMs } from "../common/util/wait";
 import type { HomeAssistant } from "../types";
 
@@ -223,3 +224,16 @@ export const darkBrandUrl = (url: string): string =>
   isBrandUrl(url)
     ? url.replace(/\/(icon|logo)(@2x)?\.png(?=$|[?#])/, "/dark_$1$2.png")
     : url;
+
+// Shown in place of a brand icon that the brands server does not have, so a
+// list never shows a broken image.
+export const BRAND_ICON_FALLBACK = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 32 32"><path fill="#757575" d="${mdiPuzzleOutline}"/></svg>`
+)}`;
+
+export const showBrandIconFallback = (ev: Event): void => {
+  const img = ev.target as HTMLImageElement;
+  if (img.getAttribute("src") !== BRAND_ICON_FALLBACK) {
+    img.src = BRAND_ICON_FALLBACK;
+  }
+};

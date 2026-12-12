@@ -108,7 +108,7 @@ import "../../../layouts/hass-tabs-subpage-data-table";
 import type { HaTabsSubpageDataTable } from "../../../layouts/hass-tabs-subpage-data-table";
 import { haStyle } from "../../../resources/styles";
 import type { HomeAssistant, Route } from "../../../types";
-import { brandsUrl } from "../../../util/brands-url";
+import { brandsUrl, showBrandIconFallback } from "../../../util/brands-url";
 import { showAreaRegistryDetailDialog } from "../areas/show-dialog-area-registry-detail";
 import {
   getAreaTableColumn,
@@ -688,6 +688,7 @@ export class HaConfigDeviceDashboard extends LitElement {
                   decoding="async"
                   crossorigin="anonymous"
                   referrerpolicy="no-referrer"
+                  @error=${showBrandIconFallback}
                   src=${brandsUrl(
                     {
                       domain: device.domains[0],
