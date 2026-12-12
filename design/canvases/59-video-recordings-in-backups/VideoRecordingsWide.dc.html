@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup data with Video recordings, wide</title>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--surf:#EEF1F6;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#fff;--pc:color-mix(in srgb,var(--ac) 34%,#fff);--on-pc:color-mix(in srgb,var(--ac) 30%,#000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased;min-height:100vh}
+.m3.dark{--surf:#0B0F13;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#fff)}
+.m3 *{box-sizing:border-box}
+:where(.m3) button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.top{display:flex;align-items:center;gap:8px;height:64px;padding:0 8px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.pg{padding:8px 16px 96px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--sl1);border-radius:28px;padding:20px 20px 12px;border:1px solid var(--outv)}
+.h{font-size:24px;line-height:32px;font-weight:700;margin:0 0 12px}
+.est{margin:0 0 8px}.est b{display:block;font-weight:500;font-size:16px}.est span{color:var(--onv)}
+.row{display:flex;align-items:center;gap:16px;min-height:72px;padding:10px 0;width:100%}
+.row .lead{color:var(--onv);width:24px}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hl{font-size:16px;line-height:24px}
+.sub{font-size:14px;line-height:20px;color:var(--onv)}
+.row.dis .hl{color:var(--out)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--sl3);border:2px solid var(--out);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--out);transform:translateY(-50%);transition:left .25s cubic-bezier(.3,1.6,.5,1),width .2s,height .2s}
+.sw.on{background:var(--p);border-color:var(--p)}.sw.on i{left:24px;width:24px;height:24px;background:var(--on-p)}
+.sw.lock{opacity:.45}
+.new{display:inline-block;margin-inline-start:8px;padding:0 8px;border-radius:8px;background:var(--pc);color:var(--on-pc);font-size:12px;font-weight:600;line-height:20px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px 40px}
+.chip{font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;line-height:16px;padding:6px 10px;border-radius:8px;background:var(--sl3);overflow-wrap:anywhere;transition:opacity .2s}
+.chip.off{opacity:.45;text-decoration:line-through}
+.note{margin:0 0 8px 40px;padding:10px 12px;border-radius:12px;background:var(--amberc);color:var(--amber);font-size:13px;line-height:18px}
+.sel{min-width:140px;height:56px;border-radius:16px;background:var(--sl3);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--inv);color:var(--on-inv);border-radius:8px;padding:14px 16px;max-width:calc(100% - 32px);box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.in{animation:rise .45s cubic-bezier(.2,0,0,1) both}.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes pop{0%{transform:scale(.92)}}
+.still *,.still{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.m3 *{animation:none!important;transition:none!important}}
+.tw{position:fixed;top:8px;right:8px;background:var(--sl2);border:1px solid var(--outv);border-radius:16px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.tw summary{cursor:pointer;font-weight:600}
+.tw label{display:flex;gap:6px;align-items:center;justify-content:space-between}
+@media (max-width:360px){.sel{min-width:110px}.chips,.note{margin-left:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const P = {"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["video-only", "both-on", "nothing-picked", "left-out", "before"], "default": "video-only"}, "$preview": {"width": 1280, "height": 900}};
+const t = Object.fromEntries(Object.entries(P).filter(([k]) => k[0] !== '$').map(([k, v]) => [k, v.default]));
+const FOLDERS = { media: ['media/frigate/recordings', 'media/cams'], share: ['share/nvr'], videos: 'Video files elsewhere in media (.mp4, .mkv, .mov and 13 more)' };
+const st = { media: false, video: true, toast: '' };
+const ICON = {
+  cog: 'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z',
+  hist: 'M3,3V21H21V19H5V3H3M20.29,7.29L15,12.59L11.21,8.79L6,14L7.41,15.41L11.21,11.62L15,15.41L21.71,8.71L20.29,7.29Z',
+  media: 'M4,6H2V20A2,2 0 0,0 4,22H18V20H4V6M22,4V16A2,2 0 0,1 20,18H8A2,2 0 0,1 6,16V4A2,2 0 0,1 8,2H20A2,2 0 0,1 22,4M12,14.5L17,10L12,5.5V14.5Z',
+  video: 'M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z',
+  folder: 'M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z',
+  puzzle: 'M20.5,11H19V7C19,5.89 18.1,5 17,5H13V3.5A2.5,2.5 0 0,0 10.5,1A2.5,2.5 0 0,0 8,3.5V5H4A2,2 0 0,0 2,7V10.8H3.5C5,10.8 6.2,12 6.2,13.5C6.2,15 5,16.2 3.5,16.2H2V20A2,2 0 0,0 4,22H7.8V20.5C7.8,19 9,17.8 10.5,17.8C12,17.8 13.2,19 13.2,20.5V22H17A2,2 0 0,0 19,20V16H20.5A2.5,2.5 0 0,0 23,13.5A2.5,2.5 0 0,0 20.5,11Z',
+  back: 'M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z'
+};
+const svg = (d) => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+function applyStage() {
+  const s = t.stage;
+  st.media = s === 'both-on';
+  st.video = s !== 'nothing-picked' && s !== 'before';
+}
+// Sample sizes in GB: settings without recordings, recordings kept in the
+// configuration folder, the rest of Media, video in Media, recordings in Share.
+const GB = { settings: 1.9, configRec: 3.4, mediaRest: 65.7, mediaVideo: 46.7, shareRec: 2.1 };
+function size() {
+  const leftOut = t.stage === 'left-out';
+  let gb = GB.settings + (leftOut ? 0 : GB.configRec);
+  if (st.media) gb += GB.mediaRest + (leftOut ? 0 : GB.mediaVideo);
+  const video = st.video && !leftOut && t.stage !== 'before';
+  if (video && !st.media) gb += GB.mediaVideo;
+  if (video) gb += GB.shareRec;
+  return gb.toFixed(2) + ' GB';
+}
+function row(id, icon, head, sub, on, opts = {}) {
+  const dis = opts.locked ? ' dis' : '';
+  return `<button class="row${dis}" role="switch" id="${id}" aria-checked="${on}" ${opts.locked ? 'aria-disabled="true"' : ''}>
+    <span class="lead">${svg(icon)}</span>
+    <span class="grow"><span class="hl">${head}${opts.isNew ? '<span class="new">New</span>' : ''}</span><span class="sub">${sub}</span></span>
+    <span class="sw${on ? ' on' : ''}${opts.locked ? ' lock' : ''}"><i></i></span></button>`;
+}
+function render() {
+  const s = t.stage, leftOut = s === 'left-out', before = s === 'before';
+  const shell = 'm3' + (t.theme === 'dark' ? ' dark' : '') + (t.motion ? '' : ' still');
+  const videoSub = leftOut
+    ? 'Camera recordings are left out of every backup in Backup settings.'
+    : 'Only video files from Media and the folders camera recording saves to, without the rest of Media.';
+  const chips = !before ? `<div class="chips in" aria-label="What this covers">${[...FOLDERS.media, ...FOLDERS.share].map((f) => `<span class="chip${st.video && !leftOut ? '' : ' off'}">${f}</span>`).join('')}<span class="chip${st.video && !leftOut ? '' : ' off'}">${FOLDERS.videos}</span></div>` : '';
+  document.getElementById('app').innerHTML = `<div class="${shell}" style="--ac:${t.accent}">
+  <div class="top"><button class="btn-b" aria-label="Back" style="width:48px;height:48px;display:grid;place-items:center">${svg(ICON.back)}</button><span class="tl">Backup settings</span></div>
+  <main class="pg"><section class="card in" aria-labelledby="h">
+    <h2 class="h" id="h">Backup data</h2>
+    <p class="est"><b>Estimated backup size</b><span class="pop" aria-live="polite">${size()}</span></p>
+    ${row('ha', ICON.cog, 'Home Assistant settings', 'The bare minimum needed to restore the system. It is always included in automatic backup data.', true, { locked: true })}
+    ${row('db', ICON.hist, 'History', 'Historical data of your sensors, including your energy dashboard.', true)}
+    ${row('media', ICON.media, 'Media', 'For example, camera recordings.', st.media)}
+    ${before ? '' : row('video', ICON.video, 'Video recordings', videoSub, st.video && !leftOut, { locked: leftOut, isNew: true })}
+    ${chips}
+    ${!before && !leftOut && st.video ? `<div class="row" style="min-height:56px;padding-left:40px"><span class="grow"><span class="hl">Cameras</span><span class="sub">Pick whose recordings go in. Search and filters are on the Video recordings tab.</span></span><span class="sel">All <span aria-hidden="true">▾</span></span></div>` : ''}
+    ${leftOut ? '<p class="note">Turn Camera recordings back on in Backup settings to pick them here.</p>' : ''}
+    ${row('share', ICON.folder, 'Share folder', 'Folder that is often used by apps for custom or older configurations.', true)}
+    <div class="row"><span class="lead">${svg(ICON.puzzle)}</span><span class="grow"><span class="hl">Apps</span><span class="sub">Select what apps you want to include.</span></span><span class="sel">All <span aria-hidden="true">▾</span></span></div>
+  </section>
+  <p class="sub" style="padding:0 8px">${before ? 'Before: the only way to keep camera recordings was the whole Media folder.' : 'A backup made this way restores the video files into Media without deleting anything else there.'}</p>
+  </main>
+  ${st.toast ? `<div class="toast in" role="status">${st.toast}</div>` : ''}
+  ${tweaks()}</div>`;
+  document.querySelectorAll('button[role=switch]').forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-disabled')) return;
+    if (b.id === 'media') st.media = !st.media;
+    if (b.id === 'video') { st.video = !st.video; st.toast = st.video ? 'Video recordings will be in this backup' : 'Video recordings left out of this backup'; setTimeout(() => { st.toast = ''; render(); }, 2600); }
+    render();
+  }));
+  document.querySelectorAll('[data-tw]').forEach((el) => el.addEventListener('change', () => {
+    const k = el.dataset.tw; t[k] = el.type === 'checkbox' ? el.checked : el.value; if (k === 'stage') applyStage(); render();
+  }));
+}
+function tweaks() {
+  const opt = (k) => P[k].options.map((o) => `<option ${o === t[k] ? 'selected' : ''}>${o}</option>`).join('');
+  return `<details class="tw"><summary>Tweaks</summary>
+    <label>accent <select data-tw="accent">${opt('accent')}</select></label>
+    <label>motion <input type="checkbox" data-tw="motion" ${t.motion ? 'checked' : ''}></label>
+    <label>theme <select data-tw="theme">${opt('theme')}</select></label>
+    <label>stage <select data-tw="stage">${opt('stage')}</select></label></details>`;
+}
+const q = new URLSearchParams(location.search);
+for (const k of Object.keys(t)) if (q.has(k)) t[k] = k === 'motion' ? q.get(k) !== 'false' : q.get(k);
+applyStage(); render();
+</script>
+</body>
+</html>
