@@ -276,3 +276,10 @@ boards now fill `canvases/16-deploy-assistant` (15), `canvases/17-deploy-assista
 the update self-test, ADHD modes, the narrator, schedule rules (including a Home Assistant switch), the
 two-key confirmation, logo upload, exports in eleven formats, record history and the live chart.
 `deploy-assistant/FEATURES.md` lists every contract feature with its honest state.
+
+## Built in code, 12 December 2026
+
+The half done canvases 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 56, 57 and 58 were compared with the
+code and finished. Each canvas's README, canvas.json or HANDOFF.md now says what is built, where,
+and what is still not built and why. `docs/feature-status.md` has the summary. Canvas 53 is tracked
+by its own work.

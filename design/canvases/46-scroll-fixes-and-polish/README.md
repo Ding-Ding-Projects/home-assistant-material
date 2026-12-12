@@ -4,6 +4,15 @@ Boards for the scroll, clipping and dated-look problems found in a survey of the
 
 39 boards: 31 phone boards at 390 x 844 and 8 fluid wide boards at 1280 px.
 
+## Build status (12 December 2026)
+
+Every finding on these boards is built. The notes under each board below were written when the
+boards were drawn and their "Unbuilt" lines describe the build of that day. The last part, the
+docked media player as a rounded card with round Next and Play buttons and the seek bar along its
+bottom edge (`PanelMedia.dc.html`, `PanelMediaWide.dc.html`), was built on 12 December 2026 in
+`frontend/src/panels/media-browser/ha-bar-media-player.ts` and `ha-panel-media-browser.ts`.
+None of it has been seen in a running build yet.
+
 Every board has a `before` stage that reproduces the problem as it is in today's build, marked with a small "Today" tag, and a default stage that shows the fix. Flip the `stage` tweak to compare.
 
 Every search field on these boards has the pattern workbench button beside it, as every search in the app does. The button opens the workbench for that field (a bottom sheet on a phone, a popover on a wide window) with the pattern, flags, a plain-words reading, a live count of the board's own rows that match, and Use pattern; boards with a search have `pattern` and `pattern-invalid` stages.

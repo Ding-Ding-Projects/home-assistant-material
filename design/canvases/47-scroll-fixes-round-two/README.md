@@ -4,6 +4,28 @@ Round two of the frontend survey (25 November 2026), run after the canvas 46 fix
 
 35 boards: 28 phone boards at 390 x 844, 1 landscape phone board, and 6 fluid wide boards at 1280 px.
 
+## Build status (12 December 2026)
+
+All 48 agreed findings are built. The notes under each board below were written when the boards
+were drawn and their "Unbuilt" lines describe the build of that day. The board extras were built
+on 12 December 2026:
+
+- The phone bar's room falls to 0 while the keyboard hides the bar, and add buttons and page ends
+  also stay above the Undo notice (`frontend/src/components/phone/ha-phone-bar.ts`,
+  `frontend/src/layouts/hass-subpage.ts`, `hass-tabs-subpage.ts`).
+- A long page title shows in full on hover (`frontend/src/components/ha-top-app-bar-fixed.ts`).
+- Label chips in data tables are 28 px and wrap onto two lines on a phone before folding into a
+  "+N" chip with a 48 px touch area (`frontend/src/components/data-table/ha-data-table-labels.ts`).
+- Quick control values wrap to two lines (`frontend/src/components/entity/ha-entity-quick-controls.ts`).
+- Chip remove buttons have a 48 px touch area (`frontend/src/components/chips/ha-chip-base.ts`).
+- Edit mode: the badge menu button is 28 px and the card menu button 36 px, both with 48 px touch
+  areas, and on touch screens badges are 16 by 14 px apart and cards 14 by 12 px
+  (`frontend/src/panels/lovelace/components/hui-badge-edit-mode.ts`, `hui-card-edit-mode.ts`,
+  `badges/hui-view-badges.ts`, `sections/hui-grid-section.ts`).
+
+Still not built: the 320 px width and a very long single word are described on the boards, not
+drawn. None of this has been seen in a running build yet.
+
 Every board has a `before` stage that reproduces the problem as it is in today's build, marked "Today", and a default stage that shows the fix. Every search field on these boards has the pattern workbench beside it and it works on the board; boards with a search have `pattern` and `pattern-invalid` stages.
 
 ## Page frame, sheets and toasts

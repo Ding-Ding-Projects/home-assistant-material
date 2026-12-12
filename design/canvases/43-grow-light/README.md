@@ -15,8 +15,13 @@ Boards for the Grow light helper (23 November 2026). The helper is built from th
 The photos in `photos/` are the same bundled thumbnails the helper serves; credits are in
 `core/homeassistant/components/grow_light/photos/CREDITS.md`.
 
-Not built yet: the "Light today" total and the recent changes list on the PC board need history
-reading, which the helper does not do yet. The crop card and the crops overview are layouts for a
+Built on 12 December 2026: the "Light today" total is a Light today sensor that counts the
+minutes the plug has been on in the current on hours (`core/homeassistant/components/grow_light/sensor.py`,
+`controller.py`), and the status sensor keeps the last ten changes with their cause in its
+`recent_changes` attribute. The grow light card shows "Light today 8 h 10 min of 14 h" with a bar
+and lists the recent changes
+(`frontend/src/panels/lovelace/cards/grow-light/grow-light-common.ts`). The 24-hour bar with the
+paused stretch is not built: it needs the plug's history drawn as a timeline. The crop card and the crops overview are layouts for a
 future page; the built helper shows their values as entities. Everything else on the boards is the helper's own
 entities (Schedule switch, Status sensor, Next change sensor) and its setup and options steps.
 
