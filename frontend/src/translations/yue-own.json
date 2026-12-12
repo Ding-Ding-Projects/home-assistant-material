@@ -9135,7 +9135,16 @@
         "search_blueprint": "搵藍圖",
         "total_blueprint": "{count} 個藍圖",
         "search_integration": "搵整合",
-        "total_integration": "{count} 個整合"
+        "total_integration": "{count} 個整合",
+        "error_area": "讀唔到區域",
+        "error_blueprint": "讀唔到藍圖",
+        "error_category": "讀唔到類別",
+        "error_domain": "讀唔到網域",
+        "error_hint": "讀緊個清單嗰陣同 Home Assistant 斷咗線。你而家嘅篩選冇變。",
+        "error_integration": "讀唔到整合",
+        "error_label": "讀唔到標籤",
+        "loading": "讀緊個清單",
+        "try_again": "再試一次"
       },
       "subpage-data-table": {
         "filters": "篩選",
@@ -11352,7 +11361,8 @@
           "ac_defender__hours": "小時",
           "ac_defender__also_sibling": "另一個守護都一齊",
           "heat_defender__hours": "小時",
-          "heat_defender__also_sibling": "另一個守護都一齊"
+          "heat_defender__also_sibling": "另一個守護都一齊",
+          "urgent_preview": "即時預覽"
         },
         "characters": "{count} 個字元",
         "hex": "十六進位顏色",
@@ -11371,7 +11381,16 @@
           "twice_daily": "每日兩次"
         },
         "advanced_count": "更多選項（{count}）",
-        "advanced_hint": "未設定嘅選填欄位"
+        "advanced_hint": "未設定嘅選填欄位",
+        "urgent_preview": {
+          "add_message": "加個訊息",
+          "add_title": "加個標題",
+          "also_centre": "亦會喺通知中心出現，排喺普通通知上面。",
+          "critical": "緊急",
+          "learn_more": "了解多啲",
+          "settings_only": "淨係喺設定度出現，唔會喺通知中心出現。",
+          "where": "設定最頂"
+        }
       },
       "object-editor": {
         "add_custom_entry": "加入自訂項目",
@@ -12377,7 +12396,11 @@
       "default": "預設",
       "reset_to_defaults": "還原為預設",
       "reset_confirmation": "你確定要將側欄重設返做預設設定？咁會恢復所有面板原本嘅次序同可見狀態。",
-      "title": "側邊欄"
+      "title": "側邊欄",
+      "fewer_pages": "收埋啲頁",
+      "fewer_pages_short": "收埋",
+      "more_pages": "更多頁面（{count}）",
+      "more_pages_short": "更多（{count}）"
     },
     "notification_drawer": {
       "click_to_configure": "㩒掣去設定 {entity}",
