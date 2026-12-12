@@ -17,6 +17,7 @@ import type {
 import type { SupervisorMounts } from "../../../src/data/supervisor/mounts";
 import type { SupervisorUpdateConfig } from "../../../src/data/supervisor/update";
 import type { MockHomeAssistant } from "../../../src/fake_data/provide_hass";
+import { sshKeysResponse } from "./surfaces/ssh_keys";
 
 // `icon`/`logo` are false on purpose: the panel would otherwise request
 // /api/hassio/addons/<slug>/icon, which the demo has no backend for.
@@ -205,6 +206,11 @@ export const mockHassioSupervisor = (hass: MockHomeAssistant) => {
   }
 
   hass.mockWS("supervisor/api", (msg) => {
+    const sshKeys = sshKeysResponse(msg);
+    if (sshKeys) {
+      return sshKeys;
+    }
+
     if (msg.endpoint === "/supervisor/info") {
       const data: HassioSupervisorInfo = {
         version: "2026.07.1",

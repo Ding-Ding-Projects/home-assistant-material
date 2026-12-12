@@ -27881,6 +27881,13 @@
                 "study_nest_hub": "Nest Hub"
               }
             }
+          },
+          "garden": {
+            "title": "Garden and printers",
+            "grow_lights": "Grow lights",
+            "overview": "All grow lights",
+            "printers": "3D printers",
+            "choose_printer": "Printer to pick"
           }
         }
       },

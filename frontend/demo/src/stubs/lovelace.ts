@@ -12,6 +12,7 @@ import {
   selectedDemoConfig,
   setDemoConfig,
 } from "../configs/demo-configs";
+import { withGardenView } from "../configs/garden-view";
 import "../custom-cards/cast-demo-row";
 import "../custom-cards/ha-demo-card";
 import "../custom-cards/ha-demo-next-card";
@@ -39,7 +40,11 @@ export const mockLovelace = (
     const saved = safeGetStored<LovelaceConfig>(dashboardKey(url_path));
     if (saved) return saved;
     return Promise.all([selectedDemoConfig, localizePromise]).then(
-      ([config, localize]) => config.lovelace(localize)
+      ([config, localize]) =>
+        // The default dashboard also shows the grow lights and printers
+        url_path
+          ? config.lovelace(localize)
+          : withGardenView(config.lovelace(localize), localize)
     );
   });
 

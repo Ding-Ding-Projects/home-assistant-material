@@ -6,6 +6,7 @@ import { modbusFixtures } from "./modbus/fixtures";
 import { mqttFixtures } from "./mqtt/fixtures";
 import { radioFrequencyFixtures } from "./radio_frequency/fixtures";
 import { serialFixtures } from "./serial/fixtures";
+import { surfaceFixtures } from "../surfaces/fixtures";
 import { tagsFixtures } from "./tags/fixtures";
 import { threadFixtures } from "./thread/fixtures";
 import type { ConnectivityFixtures } from "./types";
@@ -28,6 +29,8 @@ const INTEGRATIONS: ConnectivityFixtures[] = [
   radioFrequencyFixtures,
   tagsFixtures,
   threadFixtures,
+  // Not connectivity pages, but they feed the same registries the same way.
+  ...surfaceFixtures,
 ];
 
 const collect = <T>(

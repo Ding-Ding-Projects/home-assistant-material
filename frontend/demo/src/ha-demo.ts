@@ -44,6 +44,8 @@ import { mockLovelace } from "./stubs/lovelace";
 import { zoneRegistryEntries } from "./stubs/map";
 import { mockMediaPlayer } from "./stubs/media_player";
 import { mockPersistentNotification } from "./stubs/persistent_notification";
+import { addSurfaceEntities } from "./stubs/surfaces/fixtures";
+import { mockRepairs } from "./stubs/surfaces/repairs";
 import { mockRecorder } from "./stubs/recorder";
 import { mockSensor } from "./stubs/sensor";
 import { mockSystemLog } from "./stubs/system_log";
@@ -198,6 +200,7 @@ export class HaDemo extends HomeAssistantAppEl {
     mockMediaPlayer(hass);
     mockWeather(hass);
     mockFrontend(hass);
+    mockRepairs(hass);
     mockHardware(hass);
     mockHassioSupervisor(hass);
     mockIcons(hass);
@@ -304,6 +307,7 @@ export class HaDemo extends HomeAssistantAppEl {
         setDemoFloors(hass, conf.floors);
         setDemoAreas(hass, conf.areas);
         hass.addEntities(demoConfigEntities(selectedDemo, conf, localize));
+        addSurfaceEntities(hass);
         registerDemoAutomations(hass, selectedDemo, conf);
         applyDemoTheme(hass, conf.theme);
       }

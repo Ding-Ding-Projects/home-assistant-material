@@ -356,6 +356,7 @@ export const provideHass = (
         ...name,
         icon: undefined,
         platform: ent.platform ?? "demo",
+        translation_key: ent.translationKey,
         labels: [],
         area_id: ent.areaId,
         device_id: ent.deviceId,

@@ -33,6 +33,8 @@ export class MockBaseEntity {
 
   public platform?: string;
 
+  public translationKey?: string;
+
   public baseAttributes: EntityAttributes;
 
   public attributes: EntityAttributes;
@@ -56,6 +58,7 @@ export class MockBaseEntity {
     this.areaId = input.area_id;
     this.deviceId = input.device_id;
     this.platform = input.platform;
+    this.translationKey = input.translation_key;
     this.lastChanged = input.last_changed ?? randomTime();
     this.lastUpdated = input.last_changed ?? randomTime();
 

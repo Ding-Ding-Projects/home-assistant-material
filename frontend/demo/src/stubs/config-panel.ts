@@ -4,6 +4,7 @@ import { mockAssist } from "./assist";
 import { mockAutomation } from "./automation";
 import { mockBackup } from "./backup";
 import { mockBlueprint } from "./blueprint";
+import { mockCameraRecording } from "./surfaces/camera_recording_ws";
 import { mockCloud } from "./cloud";
 import { mockConfig } from "./config";
 import { mockConfigEntries } from "./config_entries";
@@ -47,6 +48,7 @@ export const mockConfigPanel = (hass: MockHomeAssistant) => {
   mockEntityRegistrySettings(hass);
   mockSlugify(hass);
   mockMarketplace(hass);
+  mockCameraRecording(hass);
   hass.mockWS("llm/api/list", () => ({
     apis: [
       { id: "assist", name: "Assist" },

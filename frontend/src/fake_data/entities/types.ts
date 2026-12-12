@@ -18,6 +18,8 @@ export type EntityInput = Pick<
   device_id?: string;
   /** Integration that provides the entity, defaults to "demo" */
   platform?: string;
+  /** Key the integration gives the entity in the mocked entity registry */
+  translation_key?: string;
   /**
    * Options of the entity in the mocked entity registry, such as timer
    * presets or favorite positions

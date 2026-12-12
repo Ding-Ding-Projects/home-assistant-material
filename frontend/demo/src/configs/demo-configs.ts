@@ -11,9 +11,11 @@ import { setDemoAreas } from "../stubs/area_registry";
 import { setPlatformEntityRegistryEntries } from "../stubs/entity_registry";
 import { energyEntities } from "../stubs/entities";
 import { connectivityEntities } from "../stubs/connectivity/fixtures";
+import { addSurfaceEntities } from "../stubs/surfaces/fixtures";
 import { setDemoFloors } from "../stubs/floor_registry";
 import { getDemoTheme } from "../stubs/frontend";
 import type { EntityInput } from "../../../src/fake_data/entities/types";
+import { withGardenView } from "./garden-view";
 import type { DemoAutomation, DemoConfig, DemoTheme } from "./types";
 
 export const applyDemoTheme = (hass: MockHomeAssistant, theme: DemoTheme) => {
@@ -158,6 +160,7 @@ export const setDemoConfig = async (
   // Replaced the whole state map above, so the entities that do not belong to a
   // demo config have to be added back.
   hass.addEntities(connectivityEntities());
+  addSurfaceEntities(hass);
 
   // Let the new registries and entities reach the dashboard before saving the
   // config, so dashboard strategies generate against them
@@ -165,7 +168,10 @@ export const setDemoConfig = async (
     setTimeout(resolve, 0);
   });
 
-  await lovelace.saveConfig(config.lovelace(hass.localize));
+  const dashboard = config.lovelace(hass.localize);
+  await lovelace.saveConfig(
+    lovelace.urlPath ? dashboard : withGardenView(dashboard, hass.localize)
+  );
   // The view of the previous demo might not exist in the new one
   navigate(`/${hass.panelUrl}?demo=${demo}`, { replace: true });
   applyDemoTheme(hass, config.theme);

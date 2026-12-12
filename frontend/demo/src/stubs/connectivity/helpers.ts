@@ -121,7 +121,14 @@ export const withRegistryLinks = (
       (candidate) => candidate.entity_id === state.entity_id
     );
     return entry
-      ? { ...state, device_id: entry.device_id!, platform: entry.platform }
+      ? {
+          ...state,
+          device_id: entry.device_id!,
+          platform: entry.platform,
+          ...(entry.translation_key && {
+            translation_key: entry.translation_key,
+          }),
+        }
       : state;
   });
 
