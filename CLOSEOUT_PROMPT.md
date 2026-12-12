@@ -2,45 +2,49 @@
 
 ## Objective
 
-Complete all 130 applicable requirements in the project feature crosswalk across the installed product, Deploy Assistant, documentation site, public capture gallery, and repository duties. Map each requirement to current source, documentation, and required evidence. Implement every unfinished applicable item and integrate verified work into main. Keep the goal active until the full requirement set and its proof are complete.
+Let people queue an action instead of waiting while a backup, an update or another job runs,
+everywhere in Home Assistant Material and on its project page. Every queued action says what it
+runs after, can be cancelled, and is listed on one page.
 
-## Latest user direction
+## Latest user direction (12 December 2026)
 
-All completed work must reach main. Preserve existing local data and dirty work. Do not force-push, delete, or partially transfer files. Public source and records use ordinary professional English.
+- Make updates able to queue and run right after a backup or another task completes. The Updates
+  page queue is handled by separate work (`e23cef810`, `2c1f05527`); this work does not touch
+  `frontend/src/panels/config/core/updates/`, `ha-config-section-updates.ts`,
+  `more-info-update.ts` or `frontend/src/dialogs/restart/`.
+- See what else can be queued so the person is not forced to wait, and treat this as a
+  requirement in every app and site.
+- Start a release when the work is worth one, and report its result.
 
 ## Current source state
 
-The Git remote's main reads f2a3c1d5439468ae38a579d8a8367c9eb2b7b02b. Backup implementation, Postman documentation, handoff, roadmap, and feature-status updates are integrated. Backup task candidate: dff17d5fd8ea98a50c5b89ded99362353407a719. Postman documentation candidate: afea54057003239093c8290021de3f9ae8d9c59d.
+Main is `c1a872bc8` ("Queue actions that would wait for a backup, an update or another job"),
+confirmed with `git ls-remote`. The push started Release run 48967930823 and Project page run
+48967930802.
 
-Backup code verifies streamed remote copies, schedules pointer conversion after successful uploads, uses locked no-replace local storage, and checks expected size and SHA-256 before deletion. The existing Saving space option remains opt-in. Supervisor-only storage is excluded because its current API cannot accept the expected digest. Two focused Linux runs each reported 3 passed and 180 deselected. Full Core/interface suites, product build, live provider upload/restore, and browser verification remain unverified.
+- Core: `core/homeassistant/components/action_queue/` (manager, executors, WebSocket commands),
+  loaded by default, its store left out of backups by Core and the Supervisor. 17 tests in
+  `core/tests/components/action_queue/` pass; ruff is clean. The Supervisor test case for the
+  backup exclusion was added but not run (no Supervisor environment here).
+- Frontend: queue offers on New backup (overview and list), Back up selected recordings,
+  Restore, app start/stop/restart/rebuild/install/uninstall, Move data disk and the Z-Wave device
+  route rebuild; page-held waits for backup upload and the camera test clip; the Queue page at
+  `/config/queue`; demo stubs. Types, ESLint and Prettier are clean; vitest for the queue helpers,
+  language modes and the backup panel passes.
+- Design canvas 63 (`design/canvases/63-queue-instead-of-wait`), feature doc
+  `docs/features/action-queue/README.md`, ROADMAP section "Queue instead of waiting", site data
+  and changelog are updated.
 
-The Postman guide and collections are source-derived. The documentation builder produced 174 pages; both collection JSON files parse; three copied images match their source files. Independent correctness and security reviews were dry. Live Postman import, requests, and browser verification remain pending.
+## Not yet verified
 
-## Public capture gallery audit
-
-The existing gallery repository is Ding-Ding-Projects/home-assistant-material-gallery, public, main 0923636e95e4275c72700339d44eee4b48851494, at https://ding-ding-projects.github.io/home-assistant-material-gallery/. The live home page and three sampled image URLs returned HTTP 200; this is not a full browser audit.
-
-A read-only review checked 46 tracked source images. None has a validated per-image producer receipt or source revision, and none matches existing gallery image bytes. No new image was published. One source image has unresolved privacy and rights status and remains excluded from gallery publication until verified. Gallery issue 3 about source hashes overflowing at 360 pixels remains open.
-
-## Current feature and evidence state
-
-The project crosswalk contains 130 applicable rows: the Postman documentation and public capture gallery are partly mapped, and 128 remain pending. The visual web app builder is absent. Other required product evidence, live provider verification, and browser/accessibility/network checks remain unfinished.
-
-For source 151612b31b750e4de4af4ec35a7463d9d01afe0a, the Project page run 48523170281 failed once at Set up Pages with `Get Pages site failed ... Error: other side closed`. The Pages API confirmed workflow publishing is configured. Attempt 2 of that run succeeded at 10:29:24 UTC. This verifies the publication workflow only, not live browser or accessibility behavior. Release run 48523169993 is pending. The older Release run 48508691801 for source 122fe72241f48850f9c1a3ad2569c77d0dd708e6 remained in progress with four image jobs at the 09:58 UTC readback; its one-hour observation limit elapsed by 10:05 UTC, and it was not restarted or canceled.
-
-The existing public gallery is at main 0923636e95e4275c72700339d44eee4b48851494. A read-only review checked 46 source images, none of which had a validated producer receipt or source revision or matched an existing gallery image by bytes. No image was added. The gallery's existing hash-overflow issue at 360 pixels remains open; the full browser audit is pending.
-
-Sixteen source repository bugs or failures were open in the last inventory. bugs or failures 25 and 27 and Discussions 26 and 28 have current bilingual handoffs; the other open bugs or failures remain unaudited. The GitHub Projects item was not updated. No Status Hub update or live status page was delivered because no verified SSH host inventory or Hub endpoint was available.
-## Preserved local data and blockers
-
-The primary Git worktree retains 7,358 pre-existing untracked files under build-companion, including build-companion/.snapshot/source.pack at 177,795,980 bytes. No supported large-file transfer route is available. Do not stage or partially transfer it through ordinary Git; it remains preserved locally and outside main.
+- Nothing has been seen against a real busy Supervisor, a real Z-Wave network rebuild or a real
+  camera recording.
+- The Queue page and queued actions have not yet been seen in a browser; this machine has no
+  browser. Check them in the published demo after the release (Settings > System > Queue, the
+  Backups overview, the restore dialog) at full width and at 360 pixels.
 
 ## Next steps
 
-1. Continue the contract-by-contract implementation and evidence mapping for all 130 applicable rows.
-2. Build the visual web app editor with its required design, documentation, functionality, and built proof.
-3. Complete focused and full gates, build/package verification, live provider upload/restore, Postman use, browser/accessibility/network checks, and required screenshots.
-4. Continue the gallery provenance review only from validated receipts and source revisions; keep unverified images withheld. Fix and verify gallery issue 3.
-5. Read and triage the remaining open bugs or failures, update the GitHub Projects item, and establish the verified SSH Status Hub route.
-6. Find a supported large-file transfer route for the pre-existing source pack.
-7. Integrate each verified unit into main, read back the exact Git remote ref, and keep the task active until all applicable requirements and evidence are complete.
+1. Read the Release run's result and check the published demo as above.
+2. Host restart and shutdown queue kinds (`host_reboot`, `host_shutdown`) exist on the server;
+   the restart dialog that would offer them belongs to the Updates queue work.
