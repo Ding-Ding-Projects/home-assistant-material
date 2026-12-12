@@ -20,7 +20,7 @@ restore adds its files back without removing anything else there.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 import json
 import logging
@@ -221,3 +221,105 @@ def add_part(
                     count += 1
 
     return count
+
+
+# Camera recording folders a backup left out because Core asked every backup
+# to leave them out. Kept in the backup's extra data so a restore knows them
+# even after the setting changes.
+LEFT_OUT_KEY = "supervisor.recordings_left_out"
+
+
+def record_left_out(extra: dict[str, Any], place: str, folders: list[str]) -> None:
+    """Note in a backup's extra data which recording folders it left out."""
+    cleaned = [path.as_posix() for path in _clean_paths(folders)]
+    if not cleaned:
+        return
+    left_out = extra.get(LEFT_OUT_KEY)
+    if not isinstance(left_out, dict):
+        left_out = {}
+    left_out[place] = cleaned
+    extra[LEFT_OUT_KEY] = left_out
+
+
+def read_left_out(extra: Any, place: str) -> list[PurePosixPath]:
+    """Return the recording folders a backup noted it left out of a folder."""
+    if not isinstance(extra, dict):
+        return []
+    left_out = extra.get(LEFT_OUT_KEY)
+    if not isinstance(left_out, dict):
+        return []
+    return _clean_paths(left_out.get(place))
+
+
+def kept_recording_folders(
+    extra: Any, place: str, left_out_now: list[str]
+) -> list[PurePosixPath]:
+    """Return the recording folders a restore of a folder keeps.
+
+    These are the folders the backup noted it left out, and the folders every
+    backup leaves out now, for backups made before the note was kept.
+    """
+    return list(
+        dict.fromkeys([*read_left_out(extra, place), *_clean_paths(left_out_now)])
+    )
+
+
+def clear_folder_keeping(
+    origin_dir: Path,
+    keep: list[PurePosixPath],
+    remove_folder: Callable[[Path], None],
+) -> None:
+    """Remove everything in a folder except the folders in ``keep``.
+
+    ``remove_folder`` removes one folder and what is in it.
+    """
+
+    def clear(folder: Path, rel: PurePosixPath) -> None:
+        try:
+            children = list(folder.iterdir())
+        except OSError as err:
+            _LOGGER.warning("Can't list %s: %s", folder, err)
+            return
+        for child in children:
+            child_rel = rel / child.name
+            if child_rel in keep:
+                continue
+            is_dir = child.is_dir() and not child.is_symlink()
+            if is_dir and any(child_rel in path.parents for path in keep):
+                clear(child, child_rel)
+            elif is_dir:
+                remove_folder(child)
+            else:
+                try:
+                    child.unlink()
+                except OSError as err:
+                    _LOGGER.warning("Can't remove %s: %s", child, err)
+
+    clear(origin_dir, PurePosixPath())
+
+
+def members_clearing_kept(
+    tar_file: tarfile.TarFile,
+    origin_dir: Path,
+    kept: list[PurePosixPath],
+    clear_folder: Callable[[Path], None],
+) -> Iterator[tarfile.TarInfo]:
+    """Yield the archive's members, clearing a kept folder the archive holds.
+
+    A kept folder that the archive also holds is emptied just before its first
+    member is extracted, so the restore still replaces it. Works on archives
+    that can only be read once from start to end.
+    """
+    pending = list(kept)
+    for member in tar_file:
+        if pending:
+            name = PurePosixPath(member.name)
+            if name.parts and name.parts[0] == ".":
+                name = PurePosixPath(*name.parts[1:])
+            for folder in [p for p in pending if p == name or p in name.parents]:
+                pending.remove(folder)
+                target = origin_dir / folder
+                if target.is_dir() and not target.is_symlink():
+                    _LOGGER.info("The backup holds %s, so it is replaced", folder)
+                    clear_folder(target)
+        yield member

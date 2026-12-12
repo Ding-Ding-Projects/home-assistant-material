@@ -75,6 +75,16 @@ export const SEARCH_SURFACES: SearchSurface[] = [
       "Rows in the filter chip menus of the entities, automations and devices lists (domain, area, category, label, blueprint, integration)",
   },
   {
+    file: "components/ha-filter-states.ts",
+    searches:
+      "Choices in a filter pane section that asks for a search field, such as the cameras on the Video recordings tab",
+  },
+  {
+    file: "panels/config/backup/components/config/ha-backup-config-data.ts",
+    searches:
+      "Cameras in the Video recordings choice of the Backup data card (name, entity ID, folders)",
+  },
+  {
     file: "components/ha-filter-entity-types.ts",
     searches: "Entity types in the filter pane of a list",
   },

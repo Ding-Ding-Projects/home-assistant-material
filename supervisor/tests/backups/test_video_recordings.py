@@ -4,16 +4,21 @@ import json
 from pathlib import Path, PurePath, PurePosixPath
 import tarfile
 
+import pytest
+
 from supervisor.backups.backup import Backup
 from supervisor.backups.const import BackupType
 from supervisor.backups.video_recordings import (
     DEFAULT_EXTENSIONS,
     EXTRA_KEY,
+    LEFT_OUT_KEY,
     add_part,
+    kept_recording_folders,
     read_plan,
 )
 from supervisor.const import Folder
 from supervisor.coresys import CoreSys
+from supervisor.homeassistant.module import RECORDING_EXCLUDES_FILE
 
 
 def _extra(plan: dict) -> dict:
@@ -152,3 +157,103 @@ async def test_whole_folder_restore_still_replaces(
 
     assert (media / "music" / "song.mp3").is_file()
     assert not (media / "new.txt").exists()
+
+
+def _leave_out_recordings(coresys: CoreSys, media: list[str]) -> None:
+    """Ask every backup to leave these media folders out, as Core does."""
+    path = coresys.config.path_homeassistant / RECORDING_EXCLUDES_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"config": [], "media": media, "share": []}))
+
+
+def _include_recordings(coresys: CoreSys) -> None:
+    (coresys.config.path_homeassistant / RECORDING_EXCLUDES_FILE).unlink()
+
+
+def test_kept_recording_folders() -> None:
+    """Noted and current folders are joined once, and unsafe paths dropped."""
+    extra = {LEFT_OUT_KEY: {"media": ["cams/yard", "../etc"]}}
+    assert kept_recording_folders(extra, "media", ["cams/yard", "cams/door"]) == [
+        PurePosixPath("cams/yard"),
+        PurePosixPath("cams/door"),
+    ]
+    assert kept_recording_folders({}, "share", []) == []
+    assert kept_recording_folders({LEFT_OUT_KEY: "bad"}, "media", []) == []
+
+
+@pytest.mark.parametrize("password", [None, "backup_password"])
+async def test_restore_keeps_recordings_the_backup_left_out(
+    coresys: CoreSys,
+    tmp_supervisor_data: Path,
+    tmp_path: Path,
+    password: str | None,
+) -> None:
+    """Recordings left out of a backup stay on the machine after a restore."""
+    media = coresys.config.path_media
+    _leave_out_recordings(coresys, ["cams/yard"])
+    _write(media / "cams" / "yard" / "old.mp4", b"old")
+    _write(media / "music" / "song.mp3", b"song")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new(
+        "test",
+        "2026-12-12T00:00:00.000000+00:00",
+        BackupType.PARTIAL,
+        password=password,
+    )
+    async with backup.create():
+        await backup.store_folders([Folder.MEDIA])
+    assert backup.extra[LEFT_OUT_KEY] == {"media": ["cams/yard"]}
+
+    # New recordings since the backup, the setting turned off again, and a
+    # file the restore removes.
+    _write(media / "cams" / "yard" / "new.mp4", b"new")
+    _write(media / "added.txt", b"added")
+    (media / "music" / "song.mp3").unlink()
+    _include_recordings(coresys)
+
+    async with backup.open(None):
+        await backup.restore_folders([Folder.MEDIA])
+
+    assert (media / "cams" / "yard" / "old.mp4").read_bytes() == b"old"
+    assert (media / "cams" / "yard" / "new.mp4").read_bytes() == b"new"
+    assert (media / "music" / "song.mp3").read_bytes() == b"song"
+    assert not (media / "added.txt").exists()
+
+
+@pytest.mark.parametrize("password", [None, "backup_password"])
+async def test_restore_replaces_recordings_the_backup_holds(
+    coresys: CoreSys,
+    tmp_supervisor_data: Path,
+    tmp_path: Path,
+    password: str | None,
+) -> None:
+    """A backup that holds the recordings still replaces them on restore."""
+    media = coresys.config.path_media
+    _write(media / "cams" / "yard" / "old.mp4", b"old")
+    _write(media / "cams" / "door" / "door.mp4", b"door")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new(
+        "test",
+        "2026-12-12T00:00:00.000000+00:00",
+        BackupType.PARTIAL,
+        password=password,
+    )
+    async with backup.create():
+        await backup.store_folders([Folder.MEDIA])
+    assert LEFT_OUT_KEY not in backup.extra
+
+    # Recordings are left out of backups only after this backup was made.
+    _leave_out_recordings(coresys, ["cams/yard", "cams/door", "cams/garage"])
+    _write(media / "cams" / "yard" / "new.mp4", b"new")
+    _write(media / "cams" / "garage" / "garage.mp4", b"garage")
+
+    async with backup.open(None):
+        await backup.restore_folders([Folder.MEDIA])
+
+    assert (media / "cams" / "yard" / "old.mp4").read_bytes() == b"old"
+    assert not (media / "cams" / "yard" / "new.mp4").exists()
+    assert (media / "cams" / "door" / "door.mp4").read_bytes() == b"door"
+    # The backup has nothing for this camera, so its recordings stay.
+    assert (media / "cams" / "garage" / "garage.mp4").read_bytes() == b"garage"

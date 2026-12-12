@@ -19,6 +19,9 @@ day can hold several releases. The interface shows this list under Settings, Abo
 - Restoring a backup that holds only video recordings adds them to Media and Share instead of
   replacing those folders.
 - The My backups tab opens the backups list again; it pointed at an address the page does not use.
+- Restoring Media or Share no longer deletes camera recordings that the backup left out because
+  camera recordings were left out of every backup; they stay on the machine. A backup that holds
+  a camera's recordings still replaces them.
 
 ## 2026-12-11
 

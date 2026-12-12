@@ -86,7 +86,14 @@ from .const import (
     BackupType,
 )
 from .validate import SCHEMA_BACKUP
-from .video_recordings import add_part, read_plan
+from .video_recordings import (
+    add_part,
+    clear_folder_keeping,
+    kept_recording_folders,
+    members_clearing_kept,
+    read_plan,
+    record_left_out,
+)
 
 IGNORED_COMPARISON_FIELDS = {ATTR_PROTECTED, ATTR_DOCKER}
 
@@ -832,12 +839,14 @@ class Backup(JobGroup):
                 )
             }
             # Camera recording folders Core asked to leave out of backups.
+            recording_relatives = read_recording_excludes(
+                self.sys_config.path_homeassistant
+            ).get(str(name), [])
             recording_folders = [
-                origin_dir / relative
-                for relative in read_recording_excludes(
-                    self.sys_config.path_homeassistant
-                ).get(str(name), [])
+                origin_dir / relative for relative in recording_relatives
             ]
+            # A restore keeps these folders as they are on the machine.
+            record_left_out(self._data[ATTR_EXTRA], str(name), recording_relatives)
 
             def is_excluded_by_filter(item_arcpath: PurePath) -> bool:
                 """Skip network mount points when archiving local folders."""
@@ -922,7 +931,7 @@ class Backup(JobGroup):
             (f for slug in slugs if (f := self._get_inner_tar(slug))), None
         )
         origin_dir = name.origin_dir(self.sys_config)
-        partial_folders = read_plan(self.extra)
+        partial = str(name) in read_plan(self.extra)
 
         # Perform a restore
         def _restore() -> None:
@@ -933,9 +942,25 @@ class Backup(JobGroup):
 
             # Clean old stuff, unless the backup holds only the video
             # recordings of this folder: then its files are added back and
-            # everything else in the folder stays.
-            if origin_dir.is_dir() and str(name) not in partial_folders:
-                remove_folder(origin_dir, content_only=True)
+            # everything else in the folder stays. Camera recording folders
+            # the backup left out, or that every backup leaves out now, stay
+            # too unless the backup holds them.
+            keep = (
+                []
+                if partial
+                else kept_recording_folders(
+                    self.extra,
+                    str(name),
+                    read_recording_excludes(self.sys_config.path_homeassistant).get(
+                        str(name), []
+                    ),
+                )
+            )
+            if origin_dir.is_dir() and not partial:
+                if keep:
+                    clear_folder_keeping(origin_dir, keep, remove_folder)
+                else:
+                    remove_folder(origin_dir, content_only=True)
 
             try:
                 _LOGGER.info("Restore folder %s", name)
@@ -944,6 +969,14 @@ class Backup(JobGroup):
                     # aborting restore of potentially crafted backups.
                     tar_file.extractall(
                         path=origin_dir,
+                        members=members_clearing_kept(
+                            tar_file,
+                            origin_dir,
+                            keep,
+                            lambda folder: remove_folder(folder, content_only=True),
+                        )
+                        if keep
+                        else None,
                         filter="tar",
                     )
                 _LOGGER.info("Restore folder %s done", name)

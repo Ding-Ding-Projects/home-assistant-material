@@ -51,6 +51,8 @@ export const YUE_PREFIXES = [
   "ui.panel.profile.date_format.info.",
   "ui.panel.profile.first_weekday.info.",
   "ui.panel.config.backup.data.camera_recordings.",
+  "ui.panel.config.backup.data.video_recordings.",
+  "ui.panel.config.backup.recordings.",
   "ui.panel.lovelace.editor.card.tabbed.",
   "ui.panel.config.integrations.caption",
   "ui.panel.config.entities.caption",
