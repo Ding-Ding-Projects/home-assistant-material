@@ -101,7 +101,16 @@
       "done_title": "還原完成",
       "done_text": "已經由 {name} 還原。請用你平時嘅帳戶登入。",
       "details_started": "接收緊上傳嘅備份",
-      "pending_load_error": "讀唔到還原嘅狀態。"
+      "pending_load_error": "讀唔到還原嘅狀態。",
+      "card_step_upload": "第 1 步，共 3 步 · 上傳檔案",
+      "card_step_uploading": "第 1 步，共 3 步 · 上傳緊",
+      "card_step_key": "第 2 步，共 3 步 · 輸入加密鎖匙",
+      "card_step_check": "第 2 步，共 3 步 · 睇清楚資料，然後繼續",
+      "stepper_upload": "上傳",
+      "stepper_check": "檢查",
+      "stepper_continue": "繼續",
+      "made_with": "用咩整",
+      "made_with_value": "Home Assistant {version}"
     }
   },
   "ui": {
@@ -1987,7 +1996,19 @@
           "add": "新增金鑰",
           "added_toast": "已新增金鑰，SSH 開咗。",
           "unsupported_title": "呢度用唔到 SSH 存取",
-          "unsupported_text": "呢個安裝唔會幫你管理 SSH。需要 Home Assistant OS 加較新嘅 OS Agent，或者 Docker 完整模式。"
+          "unsupported_text": "呢個安裝唔會幫你管理 SSH。需要 Home Assistant OS 加較新嘅 OS Agent，或者 Docker 完整模式。",
+          "added_more_toast": "加咗條鎖匙。",
+          "paste": "貼上",
+          "paste_failed": "讀唔到剪貼簿。請直接貼入個欄度。",
+          "remove_all_dialog_text": "你再加返條鎖匙之前，冇人可以用 SSH 登入。",
+          "remove_all_dialog_title": "移除晒所有鎖匙？",
+          "remove_all_off_note": "最後一條鎖匙冇咗之後，SSH 會關閉。",
+          "remove_dialog_text": "用緊佢嘅人就唔可以再登入。",
+          "remove_dialog_title": "移除呢條鎖匙？",
+          "removed_off_toast": "移除咗條鎖匙。SSH 已經關閉。",
+          "works_on": "SSH 存取可以喺呢度用：",
+          "works_on_container": "Docker 完整模式，要發佈 {port} 號埠",
+          "works_on_os": "Home Assistant OS，裝喺裝置或者虛擬機度"
         },
         "cloud_host": {
           "caption": "雲端主機",
@@ -7305,7 +7326,8 @@
             "nozzle": "噴嘴",
             "bed": "熱床",
             "chamber": "艙室",
-            "active": "使用中"
+            "active": "使用中",
+            "show_this_printer": "顯示呢部打印機"
           },
           "printer_controls": {
             "choose_printer": "揀呢張卡控制邊部打印機。",
@@ -7391,7 +7413,8 @@
             "silence_buzzer": "收聲蜂鳴器",
             "force_refresh": "強制更新",
             "raise_rack": "升起噴嘴架",
-            "lower_rack": "放低噴嘴架"
+            "lower_rack": "放低噴嘴架",
+            "show_this_printer": "顯示呢部打印機"
           }
         }
       }
