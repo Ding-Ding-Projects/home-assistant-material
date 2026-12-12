@@ -1,9 +1,11 @@
+import { mdiPuzzleOutline } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { relativeTime } from "../../../common/datetime/relative_time";
 import { capitalizeFirstLetter } from "../../../common/string/capitalize-first-letter";
 import "../../../components/ha-alert";
 import "../../../components/ha-button";
+import "../../../components/ha-svg-icon";
 import "../../../components/entity/ha-more-details-facts";
 import "../../../components/update-progress/ha-update-progress";
 import { installUpdatesTracked } from "../../../components/update-progress/update-install-tracker";
@@ -55,6 +57,16 @@ class HaConfigRepairs extends LitElement {
 
   @state() private _updateError?: string;
 
+  /** Domains whose brand icon did not load, shown with a plain icon instead. */
+  @state() private _iconFailed = new Set<string>();
+
+  private _iconError(ev: Event) {
+    const domain = (ev.currentTarget as HTMLImageElement).dataset.domain;
+    if (domain && !this._iconFailed.has(domain)) {
+      this._iconFailed = new Set([...this._iconFailed, domain]);
+    }
+  }
+
   protected render() {
     if (!this.repairsIssues?.length) {
       return nothing;
@@ -97,21 +109,33 @@ class HaConfigRepairs extends LitElement {
           issue.ignored ? "ignored" : ""
         }"
       >
-        <img
-          alt=${domainName}
-          loading="lazy"
-          src=${brandsUrl(
-            {
-              domain: issue.issue_domain || issue.domain,
-              type: "icon",
-              darkOptimized: this.hass.themes?.darkMode,
-            },
-            this.hass.auth.data.hassUrl
-          )}
-          .title=${domainName}
-          crossorigin="anonymous"
-          referrerpolicy="no-referrer"
-        />
+        ${
+          this._iconFailed.has(issue.issue_domain || issue.domain)
+            ? html`<span
+                class="icon fallback"
+                role="img"
+                aria-label=${domainName}
+                ><ha-svg-icon .path=${mdiPuzzleOutline}></ha-svg-icon
+              ></span>`
+            : html`<img
+                class="icon"
+                alt=${domainName}
+                loading="lazy"
+                data-domain=${issue.issue_domain || issue.domain}
+                @error=${this._iconError}
+                src=${brandsUrl(
+                  {
+                    domain: issue.issue_domain || issue.domain,
+                    type: "icon",
+                    darkOptimized: this.hass.themes?.darkMode,
+                  },
+                  this.hass.auth.data.hassUrl
+                )}
+                .title=${domainName}
+                crossorigin="anonymous"
+                referrerpolicy="no-referrer"
+              />`
+        }
         <div class="body">
           <h3>${title}</h3>
           <p>
@@ -371,7 +395,7 @@ class HaConfigRepairs extends LitElement {
     .issue.ignored {
       opacity: var(--light-secondary-opacity);
     }
-    img {
+    .icon {
       flex: none;
       box-sizing: border-box;
       width: 52px;
@@ -380,6 +404,12 @@ class HaConfigRepairs extends LitElement {
       border-radius: var(--ha-border-radius-xl);
       background: var(--tile-bg);
       object-fit: contain;
+    }
+    .icon.fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary-text-color);
     }
     .body {
       flex: 1;
