@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recordings player, phone</title>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--surf:#EEF1F6;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--err:#BA1A1A;--on-err:#fff;--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#fff;--pc:color-mix(in srgb,var(--ac) 34%,#fff);--on-pc:color-mix(in srgb,var(--ac) 30%,#000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased;min-height:100vh}
+.m3.dark{--surf:#0B0F13;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--err:#FFB4AB;--on-err:#690005;--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#fff)}
+.m3 *{box-sizing:border-box}
+.m3 button,.m3 input,.m3 select{font:inherit;color:inherit}
+:where(.m3) button{border:0;background:none;cursor:pointer;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}.ic.s{width:18px;height:18px}
+.top{display:flex;align-items:center;gap:8px;height:64px;padding:0 8px}
+.tl{font-size:22px;line-height:28px;font-weight:500;flex:1}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center}
+.ib:hover{background:var(--sl3)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--sl2);border-radius:28px;padding:0 6px 0 16px;min-height:56px;flex:1 1 320px}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px}
+.rx{min-width:48px;height:48px;border-radius:24px;display:grid;place-items:center;font-family:'Roboto Mono',monospace;font-weight:700;color:var(--onv)}
+.rx.on{background:var(--pc);color:var(--on-pc)}
+.seg{display:inline-flex;border:1px solid var(--out);border-radius:24px;overflow:hidden;min-height:48px}
+.seg button{padding:0 14px;display:flex;align-items:center;gap:6px;font-weight:600;border-inline-start:1px solid var(--out)}
+.seg button:first-child{border:0}.seg button.on{background:var(--pc);color:var(--on-pc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--outv);white-space:nowrap;font-weight:500}
+.chip.on{background:var(--pc);color:var(--on-pc);border-color:transparent}
+.chip .n{font-size:12px;opacity:.8}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 12px}
+.tile{background:var(--sl1);border:1px solid var(--outv);border-radius:20px;padding:12px;min-height:72px}
+.tile b{display:block;font-size:24px;line-height:30px;font-weight:800}.tile span{font-size:12px;color:var(--onv)}
+.wrap{display:flex;gap:16px;padding:0 16px 96px;align-items:flex-start}
+.pane{width:280px;flex:none;background:var(--sl1);border:1px solid var(--outv);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pane h3{font-size:14px;font-weight:700;margin:8px 4px 4px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.mini{display:flex;align-items:center;gap:8px;background:var(--sl2);border-radius:16px;padding:0 6px 0 10px;min-height:44px}
+.mini input{flex:1;min-width:0;border:0;background:none;outline:none}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;border-radius:12px;width:100%;text-align:left}
+.ck i{width:20px;height:20px;border-radius:4px;border:2px solid var(--out);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+.ck.on i{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.ck .n{margin-inline-start:auto;font-size:12px;color:var(--onv)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{background:var(--sl2);border-radius:12px;padding:6px 10px;min-height:48px}.field small{display:block;font-size:11px;color:var(--onv)}
+.day h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:0 0 8px}
+.day h2 .sub{font-weight:400}
+.sub{font-size:12px;color:var(--onv)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--sl1);border:1px solid var(--outv);border-radius:20px;overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative}
+.card.sel{outline:3px solid var(--p);outline-offset:-3px}
+.card.playing{box-shadow:0 0 0 3px var(--ac)}
+.thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center;color:#fff;overflow:hidden}
+.thumb .scene{position:absolute;inset:0}
+.thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);border-radius:8px;padding:1px 6px;font-size:12px;font-weight:600}
+.thumb .kind{position:absolute;left:44px;top:8px;background:rgba(0,0,0,.55);border-radius:8px;padding:1px 8px;font-size:11px}
+.thumb .kind.ev{background:color-mix(in srgb,var(--ac) 70%,#000)}
+.thumb .cloud{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);border-radius:12px;padding:3px;display:grid}
+.thumb .box{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.thumb .box i{width:18px;height:18px;border:2px solid #fff;border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
+.card.sel .thumb .box i{background:var(--ac);border-color:var(--ac);color:#000}
+.thumb .load{position:relative;background:rgba(0,0,0,.55);border-radius:16px;padding:6px 12px;font-size:12px;display:flex;gap:6px;align-items:center}
+.meta{padding:8px 12px 10px}.meta .t{font-weight:600}
+.list{background:var(--sl1);border:1px solid var(--outv);border-radius:24px;overflow:hidden}
+.row{display:grid;grid-template-columns:28px 96px 1fr auto;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid var(--outv);min-height:72px;width:100%;text-align:left}
+.row:first-child{border-top:0}.row .mthumb{aspect-ratio:16/9;border-radius:8px;overflow:hidden;position:relative}
+.badge{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--sl3);color:var(--onv);margin-inline-start:6px;white-space:nowrap}
+.badge.ev{background:var(--pc);color:var(--on-pc)}
+.mark{background:color-mix(in srgb,var(--ac) 45%,transparent);border-radius:3px}
+.tline{background:var(--sl1);border:1px solid var(--outv);border-radius:24px;padding:12px 16px}
+.hours{display:grid;grid-template-columns:120px 1fr;font-size:11px;color:var(--onv)}
+.hours .ticks{display:flex;justify-content:space-between}
+.lane{display:grid;grid-template-columns:120px 1fr;align-items:center;min-height:56px;border-top:1px solid var(--outv)}
+.track{position:relative;height:32px;background:var(--sl3);border-radius:8px}
+.track .s{position:absolute;top:4px;bottom:4px;background:color-mix(in srgb,var(--ac) 60%,transparent);border-radius:4px}
+.track .s.far{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ac) 45%,transparent) 0 4px,transparent 4px 8px)}
+.track .e{position:absolute;top:-4px;width:4px;height:40px;border-radius:2px;background:#FFB874}
+.track .ph{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--on)}
+.zoom{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+.player{width:460px;flex:none;position:sticky;top:8px;background:var(--sl1);border:1px solid var(--outv);border-radius:28px;overflow:hidden}
+.video{aspect-ratio:16/9;position:relative;background:#000;color:#fff}
+.video .osd{position:absolute;left:12px;top:10px;font-size:12px;background:rgba(0,0,0,.5);border-radius:8px;padding:2px 8px}
+.video .speedosd{position:absolute;right:12px;top:10px;font-size:12px;font-weight:700;background:rgba(0,0,0,.5);border-radius:8px;padding:2px 8px}
+.video .fetch{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(0,0,0,.5);font-size:13px}
+.scrub{padding:10px 16px 0}
+.sbar{position:relative;height:28px}
+.sbar .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--sl3)}
+.sbar .buf{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--outv)}
+.sbar .done{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--p)}
+.sbar .knob{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:8px;background:var(--p);box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s}
+.sbar:hover .knob,.sbar.drag .knob{transform:scale(1.25)}
+.sbar .ev{position:absolute;top:8px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#FFB874}
+.sbar .tip{position:absolute;top:-30px;transform:translateX(-50%);background:var(--inv);color:var(--on-inv);font-size:12px;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--onv);font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;justify-content:center;gap:2px;padding:4px 8px}
+.ctl .play{width:56px;height:56px;border-radius:28px;background:var(--p);color:var(--on-p);display:grid;place-items:center}
+.speed{min-width:56px;height:40px;border-radius:20px;border:1px solid var(--out);font-weight:700}
+.menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:4px 16px}
+.menu button{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--outv);font-weight:600}
+.menu button.on{background:var(--pc);color:var(--on-pc);border-color:transparent}
+.sw{display:flex;align-items:center;gap:12px;padding:6px 16px;min-height:48px}
+.sw .tr{width:52px;height:32px;border-radius:16px;background:var(--sl3);border:2px solid var(--out);position:relative;flex:none}
+.sw .tr i{position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:8px;background:var(--out);transition:all .3s cubic-bezier(.3,1.6,.5,1)}
+.sw.on .tr{background:var(--p);border-color:var(--p)}.sw.on .tr i{left:24px;top:2px;width:24px;height:24px;border-radius:12px;background:var(--on-p)}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:8px 16px;font-size:13px}
+.info dt{color:var(--onv)}.info dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px 16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;font-weight:700;white-space:nowrap;border:1px solid var(--out)}
+.btn.fill{background:var(--p);color:var(--on-p);border:0;position:relative;overflow:hidden}
+.btn.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.8s ease-in-out infinite}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn.dfill{background:var(--err);color:var(--on-err);border:0}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(760px,calc(100% - 24px));background:var(--inv);color:var(--on-inv);border-radius:24px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;min-height:64px;z-index:3;flex-wrap:wrap}
+.bar .grow{flex:1;min-width:140px}
+.bar .btn{border-color:color-mix(in srgb,var(--on-inv) 40%,transparent)}
+.bar .btn.danger{color:#FFB4AB;border-color:#FFB4AB}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:6;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--sl2);border-radius:28px;padding:24px;max-width:420px;width:100%}
+.dlg h2{margin:0 0 8px;font-size:22px;line-height:28px;font-weight:500}
+.keys{display:flex;gap:16px;justify-content:center;margin:16px 0 8px}
+.key{width:64px;height:64px;border-radius:32px;border:2px solid var(--err);display:grid;place-items:center;font-size:26px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.key.on{transform:rotate(90deg);background:var(--err);color:var(--on-err)}
+.slide{position:relative;height:56px;border-radius:28px;background:color-mix(in srgb,var(--err) 18%,transparent);overflow:hidden;margin-top:8px}
+.slide i{position:absolute;left:0;top:0;bottom:0;background:var(--err);border-radius:28px;transition:width .3s}
+.slide span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;width:58%;background:var(--ac);border-radius:3px;animation:grow 2s ease-in-out infinite alternate}
+@keyframes grow{from{width:20%}}
+.empty{padding:40px 16px;text-align:center;color:var(--onv);background:var(--sl1);border:1px dashed var(--outv);border-radius:24px}
+.skel{border-radius:20px;background:linear-gradient(90deg,var(--sl2),var(--sl3),var(--sl2));background-size:200% 100%;animation:sh 1.4s linear infinite;aspect-ratio:16/12}
+@keyframes sh{to{background-position:-200% 0}}
+.in{animation:rise .45s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:.4}}
+.still *,.still{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.m3 *{animation:none!important;transition:none!important}}
+.tw{position:fixed;top:8px;right:8px;background:var(--sl2);border:1px solid var(--outv);border-radius:16px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:4px;z-index:9}
+.tw summary{cursor:pointer;font-weight:600}.tw label{display:flex;gap:6px;justify-content:space-between}
+.only-phone{display:none}
+@media (max-width:1100px){.player{position:fixed;inset:0;width:auto;border-radius:0;z-index:5;overflow:auto;border:0}.only-phone{display:inline-flex}}
+@media (max-width:860px){.pane{display:none}.pane.sheet{display:flex;position:fixed;inset:auto 0 0 0;width:auto;border-radius:28px 28px 0 0;max-height:80vh;overflow:auto;z-index:4;box-shadow:0 -6px 24px rgba(0,0,0,.4)}.wrap{padding:0 12px 120px}.tiles{grid-template-columns:repeat(2,1fr);padding:0 12px 12px}.tools,.chips{padding-left:12px;padding-right:12px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.row{grid-template-columns:28px 72px 1fr;}.row .end{grid-column:3}.hours,.lane{grid-template-columns:72px 1fr}.seg .lbl{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const P = {"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["grid", "list", "timeline", "playing", "far-away", "speed-menu", "regex", "filters-open", "selected", "delete-confirm", "deleting", "empty", "loading"], "default": "playing"}, "$preview": {"width": 390, "height": 844}};
+const t = Object.fromEntries(Object.entries(P).filter(([k]) => k[0] !== '$').map(([k, v]) => [k, v.default]));
+// Sample data: four cameras, made-up times and sizes.
+const CAMS = [
+  { id: 'front_door', name: 'Front door', hue: 205 },
+  { id: 'driveway', name: 'Driveway', hue: 150 },
+  { id: 'garage', name: 'Garage', hue: 30 },
+  { id: 'backyard', name: 'Backyard', hue: 280 }
+];
+// camera, day, start "HH:MM", length seconds, MB, kind, here, events (seconds into the file)
+const REC = [
+  ['front_door', 'Today', '18:30', 300, 92, 'recording', true, [42, 190]],
+  ['front_door', 'Today', '18:25', 42, 14, 'event_clip', true, [8]],
+  ['driveway', 'Today', '18:30', 300, 120, 'recording', true, []],
+  ['backyard', 'Today', '18:12', 0, 1, 'event_image', true, [0]],
+  ['front_door', 'Today', '18:00', 300, 90, 'recording', false, [120]],
+  ['garage', 'Today', '17:55', 300, 64, 'recording', false, []],
+  ['driveway', 'Yesterday', '07:15', 31, 11, 'event_clip', false, [5]],
+  ['backyard', 'Yesterday', '06:40', 300, 77, 'recording', false, []]
+];
+const KIND = { recording: 'Recording', event_clip: 'Event clip', event_image: 'Event picture' };
+const DEST = { here: 'On this system', far: 'At NAS only' };
+const st = {};
+function applyStage() {
+  const s = t.stage;
+  st.view = s === 'list' ? 'list' : s === 'timeline' ? 'timeline' : 'grid';
+  st.q = s === 'regex' ? '/^Front.*18:[0-2]/' : s === 'empty' ? 'porch' : '';
+  st.cams = new Set(CAMS.map((c) => c.id));
+  st.sel = new Set(['selected', 'delete-confirm', 'deleting'].includes(s) ? [0, 1, 4] : []);
+  st.sheet = s === 'filters-open';
+  st.play = ['playing', 'speed-menu', 'timeline'].includes(s) ? 0 : s === 'far-away' ? 4 : null;
+  st.speedMenu = s === 'speed-menu';
+  st.speed = s === 'speed-menu' ? 2 : 1;
+  st.pos = 0.38; st.paused = false; st.next = true;
+  st.confirm = s === 'delete-confirm' ? 1 : s === 'deleting' ? 3 : 0;
+  st.loading = s === 'loading';
+  st.range = 'Last 7 days';
+}
+const ICON = {
+  back: 'M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z',
+  search: 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z',
+  filter: 'M14,12V19.88C14.04,20.18 13.94,20.5 13.71,20.71C13.32,21.1 12.69,21.1 12.3,20.71L10.29,18.7C10.06,18.47 9.96,18.16 10,17.87V12H9.97L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L14.03,12H14Z',
+  grid: 'M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3',
+  list: 'M3,4H7V8H3V4M9,5V7H21V5H9M3,10H7V14H3V10M9,11V13H21V11H9M3,16H7V20H3V16M9,17V19H21V17H9',
+  timeline: 'M2,11H6V13H2V11M8,9H14V15H8V9M16,11H22V13H16V11Z',
+  play: 'M8,5.14V19.14L19,12.14L8,5.14Z',
+  pause: 'M14,19H18V5H14M6,19H10V5H6V19Z',
+  prev: 'M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z',
+  next: 'M16,18H18V6H16M6,18L14.5,12L6,6V18Z',
+  back10: 'M12.5,3C17.15,3 21.08,6.03 22.47,10.22L20.1,11C19.05,7.81 16.04,5.5 12.5,5.5C10.54,5.5 8.77,6.22 7.38,7.38L10,10H3V3L5.6,5.6C7.45,4 9.85,3 12.5,3M10,12V22H8V14H6V12H10M18,14V20C18,21.11 17.11,22 16,22H14A2,2 0 0,1 12,20V14A2,2 0 0,1 14,12H16C17.11,12 18,12.9 18,14M14,14V20H16V14H14Z',
+  fwd10: 'M10,8V3L5,8L10,13V9.5C13.04,9.5 15.5,11.96 15.5,15C15.5,18.04 13.04,20.5 10,20.5C6.96,20.5 4.5,18.04 4.5,15H2.5C2.5,19.14 5.86,22.5 10,22.5C14.14,22.5 17.5,19.14 17.5,15C17.5,10.86 14.14,7.5 10,7.5',
+  frame: 'M5,5V19H8V5H5M10,5V19L21,12L10,5Z',
+  full: 'M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z',
+  pip: 'M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z',
+  down: 'M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z',
+  del: 'M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z',
+  backup: 'M12,3A9,9 0 0,0 3,12H0L4,16L8,12H5A7,7 0 0,1 12,5A7,7 0 0,1 19,12A7,7 0 0,1 12,19C10.5,19 9.09,18.5 7.94,17.7L6.5,19.14C8.04,20.3 9.94,21 12,21A9,9 0 0,0 21,12A9,9 0 0,0 12,3Z',
+  cloud: 'M6.5,20Q4.22,20 2.61,18.43Q1,16.85 1,14.58Q1,12.63 2.17,11.1Q3.35,9.57 5.25,9.15Q5.88,6.85 7.75,5.43Q9.63,4 12,4Q14.93,4 16.96,6.04Q19,8.07 19,11Q20.73,11.2 21.86,12.5Q23,13.78 23,15.5Q23,17.38 21.69,18.69Q20.38,20 18.5,20Z',
+  close: 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z',
+  gear: 'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z'
+};
+const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const cam = (id) => CAMS.find((c) => c.id === id);
+const len = (s) => s === 0 ? 'Picture' : s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
+const scene = (r) => { const h = cam(r[0]).hue; return `<div class="scene" style="background:linear-gradient(160deg,hsl(${h} 35% 30%),hsl(${h} 25% 12%) 70%),#000"><svg viewBox="0 0 160 90" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><path d="M0 70 L50 52 L90 60 L160 40 L160 90 L0 90Z" fill="hsl(${h} 20% 22%)"/><rect x="${20 + h % 60}" y="30" width="34" height="30" rx="3" fill="hsl(${h} 25% 40%)"/></svg></div>`; };
+function hl(text) {
+  if (!st.q) return text;
+  const m = st.q.match(/^\/(.*)\/$/);
+  try { const re = m ? new RegExp(m[1]) : null; const hit = re ? text.match(re) : null;
+    if (!re) { const i = text.toLowerCase().indexOf(st.q.toLowerCase()); return i < 0 ? text : `${text.slice(0, i)}<span class="mark">${text.slice(i, i + st.q.length)}</span>${text.slice(i + st.q.length)}`; }
+    if (!hit) return text; const i = hit.index; return `${text.slice(0, i)}<span class="mark">${hit[0]}</span>${text.slice(i + hit[0].length)}`; } catch (e) { return text; }
+}
+function shown() {
+  return REC.map((r, i) => ({ r, i })).filter(({ r }) => {
+    if (!st.cams.has(r[0])) return false;
+    if (!st.q) return true;
+    const text = `${cam(r[0]).name} ${r[1]} ${r[2]} ${KIND[r[5]]}`;
+    const m = st.q.match(/^\/(.*)\/$/);
+    try { return m ? new RegExp(m[1]).test(text) : text.toLowerCase().includes(st.q.toLowerCase()); } catch (e) { return false; }
+  });
+}
+function card({ r, i }) {
+  const c = cam(r[0]);
+  return `<div class="card ${st.sel.has(i) ? 'sel' : ''} ${st.play === i ? 'playing' : ''} in" style="animation-delay:${i * 40}ms">
+    <button class="thumb" data-play="${i}" aria-label="Play ${c.name} at ${r[2]}">${scene(r)}
+      ${r[6] ? '' : `<span class="load">${ic('cloud', 's')} Show preview</span>`}
+      <span class="kind ${r[5] !== 'recording' ? 'ev' : ''}">${KIND[r[5]]}</span>
+      ${r[6] ? '' : `<span class="cloud" title="${DEST.far}">${ic('cloud', 's')}</span>`}
+      <span class="dur">${len(r[3])}</span></button>
+    <button class="thumb-box" data-sel="${i}" aria-pressed="${st.sel.has(i)}" aria-label="Select" style="position:absolute;left:8px;top:8px;width:36px;height:36px;display:grid;place-items:center"><span class="box" style="position:static"><i>${st.sel.has(i) ? '✓' : ''}</i></span></button>
+    <div class="meta"><div class="t">${hl(c.name)} · ${hl(r[2])}</div><div class="sub">${r[4]} MB · ${r[6] ? DEST.here : DEST.far}${r[7].length ? ` · ${r[7].length} event${r[7].length > 1 ? 's' : ''}` : ''}</div></div></div>`;
+}
+function row({ r, i }) {
+  const c = cam(r[0]);
+  return `<div class="row in"><button class="ck ${st.sel.has(i) ? 'on' : ''}" data-sel="${i}" aria-label="Select" style="padding:0"><i>${st.sel.has(i) ? '✓' : ''}</i></button>
+    <button class="mthumb" data-play="${i}" aria-label="Play">${scene(r)}</button>
+    <div><div style="font-weight:600">${hl(c.name)} · ${hl(r[2])}<span class="badge ${r[5] !== 'recording' ? 'ev' : ''}">${KIND[r[5]]}</span></div><div class="sub">${len(r[3])} · ${r[4]} MB · ${r[6] ? DEST.here : DEST.far}</div></div>
+    <div class="end sub">${r[7].length ? `${r[7].length} event${r[7].length > 1 ? 's' : ''}` : ''}</div></div>`;
+}
+function timeline() {
+  const pct = (hm) => { const [h, m] = hm.split(':').map(Number); return ((h - 6) * 60 + m) / (14 * 60) * 100; };
+  const lanes = CAMS.filter((c) => st.cams.has(c.id)).map((c) => {
+    const segs = REC.filter((r) => r[0] === c.id && r[1] === 'Today');
+    return `<div class="lane"><div style="font-weight:600">${c.name}</div><div class="track">
+      ${[['06:00', '09:40'], ['10:05', '16:10'], ['16:30', '18:35']].map(([a, b], k) => `<span class="s ${k === 0 && c.id !== 'front_door' ? 'far' : ''}" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%"></span>`).join('')}
+      ${segs.flatMap((r) => r[7].map((e) => `<span class="e" style="left:${pct(r[2]) + e / 60 / 840 * 100}%" title="Event"></span>`)).join('')}
+      ${c.id === 'front_door' ? `<span class="ph" style="left:${pct('18:31')}%"></span>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="tline in"><div class="zoom"><span class="sub">Today, 06:00 to 20:00</span><button class="chip">1 h</button><button class="chip on">14 h</button><button class="chip">24 h</button></div>
+    <div class="hours"><span></span><div class="ticks">${['06', '08', '10', '12', '14', '16', '18', '20'].map((h) => `<span>${h}:00</span>`).join('')}</div></div>${lanes}
+    <p class="sub" style="margin:8px 0 0">Solid: on this system. Striped: at the destination only, fetched when played. Orange marks are events. Click a track to play from that moment.</p></div>`;
+}
+function pane() {
+  return `<aside class="pane ${st.sheet ? 'sheet' : ''}" aria-label="Filters">
+    <div style="display:flex;align-items:center"><b style="flex:1;font-size:16px">Filters</b>${st.sheet ? `<button class="ib" data-act="sheet" aria-label="Close">${ic('close')}</button>` : ''}</div>
+    <h3>When</h3><div class="range"><div class="field"><small>From</small>2026-12-05</div><div class="field"><small>To</small>2026-12-12</div></div>
+    <div class="range"><div class="field"><small>Time of day from</small>06:00</div><div class="field"><small>to</small>22:00</div></div>
+    <h3>Cameras</h3><div class="mini">${ic('search', 's')}<input placeholder="Search cameras" aria-label="Search cameras"><span class="rx" style="min-width:36px;height:36px">.*</span></div>
+    ${CAMS.map((c) => `<button class="ck ${st.cams.has(c.id) ? 'on' : ''}" data-cam="${c.id}"><i>${st.cams.has(c.id) ? '✓' : ''}</i>${c.name}<span class="n">${REC.filter((r) => r[0] === c.id).length}</span></button>`).join('')}
+    <h3>Kind</h3>${Object.values(KIND).map((k) => `<button class="ck on"><i>✓</i>${k}</button>`).join('')}
+    <h3>Where it is kept</h3><button class="ck on"><i>✓</i>${DEST.here}</button><button class="ck on"><i>✓</i>At the destination only</button>
+    <h3>Length and size</h3><div class="range"><div class="field"><small>At least (s)</small>—</div><div class="field"><small>At most (s)</small>—</div></div>
+    <div class="range"><div class="field"><small>At least (MB)</small>—</div><div class="field"><small>At most (MB)</small>—</div></div>
+    <button class="ck"><i></i>Only with events</button><button class="ck"><i></i>Only not in any backup</button>
+    <button class="btn" style="margin-top:6px">Clear filters</button></aside>`;
+}
+function player() {
+  if (st.play === null) return '';
+  const r = REC[st.play], c = cam(r[0]);
+  const far = !r[6];
+  return `<section class="player ${t.motion ? 'in' : ''}" aria-label="Player">
+    <div class="top" style="height:56px"><button class="ib only-phone" data-act="close" aria-label="Back">${ic('back')}</button><div class="tl" style="font-size:18px">${c.name} · ${r[1]} ${r[2]}</div><button class="ib" data-act="close" aria-label="Close player">${ic('close')}</button></div>
+    <div class="video">${scene(r)}<span class="osd">${c.name} · ${r[2]}:${String(Math.round(st.pos * 300) % 60).padStart(2, '0')}</span><span class="speedosd pop">${st.speed}×</span>
+      ${far ? `<div class="fetch"><div>${ic('cloud')}<br>Getting it back from NAS<div class="prog" style="width:160px;margin:8px auto 0"><i></i></div></div></div>` : ''}</div>
+    <div class="scrub"><div class="sbar" role="slider" aria-label="Position" aria-valuetext="1 min 54 s of 5 min" tabindex="0">
+      <span class="rail"></span><span class="buf" style="width:${far ? 10 : 72}%"></span><span class="done" style="width:${st.pos * 100}%"></span>
+      ${r[7].map((e) => `<span class="ev" style="left:${r[3] ? e / r[3] * 100 : 0}%" title="Event"></span>`).join('')}
+      <span class="tip" style="left:${st.pos * 100}%">${r[2].split(':')[0]}:${String(Number(r[2].split(':')[1]) + 1).padStart(2, '0')}:54</span>
+      <span class="knob" style="left:${st.pos * 100}%"></span></div>
+      <div class="times"><span>1:54</span><span>Event at 3:10</span><span>5:00</span></div></div>
+    <div class="ctl"><button class="ib" aria-label="Previous recording">${ic('prev')}</button><button class="ib" aria-label="Back 10 seconds">${ic('back10')}</button>
+      <button class="play" data-act="pause" aria-label="${st.paused ? 'Play' : 'Pause'}">${ic(st.paused ? 'play' : 'pause')}</button>
+      <button class="ib" aria-label="Forward 10 seconds">${ic('fwd10')}</button><button class="ib" aria-label="Next recording">${ic('next')}</button>
+      <button class="speed" data-act="speed" aria-haspopup="menu" aria-expanded="${st.speedMenu}">${st.speed}×</button></div>
+    ${st.speedMenu ? `<div class="menu pop" role="menu">${[0.25, 0.5, 1, 1.5, 2, 4, 8, 16].map((v) => `<button role="menuitemradio" class="${v === st.speed ? 'on' : ''}" data-speed="${v}">${v}×</button>`).join('')}</div>` : ''}
+    <div class="ctl" style="justify-content:space-between;padding:0 16px"><button class="ib" aria-label="Next frame">${ic('frame')}</button><button class="ib" aria-label="Picture in picture">${ic('pip')}</button><button class="ib" aria-label="Full screen">${ic('full')}</button><span class="sub">Keys: space, J K L, arrows, comma and full stop</span></div>
+    <button class="sw ${st.next ? 'on' : ''}" data-act="next" style="width:100%;text-align:left"><span class="tr"><i></i></span><span>Play on into the next recording<div class="sub">Keeps going across files, like one long video</div></span></button>
+    <dl class="info"><dt>Camera</dt><dd>${c.name}</dd><dt>Starts</dt><dd>${r[1]} ${r[2]}</dd><dt>Length</dt><dd>${len(r[3])}</dd><dt>Size</dt><dd>${r[4]} MB</dd><dt>Kept</dt><dd>${far ? 'At NAS only. Playing fetches a copy for a while.' : 'On this system and at NAS'}</dd><dt>Events</dt><dd>${r[7].length ? r[7].map((e) => `${Math.floor(e / 60)}:${String(e % 60).padStart(2, '0')}`).join(', ') : 'None'}</dd><dt>File</dt><dd style="font-family:'Roboto Mono',monospace;font-size:12px">20261212T${r[2].replace(':', '')}00Z.mp4</dd></dl>
+    <div class="acts"><button class="btn">${ic('down', 's')} Download</button><button class="btn">${ic('backup', 's')} Back up</button><button class="btn danger" data-act="del1">${ic('del', 's')} Delete</button></div></section>`;
+}
+function selbar() {
+  if (!st.sel.size) return '';
+  const rows = [...st.sel].map((i) => REC[i]);
+  const mb = rows.reduce((s, r) => s + r[4], 0);
+  return `<div class="bar ${t.motion ? 'in' : ''}" role="region" aria-label="Selection"><div class="grow"><b>${st.sel.size} selected · ${mb} MB</b><div style="font-size:12px;opacity:.8">${rows.filter((r) => !r[6]).length} kept at NAS only</div>${st.confirm === 3 ? '<div class="prog"><i></i></div>' : ''}</div>
+    <button class="btn">${ic('down', 's')} Download</button><button class="btn">${ic('backup', 's')} Back up</button><button class="btn danger" data-act="del">${ic('del', 's')} Delete</button></div>`;
+}
+function confirmDlg() {
+  if (!st.confirm || st.confirm === 3) return '';
+  const rows = [...st.sel].map((i) => REC[i]);
+  return `<div class="scrim"><div class="dlg pop" role="alertdialog" aria-labelledby="dt"><h2 id="dt">Delete ${rows.length} recordings?</h2>
+    <p>${rows.reduce((s, r) => s + r[4], 0)} MB from Front door. They are removed from this system and from NAS, and can't be got back. Backups that already hold them keep their copies.</p>
+    <div class="keys"><span class="key on">🔑</span><span class="key ${st.confirm > 1 ? 'on' : ''}">🔑</span></div>
+    <div class="slide"><i style="width:${st.confirm > 1 ? 64 : 22}%"></i><span>Slide to delete</span></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn fill" data-act="cancel">Keep them</button></div></div></div>`;
+}
+function render() {
+  const app = document.getElementById('app');
+  app.className = `m3 ${t.theme === 'dark' ? 'dark' : ''} ${t.motion ? '' : 'still'}`;
+  app.style.setProperty('--ac', t.accent);
+  const list = shown();
+  const days = ['Today', 'Yesterday'].map((d) => ({ d, rows: list.filter(({ r }) => r[1] === d) })).filter((g) => g.rows.length);
+  const regex = /^\/.*\/$/.test(st.q);
+  const body = st.loading ? `<div class="grid">${'<div class="skel"></div>'.repeat(8)}</div>`
+    : !list.length ? `<div class="empty in">Nothing recorded matches "${st.q}" in ${st.range.toLowerCase()}.<br><button class="btn" style="margin-top:12px" data-act="clear">Clear search and filters</button></div>`
+    : st.view === 'timeline' ? timeline()
+    : days.map((g) => `<section class="day"><h2>${g.d}<span class="sub">${g.rows.length} · ${g.rows.reduce((s, { r }) => s + r[4], 0)} MB</span><button class="chip" style="margin-inline-start:auto;min-height:36px">Select day</button></h2>
+        ${st.view === 'list' ? `<div class="list">${g.rows.map(row).join('')}</div>` : `<div class="grid">${g.rows.map(card).join('')}</div>`}</section>`).join('');
+  app.innerHTML = `${tweaks()}
+    <header class="top"><button class="ib" aria-label="Back">${ic('back')}</button><h1 class="tl">Recordings</h1><button class="ib" aria-label="Camera recording settings">${ic('gear')}</button></header>
+    <div class="tools"><label class="search">${ic('search')}<input aria-label="Search recordings" placeholder="Search camera, time, kind" value="${st.q.replace(/"/g, '&quot;')}"><span class="rx ${regex ? 'on' : ''}" title="Pattern builder">.*</span></label>
+      <div class="seg" role="radiogroup" aria-label="View">${['grid', 'list', 'timeline'].map((v) => `<button role="radio" aria-checked="${st.view === v}" class="${st.view === v ? 'on' : ''}" data-view="${v}">${ic(v, 's')}<span class="lbl">${v[0].toUpperCase() + v.slice(1)}</span></button>`).join('')}</div>
+      <button class="btn" data-act="sheet">${ic('filter', 's')} Filters<span class="badge ev">2</span></button></div>
+    <div class="chips">${['Today', 'Yesterday', 'Last 7 days', 'Last 30 days', 'Pick dates'].map((r) => `<button class="chip ${st.range === r ? 'on' : ''}">${r}</button>`).join('')}</div>
+    <div class="chips">${CAMS.map((c) => `<button class="chip ${st.cams.has(c.id) && st.cams.size < CAMS.length ? 'on' : ''}" data-chip="${c.id}">${c.name}<span class="n">${REC.filter((r) => r[0] === c.id).length}</span></button>`).join('')}</div>
+    <div class="tiles"><div class="tile"><b>${list.length}</b><span>Recordings</span></div><div class="tile"><b>${list.reduce((s, { r }) => s + r[4], 0)} MB</b><span>Total size</span></div><div class="tile"><b>${list.filter(({ r }) => r[6]).length}</b><span>${DEST.here}</span></div><div class="tile"><b>${list.filter(({ r }) => !r[6]).length}</b><span>At NAS only</span></div></div>
+    <div class="wrap">${pane()}<div class="main">${body}</div>${player()}</div>${selbar()}${confirmDlg()}`;
+  app.querySelectorAll('[data-tw]').forEach((el) => el.addEventListener('change', () => { t[el.dataset.tw] = el.type === 'checkbox' ? el.checked : el.value; if (el.dataset.tw === 'stage') applyStage(); render(); }));
+  app.querySelectorAll('[data-view]').forEach((el) => el.onclick = () => { st.view = el.dataset.view; render(); });
+  app.querySelectorAll('[data-play]').forEach((el) => el.onclick = () => { st.play = Number(el.dataset.play); render(); });
+  app.querySelectorAll('[data-sel]').forEach((el) => el.onclick = () => { const i = Number(el.dataset.sel); st.sel.has(i) ? st.sel.delete(i) : st.sel.add(i); render(); });
+  app.querySelectorAll('[data-chip],[data-cam]').forEach((el) => el.onclick = () => { const id = el.dataset.chip || el.dataset.cam; if (el.dataset.chip) { st.cams = st.cams.size === 1 && st.cams.has(id) ? new Set(CAMS.map((c) => c.id)) : new Set([id]); } else { st.cams.has(id) ? st.cams.delete(id) : st.cams.add(id); } render(); });
+  app.querySelectorAll('[data-speed]').forEach((el) => el.onclick = () => { st.speed = Number(el.dataset.speed); st.speedMenu = false; render(); });
+  app.querySelectorAll('[data-act]').forEach((el) => el.onclick = () => {
+    const a = el.dataset.act;
+    if (a === 'sheet') st.sheet = !st.sheet; if (a === 'close') st.play = null; if (a === 'pause') st.paused = !st.paused;
+    if (a === 'speed') st.speedMenu = !st.speedMenu; if (a === 'next') st.next = !st.next;
+    if (a === 'del') st.confirm = 1; if (a === 'del1') { st.sel = new Set([st.play]); st.confirm = 1; }
+    if (a === 'cancel') st.confirm = 0; if (a === 'clear') { st.q = ''; }
+    render();
+  });
+  const inp = app.querySelector('.search input');
+  inp.oninput = () => { st.q = inp.value; render(); const n = document.querySelector('.search input'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+function tweaks() {
+  const opt = (k) => P[k].options.map((o) => `<option ${o === t[k] ? 'selected' : ''}>${o}</option>`).join('');
+  return `<details class="tw"><summary>Tweaks</summary><label>accent <select data-tw="accent">${opt('accent')}</select></label><label>motion <input type="checkbox" data-tw="motion" ${t.motion ? 'checked' : ''}></label><label>theme <select data-tw="theme">${opt('theme')}</select></label><label>stage <select data-tw="stage">${opt('stage')}</select></label></details>`;
+}
+const q = new URLSearchParams(location.search);
+for (const k of Object.keys(t)) if (q.has(k)) t[k] = k === 'motion' ? q.get(k) !== 'false' : q.get(k);
+applyStage(); render();
+</script>
+</body>
+</html>

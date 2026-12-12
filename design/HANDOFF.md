@@ -283,3 +283,10 @@ The half done canvases 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 56, 57 and 58 wer
 code and finished. Each canvas's README, canvas.json or HANDOFF.md now says what is built, where,
 and what is still not built and why. `docs/feature-status.md` has the summary. Canvas 53 is tracked
 by its own work.
+
+## Recordings browser, 12 December 2026
+
+Canvas 60 adds the Recordings page: six boards for browsing every camera recording in a grid, a
+list or a timeline, the player with scrubbing, speeds and event marks, and deleting chosen
+recordings behind the two-key confirmation. `canvases/60-recordings-browser/README.md` lists the
+rules each board carries.
