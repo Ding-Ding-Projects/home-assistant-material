@@ -167,6 +167,10 @@ class HaConfigRecordings extends LitElement {
 
   @query(".side.sheet") private _sheet?: HTMLElement;
 
+  @query(".main") private _main?: HTMLElement;
+
+  private _mainObserver?: ResizeObserver;
+
   @storage({ key: "recordings-browser-view", state: true, subscribe: false })
   private _view: LibraryView = "grid";
 
@@ -189,6 +193,46 @@ class HaConfigRecordings extends LitElement {
       this.hass.locale.time_zone,
       this.hass.config.time_zone
     );
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) {
+      this._watchMain();
+    }
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._mainObserver?.disconnect();
+    this._mainObserver = undefined;
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this._watchMain();
+    if (changed.has("_selected")) {
+      this._placeSelection();
+    }
+  }
+
+  /** The selection bar floats over the page, so it follows the list column. */
+  private _watchMain(): void {
+    if (this._mainObserver || !this._main) {
+      return;
+    }
+    this._mainObserver = new ResizeObserver(() => this._placeSelection());
+    this._mainObserver.observe(this._main);
+  }
+
+  private _placeSelection(): void {
+    const main = this._main;
+    if (!main) {
+      return;
+    }
+    const rect = main.getBoundingClientRect();
+    this.style.setProperty("--recordings-main-left", `${rect.left}px`);
+    this.style.setProperty("--recordings-main-width", `${rect.width}px`);
   }
 
   protected firstUpdated(changed: PropertyValues): void {
@@ -2134,12 +2178,26 @@ class HaConfigRecordings extends LitElement {
           gap: var(--ha-space-2);
         }
         .selection {
-          position: sticky;
-          bottom: var(--ha-space-4);
-          align-self: center;
-          width: min(900px, 100%);
-          margin-top: var(--ha-space-2);
-          z-index: 5;
+          --selection-width: min(
+            900px,
+            var(--recordings-main-width, calc(100vw - 32px))
+          );
+          position: fixed;
+          bottom: calc(
+            var(--ha-space-4) + var(--safe-area-inset-bottom, 0px) +
+              var(--ha-toast-reserved-height, 0px)
+          );
+          left: calc(
+            var(--recordings-main-left, 16px) +
+              (
+                var(--recordings-main-width, calc(100vw - 32px)) - var(
+                    --selection-width
+                  )
+              ) /
+              2
+          );
+          width: var(--selection-width);
+          z-index: 7;
           display: flex;
           align-items: center;
           flex-wrap: wrap;
