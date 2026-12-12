@@ -1,29 +1,29 @@
 {
   "channel": "stable",
-  "supervisor": "2026.12.3.707",
+  "supervisor": "2026.12.3.708",
   "homeassistant": {
-    "default": "2026.12.2.707",
+    "default": "2026.12.2.708",
     "qemux86": "2025.11.3",
-    "qemux86-64": "2026.12.2.707",
+    "qemux86-64": "2026.12.2.708",
     "qemuarm": "2025.11.3",
-    "qemuarm-64": "2026.12.2.707",
-    "generic-x86-64": "2026.12.2.707",
+    "qemuarm-64": "2026.12.2.708",
+    "generic-x86-64": "2026.12.2.708",
     "intel-nuc": "2026.12.0",
-    "khadas-vim3": "2026.12.2.707",
+    "khadas-vim3": "2026.12.2.708",
     "raspberrypi": "2025.11.3",
     "raspberrypi2": "2025.11.3",
     "raspberrypi3": "2025.11.3",
-    "raspberrypi3-64": "2026.12.2.707",
+    "raspberrypi3-64": "2026.12.2.708",
     "raspberrypi4": "2025.11.3",
-    "raspberrypi4-64": "2026.12.2.707",
-    "raspberrypi5-64": "2026.12.2.707",
-    "yellow": "2026.12.2.707",
-    "green": "2026.12.2.707",
+    "raspberrypi4-64": "2026.12.2.708",
+    "raspberrypi5-64": "2026.12.2.708",
+    "yellow": "2026.12.2.708",
+    "green": "2026.12.2.708",
     "tinker": "2025.11.3",
-    "odroid-c2": "2026.12.2.707",
-    "odroid-c4": "2026.12.2.707",
-    "odroid-m1": "2026.12.2.707",
-    "odroid-n2": "2026.12.2.707",
+    "odroid-c2": "2026.12.2.708",
+    "odroid-c4": "2026.12.2.708",
+    "odroid-m1": "2026.12.2.708",
+    "odroid-n2": "2026.12.2.708",
     "odroid-xu": "2025.11.3"
   },
   "hassos": {
@@ -73,7 +73,7 @@
     "multicast": "ghcr.io/home-assistant/{arch}-hassio-multicast"
   },
   "material": {
-    "build": 707,
+    "build": 708,
     "os_build": 591
   }
 }
