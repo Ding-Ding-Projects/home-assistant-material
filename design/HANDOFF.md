@@ -291,6 +291,10 @@ list or a timeline, the player with scrubbing, speeds and event marks, and delet
 recordings behind the two-key confirmation. `canvases/60-recordings-browser/README.md` lists the
 rules each board carries.
 
+Two more boards on a fourth page, Destination and range: previews of recordings kept only at the
+destination, from small stills kept on this system, and the timeline across every day of the dates
+picked, one column a day with zoom.
+
 ## Recordings only in the cloud, 12 December 2026
 
 Canvas 61, recordings only in the cloud: the This system switch on Where recordings go now works.

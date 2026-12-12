@@ -1,6 +1,6 @@
 # Canvas 60: recordings browser
 
-Six interactive boards on three pages. Each board is a self-contained page with its own Tweaks
+Eight interactive boards on four pages. Each board is a self-contained page with its own Tweaks
 panel, so it opens in any browser without the canvas runtime.
 
 | Board | Size | What it shows |
@@ -11,6 +11,8 @@ panel, so it opens in any browser without the canvas runtime.
 | `PlayerPhone.dc.html` | 390 x 844 | The player taking the whole screen on a phone |
 | `TimelineWide.dc.html` | 1440 x 960, fluid | One lane a camera for the chosen day, with events marked |
 | `DeleteConfirm.dc.html` | 390 x 844 | Deleting three chosen recordings behind the two keys and slider |
+| `DestinationPreviews.dc.html` | 1440 x 960, fluid | Previews of recordings kept only at the destination, from stills kept on this system |
+| `TimelineRange.dc.html` | 1440 x 960, fluid | The timeline across every day of the dates picked, one column a day, with zoom |
 
 ## Where it lives
 
@@ -30,11 +32,19 @@ panel, so it opens in any browser without the canvas runtime.
   name, the entity ID, the time, the kind and the place.
 - Filters: dates, time of day, cameras, kind, where it is kept (on this system, at the
   destination only), length at least and at most, size at least and at most, only with events.
-- Views: Grid (cards with a preview), List (rows) and Timeline (a lane per camera for one day).
-  The view is remembered.
-- A preview loads only for a file kept on this system and only when its card scrolls into view.
-  A file kept only at the destination shows a cloud mark and a Show preview button, because a
-  preview fetches the file back.
+- Views: Grid (cards with a preview), List (rows) and Timeline (a lane per camera). The view is
+  remembered.
+- The timeline has two spans, One day and Every day, and remembers the one picked. One day shows
+  the chosen day from midnight to midnight with day chips. Every day puts every day of the dates
+  picked side by side, one column a day, up to 92 days. Zoom goes Fit, 1 day and 6 h; at 1 day and
+  closer, each column shows 6:00, 12:00 and 18:00 and the timeline scrolls sideways. Picking a
+  day's name opens that day on its own. A day with nothing recorded stays an empty column.
+- A preview is a small still, made on this system and kept there, and it loads when its card
+  scrolls into view. A still is made before a recording's local copy is removed, so a file kept
+  only at the destination still has its preview and nothing is fetched to show it. An older file
+  kept only at the destination that has no still gets one made once: the server fetches that one
+  file, takes the still and removes the copy, one file at a time. While it is made the card says
+  so; if it can't be made the card says so and offers Try again. The cloud mark stays.
 - Tiles: recordings, total size, on this system, at the destination only.
 - Player: play and pause, scrub bar with event marks and the time under the pointer, back and
   forward 10 seconds, previous and next recording, speed 0.25x to 16x, next frame, picture in
@@ -50,6 +60,9 @@ panel, so it opens in any browser without the canvas runtime.
   already in backups with the Home Assistant settings, and the bar says so.
 - Stages: `grid`, `list`, `timeline`, `playing`, `far-away`, `speed-menu`, `regex`,
   `filters-open`, `selected`, `delete-confirm`, `deleting`, `empty`, `loading`.
+  `DestinationPreviews`: `previews`, `preview-fetching`, `preview-failed`, `previews-list`,
+  `far-away`. `TimelineRange`: `range-fit`, `range-zoomed`, `range-six-hours`, `one-day`,
+  `range-empty-days`.
 
 ## Tweaks
 
