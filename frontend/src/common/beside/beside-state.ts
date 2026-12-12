@@ -1,3 +1,4 @@
+import { BESIDE_FRAME_ATTRIBUTE } from "../../data/main_window";
 import { getStorage } from "../decorators/storage";
 
 /**
@@ -131,6 +132,21 @@ export const besideFrameAddress = (
   }
   const url = new URL(path, "http://beside.invalid");
   return `${basePath}${url.search}#${url.pathname}`;
+};
+
+/**
+ * The path to keep for the page a frame shows. With hash routing the page is
+ * in the hash, so that is kept, in the same form as any other path.
+ */
+export const besideRecordedPath = (
+  location: { pathname: string; search: string; hash: string },
+  hashRouting: boolean
+): string => {
+  const { pathname, search, hash } = location;
+  if (hashRouting && hash.startsWith("#/")) {
+    return hash.substring(1);
+  }
+  return `${pathname}${search}${hash}`;
 };
 
 const isSafeId = (id: unknown): id is string =>
@@ -463,8 +479,7 @@ export const newBesideId = (): string =>
 
 // ---- The frame of a page beside ----
 
-/** The attribute every frame of a page beside carries, so the page knows. */
-export const BESIDE_FRAME_ATTRIBUTE = "data-ha-beside";
+export { BESIDE_FRAME_ATTRIBUTE };
 
 /**
  * True inside the frame of a page beside: that page is shown without the

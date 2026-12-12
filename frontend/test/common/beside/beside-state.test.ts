@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getStorage } from "../../../src/common/decorators/storage";
 import {
   besideFrameAddress,
+  besideRecordedPath,
   BESIDE_MENU_STORAGE_KEY,
   BESIDE_STORAGE_KEY,
   DEFAULT_SIDE_FRACTION,
@@ -268,5 +269,28 @@ describe("besideFrameAddress", () => {
     expect(besideFrameAddress("/demo/#/energy", true, "/demo/")).toBe(
       "/demo/#/energy"
     );
+  });
+});
+
+describe("besideRecordedPath", () => {
+  it("keeps the whole address without hash routing", () => {
+    expect(
+      besideRecordedPath({ pathname: "/map", search: "?a=1", hash: "" }, false)
+    ).toBe("/map?a=1");
+  });
+
+  it("keeps the page in the hash with hash routing", () => {
+    expect(
+      besideRecordedPath(
+        { pathname: "/demo/", search: "?v=7", hash: "#/map/0" },
+        true
+      )
+    ).toBe("/map/0");
+  });
+
+  it("keeps the address when the hash holds no page", () => {
+    expect(
+      besideRecordedPath({ pathname: "/demo/", search: "", hash: "" }, true)
+    ).toBe("/demo/");
   });
 });

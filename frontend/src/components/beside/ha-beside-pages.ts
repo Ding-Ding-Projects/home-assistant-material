@@ -22,6 +22,7 @@ import type { BesideMode, BesideState } from "../../common/beside/beside-state";
 import {
   BESIDE_STORAGE_KEY,
   besideFrameAddress,
+  besideRecordedPath,
   DEFAULT_SIDE_FRACTION,
   MIN_SIDE_WIDTH,
   SASH_WIDTH,
@@ -325,9 +326,12 @@ export class HaBesidePages extends LitElement {
     }
     const record = () => {
       try {
-        const { pathname, search, hash } = win!.location;
         this._save(
-          setBesidePath(this._state, id, `${pathname}${search}${hash}`)
+          setBesidePath(
+            this._state,
+            id,
+            besideRecordedPath(win!.location, __DEMO__)
+          )
         );
       } catch (_err) {
         // The frame left this instance: nothing to record.
