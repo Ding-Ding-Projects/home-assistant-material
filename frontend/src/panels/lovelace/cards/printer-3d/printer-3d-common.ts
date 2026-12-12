@@ -12,6 +12,13 @@ export const isKnownState = (stateObj?: HassEntity): stateObj is HassEntity =>
   stateObj.state !== "unknown" &&
   stateObj.state !== "unavailable";
 
+/**
+ * Whether a button can be pressed. A button that was never pressed reads
+ * unknown and still works; only an unavailable one cannot be pressed.
+ */
+export const isPressable = (stateObj?: HassEntity): stateObj is HassEntity =>
+  !!stateObj && stateObj.state !== "unavailable";
+
 /** The number a sensor reports, or undefined when it has no reading. */
 export const stateNumber = (stateObj?: HassEntity): number | undefined => {
   if (!isKnownState(stateObj)) {

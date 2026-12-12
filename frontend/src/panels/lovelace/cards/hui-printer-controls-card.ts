@@ -63,6 +63,7 @@ import {
   chipStateObj,
   formatTemperature,
   isKnownState,
+  isPressable,
   MotionPreferenceController,
   motionReduced,
   printer3DSharedStyles,
@@ -292,7 +293,10 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     if (this.preview || !entityId || !this.hass) {
       return false;
     }
-    if (!isKnownState(this.hass.states[entityId])) {
+    const stateObj = this.hass.states[entityId];
+    if (
+      domain === "button" ? !isPressable(stateObj) : !isKnownState(stateObj)
+    ) {
       this._toast("not_available_now");
       return false;
     }
@@ -613,8 +617,8 @@ export class HuiPrinterControlsCard extends LitElement implements LovelaceCard {
     // works in, so the card follows the button's own availability.
     const resumeMode = paused && !!e.resume;
     const mainField: Printer3DField = resumeMode ? "resume" : "pause";
-    const mainOk = isKnownState(this._state(mainField));
-    const stopOk = isKnownState(this._state("stop"));
+    const mainOk = isPressable(this._state(mainField));
+    const stopOk = isPressable(this._state("stop"));
     const mainOff = !online || !active || !mainOk;
     const stopOff = !online || !active || !stopOk;
     const summary = !online
