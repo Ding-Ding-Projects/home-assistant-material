@@ -91,8 +91,10 @@ from .video_recordings import (
     clear_folder_keeping,
     kept_recording_folders,
     members_clearing_kept,
+    pattern_folder,
     plan_unreadable,
     read_plan,
+    read_settings_left_out,
     record_left_out,
 )
 
@@ -1078,7 +1080,35 @@ class Backup(JobGroup):
             gzip=self.compressed,
         )
 
-        await self.sys_homeassistant.backup(homeassistant_file, exclude_database)
+        # Settings-folder camera recordings this backup's Video recordings
+        # choice does not take, and those every backup leaves out.
+        left_out = read_settings_left_out(self.extra)
+        left_out_now = [
+            folder
+            for pattern in (
+                await self.sys_run_in_executor(
+                    read_recording_excludes, self.sys_config.path_homeassistant
+                )
+            )["config"]
+            if (folder := pattern_folder(pattern)) is not None
+        ]
+        record_left_out(
+            self._data[ATTR_EXTRA],
+            "config",
+            [path.as_posix() for path in left_out] + left_out_now,
+        )
+
+        extra_excludes = [
+            pattern
+            for path in left_out
+            for pattern in (path.as_posix(), f"{path.as_posix()}/**")
+        ]
+        if extra_excludes:
+            await self.sys_homeassistant.backup(
+                homeassistant_file, exclude_database, extra_excludes=extra_excludes
+            )
+        else:
+            await self.sys_homeassistant.backup(homeassistant_file, exclude_database)
 
         # Store size
         self._data[ATTR_HOMEASSISTANT][ATTR_SIZE] = await self.sys_run_in_executor(
@@ -1095,9 +1125,26 @@ class Backup(JobGroup):
 
         await self.sys_homeassistant.core.stop(remove_container=True)
 
-        await self.sys_homeassistant.restore(
-            homeassistant_file, self.homeassistant_exclude_database
-        )
+        # Camera recordings the backup left out stay on the machine.
+        left_out_now = [
+            folder
+            for pattern in (
+                await self.sys_run_in_executor(
+                    read_recording_excludes, self.sys_config.path_homeassistant
+                )
+            )["config"]
+            if (folder := pattern_folder(pattern)) is not None
+        ]
+        if keep_folders := kept_recording_folders(self.extra, "config", left_out_now):
+            await self.sys_homeassistant.restore(
+                homeassistant_file,
+                self.homeassistant_exclude_database,
+                keep_folders=keep_folders,
+            )
+        else:
+            await self.sys_homeassistant.restore(
+                homeassistant_file, self.homeassistant_exclude_database
+            )
 
         # Generate restore task
         async def _core_update():

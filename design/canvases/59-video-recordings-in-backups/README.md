@@ -24,7 +24,11 @@ so they open in any browser without the canvas runtime.
 - Restoring a backup made this way adds the video files back into Media and Share and deletes
   nothing else there.
 - Under the switch, Cameras picks whose recordings go in: All, or chosen cameras.
-- Stages: `video-only`, `both-on`, `nothing-picked`, `left-out`, `before`.
+- Recordings that a camera saves in the configuration folder (for example config/recordings) follow
+  the Video recordings switch too. Off, the backup leaves them all out; All takes them; Custom takes
+  only the chosen cameras' folders. Those cameras are listed with "Saved with the Home Assistant
+  settings". Restoring a backup keeps the recordings it left out instead of wiping them.
+- Stages: `video-only`, `custom-cameras`, `both-on`, `nothing-picked`, `left-out`, `before`.
 
 ## Tweaks
 
@@ -49,6 +53,6 @@ The card rises in, the switch thumb springs, the size pops when it changes, the 
   sheet.
 - Selecting rows shows a bar with the count, the size and Back up selected, which makes a backup
   of only those files to the automatic backup locations.
-- Recordings kept in the configuration folder are always in backups with the Home Assistant
-  settings; they are listed but cannot be picked on their own.
+- Recordings kept in the configuration folder are listed with the others and follow the Video
+  recordings switch in Backup data, like every other camera.
 - Stages: `normal`, `one-device`, `regex`, `filters-open`, `selected`, `backing-up`, `empty`.

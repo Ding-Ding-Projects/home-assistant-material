@@ -316,8 +316,13 @@ export const mockHassioSupervisor = (hass: MockHomeAssistant) => {
         id: "root",
         label: "Total",
         total_bytes: 31200000000,
-        used_bytes: 8900000000,
+        used_bytes: 10800000000,
         children: [
+          {
+            id: "homeassistant",
+            label: "Home Assistant",
+            used_bytes: 1900000000,
+          },
           { id: "media", label: "Media", used_bytes: 4100000000 },
           { id: "addons", label: "Apps", used_bytes: 2600000000 },
           { id: "backup", label: "Backups", used_bytes: 1400000000 },

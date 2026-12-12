@@ -3119,7 +3119,7 @@
             "video_recordings": {
               "title": "影片錄影",
               "new": "新",
-              "description": "只備份鏡頭錄影嘅資料夾，唔使連成個媒體資料夾。媒體入面其他影片檔案要喺自訂度揀咗先會備份。",
+              "description": "備份鏡頭錄影，唔理佢哋存喺邊度，唔使連成個媒體資料夾。熄咗嘅話，備份唔會有任何錄影，連同 Home Assistant 設定一齊存嘅都唔會有。媒體入面其他影片檔案要喺自訂度揀咗先會備份。",
               "left_out": "鏡頭錄影已經喺每個備份度剔走，所以呢度用唔到。",
               "other_files": "媒體入面其他影片檔案（{first} 同另外 {count} 個）",
               "cameras": "鏡頭",
@@ -3129,6 +3129,7 @@
               "search_cameras": "搜尋鏡頭",
               "other_source": "其他影片檔案",
               "source_total": "{count} 個檔案，{size}",
+              "source_in_settings": "同 Home Assistant 設定一齊存",
               "no_cameras_match": "冇鏡頭符合搜尋。",
               "in_backup_media": "媒體入面嘅影片錄影",
               "in_backup_share": "分享資料夾入面嘅影片錄影"

@@ -237,22 +237,37 @@ class HaBackupConfigData extends LitElement {
           if (data.share) {
             totalBytes -= Math.min(left.share, segments.share ?? 0);
           }
-        } else if (data.video_recordings) {
-          // Only the parts of Media and Share that are not in whole.
+        } else {
+          const cameras = videoList.sources
+            .filter((source) => source.id !== OTHER_VIDEO_SOURCE)
+            .map((source) => source.id);
           // All takes every camera, but not the other video files in Media.
-          const video = videoSizeByPlace(
-            videoList,
-            data.video_mode === "custom"
+          const chosen = data.video_recordings
+            ? data.video_mode === "custom"
               ? data.video_sources
-              : videoList.sources
-                  .filter((source) => source.id !== OTHER_VIDEO_SOURCE)
-                  .map((source) => source.id)
-          );
-          if (!data.media) {
-            totalBytes += video.media;
+              : cameras
+            : [];
+          // Recordings in the settings folder follow the Video recordings
+          // choice: the cameras it does not take stay out of the backup.
+          if (data.homeassistant) {
+            const notTaken = videoSizeByPlace(
+              videoList,
+              cameras.filter((id) => !chosen.includes(id))
+            );
+            totalBytes -= Math.min(
+              notTaken.config,
+              segments.homeassistant ?? 0
+            );
           }
-          if (!data.share) {
-            totalBytes += video.share;
+          if (data.video_recordings) {
+            // Only the parts of Media and Share that are not in whole.
+            const video = videoSizeByPlace(videoList, chosen);
+            if (!data.media) {
+              totalBytes += video.media;
+            }
+            if (!data.share) {
+              totalBytes += video.share;
+            }
           }
         }
       }
@@ -548,7 +563,7 @@ class HaBackupConfigData extends LitElement {
     }
     const leftOut = !list.include_camera_recordings;
     const cameras = list.sources.filter(
-      (source) => source.id !== OTHER_VIDEO_SOURCE && !source.in_settings
+      (source) => source.id !== OTHER_VIDEO_SOURCE
     );
     const folders = Array.from(
       new Set(
@@ -646,10 +661,8 @@ class HaBackupConfigData extends LitElement {
       return nothing;
     }
     const matches = searchMatcher(this._videoSearch);
-    const sources = list.sources.filter(
-      (source) =>
-        !source.in_settings &&
-        matches(source.name, source.id, ...source.folders.map(shortFolder))
+    const sources = list.sources.filter((source) =>
+      matches(source.name, source.id, ...source.folders.map(shortFolder))
     );
     return html`
       <ha-expansion-panel
@@ -687,6 +700,11 @@ class HaBackupConfigData extends LitElement {
                             count: total?.count ?? 0,
                             size: bytesToString(total?.size ?? 0),
                           })}
+                          ${
+                            source.in_settings
+                              ? html`· ${this._videoLabel("source_in_settings")}`
+                              : nothing
+                          }
                         </span>
                       </span>
                     </ha-checkbox>
@@ -719,9 +737,7 @@ class HaBackupConfigData extends LitElement {
       video_mode: value,
       video_sources:
         value === "custom" && !data.video_sources.length
-          ? (this._videoList?.sources ?? [])
-              .filter((source) => !source.in_settings)
-              .map((source) => source.id)
+          ? (this._videoList?.sources ?? []).map((source) => source.id)
           : data.video_sources,
     });
   }

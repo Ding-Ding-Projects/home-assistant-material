@@ -37,9 +37,12 @@ from homeassistant.core import HomeAssistant
 
 from .const import LOGGER
 from .models import Folder
-from .recording_excludes import CAMERA_RECORDING_DOMAIN
+from .recording_excludes import CAMERA_RECORDING_DOMAIN, recording_folders
 
 EXTRA_KEY = "backup.video_recordings"
+# Camera recording folders in the settings folder that one backup leaves out,
+# because its Video recordings choice does not take them.
+SETTINGS_LEFT_OUT_KEY = "backup.settings_recordings_left_out"
 PLAN_VERSION = 1
 
 # Where the Supervisor mounts the media and share folders inside Core.
@@ -348,3 +351,55 @@ def list_recordings(
         "totals": totals,
         "truncated": truncated,
     }
+
+
+def settings_left_out(
+    hass: HomeAssistant,
+    *,
+    include: bool,
+    sources: list[str] | None,
+    files: list[str] | None,
+) -> list[str]:
+    """Return the settings-folder recording folders a backup leaves out.
+
+    Camera recording saves inside the settings folder by default, so without
+    this its recordings went into every backup with the Home Assistant
+    settings, even with Media and Video recordings both off. The Video
+    recordings choice covers them now: off leaves them all out, All cameras
+    takes them all, and chosen cameras take only their own folders.
+    Paths are relative to the settings folder.
+    """
+    config_dir = Path(hass.config.config_dir)
+    if include and files is None and sources is None:
+        return []
+    if not include or files is not None:
+        folders = list(recording_folders(hass))
+        folders.extend(root for source in video_sources(hass) for root in source.roots)
+    else:
+        wanted = set(sources or [])
+        folders = [
+            root
+            for source in video_sources(hass)
+            if source.id != OTHER_VIDEO_SOURCE and source.id not in wanted
+            for root in source.roots
+        ]
+    result: list[str] = []
+    for folder in folders:
+        place, rel = where(hass, folder)
+        if place != "config" or rel is None or rel in result:
+            continue
+        result.append(rel)
+    # A folder inside another one that is left out needs no line of its own.
+    result = [
+        rel
+        for rel in result
+        if not any(rel.startswith(f"{other}/") for other in result if other != rel)
+    ]
+    # Never leave out the whole settings folder or its storage.
+    return [
+        rel
+        for rel in result
+        if rel != ".storage"
+        and not rel.startswith(".storage/")
+        and Path(config_dir, rel) != config_dir
+    ]

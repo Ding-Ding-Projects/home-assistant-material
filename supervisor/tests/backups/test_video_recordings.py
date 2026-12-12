@@ -1,10 +1,13 @@
 """Test backing up only the video recordings in the media and share folders."""
 
+import io
 import json
 from pathlib import Path, PurePath, PurePosixPath
 import tarfile
+from unittest.mock import patch
 
 import pytest
+from securetar import SecureTarArchive, SecureTarFile
 
 from supervisor.backups.backup import Backup
 from supervisor.backups.const import BackupType
@@ -12,6 +15,7 @@ from supervisor.backups.video_recordings import (
     DEFAULT_EXTENSIONS,
     EXTRA_KEY,
     LEFT_OUT_KEY,
+    SETTINGS_LEFT_OUT_KEY,
     add_part,
     kept_recording_folders,
     plan_unreadable,
@@ -19,7 +23,7 @@ from supervisor.backups.video_recordings import (
 )
 from supervisor.const import Folder
 from supervisor.coresys import CoreSys
-from supervisor.homeassistant.module import RECORDING_EXCLUDES_FILE
+from supervisor.homeassistant.module import RECORDING_EXCLUDES_FILE, HomeAssistant
 
 
 def _extra(plan: dict) -> dict:
@@ -325,3 +329,111 @@ async def test_restore_replaces_recordings_the_backup_holds(
     assert (media / "cams" / "door" / "door.mp4").read_bytes() == b"door"
     # The backup has nothing for this camera, so its recordings stay.
     assert (media / "cams" / "garage" / "garage.mp4").read_bytes() == b"garage"
+
+
+async def test_settings_recordings_left_out_of_one_backup(
+    coresys: CoreSys, tmp_supervisor_data: Path, tmp_path: Path
+) -> None:
+    """Recordings the Video recordings choice does not take stay out."""
+    config = coresys.config.path_homeassistant
+    _write(config / "configuration.yaml", b"conf")
+    _write(config / "recordings" / "front" / "20261210T080000Z.mp4", b"front")
+    _write(config / "recordings" / "yard" / "20261210T080000Z.mp4", b"yard")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new(
+        "test",
+        "2026-12-12T00:00:00.000000+00:00",
+        BackupType.PARTIAL,
+        extra={SETTINGS_LEFT_OUT_KEY: json.dumps(["recordings/front", "../etc"])},
+    )
+    async with backup.create():
+        with (
+            patch.object(HomeAssistant, "begin_backup"),
+            patch.object(HomeAssistant, "end_backup"),
+        ):
+            await backup.store_homeassistant()
+
+    assert backup.extra[LEFT_OUT_KEY] == {"config": ["recordings/front"]}
+    with tarfile.open(tmp_path / "my_backup.tar") as outer:
+        name = next(n for n in outer.getnames() if "homeassistant.tar" in n)
+        inner = outer.extractfile(name)
+        assert inner is not None
+        with tarfile.open(fileobj=inner, mode="r:*") as tar_file:
+            names = tar_file.getnames()
+    assert "data/configuration.yaml" in names
+    assert "data/recordings/yard/20261210T080000Z.mp4" in names
+    assert not [name for name in names if "front" in name]
+
+
+async def test_settings_recordings_without_a_choice_are_kept(
+    coresys: CoreSys, tmp_supervisor_data: Path, tmp_path: Path
+) -> None:
+    """A backup made outside Core's choice takes the settings folder as before."""
+    config = coresys.config.path_homeassistant
+    _write(config / "recordings" / "front" / "20261210T080000Z.mp4", b"front")
+
+    backup = Backup(coresys, tmp_path / "my_backup.tar", "test", None)
+    backup.new("test", "2026-12-12T00:00:00.000000+00:00", BackupType.PARTIAL)
+    async with backup.create():
+        with (
+            patch.object(HomeAssistant, "begin_backup"),
+            patch.object(HomeAssistant, "end_backup"),
+        ):
+            await backup.store_homeassistant()
+
+    assert LEFT_OUT_KEY not in backup.extra
+    with tarfile.open(tmp_path / "my_backup.tar") as outer:
+        name = next(n for n in outer.getnames() if "homeassistant.tar" in n)
+        inner = outer.extractfile(name)
+        assert inner is not None
+        with tarfile.open(fileobj=inner, mode="r:*") as tar_file:
+            assert "data/recordings/front/20261210T080000Z.mp4" in tar_file.getnames()
+
+
+@pytest.mark.parametrize("exclude_database", [False, True])
+async def test_settings_restore_keeps_left_out_recordings(
+    coresys: CoreSys, tmp_supervisor_data: Path, exclude_database: bool
+) -> None:
+    """Restoring settings never removes the recordings the backup left out."""
+    config = coresys.config.path_homeassistant
+    _write(config / "configuration.yaml", b"new")
+    _write(config / "stray.yaml", b"stray")
+    _write(config / "home-assistant_v2.db", b"db")
+    _write(config / "recordings" / "front" / "20261212T080000Z.mp4", b"front")
+    _write(config / "recordings" / "yard" / "20261212T080000Z.mp4", b"yard new")
+
+    backup_file = tmp_supervisor_data / "backup.tar"
+    with (
+        SecureTarArchive(backup_file, "w") as archive,
+        archive.create_tar("./homeassistant.tar.gz") as inner_tar,
+    ):
+        for name, data in (
+            ("data/configuration.yaml", b"old"),
+            ("data/recordings/yard/20261210T080000Z.mp4", b"yard old"),
+        ):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            inner_tar.addfile(info, io.BytesIO(data))
+
+    with tarfile.open(backup_file, "r:") as outer_tar:
+        tar_file = SecureTarFile(
+            fileobj=outer_tar.extractfile(outer_tar.getmembers()[0]), gzip=True
+        )
+        await coresys.homeassistant.restore(
+            tar_file,
+            exclude_database,
+            keep_folders=[PurePosixPath("recordings/front")],
+        )
+
+    assert (config / "configuration.yaml").read_bytes() == b"old"
+    assert not (config / "stray.yaml").exists()
+    assert (
+        config / "recordings" / "front" / "20261212T080000Z.mp4"
+    ).read_bytes() == b"front"
+    # A camera the backup holds is replaced by what the backup holds.
+    assert not (config / "recordings" / "yard" / "20261212T080000Z.mp4").exists()
+    assert (
+        config / "recordings" / "yard" / "20261210T080000Z.mp4"
+    ).read_bytes() == b"yard old"
+    assert (config / "home-assistant_v2.db").exists() is exclude_database

@@ -34,6 +34,9 @@ _LOGGER: logging.Logger = logging.getLogger(__name__)
 
 EXTRA_KEY = "backup.video_recordings"
 PLACES = ("media", "share")
+# Camera recording folders inside the Home Assistant settings folder that one
+# backup leaves out, because its Video recordings choice does not take them.
+SETTINGS_LEFT_OUT_KEY = "backup.settings_recordings_left_out"
 
 DEFAULT_EXTENSIONS = frozenset(
     {
@@ -344,3 +347,41 @@ def members_clearing_kept(
                     _LOGGER.info("The backup holds %s, so it is replaced", folder)
                     clear_folder(target)
         yield member
+
+
+def read_settings_left_out(extra: Any) -> list[PurePosixPath]:
+    """Return the settings-folder recording folders a backup asks to leave out."""
+    if not isinstance(extra, dict) or not isinstance(
+        raw := extra.get(SETTINGS_LEFT_OUT_KEY), str
+    ):
+        return []
+    try:
+        return _clean_paths(json.loads(raw))
+    except ValueError:
+        _LOGGER.warning("Can't read which camera recordings to leave out")
+        return []
+
+
+def pattern_folder(pattern: str) -> str | None:
+    """Turn an exclude pattern such as ``recordings/**`` into its folder."""
+    if not pattern.endswith("/**"):
+        return None
+    folder = pattern[: -len("/**")]
+    return folder if folder and not any(ch in folder for ch in "*?[") else None
+
+
+def keep_with_files(
+    origin_dir: Path, keep: list[PurePosixPath], patterns: list[str]
+) -> list[PurePosixPath]:
+    """Add the top level files matching ``patterns`` to the folders to keep."""
+    result = list(keep)
+    try:
+        children = list(origin_dir.iterdir())
+    except OSError:
+        return result
+    for child in children:
+        if any(child.match(pattern) for pattern in patterns):
+            rel = PurePosixPath(child.name)
+            if rel not in result:
+                result.append(rel)
+    return result

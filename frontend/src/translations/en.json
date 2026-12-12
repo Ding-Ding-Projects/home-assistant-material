@@ -11181,7 +11181,7 @@
             "video_recordings": {
               "title": "Video recordings",
               "new": "New",
-              "description": "Only the folders camera recording saves to, without the rest of Media. Other video files in Media go in only when you pick them under Custom.",
+              "description": "Camera recordings, wherever they are saved, without the rest of Media. Turned off, backups take no recordings, not even those saved with the Home Assistant settings. Other video files in Media go in only when you pick them under Custom.",
               "left_out": "Turn Camera recordings back on in Backup settings to pick them here.",
               "other_files": "Video files elsewhere in media ({first} and {count} more)",
               "cameras": "Cameras",
@@ -11191,6 +11191,7 @@
               "search_cameras": "Search cameras",
               "other_source": "Other video files in Media",
               "source_total": "{count, plural, one {# file} other {# files}}, {size}",
+              "source_in_settings": "Saved with the Home Assistant settings",
               "no_cameras_match": "No cameras match the search.",
               "in_backup_media": "Video recordings from Media",
               "in_backup_share": "Video recordings from the Share folder"

@@ -87,11 +87,33 @@ const agentsInfo: BackupAgentsInfo = {
   ],
 };
 
-// Two cameras that save recordings in Media, and one loose video file, so
-// the Video recordings tab and the backup data card have something to show.
-const DEMO_CAMERAS = [
-  { id: "camera.front_door", name: "Front door", folder: "/media/cams/front" },
-  { id: "camera.backyard", name: "Backyard", folder: "/media/cams/yard" },
+// Two cameras that save recordings in Media, one that saves them with the
+// Home Assistant settings, and one loose video file, so the Video recordings
+// tab and the backup data card have something to show.
+const DEMO_CAMERAS: {
+  id: string;
+  name: string;
+  folder: string;
+  place: "media" | "config";
+}[] = [
+  {
+    id: "camera.front_door",
+    name: "Front door",
+    folder: "/media/cams/front",
+    place: "media",
+  },
+  {
+    id: "camera.backyard",
+    name: "Backyard",
+    folder: "/media/cams/yard",
+    place: "media",
+  },
+  {
+    id: "camera.hall",
+    name: "Hall",
+    folder: "/config/recordings/hall",
+    place: "config",
+  },
 ];
 
 const demoRecordings = (): VideoRecording[] => {
@@ -107,7 +129,7 @@ const demoRecordings = (): VideoRecording[] => {
         kind: "recording",
         start: start.toISOString(),
         size: (180 + ((day * 37 + cameraIndex * 53) % 160)) * 1000 * 1000,
-        place: "media",
+        place: camera.place,
       });
       if (day % 2 === 0) {
         items.push({
@@ -117,7 +139,7 @@ const demoRecordings = (): VideoRecording[] => {
           kind: "event_clip",
           start: start.toISOString(),
           size: (8 + day) * 1000 * 1000,
-          place: "media",
+          place: camera.place,
         });
       }
     }
@@ -151,8 +173,8 @@ const videoRecordingsList = (
         id: camera.id,
         name: camera.name,
         folders: [camera.folder],
-        places: ["media" as const],
-        in_settings: false,
+        places: [camera.place],
+        in_settings: camera.place === "config",
       })),
       {
         id: OTHER_VIDEO_SOURCE,
@@ -173,8 +195,12 @@ export const mockBackup = (hass: MockHomeAssistant) => {
   let includeCameraRecordings = true;
   const cameraRecordingsInfo = () => ({
     include_camera_recordings: includeCameraRecordings,
-    config: [],
-    media: DEMO_CAMERAS.map((camera) => camera.folder.replace("/media/", "")),
+    config: DEMO_CAMERAS.filter((camera) => camera.place === "config").map(
+      (camera) => camera.folder.replace("/config/", "")
+    ),
+    media: DEMO_CAMERAS.filter((camera) => camera.place === "media").map(
+      (camera) => camera.folder.replace("/media/", "")
+    ),
     share: [],
   });
   hass.mockWS("backup/camera_recordings/info", () => cameraRecordingsInfo());

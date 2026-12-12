@@ -4,7 +4,11 @@
       "date": "2026-12-12",
       "items": [
         {
-          "text": "With Media turned off, a backup no longer takes the person's own Media files. The Video recordings switch with All cameras now takes only the camera recording folders; other video files in Media go in only when picked under Custom. If the Supervisor can't read which recordings to take, it leaves Media out and reports it, instead of backing up all of Media. The estimated size counts the same files, and a backup that holds only video recordings says so in its contents (\"Video recordings from Media\") instead of \"Media\"."
+          "text": "Camera recordings saved with the Home Assistant settings (for example in config/recordings) now follow the Video recordings switch in Backup data. Turned off, a backup leaves them all out; All cameras takes them; Custom takes only the chosen cameras, which are listed with \"Saved with the Home Assistant settings\". Restoring the settings keeps the recordings that the backup left out instead of deleting them, and the estimated size counts the same files."
+        },
+        {
+          "text": "With Media turned off, a backup no longer takes the person's own Media files. The Video recordings switch with All cameras now takes only the camera recording folders; other video files in Media go in only when picked under Custom. If the Supervisor can't read which recordings to take, it leaves Media out and reports it, instead of backing up all of Media. The estimated size counts the same files, and a backup that holds only video recordings says so in its contents (\"Video recordings from Media\") instead of \"Media\".",
+          "commit": "9968fe967009"
         },
         {
           "text": "Backups can include video recordings on their own: a new Video recordings switch under Backup data takes the folders camera recording saves to and the other video files in Media, without the rest of Media. All cameras or chosen ones can be picked, and the estimated size counts them. It needs the Supervisor, and it is locked while camera recordings are left out of every backup.",

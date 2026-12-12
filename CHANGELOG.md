@@ -8,6 +8,11 @@ day can hold several releases. The interface shows this list under Settings, Abo
 
 ## 2026-12-12
 
+- Camera recordings saved with the Home Assistant settings (for example in config/recordings)
+  now follow the Video recordings switch in Backup data. Turned off, a backup leaves them all
+  out; All cameras takes them; Custom takes only the chosen cameras, which are listed with
+  "Saved with the Home Assistant settings". Restoring the settings keeps the recordings that the
+  backup left out instead of deleting them, and the estimated size counts the same files.
 - With Media turned off, a backup no longer takes the person's own Media files. The Video
   recordings switch with All cameras now takes only the camera recording folders; other video
   files in Media go in only when picked under Custom. If the Supervisor can't read which

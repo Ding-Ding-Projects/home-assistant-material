@@ -98,10 +98,12 @@ from .util import (
 )
 from .video_recordings import (
     EXTRA_KEY as VIDEO_RECORDINGS_EXTRA_KEY,
+    SETTINGS_LEFT_OUT_KEY,
     VideoRecordingsError,
     build_plan as build_video_plan,
     encode_plan as encode_video_plan,
     plan_folders as video_plan_folders,
+    settings_left_out,
 )
 
 UPLOAD_PROGRESS_DEBOUNCE_SECONDS = 1
@@ -1431,6 +1433,22 @@ class BackupManager:
             name if name is None else name.strip()
         ) or f"{kind} backup {HAVERSION}"
         extra_metadata = extra_metadata or {}
+        if (
+            include_homeassistant
+            and is_hassio(self.hass)
+            and self.recording_excludes.include_recordings
+        ):
+            # Recordings in the settings folder follow the Video recordings
+            # choice, so a backup with it off takes none of them.
+            if left_out := settings_left_out(
+                self.hass,
+                include=include_video_recordings,
+                sources=video_recording_sources,
+                files=video_recording_files,
+            ):
+                extra_metadata = extra_metadata | {
+                    SETTINGS_LEFT_OUT_KEY: json.dumps(left_out)
+                }
         if include_video_recordings or video_recording_files is not None:
             include_folders, video_metadata = self._video_recordings_parts(
                 include_folders=include_folders,

@@ -4,7 +4,7 @@ import asyncio
 from ipaddress import IPv4Address
 import json
 import logging
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PurePosixPath
 import shutil
 import tarfile
 from tempfile import TemporaryDirectory
@@ -16,6 +16,7 @@ from securetar import AddFileError, SecureTarError, SecureTarFile, atomic_conten
 import voluptuous as vol
 from voluptuous.humanize import humanize_error
 
+from ..backups.video_recordings import clear_folder_keeping, keep_with_files
 from ..const import (
     ATTR_ACCESS_TOKEN,
     ATTR_AUDIO_INPUT,
@@ -508,7 +509,10 @@ class HomeAssistant(FileConfiguration, CoreSysAttributes):
 
     @Job(name="home_assistant_module_backup")
     async def backup(
-        self, tar_file: SecureTarFile, exclude_database: bool = False
+        self,
+        tar_file: SecureTarFile,
+        exclude_database: bool = False,
+        extra_excludes: list[str] | None = None,
     ) -> None:
         """Backup Home Assistant Core config/directory."""
         excludes = HOMEASSISTANT_BACKUP_EXCLUDE.copy()
@@ -519,6 +523,8 @@ class HomeAssistant(FileConfiguration, CoreSysAttributes):
                 read_recording_excludes, self.sys_config.path_homeassistant
             )
         )["config"]
+        # Camera recordings this one backup leaves out.
+        excludes += extra_excludes or []
 
         def _is_excluded_by_filter(path: PurePath) -> bool:
             """Filter function to filter out excluded files from the backup."""
@@ -573,9 +579,16 @@ class HomeAssistant(FileConfiguration, CoreSysAttributes):
 
     @Job(name="home_assistant_module_restore")
     async def restore(
-        self, tar_file: SecureTarFile, exclude_database: bool | None = False
+        self,
+        tar_file: SecureTarFile,
+        exclude_database: bool | None = False,
+        keep_folders: list[PurePosixPath] | None = None,
     ) -> None:
-        """Restore Home Assistant Core config/ directory."""
+        """Restore Home Assistant Core config/ directory.
+
+        ``keep_folders`` are camera recording folders the backup left out.
+        They stay on the machine instead of being removed.
+        """
 
         def _restore_home_assistant() -> Any:
             """Restores data and reads metadata from backup.
@@ -610,7 +623,19 @@ class HomeAssistant(FileConfiguration, CoreSysAttributes):
                     temp_data = temp_path
 
                 _LOGGER.info("Restore Home Assistant Core config folder")
-                if exclude_database is True:
+                if keep_folders:
+                    clear_folder_keeping(
+                        self.sys_config.path_homeassistant,
+                        keep_with_files(
+                            self.sys_config.path_homeassistant,
+                            keep_folders,
+                            HOMEASSISTANT_BACKUP_EXCLUDE_DATABASE
+                            if exclude_database is True
+                            else [],
+                        ),
+                        remove_folder,
+                    )
+                elif exclude_database is True:
                     remove_folder_with_excludes(
                         self.sys_config.path_homeassistant,
                         excludes=HOMEASSISTANT_BACKUP_EXCLUDE_DATABASE,

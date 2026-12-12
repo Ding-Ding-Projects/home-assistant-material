@@ -1,5 +1,6 @@
 """Tests for putting video recordings in backups on their own."""
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -13,12 +14,14 @@ from homeassistant.components.backup.models import BackupManagerError, Folder
 from homeassistant.components.backup.video_recordings import (
     EXTRA_KEY,
     OTHER_VIDEO_SOURCE,
+    SETTINGS_LEFT_OUT_KEY,
     VideoRecordingsError,
     build_plan,
     decode_plan,
     encode_plan,
     list_recordings,
     plan_folders,
+    settings_left_out,
     video_sources,
 )
 from homeassistant.core import HomeAssistant
@@ -46,10 +49,18 @@ def fake_hass(config_dir: Path, managers: list[FakeManager]) -> Any:
     """Return just enough of Home Assistant for the plan."""
     names = {"camera.front_door": "Front door"}
     return SimpleNamespace(
-        config=SimpleNamespace(config_dir=str(config_dir)),
+        config=SimpleNamespace(
+            config_dir=str(config_dir),
+            path=lambda *parts: str(config_dir.joinpath(*parts)),
+        ),
         config_entries=SimpleNamespace(
             async_entries=lambda domain: [
-                SimpleNamespace(runtime_data=manager) for manager in managers
+                SimpleNamespace(
+                    runtime_data=manager,
+                    data={"destination": "local", "path": str(manager.root)},
+                    options={},
+                )
+                for manager in managers
             ]
         ),
         states=SimpleNamespace(
@@ -160,6 +171,44 @@ def test_media_off_cameras_in_settings_adds_no_media(
         [FakeManager(folders["config"] / "camera_recording", ["camera.hall"])],
     )
     assert build_plan(hass, sources=None, files=None, whole_folders=set()) is None
+
+
+def _settings_hass(folders: dict[str, Path]) -> Any:
+    return fake_hass(
+        folders["config"],
+        [
+            FakeManager(
+                folders["config"] / "recordings", ["camera.front_door", "camera.yard"]
+            ),
+            FakeManager(folders["media"] / "cams", ["camera.garage"]),
+        ],
+    )
+
+
+def test_settings_recordings_off_leaves_them_all_out(
+    folders: dict[str, Path],
+) -> None:
+    """With Video recordings off, no recording in the settings folder goes in."""
+    hass = _settings_hass(folders)
+    assert settings_left_out(hass, include=False, sources=None, files=None) == [
+        "camera_recording",
+        "recordings",
+    ]
+    # Chosen files from the Video recordings tab take nothing from settings.
+    assert settings_left_out(
+        hass, include=False, sources=None, files=["/media/a.mp4"]
+    ) == ["camera_recording", "recordings"]
+
+
+def test_settings_recordings_follow_the_cameras_chosen(
+    folders: dict[str, Path],
+) -> None:
+    """All cameras takes every one; chosen cameras take only their own."""
+    hass = _settings_hass(folders)
+    assert settings_left_out(hass, include=True, sources=None, files=None) == []
+    assert settings_left_out(
+        hass, include=True, sources=["camera.front_door"], files=None
+    ) == ["recordings/yard", "recordings/.buffer/yard"]
 
 
 def test_plan_leaves_whole_folders_alone(folders: dict[str, Path]) -> None:
@@ -295,6 +344,55 @@ async def test_media_off_video_recordings_without_a_plan_adds_no_media(
     kwargs = mock_create.call_args.kwargs
     assert kwargs["include_folders"] == [Folder.SHARE]
     assert EXTRA_KEY not in kwargs["extra_metadata"]
+
+
+@pytest.mark.parametrize(
+    ("include", "expected"),
+    [(False, ["recordings"]), (True, None)],
+)
+async def test_settings_recordings_follow_the_switch(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    include: bool,
+    expected: list[str] | None,
+) -> None:
+    """Media and Video recordings off: settings-folder recordings stay out."""
+    await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    manager = hass.data["backup"]
+    with (
+        patch("homeassistant.components.backup.manager.is_hassio", return_value=True),
+        patch(
+            "homeassistant.components.backup.manager.build_video_plan",
+            return_value=None,
+        ),
+        patch(
+            "homeassistant.components.backup.manager.settings_left_out",
+            side_effect=lambda hass, *, include, sources, files: (
+                [] if include else ["recordings"]
+            ),
+        ),
+        patch.object(
+            manager._reader_writer,
+            "async_create_backup",
+            AsyncMock(side_effect=RuntimeError("stop")),
+        ) as mock_create,
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {
+                "type": "backup/generate",
+                "agent_ids": ["backup.local"],
+                "include_homeassistant": True,
+                "include_video_recordings": include,
+            }
+        )
+        await client.receive_json()
+    extra = mock_create.call_args.kwargs["extra_metadata"]
+    if expected is None:
+        assert SETTINGS_LEFT_OUT_KEY not in extra
+    else:
+        assert json.loads(extra[SETTINGS_LEFT_OUT_KEY]) == expected
 
 
 async def test_video_recordings_need_the_supervisor(hass: HomeAssistant) -> None:
