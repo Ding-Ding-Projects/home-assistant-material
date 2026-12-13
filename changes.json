@@ -1,15 +1,26 @@
 {
  "format": 1,
- "generated": "2026-12-13T00:14:28Z",
+ "generated": "2026-12-13T22:07:16Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 739,
+ "newest_build": 740,
  "releases": [
+  {
+   "build": 740,
+   "core": "2026.12.2.740",
+   "supervisor": "2026.12.3.740",
+   "os": "18.5.740",
+   "tag": null,
+   "source": "eaeb41fcc",
+   "date": "2026-12-12T22:08:41Z",
+   "previous_build": 739,
+   "changes": []
+  },
   {
    "build": 739,
    "core": "2026.12.2.739",
    "supervisor": "2026.12.3.739",
    "os": "18.5.739",
-   "tag": null,
+   "tag": "v2026.12.2.739",
    "source": "eaeb41fcc",
    "date": "2026-12-12T22:08:41Z",
    "previous_build": 735,
@@ -3381,41 +3392,6 @@
      ],
      "detail": "A board drawn before any code. The Integrations page gets a packing list: export what is installed and what kinds of entity each one makes, and import such a list to see what is missing and set it up one at a time. The list carries no sign-in, no setting and no state, and importing installs nothing by itself.\n\nEach integration can also pack its own settings. Sign-ins stay out of the suitcase unless the owner asks, and then the suitcase is always locked with the owner's password behind the two keys. An import shows every change by name first, applies only after the two keys and the slider, and keeps the earlier settings so Undo works.",
      "detail_yue": "設計板：整合嘅匯出同匯入，未寫程式先畫板。整合頁多咗一張執行李 清單：匯出裝咗啲乜、每個整合會整出邊類實體；匯入呢張清單就睇到 爭咗邊啲，再逐個設定。清單入面冇登入資料、冇設定、冇狀態，匯入 本身唔會自己裝任何嘢。\n\n每個整合亦可以將自己嘅設定執入喼。登入資料預設唔放入去，除非 擁有人要求；要放嘅話，個喼一定用擁有人嘅密碼鎖住，仲要過兩條 鑰匙。匯入會先逐項列出改動嘅名稱，過咗兩條鑰匙同滑桿先至套用， 之前嘅設定會留低，方便還原。"
-    }
-   ]
-  },
-  {
-   "build": 529,
-   "core": "2026.11.2.529",
-   "supervisor": "2026.11.0.529",
-   "os": "18.5.529",
-   "tag": "v2026.11.2.529",
-   "source": "8ca81a026",
-   "date": "2026-11-19T17:56:16-05:00",
-   "previous_build": 528,
-   "changes": [
-    {
-     "sha": "8ca81a026",
-     "date": "2026-11-19T17:56:16-05:00",
-     "title": "Repair the faults found in the build 528 check [skip ci]",
-     "areas": [
-      "core",
-      "interface"
-     ],
-     "detail": "Bringing a pointer backup back failed in the check with \"this disk did not accept the copy\" and left no trace in the log. The cause is not proven, so both suspects were removed: the copy is now written beside its final place and renamed there, instead of travelling between folders; a file briefly held by another program is waited out; and every failure is logged with its step and reason, never a password or key. The reasons are finer and each says what to do next.\n\nThe Saving space page now listens: it shows a working card while a pass runs, updates when it ends, and \"Save space now\" always finishes with a result line instead of a polite silence. Bring back shows progress from the first click.\n\nSmaller things: the two language tests pass again (two blocks were missing from the Cantonese list, and three strings used plural rules that file must not use); \"What's new\" stays inside the Core row; the going-back panel stops claiming the backup took 0:00 and leaves the duration out when it is not known; the history line names the backup's time and keeps it after a reload; the delete proof switch has a name and a 48 px target.\n\nChecks: frontend types at the two known errors; frontend tests",
-     "detail_yue": "修好第 528 版檢查搵到嘅毛病。\n\n將指標備份攞返嚟嗰陣，檢查入面即刻失敗，話「呢個磁碟唔接受個副本」， 記錄入面乜都冇。原因未證實，所以兩個疑犯一齊處理：副本而家直接寫喺 目的地隔籬再改名，唔再喺資料夾之間搬嚟搬去；檔案畀其他程式暫時揸住 嗰陣會等一等；每次失敗都會連步驟同原因寫入記錄，但永遠唔寫密碼或者 鑰匙。原因分得更細，每個都講明下一步可以做乜。\n\n「慳空間」頁而家識得聽：有工作進行緊會出一張進度卡，完咗會自己更新； 「即刻慳空間」每次都會以一行結果收尾，唔再禮貌地沉默。攞返備份由 第一下撳掣開始就有進度。\n\n細嘢：兩個語言測試過返（廣東話清單漏咗兩個區塊，另外三句用咗嗰個 檔案唔可以用嘅複數規則）；「有咩新嘢」留返喺 Core 嗰行入面；返轉頭 面板唔再話備份用咗 0:00，唔知就乾脆唔寫；歷史嗰行會寫備份時間， 重新載入之後都仲喺度；防刪除開關有名兼有 48 像素嘅撳位。\n\n檢查：前端型別得返兩個已知錯誤；前端測試 9663 個通過，三個已知失敗 仍然喺度，另一個高負載下逾時、單獨行就過。Python 測試（13 個新、 27 個舊）冇行到：容器引擎當時冇回應。未喺瀏覽器睇過。"
-    },
-    {
-     "sha": "0146ab3f0",
-     "date": "2026-11-19T17:17:56-05:00",
-     "title": "Move to upstream core 2026.11.2 and frontend 20261028.6 [skip ci]",
-     "areas": [
-      "docs",
-      "core",
-      "interface"
-     ],
-     "detail": "The vendored sources catch up with upstream: core 2026.11.1 to 2026.11.2, frontend 20261028.5 to 20261028.6, and the landing page and version files to the head of their default branches. Supervisor and the operating system were already at the newest stable release, so they stayed on the sofa.\n\nEach move applied the upstream difference with a three-way merge, so this project's own changes stay in place. Four frontend files needed a hand merge, because upstream swapped the per-group action slots in grouped tables for a render function (a Safari scroll fix) in exactly the places this project had redecorated. One duplicate import that the merge produced was removed. UPSTREAM.md, versions.json and docs/material-changes.md record the move.\n\nUpstream highlights: a security bump for the FTP library, an empty config schema that no longer logs configuration values, MQTT reload and unsubscribe fixes, diagnostics that redact secrets in two integrations, and grouped tables that no longer stutter in Safari.\n\nChecks: frontend types at the two known errors; frontend tests 9656 passed, with the three known failures plus one timeout under load that passes alone and two language-mode failures that we",
-     "detail_yue": "追上上游：core 由 2026.11.1 去 2026.11.2，frontend 由 20261028.5 去 20261028.6，登陸頁同版本檔案去到預設分支最新。Supervisor 同作業系統 本身已經係最新穩定版，所以佢哋繼續坐喺梳化度。\n\n每一步都係用三方合併套用上游嘅差異，呢個項目自己嘅改動全部留低。 前端有四個檔案要人手合併，因為上游將分組表格嘅分組動作由插槽改成 渲染函數（修 Safari 捲動），啱啱好撞正呢個項目裝修過嘅位置。合併 整出嚟嘅一行重複 import 已經刪走。UPSTREAM.md、versions.json 同 docs/material-changes.md 有記低今次搬遷。\n\n上游重點：FTP 程式庫嘅安全更新、空白設定綱要唔再將設定值寫入記錄、 MQTT 重新載入同取消訂閱嘅修正、兩個整合嘅診斷資料會遮住秘密、 分組表格喺 Safari 唔再窒下窒下。\n\n檢查：前端型別得返兩個已知錯誤；前端測試 9656 個通過，三個已知失敗， 另加一個喺高負載下逾時（單獨行就過）同兩個語言模式失敗（今次改動 之前已經有）。Core 測試冇行到：建置機部容器引擎當時冇回應。未喺 瀏覽器睇過。下一版嘅標籤會係 2026.11.2.<build>。"
     }
    ]
   }
