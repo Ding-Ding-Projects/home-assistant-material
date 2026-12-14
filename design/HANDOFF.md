@@ -307,3 +307,10 @@ Canvas 63: six boards for actions that used to be greyed out or refused while a 
 or another Supervisor job ran. Each now queues, says what it runs after, can be cancelled and is
 listed on the new Queue page (Settings > System > Queue). Home Assistant runs the queue itself.
 `canvases/63-queue-instead-of-wait/README.md` lists the rules each board carries.
+
+## Container registry manager, 14 December 2026
+
+Canvas 65: the Container registries page (accounts, every repository in them, who can read each,
+what uses it and its lock), New repository, delete behind the two keys and the slider, and a
+guided sign-in in seven steps. `canvases/65-registry-manager/README.md` lists the rules each board
+carries.

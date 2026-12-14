@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Container registries, phone, delete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+<helmet>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
+.m3 *{box-sizing:border-box}
+.m3 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 input{font:inherit;color:inherit}
+.m3 h1,.m3 h2,.m3 p,.m3 dl,.m3 dd,.m3 ul,.m3 ol{margin:0;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:15px;line-height:20px}
+.sub{font-size:13px;line-height:18px;color:var(--onv)}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px}
+.c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.center{text-align:center}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none;transition:background-color .2s}
+.ib:hover{background:var(--sl3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap;transition:filter .2s,background-color .2s}
+.m3 .btn.fill{background:var(--p);color:var(--on-p)}
+.m3 .btn.tonal{background:var(--sc);color:var(--on-sc)}
+.m3 .btn.text{color:var(--p);padding:0 14px}
+.m3 .btn.text.neutral{color:var(--onv)}
+.m3 .btn.off{background:var(--sl4);color:var(--onv);cursor:not-allowed}
+.m3 .btn.danger{background:var(--errc);color:var(--on-errc)}
+.m3 a.btn{text-decoration:none}
+
+.in{animation:rise .28s cubic-bezier(.2,0,0,1) both}
+.in2{animation:rise .28s .06s cubic-bezier(.2,0,0,1) both}
+.in3{animation:rise .28s .12s cubic-bezier(.2,0,0,1) both}
+.spin{animation:spin 1s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.m3 *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,80%{transform:translateX(-2px)}40%,60%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.wide{width:1280px;height:800px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.pg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 12px 16px}
+.card{border-radius:24px;background:var(--sl1);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px var(--outv)}
+.lead{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc)}
+.lead.warn{background:var(--amberc);color:var(--amber)}
+.lead.bad{background:var(--errc);color:var(--on-errc)}
+.lead.ok{background:var(--greenc);color:var(--green)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn.sm{min-height:40px;padding:0 18px;font-size:13px}
+.search{display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;background:var(--sl3);padding:0 6px 0 16px;color:var(--onv)}
+.search span{flex:1}
+.rx{height:36px;border-radius:18px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--sl4);color:var(--onv)}
+.acc{display:flex;gap:10px;overflow-x:auto;padding:2px}
+.acct{min-width:240px;border-radius:24px;padding:14px 16px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s,background-color .2s}
+.acct.sel{box-shadow:0 0 0 2px var(--p);background:color-mix(in srgb,var(--pc) 30%,var(--sl1))}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--sl3);color:var(--on)}
+.logo.dh{background:#1D63ED;color:#fff}
+.logo.gh{background:#24292F;color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{height:32px;border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px var(--out);color:var(--onv)}
+.fchip.on{background:var(--sc);color:var(--on-sc);box-shadow:none}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;font-weight:600;background:var(--sl3);color:var(--onv);white-space:nowrap}
+.badge .ic{width:14px;height:14px}
+.badge.pub{background:var(--amberc);color:var(--amber)}
+.badge.priv{background:var(--greenc);color:var(--green)}
+.badge.use{background:var(--sc);color:var(--on-sc)}
+.badge.bad{background:var(--errc);color:var(--on-errc)}
+.rows{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;border-radius:20px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);transition:background-color .2s,box-shadow .2s;cursor:pointer}
+.rrow:hover{background:var(--sl2)}
+.rrow.sel{box-shadow:0 0 0 2px var(--p)}
+.rname{font-family:'Roboto Mono',ui-monospace,monospace;font-size:14px;font-weight:600}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.facts dt{color:var(--onv)}
+.side{width:420px;flex:none;border-left:1px solid var(--outv);background:var(--sl1);display:flex;flex-direction:column;gap:12px;padding:20px;overflow-y:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:12px 24px 20px;overflow-y:auto}
+.dlg{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:5}
+.dlg.mid{align-items:center;justify-content:center}
+.sheet{width:100%;max-height:94%;overflow-y:auto;border-radius:28px 28px 0 0;background:var(--sl3);padding:22px 20px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--e3)}
+.dlg.mid .sheet{width:560px;border-radius:28px}
+.sheet .acts{justify-content:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12px;font-weight:600;color:var(--onv)}
+.tin{min-height:52px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--out);display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--sl1)}
+.tin.focus{box-shadow:inset 0 0 0 2px var(--p)}
+.tin.err{box-shadow:inset 0 0 0 2px var(--err)}
+.tin .pre{font-family:'Roboto Mono',ui-monospace,monospace;color:var(--onv)}
+.tin .val{font-family:'Roboto Mono',ui-monospace,monospace;flex:1}
+.help{font-size:12px;line-height:16px;color:var(--onv)}
+.help.ok{color:var(--green)}
+.help.bad{color:var(--err)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;box-shadow:inset 0 0 0 1px var(--out);overflow:hidden}
+.seg button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px;color:var(--onv);transition:background-color .2s}
+.seg button.on{background:var(--sc);color:var(--on-sc)}
+.info{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--pc) 40%,var(--sl1))}
+.info.warn{background:color-mix(in srgb,var(--amberc) 35%,var(--sl1))}
+.info.bad{background:color-mix(in srgb,var(--errc) 40%,var(--sl1))}
+.info .grow{gap:4px}
+.ck{list-style:none;display:flex;flex-direction:column;gap:6px}
+.ck li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:16px;background:var(--sl1)}
+.ck .st{width:24px;height:24px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--sl4);color:var(--onv)}
+.ck li.ok .st{background:var(--green);color:var(--greenc)}
+.ck li.warn .st{background:var(--amberc);color:var(--amber)}
+.ck li.bad .st{background:var(--err);color:var(--errc)}
+.ck li.run .st{background:var(--pc);color:var(--on-pc)}
+.ck .st .ic{width:16px;height:16px}
+.ck li.ok .st::after{content:"\2713";font-weight:800;font-size:14px}
+.ck li.warn .st::after{content:"!";font-weight:800}
+.ck li.run .st::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.stepper{display:flex;gap:4px;padding:0 4px}
+.stepper i{flex:1;height:6px;border-radius:3px;background:var(--sl4);transition:background-color .35s}
+.stepper i.done{background:var(--p)}
+.stepper i.now{background:color-mix(in srgb,var(--p) 55%,var(--sl4))}
+.choice{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);transition:box-shadow .2s,transform .2s;text-align:start;width:100%}
+.choice.on{box-shadow:0 0 0 2px var(--p)}
+.choice:hover{transform:translateY(-1px)}
+.num{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:n}
+.num li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:18px;background:var(--sl1);counter-increment:n}
+.num li::before{content:counter(n);width:26px;height:26px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);font-size:13px;font-weight:700}
+.cmd{display:inline-flex;align-items:center;gap:8px;font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:6px 10px;border-radius:10px;background:var(--sl3)}
+.keys{display:flex;gap:12px}
+.key{flex:1;height:72px;border-radius:20px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--onv);transition:all .35s cubic-bezier(.2,1.4,.4,1)}
+.key .ic{transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.key.turned{background:var(--errc);color:var(--on-errc);box-shadow:0 0 0 2px var(--err)}
+.key.turned .ic{transform:rotate(90deg) scale(1.15)}
+.slide{position:relative;height:56px;border-radius:28px;background:var(--sl4);overflow:hidden}
+.slide>i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--err) 45%,transparent);transition:width .5s cubic-bezier(.2,0,0,1)}
+.slide>b{position:absolute;top:4px;width:48px;height:48px;border-radius:24px;background:var(--err);color:var(--errc);display:grid;place-items:center;transition:left .5s cubic-bezier(.2,0,0,1)}
+.slide>span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--onv)}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 16px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:14px;box-shadow:var(--e3);z-index:6}
+.wide .toast{left:auto;right:24px;width:420px}
+.big{font-size:28px;line-height:34px;font-weight:700}
+.glow{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--p) 22%,transparent)}}
+</style>
+</helmet>
+<div class="{{shell}}" style="--ac: {{accent}}">
+<div class="ph">
+<div class="top"><button class="ib" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button><span class="tl" style="flex:1">Container registries</span><button class="ib" aria-label="Add account"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></button></div>
+<main class="pg">
+<div class="search"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><span>Search repositories</span><button class="rx" aria-label="Regular expression builder"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M16,16.92C15.67,16.97 15.34,17 15,17C14.66,17 14.33,16.97 14,16.92V13.41L11.5,15.89C11,15.5 10.5,15 10.11,14.5L12.59,12H9.08C9.03,11.67 9,11.34 9,11C9,10.66 9.03,10.33 9.08,10H12.59L10.11,7.5C10.3,7.25 10.5,7 10.76,6.76V6.76C11,6.5 11.25,6.3 11.5,6.11L14,8.59V5.08C14.33,5.03 14.66,5 15,5C15.34,5 15.67,5.03 16,5.08V8.59L18.5,6.11C19,6.5 19.5,7 19.89,7.5L17.41,10H20.92C20.97,10.33 21,10.66 21,11C21,11.34 20.97,11.67 20.92,12H17.41L19.89,14.5C19.7,14.75 19.5,15 19.24,15.24V15.24C19,15.5 18.75,15.7 18.5,15.89L16,13.41V16.92H16V16.92M5,19A2,2 0 0,1 7,17A2,2 0 0,1 9,19A2,2 0 0,1 7,21A2,2 0 0,1 5,19H5Z"></path></svg>.*</button></div>
+<div class="acc"><div class="acct sel" style="min-width:300px"><div class="hrow"><div class="logo dh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.81,10.25C21.75,10.21 21.25,9.82 20.17,9.82C19.89,9.82 19.61,9.85 19.33,9.9C19.12,8.5 17.95,7.81 17.9,7.78L17.61,7.61L17.42,7.89C17.18,8.26 17,8.67 16.9,9.1C16.7,9.9 16.82,10.66 17.23,11.3C16.74,11.57 15.95,11.64 15.79,11.65H2.62C2.28,11.65 2,11.92 2,12.26C2,13.39 2.17,14.5 2.56,15.56C3,16.73 3.66,17.6 4.5,18.13C5.45,18.71 7,19.04 8.79,19.04C9.56,19.04 10.36,18.97 11.15,18.83C12.25,18.63 13.31,18.24 14.28,17.69C15.07,17.23 15.79,16.65 16.4,15.97C17.42,14.82 18.03,13.53 18.47,12.39H18.65C19.76,12.39 20.45,11.94 20.83,11.57C21.08,11.33 21.28,11.04 21.4,10.71L21.5,10.47L21.81,10.25M3.85,11.17H5.6C5.69,11.17 5.76,11.1 5.76,11V9.47C5.76,9.39 5.69,9.31 5.6,9.31H3.85C3.76,9.31 3.69,9.39 3.69,9.47V11C3.69,11.1 3.76,11.17 3.85,11.17M6.27,11.17H8C8.1,11.17 8.17,11.1 8.17,11V9.47C8.17,9.39 8.1,9.31 8,9.31H6.27C6.18,9.31 6.11,9.39 6.11,9.47V11C6.11,11.1 6.18,11.17 6.27,11.17M8.71,11.17H10.46C10.55,11.17 10.62,11.1 10.62,11V9.47C10.62,9.39 10.55,9.31 10.46,9.31H8.71C8.62,9.31 8.55,9.39 8.55,9.47V11C8.55,11.1 8.62,11.17 8.71,11.17M11.13,11.17H12.89C12.97,11.17 13.05,11.1 13.05,11V9.47C13.05,9.39 12.97,9.31 12.89,9.31H11.13C11.04,9.31 10.97,9.39 10.97,9.47V11C10.97,11.1 11.04,11.17 11.13,11.17M6.27,8.97H8C8.1,8.97 8.17,8.9 8.17,8.8V7.27C8.17,7.19 8.1,7.11 8,7.11H6.27C6.18,7.11 6.11,7.19 6.11,7.27V8.8C6.11,8.9 6.18,8.97 6.27,8.97M8.71,8.97H10.46C10.55,8.97 10.62,8.9 10.62,8.8V7.27C10.62,7.19 10.55,7.11 10.46,7.11H8.71C8.62,7.11 8.55,7.19 8.55,7.27V8.8C8.55,8.9 8.62,8.97 8.71,8.97M11.13,8.97H12.89C12.97,8.97 13.05,8.9 13.05,8.8V7.27C13.05,7.19 12.97,7.11 12.89,7.11H11.13C11.04,7.11 10.97,7.19 10.97,7.27V8.8C10.97,8.9 11.04,8.97 11.13,8.97M11.13,6.77H12.89C12.97,6.77 13.05,6.7 13.05,6.6V5.07C13.05,5 12.97,4.91 12.89,4.91H11.13C11.04,4.91 10.97,5 10.97,5.07V6.6C10.97,6.7 11.04,6.77 11.13,6.77M13.57,11.17H15.32C15.41,11.17 15.5,11.1 15.5,11V9.47C15.5,9.39 15.41,9.31 15.32,9.31H13.57C13.5,9.31 13.41,9.39 13.41,9.47V11C13.41,11.1 13.5,11.17 13.57,11.17"></path></svg></div><div class="grow"><span class="tm">coco</span><span class="sub">Docker Hub · signed in</span></div></div></div></div>
+<div class="hrow"><h2 class="tm" style="flex:1">Repositories</h2><button class="btn fill sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New</button></div>
+<ul class="rows">
+<li class="rrow" onClick="{{ none }}"><div class="logo dh"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15Z"></path></svg></div><div class="grow" style="gap:4px"><span class="rname c1">coco/home-vault</span><span class="sub c1">214 stored items · 38.2 GB · updated 16:02</span><div class="chips"><span class="badge priv"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg>Private</span><span class="badge use"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15Z"></path></svg>Default</span><span class="badge">Locked by this system</span></div></div><button class="ib" aria-label="More for coco/home-vault"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></li>
+<li class="rrow sel" onClick="{{ open }}"><div class="logo dh"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15Z"></path></svg></div><div class="grow" style="gap:4px"><span class="rname c1">coco/hui-launcher</span><span class="sub c1">Container images · updated Dec 13</span><div class="chips"><span class="badge pub"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg>Public</span><span class="badge">Not a storage repository</span></div></div><button class="ib" aria-label="More for coco/hui-launcher"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></li>
+</ul>
+</main>
+<sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+<div class="dlg"><div class="sheet in">
+<div class="hrow"><div class="logo dh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15Z"></path></svg></div><div class="grow"><span class="rname">coco/hui-launcher</span><span class="sub">Public · not used here</span></div><button class="ib" aria-label="Close" onClick="{{ close }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+<sc-if value="{{showDetail}}" hint-placeholder-val="{{ true }}">
+<dl class="facts"><dt>Who can read it</dt><dd>Anyone (public)</dd><dt>Used for</dt><dd>Nothing here</dd><dt>Lock</dt><dd>No lock</dd><dt>Updated</dt><dd>Dec 13, 21:44</dd></dl>
+<div class="acts" style="flex-direction:column;align-items:stretch"><button class="btn tonal"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg>Make private</button><button class="btn tonal"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Lock it for storage here</button><button class="btn text"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"></path></svg>Open on Docker Hub</button><button class="btn danger" onClick="{{ del }}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"></path></svg>Delete repository</button></div>
+</sc-if>
+<sc-if value="{{showDelete}}" hint-placeholder-val="{{ false }}">
+<div class="info bad"><span class="lead bad"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"></path></svg></span><div class="grow"><span class="bl">Delete coco/hui-launcher from Docker Hub?</span><span class="sub">Every image in it goes too, for everyone. Docker Hub can't bring it back.</span></div></div>
+<span class="lm">Turn both keys</span>
+<div class="keys"><button class="{{k1}}" onClick="{{ key1 }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Key one</button><button class="{{k2}}" onClick="{{ key2 }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Key two</button></div>
+<span class="lm">Then slide all the way</span>
+<div class="slide" onClick="{{ slide }}"><i style="width:{{sw}}"></i><span>{{slideText}}</span><b style="left:{{sl}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"></path></svg></b></div>
+<div class="acts"><button class="btn text" onClick="{{ close }}">Keep it</button></div>
+</sc-if>
+<sc-if value="{{showRefused}}" hint-placeholder-val="{{ false }}">
+<div class="info warn in"><span class="lead warn"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></span><div class="grow"><span class="bl">Docker Hub refused the delete</span><span class="sub">This token can read and write but not delete. Make a token with Read, Write, Delete, then sign in again. Nothing was deleted.</span></div></div>
+<div class="acts"><button class="btn tonal sm" onClick="{{ close }}">Close</button><button class="btn fill sm">Sign in again</button></div>
+</sc-if>
+</div></div>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}"><div class="toast pop">Deleted coco/hui-launcher from Docker Hub at 16:21.</div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "dark"}, "stage": {"editor": "enum", "options": ["list", "detail", "delete", "refused", "deleted"], "default": "list"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 0 }; this._p = null; }
+  bump() { this.setState({ n: this.state.n + 1 }); }
+  mode() { const p = this.props.stage ?? 'list'; if (p !== this._p) { this._p = p; this.m = p; } return this.m; }
+  go(m) { this.m = m; this.bump(); }
+  renderVals() {
+    const accent = this.props.accent ?? '#98CBFF';
+    const motion = this.props.motion ?? true;
+    const theme = this.props.theme ?? 'dark';
+    const m = this.mode();
+    const shell = 'm3 ' + (theme === 'dark' ? 'dark ' : '') + (motion ? '' : 'still');
+
+    const k1 = !!this.k1, k2 = !!this.k2, slid = m === 'deleted';
+    return {
+      shell, accent,
+      showSheet: ['detail','delete','refused'].includes(m),
+      showDetail: m === 'detail', showDelete: m === 'delete', showRefused: m === 'refused', showDone: m === 'deleted',
+      k1: 'key' + (k1 ? ' turned' : ''), k2: 'key' + (k2 ? ' turned' : ''),
+      sw: (k1 && k2) ? '100%' : '0%', sl: (k1 && k2) ? 'calc(100% - 52px)' : '4px',
+      slideText: (k1 && k2) ? 'Deleting...' : (k1 || k2) ? 'One more key' : 'Turn both keys first',
+      none: () => {}, open: () => this.go('detail'), close: () => { this.k1 = this.k2 = false; this.go('list'); },
+      del: () => this.go('delete'),
+      key1: () => { this.k1 = !this.k1; this.bump(); }, key2: () => { this.k2 = !this.k2; this.bump(); },
+      slide: () => { if (this.k1 && this.k2) { setTimeout(() => { this.k1 = this.k2 = false; this.go('deleted'); }, 900); this.bump(); } }
+    };
+  }
+}
+</script>
+</body>
+</html>
