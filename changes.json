@@ -1,19 +1,28 @@
 {
  "format": 1,
- "generated": "2026-12-14T17:58:10Z",
+ "generated": "2026-12-14T19:56:20Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 742,
+ "newest_build": 743,
  "releases": [
   {
-   "build": 742,
-   "core": "2026.12.2.742",
-   "supervisor": "2026.12.3.742",
-   "os": "18.5.742",
+   "build": 743,
+   "core": "2026.12.2.743",
+   "supervisor": "2026.12.3.743",
+   "os": "18.5.743",
    "tag": null,
-   "source": "d3cbdbb2a",
-   "date": "2026-12-14T17:34:31Z",
+   "source": "02af29a05",
+   "date": "2026-12-14T17:43:24Z",
    "previous_build": 740,
    "changes": [
+    {
+     "sha": "02af29a05",
+     "date": "2026-12-14T17:43:24Z",
+     "title": "Container registries: fixes found checking the published demo",
+     "areas": [
+      "interface"
+     ],
+     "detail": "- The \"Sign in to a registry\" button on the empty page had no words, because the page key clashed with the sign-in strings. It now has its own key. - The sign-in step titles now get the registry name (\"Your Docker Hub account\") instead of a missing-value error. - A camera that is not loaded shows a readable name (\"Workshop\") instead of its entity id, and the demo uses a camera the recording demo knows. - The private switch text says what turning it on does when the repository is public. - The Edit description button sits at the start of its row."
+    },
     {
      "sha": "d3cbdbb2a",
      "date": "2026-12-14T17:34:31Z",
