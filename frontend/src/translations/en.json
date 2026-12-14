@@ -24243,6 +24243,7 @@
               "strength": "Strength: {strength}"
             }
           },
+          "sign_in_button": "Sign in to a registry",
           "sign_in_text": "Docker Hub, GitHub or your own registry, guided step by step",
           "empty_title": "No registry account yet",
           "empty_text": "Sign in once and this system can keep camera recordings and backups, encrypted, in a container registry.",
@@ -24281,6 +24282,7 @@
             "objects": "Stored items",
             "private": "Private",
             "private_text": "Only you can read it. Turn off to let anyone pull it.",
+            "public_text": "Anyone can pull it. Turn on so only you can read it.",
             "private_elsewhere": "This registry changes who can read it only on its own settings page.",
             "description": "Description",
             "no_description": "No description",

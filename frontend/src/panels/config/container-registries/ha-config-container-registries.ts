@@ -79,6 +79,16 @@ const KNOWN_ERRORS = new Set([
  * in to, the repositories each one has, making, changing and deleting them,
  * and the guided sign-in. See docs/features/storage/container-registry.md.
  */
+// A camera that is not loaded yet still gets a readable name, "Garden gate"
+// for camera.garden_gate, instead of its entity id.
+const cameraFallbackName = (entityId?: string): string => {
+  if (!entityId) {
+    return "";
+  }
+  const words = (entityId.split(".")[1] ?? entityId).replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 @customElement("ha-config-container-registries")
 class HaConfigContainerRegistries extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
@@ -201,8 +211,7 @@ class HaConfigContainerRegistries extends LitElement {
           camera:
             (use.camera &&
               this.hass.states[use.camera]?.attributes.friendly_name) ||
-            use.camera ||
-            "",
+            cameraFallbackName(use.camera),
         })
       : this._l(`uses.${use.purpose}`);
   }
@@ -316,7 +325,7 @@ class HaConfigContainerRegistries extends LitElement {
         <button type="button" class="account add" @click=${this._startSignIn}>
           <ha-svg-icon .path=${mdiPlus}></ha-svg-icon>
           <span class="text">
-            <strong>${this._l("sign_in")}</strong>
+            <strong>${this._l("sign_in_button")}</strong>
             <span class="secondary">${this._l("sign_in_text")}</span>
           </span>
         </button>
@@ -328,7 +337,7 @@ class HaConfigContainerRegistries extends LitElement {
               <h2>${this._l("empty_title")}</h2>
               <p>${this._l("empty_text")}</p>
               <ha-button appearance="filled" @click=${this._startSignIn}
-                >${this._l("sign_in")}</ha-button
+                >${this._l("sign_in_button")}</ha-button
               >
             </div>`
           : nothing
@@ -538,9 +547,11 @@ class HaConfigContainerRegistries extends LitElement {
               <span>${this._l("detail.private")}</span>
               <span class="secondary"
                 >${
-                  caps.set_visibility
-                    ? this._l("detail.private_text")
-                    : this._l("detail.private_elsewhere")
+                  !caps.set_visibility
+                    ? this._l("detail.private_elsewhere")
+                    : repository.private === false
+                      ? this._l("detail.public_text")
+                      : this._l("detail.private_text")
                 }</span
               >
             </span>
@@ -1274,6 +1285,9 @@ class HaConfigContainerRegistries extends LitElement {
         .setting.column {
           flex-direction: column;
           align-items: stretch;
+        }
+        .setting.column ha-button {
+          align-self: flex-start;
         }
         .danger {
           border-top: 1px solid var(--divider-color);

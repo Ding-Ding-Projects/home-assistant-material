@@ -7184,6 +7184,7 @@
               "strength": "強度：{strength}"
             }
           },
+          "sign_in_button": "登入容器倉庫",
           "sign_in_text": "Docker Hub、GitHub 或者你自己嘅倉庫，一步一步帶你做",
           "empty_title": "未有倉庫帳戶",
           "empty_text": "登入一次，呢部系統就可以將鏡頭錄影同備份加密之後擺喺容器倉庫。",
@@ -7222,6 +7223,7 @@
             "objects": "儲存咗嘅項目",
             "private": "私人",
             "private_text": "只有你睇得到。閂咗就人人都可以拉。",
+            "public_text": "所有人都可以拉取。開啟後就只有你可以讀取。",
             "private_elsewhere": "呢個倉庫只可以喺佢自己嘅設定頁改邊個睇得到。",
             "description": "描述",
             "no_description": "冇描述",

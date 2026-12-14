@@ -290,7 +290,9 @@ export class RegistrySignInWizard extends LitElement {
     const errors = (this._step as any)?.errors ?? {};
     const base = errors.base as string | undefined;
     return html`
-      <h3 class="step-title">${this._l(`steps.${stepId}.title`)}</h3>
+      <h3 class="step-title">
+        ${this._l(`steps.${stepId}.title`, this._placeholders)}
+      </h3>
       <p class="lead">${this._l(`steps.${stepId}.lead`, this._placeholders)}</p>
       ${
         base

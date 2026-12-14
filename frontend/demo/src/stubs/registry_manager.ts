@@ -77,7 +77,7 @@ const accounts: RegistryAccount[] = [
     loaded: true,
     default_repository: "demo-home/home-assistant-storage",
     backups_repository: "demo-home/backups",
-    camera_repositories: { "camera.demo_camera": "demo-home/garage-camera" },
+    camera_repositories: { "camera.workshop": "demo-home/workshop-camera" },
     capabilities: DOCKER,
     token_page: TOKEN_PAGES.docker_hub,
   },
@@ -130,7 +130,7 @@ const repos: Record<string, DemoRepo[]> = {
       212
     ),
     dockerRepo("demo-home/backups", true, null, 1, "ours", 38, 36),
-    dockerRepo("demo-home/garage-camera", true, null, 0, "ours", 1290, 1288),
+    dockerRepo("demo-home/workshop-camera", true, null, 0, "ours", 1290, 1288),
     dockerRepo(
       "demo-home/old-builds",
       false,
