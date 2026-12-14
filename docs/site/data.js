@@ -72,8 +72,8 @@ window.SITE = {
   "GamepadVariant": "M7,6H17A6,6 0 0,1 23,12A6,6 0 0,1 17,18C15.22,18 13.63,17.23 12.53,16H11.47C10.37,17.23 8.78,18 7,18A6,6 0 0,1 1,12A6,6 0 0,1 7,6M6,9V11H4V13H6V15H8V13H10V11H8V9H6M15.5,12A1.5,1.5 0 0,0 14,13.5A1.5,1.5 0 0,0 15.5,15A1.5,1.5 0 0,0 17,13.5A1.5,1.5 0 0,0 15.5,12M18.5,9A1.5,1.5 0 0,0 17,10.5A1.5,1.5 0 0,0 18.5,12A1.5,1.5 0 0,0 20,10.5A1.5,1.5 0 0,0 18.5,9Z"
  },
  "version": "2026.12.2",
- "updated": "2026-12-12T10:31:12+00:00",
- "commit": "7df6acf2",
+ "updated": "2026-12-14T17:20:36+00:00",
+ "commit": "d3617266",
  "repo": "https://github.com/Ding-Ding-Projects/home-assistant-material",
  "image": "ghcr.io/ding-ding-projects/home-assistant-material",
  "features": [
@@ -579,6 +579,16 @@ window.SITE = {
    "try": "features:top"
   },
   {
+   "id": "registry-manager",
+   "group": "Tools",
+   "name": "Container registry manager and guided sign-in",
+   "what": "Manage the Docker Hub, GitHub or other registry accounts that hold encrypted recordings and backups: see every repository with who can read it and what uses it, make new ones, change who can read them, give backups their own, and delete safely. Signing in is guided step by step, with a ready link for the access token and checks of what it can do.",
+   "here": "In Home Assistant: Settings, System, Container registries. Not on this page: it needs a running Home Assistant.",
+   "state": "written",
+   "product": "Written and tested; not yet seen against a real Docker Hub or GitHub account.",
+   "try": "features:top"
+  },
+  {
    "id": "file-converter",
    "group": "Tools",
    "name": "File converter",
@@ -811,6 +821,90 @@ window.SITE = {
  ],
  "changes": [
   {
+   "sha": "d3617266",
+   "date": "2026-12-14T17:20:36+00:00",
+   "title": "Container registry storage: registry manager and guided sign-in in Core",
+   "body": "Adds an account interface for Docker Hub and GitHub (hub.py): look an account\nup on its public pages, check what an access token may do, and list, make,\ndescribe, change who can read and delete repositories. Other registries keep\nwhat the registry interface allows: their list is the repositories used here,\nand a repository is made by its first upload.\n\nNew administrator-only WebSocket commands under registry_storage/manager/\ndrive the manager page. No command carries or returns a password or a token.\nDeleting refuses a repository this place uses and needs the name typed again.\nGiving backups or a camera a repository refuses one locked with another\npassword.\n\nThe setup flow now looks the account name up first, checks the token against\nthe account pages (right account, classic GitHub token, can upload, list, make\nand delete), shows those checks as their own step, and offers the account's\nrepositories to choose from. A new Docker Hub repository is made private or\npublic as chosen, with a short description.\n\nChanging the token on a loaded place no longer reloads it twice."
+  },
+  {
+   "sha": "fcd109d1",
+   "date": "2026-12-14T17:10:57+00:00",
+   "title": "Design canvas 65: container registry manager and guided sign-in",
+   "body": "Four boards: the Container registries page wide and on a phone, New\nrepository, and a seven-step guided sign-in. Delete uses the two keys\nand the slider."
+  },
+  {
+   "sha": "eaeb41fc",
+   "date": "2026-12-12T22:08:41+00:00",
+   "title": "Closeout prompt for the usage-limit pass and branch cleanup list [skip ci]",
+   "body": "Records that no local work needed preserving, lists the four branches whose\ntips are already on main as cleanup candidates, and the branches kept because\nthey hold work that is not on main."
+  },
+  {
+   "sha": "40d6e118",
+   "date": "2026-12-12T18:06:18+00:00",
+   "title": "Release notes: keep older releases in the change list and refresh the notes site",
+   "body": "The change list only matched release tags of the current Core version. When Core\nmoved from 2026.11.3 to 2026.12.2, build 735 became the oldest entry, so it had\nno previous build and an empty change list, and every older release fell off the\nfeed. Every release tag now counts, and an older release keeps the Core,\nSupervisor and operating system versions from its own versions.json.\n\nAfter the feed is published, the release-notes site is asked to rebuild, so the\nnotes link on the Updates page opens a page for a build that is minutes old\ninstead of \"Page not found\"."
+  },
+  {
+   "sha": "ee7b6897",
+   "date": "2026-12-12T11:39:03+00:00",
+   "title": "Queue: show why each item waits, and name the Queue row on the System page",
+   "body": "The status helpers added the action_queue key prefix a second time, so\nevery queued item lost its \"Runs after\" and paused reason lines. The\nSystem page reads ui.panel.config.queue.caption and description, which\ndid not exist, so its Queue row showed only an icon."
+  },
+  {
+   "sha": "c76322e7",
+   "date": "2026-12-12T11:30:54+00:00",
+   "title": "Demo: load the queue stubs when the Queue page is opened first",
+   "body": "Opening Settings > System > Queue directly never loaded the config panel\nmocks, so the page kept showing its spinner."
+  },
+  {
+   "sha": "17fb0f84",
+   "date": "2026-12-12T11:19:43+00:00",
+   "title": "Closeout prompt for the action queue work",
+   "body": ""
+  },
+  {
+   "sha": "c1a872bc",
+   "date": "2026-12-12T11:19:11+00:00",
+   "title": "Queue actions that would wait for a backup, an update or another job",
+   "body": "Buttons used to go grey or fail with \"try again later\" while a backup,\nan update or another Supervisor job ran. They now offer to queue the\naction, and Home Assistant runs it by itself right after.\n\nCore: a new system integration, action_queue, keeps the queue in its\nown store (left out of backups, so a restore never brings an old queue\nback). It runs one action at a time per lane (backups, apps and the\nsystem; Z-Wave), checks the backup manager, the Supervisor's running\njobs and the Z-Wave controller, starts on backup and job events and\nevery 20 seconds, and puts an action back in line when it is refused\nas busy. When what an action waited for fails, or the action before\nit fails, it is not run: it waits under Needs you with Try again, Run\nnow and Cancel, holds its place, and a notification links to the\nqueue. Passwords are kept in memory only. Admin-only WebSocket\ncommands list, subscribe, add, cancel, cancel_all, move, retry,\nrun_now and remove. 17 tests.\n\nFrontend:\n- New backup on the overview and the Backups list, and Back up\n  selected recordings, read \"Queue a backup\" while a backup runs.\n- The restore dialog offers \"Restore after it\".\n- App start, stop, restart, rebuild, install and uninstall, and Move\n  data disk, offer the queue when the Supervisor refuses as busy.\n- Rebuild routes for one Z-Wave device offers \"Rebuild after it\"\n  while the network rebuilds.\n- Uploading a backup file and the camera test clip wait on their\n  page and start by themselves.\n- Each place lists its queued actions with what they run after,\n  their place in line, Cancel and Open queue.\n- Settings > System > Queue (/config/queue) shows Running now, Needs\n  you, Waiting by lane with Move up and down, and Finished today,\n  with search and Cancel all.\n- English and Cantonese text, demo stubs, and tests for the queue\n  helpers.\n\nDesign canvas 63 (queue-instead-of-wait), feature doc, roadmap, site\ndata and changelog are updated. The Updates page keeps its own update\nqueue."
+  },
+  {
+   "sha": "2c1f0552",
+   "date": "2026-12-12T11:16:52+00:00",
+   "title": "Demo: a running backup shows on the Backups page, and waiting updates always finish",
+   "body": "The demo backup now reports itself as in progress, so the Backups page\nshows it running. A second press starts its minute again instead of\nending it early, and a demo update that started from the waiting list\nalways reaches its end, even when a backup ends while it installs."
+  },
+  {
+   "sha": "e23cef81",
+   "date": "2026-12-12T10:58:19+00:00",
+   "title": "Updates: wait for a backup or another update, then start by themselves",
+   "body": "An update pressed while a backup runs or another update installs can now\ngo on a waiting list instead of being held back. The list is kept by the\nauto_update integration and stored, so it keeps going with the page closed\nand after restarts. Entries start one at a time, in order, once nothing\nhas run for 30 seconds; a busy Supervisor is asked again every minute for\nup to an hour; an entry leaves the list when its update landed or was\nskipped elsewhere.\n\nThe update sheet offers Update after backup (or Update after it), shows\nwhat a queued update waits for with Don't wait for it, and the Updates\npage offers the same on its rows, Update all N after backup, and a card\nthat lists the waiting updates. The demo runs a one-minute backup from\nBack up now and simulates the list."
+  },
+  {
+   "sha": "656ed542",
+   "date": "2026-12-12T10:58:18+00:00",
+   "title": "Design: updates that wait for a backup or another task",
+   "body": ""
+  },
+  {
+   "sha": "684fc3e3",
+   "date": "2026-12-12T10:56:18+00:00",
+   "title": "Backups: make the list's host buttons open Host this backup",
+   "body": "The Host as a container web app and Host as an appliance icon buttons\nin the backups list did nothing when pressed. Their click listener was\na class method used inside a data table column template, where lit\ncalls it with the table as `this`, so it threw before the dialog was\nasked for. It is now an arrow function property. The row menu and the\ndetails page buttons were not affected.\n\nThe host dialog now gives up on a status or jobs request after 15\nseconds and shows that hosting is unavailable, instead of loading\nforever when Core or the Supervisor stops answering.\n\nTests guard both: every listener bound in a backup list column\ntemplate must be an arrow function property, and the dialog shows the\nunavailable message when Home Assistant never answers."
+  },
+  {
+   "sha": "a40e1f9e",
+   "date": "2026-12-12T10:50:41+00:00",
+   "title": "Restart dialog: explain a Supervisor that is not answering, with Force restart",
+   "body": "When Restart, Reboot or Shut down fails because the Supervisor does not\nanswer, the restart dialog now opens a sheet instead of a short error. It\nasks again every 15 seconds, offers the failed action once the Supervisor\nis back, and lists the steps: wait, Force restart, Reboot the machine and\nthe console commands.\n\nForce restart and Reboot go from Core straight to the host system bus\n(systemd RestartUnit of hassos-supervisor.service or\nhassio-supervisor.service, logind Reboot), not through the Supervisor.\nBoth are admin only, use the two-key confirmation and are logged. The\nbuttons are hidden when the host bus or the unit is not there.\n\nAlso adds the two recordings timeline settings to the settings registry\nand the video recording arguments to an existing update test."
+  },
+  {
+   "sha": "2c7c2fa5",
+   "date": "2026-12-12T10:38:56+00:00",
+   "title": "Design: the Supervisor is not answering, with Force restart",
+   "body": ""
+  },
+  {
    "sha": "7df6acf2",
    "date": "2026-12-12T10:31:12+00:00",
    "title": "Updates: Core row follows the queue, and a stuck step can be stopped",
@@ -965,112 +1059,28 @@ window.SITE = {
    "date": "2026-12-12T01:46:02+00:00",
    "title": "Demo: show the garden view on the default dashboard",
    "body": "The default dashboard asks for its config as \"lovelace\", not as no path,\nso the garden and printers view was never added. A dashboard saved by an\nolder demo also gets the view now."
-  },
-  {
-   "sha": "95d79bea",
-   "date": "2026-12-12T01:44:06+00:00",
-   "title": "Pages beside: load the right page in the demo",
-   "body": "The demo routes with the hash, so a page opened beside asked for /map on\nthe site root and showed a not found page. The frame now loads the demo's\nown page with the path after the hash."
-  },
-  {
-   "sha": "c6ff5af0",
-   "date": "2026-12-12T01:38:37+00:00",
-   "title": "Demo: sample data for grow lights, printers, repairs, SSH and recording",
-   "body": "- The default demo dashboard has a \"Garden and printers\" view: two grow\n  light cards, the compact grow light overview, the 3D printer status and\n  controls cards for a printing P1S, and a printer card with no printer set\n  that asks which printer to show.\n- Settings > Repairs lists a \"printer moved\" message from the printer door\n  integration and an urgent Home Assistant Core alert with \"Update now\",\n  backed by a Core update entity that has an update waiting.\n- Settings > SSH access lists two sample keys and can add and remove keys\n  for the session.\n- Settings > Camera recording lists three cameras recorded to a network\n  share and a USB drive.\n- Mock entities can carry a translation key, so cards that find entities by\n  their key work in the demo. All addresses are from 192.0.2.0/24 and every\n  key and serial number is made up."
-  },
-  {
-   "sha": "6fd0973f",
-   "date": "2026-12-12T01:23:14+00:00",
-   "title": "Backups: keep left-out camera recordings on restore, fix the language test",
-   "body": "Restoring Media or Share removed everything in the folder first, so camera\nrecordings that the backup left out (because every backup leaves them out)\nwere deleted from the machine. The Supervisor now notes the left-out folders\nin the backup and keeps them, and the folders every backup leaves out now,\nwhen it restores. A folder the backup does hold is still emptied just before\nits files are extracted, so it is replaced as before. This works for\nencrypted backups, which can only be read once from start to end.\n\nThe new Video recordings strings are added to the Cantonese blocks the\nlanguage test checks, both new search fields are listed in the search\ncatalogue, and the changelog shipped with the interface is updated."
-  },
-  {
-   "sha": "904f7053",
-   "date": "2026-12-12T01:17:26+00:00",
-   "title": "Design notes: say what is now built for the finished canvases",
-   "body": "- Canvases 43, 46 and 47 say what was built on 12 December and where.\n- The feature list has one row per finished canvas, and the design\n  handoff points to it."
-  },
-  {
-   "sha": "0bc7ef3d",
-   "date": "2026-12-12T01:17:25+00:00",
-   "title": "Cantonese for the new SSH access, printer card and restore step text",
-   "body": ""
-  },
-  {
-   "sha": "3300c70c",
-   "date": "2026-12-12T01:17:25+00:00",
-   "title": "Finish the SSH access, restore, polish and package boards",
-   "body": "- SSH access: a Paste button fills the key field from the clipboard, and on a\n  phone removing a key asks in a dialog. Toasts now say when SSH turns on or\n  off, and the unsupported page lists where SSH access works.\n- Restoring while Home Assistant prepares: the backup card shows which step\n  you are on with an Upload, Check, Continue stepper, the backup details show\n  which version made it, and Show details includes a passed network check.\n- Updates page: Check now sits beside the title in the ready card, and\n  Update everything is the one large button at the end of that card.\n- Marketplace packages: a \"Have a package file?\" card on the page, a dialog\n  that explains a wrong file, and an installed list with a status pill, the\n  source, when updates were last checked, a Restart button and a short note\n  on how updates stay safe.\n- Board notes for canvases 42, 44, 50 and 51 now say what is built, where,\n  and what is still not built and why."
-  },
-  {
-   "sha": "3cf935db",
-   "date": "2026-12-12T01:17:25+00:00",
-   "title": "Finish the camera list and 3D printer card designs",
-   "body": "- 3D printer status and controls cards with no printer set now list the\n  supported printers as a radio group with a Show this printer button; the\n  pick is remembered in this browser until the card editor saves one\n- The Add to dashboard search takes a pattern from the pattern workbench,\n  tests it against card names, shows a broken pattern's error while every\n  card stays listed, counts the cards, and offers Clear the search when\n  nothing matches\n- On a phone the card editor's preview has a Preview label row with Show all\n  and Show less, and moves to the part of a 3D printer card that a switch\n  changes\n- Canvas 48 and 49 notes now say what is built and where, and what is not\n  built and why; the camera list page was already built in full"
-  },
-  {
-   "sha": "22c6afcc",
-   "date": "2026-12-12T01:17:25+00:00",
-   "title": "Cantonese for the new filter list, urgent preview and More pages text",
-   "body": ""
-  },
-  {
-   "sha": "a5e578ef",
-   "date": "2026-12-12T01:17:24+00:00",
-   "title": "Pages beside: open a page beside the page you are on",
-   "body": "- A tab's menu now ends with Open beside (shortcut Ctrl Alt Right, also on\n  a focused tab) and Open in a new window.\n- On a wide window the page opens in a side workspace on the right of the\n  pane, with its own tabs, Close on each tab and Close beside. The page in\n  use narrows to make room.\n- The divider between them resizes the workspace by drag or with the arrow\n  keys; the page in use always keeps at least 360 px.\n- Two pages beside sit one above the other with their own divider, or as\n  tabs. The workspace can float over the page and be docked again, and a\n  page beside can be swapped with the page you are on.\n- The pages beside, their layout and where each page went are kept while\n  you move between pages and come back after a reload.\n- On a narrow window or a phone a page beside opens as a sheet from the\n  bottom; a phone page's actions offer Open beside too.\n- Profile > This browser has Pages beside: a switch for Open beside in the\n  tab menu and a reset that closes the pages beside and forgets their\n  layout. The shortcut is listed in the keyboard shortcuts dialog.\n- Each page beside is the same frontend in a frame, shown in kiosk mode\n  without the rail and the tab strip.\n- Canvas 58 notes say what is built and what is not."
-  },
-  {
-   "sha": "c50b671d",
-   "date": "2026-12-12T01:17:24+00:00",
-   "title": "Deploy Assistant: disk fill, remote builds, Fly.io target and tab groups",
-   "body": "- Installer studio: Fill from a virtual disk copies an ISO, VHD or VHDX into a staging folder you choose and lists its files; ISO images are read directly, VHD and VHDX are attached read-only through one Windows administrator prompt\n- Installer studio: the file list has a pattern filter and shows two entries going to the same place with Keep, Keep the other and Change its folder\n- Installer studio: a Remote builds panel writes the scripts and a GitHub Actions workflow into your repository folder, then starts the build with your own GitHub token and shows each job and its outputs with SHA-256 sums; the app never pushes\n- Web app builder: Fly.io is a deploy target that costs money; it shows an estimate and asks you to tick \"I understand Fly.io will bill me\" before anything runs, and each confirmation is used once\n- Tokens for GitHub and Fly.io stay on this computer, kept encrypted only if you ask\n- Tabs: groups that fold to their label, pin and unpin, a tab menu, find and close tabs by pattern with the pattern workbench, Ctrl Tab, Ctrl W, Ctrl Shift T and middle-click to close\n- Design canvas 57 notes now say what is built, where, and what is not"
-  },
-  {
-   "sha": "e4981c0e",
-   "date": "2026-12-12T01:17:24+00:00",
-   "title": "Finish the polished app set: More pages row, urgent preview, Update now",
-   "body": "- The sidebar has a \"More pages (N)\" row that folds the pages hidden in the\n  sidebar settings and the pages not shown until added. It opens to list\n  them indented, reads \"Fewer pages\" while open and opens on its own when\n  the page shown is one of them. Nothing already in the sidebar moved.\n- The Show urgent notification form has a live preview of the critical card\n  that follows the title, message and link as they are typed and says\n  whether it also goes to the notification centre.\n- The urgent Home Assistant Core alert in Repairs has an Update now button\n  that installs the Core update, with a backup when supported, and shows its\n  progress under the alert: percentage or a moving bar, then finished or\n  failed with retry.\n- Every update progress card now names the version it goes from and to.\n- Canvas 56 notes say what is now built, where, and what is still a\n  proposal."
-  },
-  {
-   "sha": "757bdccb",
-   "date": "2026-12-12T01:17:24+00:00",
-   "title": "Canvas 45: filter list loading and errors, printer discovery steps, card editor preview",
-   "body": "- Filter chip menus show placeholder rows shaped like the real rows while\n  their list loads, and \"could not be loaded\" with Try again when it fails;\n  the current filter stays applied. Wired to the Devices Integration chip and\n  the Automations Category and Blueprint chips.\n- A 3D printer that comes back at a new address is reconnected and a\n  message \"Printer moved to a new address and reconnected\" names the old and\n  new address; each printer has a Network address sensor saying\n  \"Auto-bound by serial\" and its previous address.\n- Adding a found printer is now two steps: the printer with its serial\n  number masked until Show is pressed, then the access code with a\n  character count for its 8 characters and a plain message when it is short.\n- Text fields can take a maximum length and show a count under them, and a\n  read-only password field in a setup dialog keeps its Show button.\n- In the card editor on a phone the preview is pinned above the form and\n  only the form scrolls; a card with no entity says so in the preview and\n  cannot be saved; a missing entity is reported at the top of the form, and\n  configuration errors now show at the top instead of below the form.\n- Canvas 45 notes say what is built, where, and what is not."
-  },
-  {
-   "sha": "5b88ea2e",
-   "date": "2026-12-12T01:12:28+00:00",
-   "title": "Backups: video recordings on their own, and a Video recordings tab",
-   "body": "Backups can now take video recordings without the rest of Media. Core\nadds a plan to the backup metadata naming the recording folders, chosen\nfiles and other video files in Media and Share; the Supervisor archives\nonly those parts and merges them back on restore instead of replacing\nthe folders. Automatic backups keep the choice in their settings.\n\nThe Backup data card gets a Video recordings switch with an all or\nchosen cameras picker and counts the files in the size estimate. A new\nVideo recordings tab lists every recording, grouped by camera, with a\nsearchable camera filter, kind, folder, date and size filters, and backs\nup the chosen files on their own. The My backups tab address is fixed."
-  },
-  {
-   "sha": "99dd5c3d",
-   "date": "2026-12-12T00:45:32+00:00",
-   "title": "Grow light: Light today total and recent changes",
-   "body": "- New Light today sensor counts the minutes the plug has been on in the\n  current on hours, survives restarts and starts again with each window.\n- The status sensor keeps the last ten changes with their cause (on hours\n  started or ended, door opened or closed, schedule off or on).\n- The grow light card shows \"Light today 8 h 10 min of 14 h\" with a bar,\n  and the full card lists the recent changes."
   }
  ],
  "latest": [
   {
-   "sha": "7df6acf2",
-   "date": "2026-12-12T10:31:12+00:00",
-   "title": "Updates: Core row follows the queue, and a stuck step can be stopped"
+   "sha": "d3617266",
+   "date": "2026-12-14T17:20:36+00:00",
+   "title": "Container registry storage: registry manager and guided sign-in in Core"
   },
   {
-   "sha": "0d39c24f",
-   "date": "2026-12-12T09:55:20+00:00",
-   "title": "Recordings browser: open new dates on the latest day and fill the box when zoomed"
+   "sha": "eaeb41fc",
+   "date": "2026-12-12T22:08:41+00:00",
+   "title": "Closeout prompt for the usage-limit pass and branch cleanup list"
   },
   {
-   "sha": "2271dd5a",
-   "date": "2026-12-12T09:47:02+00:00",
-   "title": "Recordings browser: keep camera and day names in sight on a zoomed timeline"
+   "sha": "40d6e118",
+   "date": "2026-12-12T18:06:18+00:00",
+   "title": "Release notes: keep older releases in the change list and refresh the notes site"
   },
   {
-   "sha": "22b0bab9",
-   "date": "2026-12-12T09:37:15+00:00",
-   "title": "Recordings browser: keep event marks from hiding recordings across days"
+   "sha": "ee7b6897",
+   "date": "2026-12-12T11:39:03+00:00",
+   "title": "Queue: show why each item waits, and name the Queue row on the System page"
   }
  ],
  "hero": {},
@@ -1194,6 +1204,16 @@ window.SITE = {
      "62 Update queue and the Core row",
      "Built, not yet seen in a real update run",
      "The Core row follows the queue; a \"supervisor needs to be updated first\" answer right after a Supervisor update is tried again, and a newer Supervisor is updated again first; a refused Core update stops the queue at once; Stop waiting with Try again on the running step. Unit tests cover the queue rules."
+    ],
+    [
+     "63 Supervisor not answering",
+     "Built, not yet tried on a real machine",
+     "Restart, Reboot and Shut down open a sheet when the Supervisor does not answer: it asks again every 15 seconds and offers the failed action when it is back, Force restart of the Supervisor service and Reboot straight through the host system bus with the two-key confirmation, and the console steps. Core and interface tests pass."
+    ],
+    [
+     "64 Updates that wait for a backup or another update",
+     "Built, not yet seen with a real backup",
+     "Update after backup (or after it) in an update's sheet and on the Updates page, and Update all N after backup; the waiting list is kept by Home Assistant itself, starts one update at a time 30 seconds after nothing runs, asks a busy Supervisor again every minute for up to an hour, and carries on after restarts. Core and interface tests pass."
     ],
     [
      "60 Recordings browser",
@@ -4188,6 +4208,10 @@ window.SITE = {
      "title": "Deploy Assistant, Minecraft servers"
     },
     {
+     "name": "DeployMinecraftConsole",
+     "title": "Deploy Assistant, a server console in the mini terminal"
+    },
+    {
      "name": "DeployMinecraftNew",
      "title": "Deploy Assistant, a new Minecraft server, step by step"
     },
@@ -4254,12 +4278,90 @@ window.SITE = {
   {
    "id": "21-dashboard-editor",
    "title": "Dashboard editor: Dashboard tools",
-   "boards": []
+   "boards": [
+    {
+     "name": "DashToolsOutline",
+     "title": "Dashboard tools: outline and bulk actions"
+    },
+    {
+     "name": "DashToolsReplaceCheck",
+     "title": "Dashboard tools: find and replace, and the check"
+    },
+    {
+     "name": "DashToolsTemplatesStats",
+     "title": "Dashboard tools: templates, statistics and the preview width"
+    },
+    {
+     "name": "DashToolsPhone",
+     "title": "Dashboard tools on a phone"
+    }
+   ]
   },
   {
    "id": "22-live-app",
    "title": "Home Assistant, drawn from a running copy",
-   "boards": []
+   "boards": [
+    {
+     "name": "LiveHome",
+     "title": "Overview: the home page"
+    },
+    {
+     "name": "LiveHomeDark",
+     "title": "Overview, dark"
+    },
+    {
+     "name": "LiveSettings",
+     "title": "Settings home"
+    },
+    {
+     "name": "LiveIntegrations",
+     "title": "Integrations"
+    },
+    {
+     "name": "LiveDevices",
+     "title": "Devices"
+    },
+    {
+     "name": "LiveAutomationEditor",
+     "title": "A new automation"
+    },
+    {
+     "name": "LiveAutomationHistory",
+     "title": "Automation history"
+    },
+    {
+     "name": "LiveScenes",
+     "title": "Scenes, empty"
+    },
+    {
+     "name": "LiveDashboards",
+     "title": "Dashboards"
+    },
+    {
+     "name": "LiveUpdates",
+     "title": "Updates"
+    },
+    {
+     "name": "LivePersonal",
+     "title": "Personal settings"
+    },
+    {
+     "name": "LiveIdentity",
+     "title": "Name and logo"
+    },
+    {
+     "name": "LiveTodo",
+     "title": "To-do lists"
+    },
+    {
+     "name": "LiveUsers",
+     "title": "Users"
+    },
+    {
+     "name": "LiveBlueprints",
+     "title": "Blueprints"
+    }
+   ]
   },
   {
    "id": "23-modern-remake",
@@ -4714,12 +4816,38 @@ window.SITE = {
   {
    "id": "58-frontend-beside",
    "title": "Home Assistant Material: pages beside",
-   "boards": []
+   "boards": [
+    {
+     "name": "FrontendBeside",
+     "title": "Frontend: a page beside the page"
+    },
+    {
+     "name": "FrontendBesideMenu",
+     "title": "Frontend: opening a page beside"
+    }
+   ]
   },
   {
    "id": "59-video-recordings-in-backups",
    "title": "Video recordings in backups",
-   "boards": []
+   "boards": [
+    {
+     "name": "VideoRecordingsPhone",
+     "title": "Backup data with Video recordings, phone"
+    },
+    {
+     "name": "VideoRecordingsWide",
+     "title": "Backup data with Video recordings, wide"
+    },
+    {
+     "name": "RecordingsTabPhone",
+     "title": "Video recordings tab, phone"
+    },
+    {
+     "name": "RecordingsTabWide",
+     "title": "Video recordings tab, wide"
+    }
+   ]
   },
   {
    "id": "60-recordings-browser",
@@ -4739,6 +4867,21 @@ window.SITE = {
   {
    "id": "63-queue-instead-of-wait",
    "title": "Queue it instead of waiting",
+   "boards": []
+  },
+  {
+   "id": "63-supervisor-not-reachable",
+   "title": "The Supervisor is not answering",
+   "boards": []
+  },
+  {
+   "id": "64-update-after-tasks",
+   "title": "Updates that wait for a backup or another task",
+   "boards": []
+  },
+  {
+   "id": "65-registry-manager",
+   "title": "Container registries: manager, new repository and guided sign-in",
    "boards": []
   }
  ],

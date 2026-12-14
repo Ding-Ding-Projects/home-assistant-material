@@ -1366,6 +1366,17 @@ matches its board, checked side by side.
       seen in a running browser)
 - [x] Design canvas 63 for all of these, in `design/canvases/63-queue-instead-of-wait`
 
+## Container registry manager (14 December 2026)
+
+- [ ] Settings > System > Container registries: accounts, repositories with who can read them, what
+      uses them and their lock, New repository, private or public and description on Docker Hub,
+      backups in their own repository, delete with the two keys
+      ([`container-registry.md`](docs/features/storage/container-registry.md)). Written; Core tests
+      and frontend checks pass; not yet seen against a real Docker Hub or GitHub account
+- [ ] Guided sign-in in seven steps with the account lookup, the token page link and the token
+      checks (written; the demo has a stand-in flow)
+- [x] Design canvas 65 for all of these, in `design/canvases/65-registry-manager`
+
 ## Later
 
 - [ ] Appliance variant of the operating system that boots straight into a single container application

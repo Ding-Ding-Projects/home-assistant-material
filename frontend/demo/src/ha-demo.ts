@@ -74,6 +74,9 @@ const CONFIG_PANEL_COMMANDS = [
   "system_health/",
   "backup/",
   "action_queue/",
+  "registry_storage/manager/",
+  // The guided registry sign-in drives a config flow over REST.
+  "config/config_entries/flow",
   "automation/config",
   "trigger_platforms/subscribe",
   "condition_platforms/subscribe",

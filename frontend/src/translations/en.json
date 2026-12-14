@@ -24073,6 +24073,271 @@
         "queue": {
           "caption": "Queue",
           "description": "Actions that wait for a backup, an update or another job, and run by themselves"
+        },
+        "container_registries": {
+          "caption": "Container registries",
+          "description": "Accounts, repositories and sign-in for container registry storage",
+          "search": "Search repositories",
+          "refresh": "Refresh",
+          "intro": "Every container registry account this system stores in, and the repositories each one has. Make new repositories, choose who can read them, and sign in step by step.",
+          "loading": "Loading container registries",
+          "accounts": "Accounts",
+          "count": "{count, plural,\n  one {# repository}\n  other {# repositories}\n}",
+          "state": {
+            "signed_in": "Signed in",
+            "sign_in_again": "Sign in again",
+            "not_loaded": "Not loaded"
+          },
+          "sign_in": {
+            "title": "Sign in to a container registry",
+            "change_title": "Change the token",
+            "close": "Close",
+            "progress": "Sign-in steps",
+            "loading": "Starting",
+            "step_of": "Step {step} of {total}",
+            "cancel": "Cancel",
+            "done": "Done",
+            "steps": {
+              "user": {
+                "short": "Registry",
+                "title": "Which registry?",
+                "lead": "Pick where encrypted recordings and backups are kept. You can add more later.",
+                "next": "Next"
+              },
+              "account": {
+                "short": "Account",
+                "title": "Your {registry} account",
+                "lead": "Type the account name. It is looked up on {registry} so you can see it is the right one.",
+                "next": "Next"
+              },
+              "sign_in": {
+                "short": "Token",
+                "title": "Make an access token",
+                "lead": "An access token lets this system use {registry_name} without your account password. Follow the steps, then paste the token.",
+                "next": "Check the token"
+              },
+              "checks": {
+                "short": "Checks",
+                "title": "What this token can do",
+                "lead": "Each check was run against {registry_name} with the token you pasted.",
+                "next": "Next"
+              },
+              "password": {
+                "short": "Password",
+                "title": "Choose the storage password",
+                "lead": "Everything is encrypted with this password before it leaves this system. Nobody, including the registry, can read it without the password, and it cannot be recovered.",
+                "next": "Next"
+              },
+              "repository": {
+                "short": "Repository",
+                "title": "Pick a repository",
+                "lead": "Choose one of the {count} repositories found, or type a new name to create it.",
+                "next": "Next"
+              },
+              "finish": {
+                "short": "Done",
+                "title": "Ready to lock",
+                "lead": "The lock is written to the repository now.",
+                "next": "Lock and finish",
+                "repository": "Repository"
+              },
+              "restore_key": {
+                "short": "Password",
+                "title": "Type the storage password",
+                "lead": "The key on this system is gone, for example after a restore. Type the storage password to make it again.",
+                "next": "Unlock"
+              }
+            },
+            "end": {
+              "created": "Signed in and locked",
+              "created_text": "Camera recordings and backups can use this repository now.",
+              "changed": "The token was changed"
+            },
+            "abort": {
+              "already_configured": "This repository is already set up here.",
+              "reconfigure_successful": "The token was changed",
+              "reauth_successful": "Signed in again"
+            },
+            "errors": {
+              "invalid_auth": "The registry did not accept this account name and token.",
+              "denied": "This token is not allowed to do that.",
+              "read_only_token": "This token can only read. Make one that can read and write.",
+              "cannot_connect": "The registry could not be reached or answered something unexpected.",
+              "rate_limited": "The registry is asking for fewer requests. Try again in a few minutes.",
+              "timeout": "The registry did not answer in time. Check that this system can reach the address.",
+              "rejected": "The registry refused the request.",
+              "insecure_address": "Plain http is accepted only for a registry on your own network.",
+              "invalid_address": "That is not a registry address.",
+              "invalid_repository": "The repository must look like account/name, in lower case.",
+              "wrong_password": "This password does not open what is already stored in that repository.",
+              "not_locked": "That repository holds something that is not locked by this integration.",
+              "password_mismatch": "The two passwords do not match.",
+              "password_too_weak": "That password is too short or too easy to guess. Use at least 14 characters, such as a few unrelated words.",
+              "understand_required": "Tick the box to continue.",
+              "unknown": "Something unexpected went wrong.",
+              "account_not_found": "No account with that name was found on this registry. Check the spelling.",
+              "invalid_account": "That is not an account name this registry accepts.",
+              "other_account": "This token belongs to a different account. Make the token while signed in as the account above.",
+              "fine_grained_token": "This is a fine-grained token, and GitHub only lets classic tokens use packages. Make a classic token with the button above."
+            },
+            "fields": {
+              "address": "Registry address",
+              "username": "Account name",
+              "token": "Access token",
+              "password": "Storage password",
+              "password_confirmation": "Type the password again",
+              "old_password": "Current password",
+              "understand": "I understand that this password cannot be recovered",
+              "repository": "Repository",
+              "private": "Private",
+              "description": "Description"
+            },
+            "registry": {
+              "docker_hub_text": "Free private repository for one account; uses a personal access token.",
+              "github_text": "GitHub Packages; private by default, uses a classic token.",
+              "other_text": "Your own registry or another service, by its address.",
+              "other": "Another registry",
+              "address_hint": "For example registry.example.com or http://192.168.1.20:5000"
+            },
+            "account": {
+              "hint": "Your user name or an organization name",
+              "looking": "Looking the account up",
+              "missing": "No account with this name was found.",
+              "found": "Found {name}, joined {joined}",
+              "found_org": "Found the organization {name}, joined {joined}",
+              "privacy": "Only the name is sent, to the registry itself."
+            },
+            "token": {
+              "for": "Token for",
+              "guide_open": "Open the token page on {registry}, signed in as this account.",
+              "open_page": "Open token page",
+              "guide_name": "Name the token so you can find it later:",
+              "copy_name": "Copy the token name",
+              "copied": "Token name copied",
+              "guide_access_docker_hub": "Choose Read & Write access. Read, Write & Delete also lets you delete repositories from here.",
+              "guide_access_github": "Keep write:packages and read:packages ticked; the button ticks them for you. delete:packages lets you delete from here.",
+              "guide_access_other": "Give it permission to read and write the repository.",
+              "guide_paste": "Generate it, copy it once and paste it below. It is shown only once.",
+              "hint": "Kept only on this system and sent only to the registry."
+            },
+            "checks": {
+              "accepted": "The registry accepts the token",
+              "belongs": "The token belongs to this account",
+              "upload": "It can upload",
+              "list": "It can list repositories",
+              "create": "It can create repositories",
+              "delete": "It can delete repositories",
+              "answer_yes": "Yes",
+              "answer_no": "No",
+              "answer_unknown": "Known after the first try",
+              "note": "A no on list, create or delete only means those buttons stay off here. Uploads are what storage needs."
+            },
+            "repository": {
+              "existing": "Already on this account",
+              "hint": "account/name, in lower case",
+              "private_hint": "Only you can read it. What is stored is encrypted either way.",
+              "description_hint": "Optional, shown on the registry",
+              "joining": "This repository exists. Its lock is checked with your password in the next step."
+            },
+            "password": {
+              "strength": "Strength: {strength}"
+            }
+          },
+          "sign_in_text": "Docker Hub, GitHub or your own registry, guided step by step",
+          "empty_title": "No registry account yet",
+          "empty_text": "Sign in once and this system can keep camera recordings and backups, encrypted, in a container registry.",
+          "repositories": "Repositories",
+          "change_token": "Change token",
+          "new_repository": "New repository",
+          "filter": "Show",
+          "filters": {
+            "all": "All",
+            "here": "Used here",
+            "other": "Not used here",
+            "private": "Private",
+            "public": "Public"
+          },
+          "not_listed": "This registry does not list an account's repositories, so only the ones used here are shown.",
+          "no_repositories": "This account has no repositories yet.",
+          "no_match": "No repository matches this search.",
+          "visibility": {
+            "private": "Private",
+            "public": "Public",
+            "unknown": "Not known"
+          },
+          "uses": {
+            "default": "Default",
+            "backups": "Backups",
+            "camera": "Camera: {camera}"
+          },
+          "close": "Close",
+          "cancel": "Cancel",
+          "save": "Save",
+          "detail": {
+            "open": "Open on the registry",
+            "settings": "Registry settings",
+            "lock": "Lock",
+            "tags": "Tags",
+            "objects": "Stored items",
+            "private": "Private",
+            "private_text": "Only you can read it. Turn off to let anyone pull it.",
+            "private_elsewhere": "This registry changes who can read it only on its own settings page.",
+            "description": "Description",
+            "no_description": "No description",
+            "edit_description": "Edit description",
+            "backups": "Keep backups here",
+            "backups_text": "Backups go to this repository instead of the default one.",
+            "delete": "Delete repository",
+            "delete_text": "This deletes {name} and everything in it from the registry. It cannot be undone. Turn both keys, then slide to delete."
+          },
+          "lock": {
+            "ours": "Locked by this system",
+            "other": "Locked with another password",
+            "foreign": "Holds something this system did not lock",
+            "none": "No lock yet. It is written with the first upload."
+          },
+          "delete_blocked": {
+            "in_use": "This repository is used here, so it cannot be deleted. Move what uses it first. Nothing was deleted.",
+            "not_supported": "This registry does not let this system delete repositories. Use its own settings page."
+          },
+          "new": {
+            "name": "Name",
+            "name_hint": "Lower case letters, numbers, dots, dashes and underscores.",
+            "name_ok": "{name} is free.",
+            "name_bad": "Use at least 2 lower case letters or numbers; dots, dashes and underscores only between them.",
+            "private_text": "Private: only you can read it.",
+            "public_text": "Public: anyone can pull it. What is stored stays encrypted.",
+            "description_hint": "{count} characters left",
+            "first_upload": "This registry makes the repository with the first upload.",
+            "first_upload_private": "This registry makes the repository with the first upload, and it starts private.",
+            "lock_note": "The lock is written with the password already set here, so you do not type it again.",
+            "create": "Create"
+          },
+          "toast": {
+            "private": "The repository is private now",
+            "public": "The repository is public now",
+            "described": "Description saved",
+            "backups_here": "Backups go to this repository now",
+            "backups_back": "Backups go to the default repository again",
+            "deleted": "{name} was deleted",
+            "delete_failed": "Nothing was deleted: {reason}",
+            "created": "{name} was created and locked",
+            "created_upload": "{name} is ready; the registry makes it with the first upload"
+          },
+          "errors": {
+            "already_exists": "A repository with that name already exists.",
+            "auth_failed": "The registry did not accept the token. Change the token.",
+            "denied": "The token is not allowed to do that.",
+            "in_use": "This repository is used here, so it was not changed.",
+            "invalid_repository": "That is not a repository name this registry accepts.",
+            "not_found": "The registry does not have that repository.",
+            "not_locked": "That repository is locked with another password or holds something else, so it cannot be used here.",
+            "not_supported": "This registry does not allow that from here.",
+            "rate_limited": "The registry is asking for fewer requests. Try again in a few minutes.",
+            "rejected": "The registry refused the request.",
+            "timeout": "The registry did not answer in time.",
+            "unavailable": "The registry could not be reached."
+          }
         }
       },
       "lovelace": {

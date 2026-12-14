@@ -6,6 +6,19 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-14
+
+- Container registry storage has a manager in Settings, System, Container registries. Each account
+  signed in to Docker Hub, GitHub or another registry shows its repositories with who can read
+  them, what uses them here and their lock. New repository makes and locks one (on GitHub the
+  first upload makes it, private); on Docker Hub a repository can be made private or public and
+  its description edited. Backups can be given their own repository there. Delete needs the two
+  keys and the slider, and is refused for a repository used here. Sign in to a registry is guided
+  in seven steps: the registry, the account (looked up so you see it is the right one), making an
+  access token with a ready link and the exact permissions, the checks of what the token can do,
+  the storage password, then picking or creating the repository. Change token uses the same steps.
+  The token and password are only ever typed into the sign-in.
+
 ## 2026-12-12
 
 - Buttons no longer go grey or fail while a backup, an update or another job runs. New backup,

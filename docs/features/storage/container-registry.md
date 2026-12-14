@@ -10,24 +10,72 @@ Source: `core/homeassistant/components/registry_storage/`. Tests:
 
 ## What the owner sees
 
-A guided setup in four steps, matching the design board:
+### Guided sign-in
+
+Settings > System > Container registries > Sign in to a registry opens the guided sign-in, in seven
+steps with a stepper (canvas 65, `GuidedSignIn.dc.html`). It drives the integration's own config
+flow, so the same steps also run from Settings > Devices & services.
 
 1. **Which registry.** Docker Hub, GitHub, or Other with its address. Plain http is accepted only
    for a registry on the local network, since the token would travel unprotected.
-2. **Sign in.** Numbered plain steps for making an access token, then the account name and the
-   token (password-type field). The token is checked against the registry, and a token that can only
-   read is refused with a plain message. The account password is never asked for.
-3. **Password.** Typed twice. At least 14 characters, not an obvious choice, not repetitive, and a
+2. **Account.** The account name. On Docker Hub and GitHub it is looked up (Docker Hub
+   `users/{name}` or `orgs/{name}`, GitHub `users/{name}`) so the owner sees the name and when it
+   joined. A name the registry says does not exist is refused; a lookup that fails for any other
+   reason does not block. Only the name is sent, to the registry itself.
+3. **Access token.** Numbered steps: open the token page (a ready link; on GitHub it already names
+   the token `home-assistant-storage` and ticks `write:packages`, `read:packages` and
+   `delete:packages`), name the token (with a copy button), the exact access to choose, then paste.
+   The token is checked against the registry: a token that can only read, a token of another
+   account, and a GitHub fine-grained token (GitHub only lets classic tokens use packages) are each
+   refused with a plain message. The account password is never asked for.
+4. **Checks.** What the token can do, one line each: accepted, belongs to this account, can upload,
+   can list, create and delete repositories. A no on list, create or delete only turns those
+   buttons off in the manager.
+5. **Password.** Typed twice. At least 14 characters, not an obvious choice, not repetitive, and a
    conservative strength estimate. A required box says that a forgotten password cannot be
    recovered. The password is never stored or sent.
-4. **Repository.** One repository holds everything by default; a missing repository is created. The
-   page reads whether the repository is public (an anonymous pull works) and shows the real state.
-   Public is accepted. A repository that already holds a lock made by another instance with the same
-   password is opened and its key adopted; with another password it is refused.
+6. **Repository.** The account's repositories, as the registry lists them, to pick from, or a new
+   name. On Docker Hub a new repository is made private or public, with an optional description,
+   before the lock is written; elsewhere the first upload makes it (GitHub packages start private).
+   The page reads whether the repository is public (an anonymous pull works) and shows the real
+   state. Public is accepted. A repository that already holds a lock made by another instance with
+   the same password is opened and its key adopted; with another password it is refused.
+7. **Done.** The lock is written and the place is added.
 
 Options let the owner give a camera, or the backups, a repository of their own, and change the
-password (the old one is required). Reconfigure changes the token. A refused saved token starts the
-re-sign-in flow.
+password (the old one is required). Reconfigure (Change token in the manager) runs the token step
+again. A refused saved token starts the re-sign-in flow.
+
+### The registry manager
+
+Settings > System > Container registries (`/config/container-registries`, admin only; canvas 65,
+`ManagerWide`, `ManagerPhone` and `NewRepository`):
+
+- A card for every account signed in, with its registry, its state (signed in, sign in again, not
+  loaded) and how many repositories it has, plus Sign in to a registry. With no account yet the
+  page explains what signing in gives and starts the guided sign-in.
+- The account's repositories as the registry lists them (Docker Hub repositories, GitHub container
+  packages), with the ones used here first. Each row says who can read it, what uses it here
+  (default, backups, a camera) and its description. A registry that cannot list repositories shows
+  the ones used here. The search field has the regular expression builder; chips show All, Used
+  here, Not used here, Private and Public.
+- Details: links to the repository and its settings on the registry, the lock (locked by this
+  system, with another password, holding something else, or not written yet), the tag count and,
+  for a repository used here, how many items it stores. Private or public and the description
+  change in place on Docker Hub; on GitHub the settings link does it. Keep backups here gives the
+  backups this repository, which must be unlocked or locked by this system.
+- New repository: the account part is fixed, the rest is checked as it is typed against the names
+  the registry accepts and the ones it already has. The repository is made on the registry, then
+  locked with the password already set here, so it is never typed again.
+- Delete: off, with the reason, while a repository is the default, holds the backups or a camera,
+  or when the registry does not let a token delete. Otherwise it needs the two keys and the slider.
+  A refused delete says why and that nothing was deleted.
+
+The manager uses admin-only WebSocket commands under `registry_storage/manager/` (overview, lookup,
+repositories, repository, create, visibility, describe, delete, assign). None of them carries a
+password or a token; signing in happens only in the config flow. The registry's own account
+interface (`hub.py`) talks to `hub.docker.com` and `api.github.com` with the saved token; other
+registries have none, so the manager shows only what is used here.
 
 ## What public means
 

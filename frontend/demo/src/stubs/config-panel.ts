@@ -18,6 +18,7 @@ import { mockExpose } from "./expose";
 import { mockMarketplace } from "./marketplace";
 import { mockNetwork } from "./network";
 import { mockPerson } from "./person";
+import { mockRegistryManager } from "./registry_manager";
 import { mockScene } from "./scene";
 import { mockSearch } from "./search";
 import { mockSlugify } from "./slugify";
@@ -53,6 +54,7 @@ export const mockConfigPanel = (hass: MockHomeAssistant) => {
   mockSlugify(hass);
   mockMarketplace(hass);
   mockCameraRecording(hass);
+  mockRegistryManager(hass);
   hass.mockWS("llm/api/list", () => ({
     apis: [
       { id: "assist", name: "Assist" },

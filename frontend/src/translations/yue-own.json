@@ -7014,6 +7014,271 @@
         "queue": {
           "caption": "排隊",
           "description": "等緊備份、更新或者其他工作嘅動作，會自己做"
+        },
+        "container_registries": {
+          "caption": "容器倉庫",
+          "description": "容器倉庫儲存嘅帳戶、倉庫同登入",
+          "search": "搜尋倉庫",
+          "refresh": "重新整理",
+          "intro": "呢部系統用嚟儲存嘅每個容器倉庫帳戶，同每個帳戶有嘅倉庫。可以開新倉庫、揀邊個睇得到，同一步一步登入。",
+          "loading": "載入緊容器倉庫",
+          "accounts": "帳戶",
+          "count": "{count} 個倉庫",
+          "state": {
+            "signed_in": "已經登入",
+            "sign_in_again": "要再登入",
+            "not_loaded": "未載入"
+          },
+          "sign_in": {
+            "title": "登入容器倉庫",
+            "change_title": "換權杖",
+            "close": "關閉",
+            "progress": "登入步驟",
+            "loading": "開始緊",
+            "step_of": "第 {step} 步，共 {total} 步",
+            "cancel": "取消",
+            "done": "完成",
+            "steps": {
+              "user": {
+                "short": "倉庫",
+                "title": "邊個倉庫？",
+                "lead": "揀加密錄影同備份擺邊度。之後可以再加。",
+                "next": "下一步"
+              },
+              "account": {
+                "short": "帳戶",
+                "title": "你嘅 {registry} 帳戶",
+                "lead": "打帳戶名。會喺 {registry} 搵一搵，等你睇到係咪啱嗰個。",
+                "next": "下一步"
+              },
+              "sign_in": {
+                "short": "權杖",
+                "title": "整一個存取權杖",
+                "lead": "存取權杖俾呢部系統用 {registry_name}，唔使你帳戶密碼。跟住啲步驟做，再貼個權杖。",
+                "next": "檢查權杖"
+              },
+              "checks": {
+                "short": "檢查",
+                "title": "呢個權杖做得乜",
+                "lead": "每項都用你貼嘅權杖喺 {registry_name} 試過。",
+                "next": "下一步"
+              },
+              "password": {
+                "short": "密碼",
+                "title": "揀儲存密碼",
+                "lead": "所有嘢離開呢部系統之前都會用呢個密碼加密。冇密碼，包括倉庫在內冇人睇得到，而且密碼搵唔返。",
+                "next": "下一步"
+              },
+              "repository": {
+                "short": "倉庫",
+                "title": "揀一個倉庫",
+                "lead": "喺搵到嘅 {count} 個倉庫揀一個，或者打個新名開一個。",
+                "next": "下一步"
+              },
+              "finish": {
+                "short": "完成",
+                "title": "準備好鎖",
+                "lead": "而家會將鎖寫入倉庫。",
+                "next": "鎖同完成",
+                "repository": "倉庫"
+              },
+              "restore_key": {
+                "short": "密碼",
+                "title": "打儲存密碼",
+                "lead": "呢部系統嘅鎖匙冇咗，例如還原之後。打儲存密碼再整返。",
+                "next": "解鎖"
+              }
+            },
+            "end": {
+              "created": "登入咗同鎖咗",
+              "created_text": "鏡頭錄影同備份而家可以用呢個倉庫。",
+              "changed": "權杖換咗"
+            },
+            "abort": {
+              "already_configured": "呢個倉庫喺度已經設定咗。",
+              "reconfigure_successful": "權杖換咗",
+              "reauth_successful": "再登入咗"
+            },
+            "errors": {
+              "invalid_auth": "倉庫唔接受呢個帳戶名同權杖。",
+              "denied": "呢個權杖唔可以咁做。",
+              "read_only_token": "呢個權杖只可以讀。整一個讀寫都得嘅。",
+              "cannot_connect": "連唔到倉庫，或者佢回應咗啲估唔到嘅嘢。",
+              "rate_limited": "倉庫叫你少啲請求，過幾分鐘再試。",
+              "timeout": "倉庫冇及時回應。睇下呢部系統連唔連到個地址。",
+              "rejected": "倉庫拒絕咗個請求。",
+              "insecure_address": "只有你自己網絡入面嘅倉庫先可以用普通 http。",
+              "invalid_address": "呢個唔係倉庫地址。",
+              "invalid_repository": "倉庫要寫成 帳戶/名，細楷。",
+              "wrong_password": "呢個密碼開唔到嗰個倉庫入面已經儲存咗嘅嘢。",
+              "not_locked": "嗰個倉庫入面有唔係呢個整合鎖嘅嘢。",
+              "password_mismatch": "兩個密碼唔一樣。",
+              "password_too_weak": "密碼太短或者太易估。最少用 14 個字，例如幾個冇關係嘅詞。",
+              "understand_required": "剔咗個格先可以繼續。",
+              "unknown": "出咗啲估唔到嘅問題。",
+              "account_not_found": "喺呢個倉庫搵唔到呢個名嘅帳戶，睇下有冇串錯。",
+              "invalid_account": "呢個唔係呢個倉庫接受嘅帳戶名。",
+              "other_account": "呢個權杖屬於另一個帳戶。用上面個帳戶登入咗先整權杖。",
+              "fine_grained_token": "呢個係 fine-grained 權杖，GitHub 只俾 classic 權杖用 packages。用上面個掣整一個 classic 權杖。"
+            },
+            "fields": {
+              "address": "倉庫地址",
+              "username": "帳戶名",
+              "token": "存取權杖",
+              "password": "儲存密碼",
+              "password_confirmation": "再打一次密碼",
+              "old_password": "而家嘅密碼",
+              "understand": "我明白呢個密碼搵唔返",
+              "repository": "倉庫",
+              "private": "私人",
+              "description": "描述"
+            },
+            "registry": {
+              "docker_hub_text": "一個帳戶有一個免費私人倉庫；用個人存取權杖。",
+              "github_text": "GitHub Packages；預設係私人，用 classic 權杖。",
+              "other_text": "你自己嘅倉庫或者其他服務，用地址。",
+              "other": "其他倉庫",
+              "address_hint": "例如 registry.example.com 或者 http://192.168.1.20:5000"
+            },
+            "account": {
+              "hint": "你嘅用戶名或者機構名",
+              "looking": "搵緊帳戶",
+              "missing": "搵唔到呢個名嘅帳戶。",
+              "found": "搵到 {name}，{joined} 加入",
+              "found_org": "搵到機構 {name}，{joined} 加入",
+              "privacy": "只會將個名送去個倉庫。"
+            },
+            "token": {
+              "for": "權杖屬於",
+              "guide_open": "喺 {registry} 用呢個帳戶登入，打開權杖頁。",
+              "open_page": "打開權杖頁",
+              "guide_name": "幫個權杖改名，之後易搵：",
+              "copy_name": "複製權杖名",
+              "copied": "複製咗權杖名",
+              "guide_access_docker_hub": "揀 Read & Write。揀 Read, Write & Delete 就可以喺度刪倉庫。",
+              "guide_access_github": "保留 write:packages 同 read:packages；個掣會幫你剔好。delete:packages 俾你喺度刪。",
+              "guide_access_other": "俾佢讀同寫倉庫嘅權限。",
+              "guide_paste": "整好之後複製一次，貼喺下面。佢只會顯示一次。",
+              "hint": "只會擺喺呢部系統，只會送去個倉庫。"
+            },
+            "checks": {
+              "accepted": "倉庫接受個權杖",
+              "belongs": "權杖屬於呢個帳戶",
+              "upload": "可以上載",
+              "list": "可以列出倉庫",
+              "create": "可以開倉庫",
+              "delete": "可以刪倉庫",
+              "answer_yes": "得",
+              "answer_no": "唔得",
+              "answer_unknown": "第一次試先知",
+              "note": "列出、開或者刪唔得，只係代表嗰啲掣喺度用唔到。儲存只需要上載。"
+            },
+            "repository": {
+              "existing": "帳戶已經有",
+              "hint": "帳戶/名，細楷",
+              "private_hint": "只有你睇得到。儲存嘅嘢點都會加密。",
+              "description_hint": "可以唔填，會喺倉庫顯示",
+              "joining": "呢個倉庫已經有。下一步會用你嘅密碼檢查佢個鎖。"
+            },
+            "password": {
+              "strength": "強度：{strength}"
+            }
+          },
+          "sign_in_text": "Docker Hub、GitHub 或者你自己嘅倉庫，一步一步帶你做",
+          "empty_title": "未有倉庫帳戶",
+          "empty_text": "登入一次，呢部系統就可以將鏡頭錄影同備份加密之後擺喺容器倉庫。",
+          "repositories": "倉庫",
+          "change_token": "換權杖",
+          "new_repository": "開新倉庫",
+          "filter": "顯示",
+          "filters": {
+            "all": "全部",
+            "here": "呢度用緊",
+            "other": "呢度冇用",
+            "private": "私人",
+            "public": "公開"
+          },
+          "not_listed": "呢個倉庫唔會列出帳戶嘅倉庫，所以只顯示呢度用緊嘅。",
+          "no_repositories": "呢個帳戶未有倉庫。",
+          "no_match": "冇倉庫符合搜尋。",
+          "visibility": {
+            "private": "私人",
+            "public": "公開",
+            "unknown": "唔知"
+          },
+          "uses": {
+            "default": "預設",
+            "backups": "備份",
+            "camera": "鏡頭：{camera}"
+          },
+          "close": "關閉",
+          "cancel": "取消",
+          "save": "儲存",
+          "detail": {
+            "open": "喺倉庫網站打開",
+            "settings": "倉庫設定",
+            "lock": "鎖",
+            "tags": "標籤",
+            "objects": "儲存咗嘅項目",
+            "private": "私人",
+            "private_text": "只有你睇得到。閂咗就人人都可以拉。",
+            "private_elsewhere": "呢個倉庫只可以喺佢自己嘅設定頁改邊個睇得到。",
+            "description": "描述",
+            "no_description": "冇描述",
+            "edit_description": "改描述",
+            "backups": "備份擺呢度",
+            "backups_text": "備份會擺去呢個倉庫，唔擺預設嗰個。",
+            "delete": "刪除倉庫",
+            "delete_text": "咁會由倉庫刪除 {name} 同入面所有嘢，冇得還原。扭兩條鎖匙，再拉去刪除。"
+          },
+          "lock": {
+            "ours": "呢部系統鎖咗",
+            "other": "用另一個密碼鎖咗",
+            "foreign": "入面有唔係呢部系統鎖嘅嘢",
+            "none": "未有鎖，第一次上載就會寫。"
+          },
+          "delete_blocked": {
+            "in_use": "呢度用緊呢個倉庫，所以刪唔到。先搬走用緊佢嘅嘢。乜都冇刪。",
+            "not_supported": "呢個倉庫唔俾呢部系統刪倉庫，請用佢自己嘅設定頁。"
+          },
+          "new": {
+            "name": "名",
+            "name_hint": "細楷字母、數字、點、橫線同底線。",
+            "name_ok": "{name} 未有人用。",
+            "name_bad": "最少用兩個細楷字母或者數字；點、橫線同底線只可以喺佢哋中間。",
+            "private_text": "私人：只有你睇得到。",
+            "public_text": "公開：人人都可以拉。儲存嘅嘢照樣加密。",
+            "description_hint": "仲有 {count} 個字",
+            "first_upload": "呢個倉庫第一次上載先會開。",
+            "first_upload_private": "呢個倉庫第一次上載先會開，開咗係私人。",
+            "lock_note": "鎖會用呢度已經設定嘅密碼寫，唔使再打。",
+            "create": "開"
+          },
+          "toast": {
+            "private": "倉庫而家係私人",
+            "public": "倉庫而家係公開",
+            "described": "描述儲存咗",
+            "backups_here": "備份而家擺呢個倉庫",
+            "backups_back": "備份返去預設倉庫",
+            "deleted": "刪咗 {name}",
+            "delete_failed": "乜都冇刪：{reason}",
+            "created": "開咗同鎖咗 {name}",
+            "created_upload": "{name} 準備好；倉庫第一次上載先會開"
+          },
+          "errors": {
+            "already_exists": "已經有個同名嘅倉庫。",
+            "auth_failed": "倉庫唔接受個權杖，請換權杖。",
+            "denied": "個權杖唔可以咁做。",
+            "in_use": "呢度用緊呢個倉庫，所以冇改。",
+            "invalid_repository": "呢個唔係倉庫接受嘅名。",
+            "not_found": "倉庫冇呢個倉庫。",
+            "not_locked": "嗰個倉庫用另一個密碼鎖咗或者有其他嘢，呢度用唔到。",
+            "not_supported": "呢個倉庫唔俾喺度咁做。",
+            "rate_limited": "倉庫叫你少啲請求，過幾分鐘再試。",
+            "rejected": "倉庫拒絕咗個請求。",
+            "timeout": "倉庫冇及時回應。",
+            "unavailable": "連唔到倉庫。"
+          }
         }
       },
       "profile": {

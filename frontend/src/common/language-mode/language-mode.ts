@@ -38,6 +38,7 @@ export const YUE_PREFIXES = [
   "ui.panel.config.backup.hosting.",
   "ui.panel.config.action_queue.",
   "ui.panel.config.queue.",
+  "ui.panel.config.container_registries.",
   "ui.panel.config.backup.self_check.",
   "ui.panel.config.backup.pointers.",
   "ui.panel.config.backup.delete_proof.",

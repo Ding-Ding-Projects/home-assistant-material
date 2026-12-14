@@ -140,6 +140,11 @@ class HaPanelConfig extends HassRouterPage {
         tag: "ha-config-queue",
         load: () => import("./queue/ha-config-queue"),
       },
+      "container-registries": {
+        tag: "ha-config-container-registries",
+        load: () =>
+          import("./container-registries/ha-config-container-registries"),
+      },
       help: {
         tag: "ha-config-help",
         load: () => import("./help/ha-config-help"),

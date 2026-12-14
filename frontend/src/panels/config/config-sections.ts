@@ -1,5 +1,6 @@
 import {
   mdiTrayFull,
+  mdiPackageVariantClosed,
   mdiBrain,
   mdiKeyVariant,
   mdiBusClock,
@@ -648,6 +649,15 @@ export const configSections: Record<string, PageNavigation[]> = {
       translationKey: "queue",
       iconPath: mdiTrayFull,
       iconColor: "#0D47A1",
+      adminOnly: true,
+    },
+    {
+      // Container registry accounts and repositories, and the guided sign-in.
+      // Listed with no accounts too: the page is where the first sign-in starts.
+      path: "/config/container-registries",
+      translationKey: "container_registries",
+      iconPath: mdiPackageVariantClosed,
+      iconColor: "#2496ED",
       adminOnly: true,
     },
     {
