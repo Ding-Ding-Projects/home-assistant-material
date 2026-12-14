@@ -388,6 +388,18 @@ class RegistryStore:
             await async_publish_lock(self.client, repository, self._header)
         self._locked.add(repository)
 
+    async def async_lock_state(self, repository: str) -> str:
+        """Say whose lock a repository carries: ours, another password's, a foreign tag, or none."""
+        if not valid_repository(repository):
+            raise RegistryError(Reason.INVALID_REPOSITORY)
+        try:
+            existing = await async_read_lock(self.client, repository)
+        except LockError:
+            return "foreign"
+        if existing is None:
+            return "none"
+        return "ours" if existing == self._header else "other"
+
     async def _fetch_layers(
         self, repository: str, manifest: dict[str, Any]
     ) -> list[dict[str, Any]]:

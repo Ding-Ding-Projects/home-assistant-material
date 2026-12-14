@@ -19,6 +19,8 @@ SERVICE = "registry.test"
 USER = "tester"
 TOKEN = "correct-token-value"
 BASE = "https://registry.test"
+HUB_HOSTS = ("hub.docker.com", "api.github.com")
+HUB_BEARER = "hub-session-token"
 
 _BLOB = re.compile(r"^/v2/(?P<repo>.+)/blobs/(?P<digest>sha256:[0-9a-f]{64})$")
 _UPLOADS = re.compile(r"^/v2/(?P<repo>.+)/blobs/uploads/(?P<id>[0-9a-f-]*)$")
@@ -89,6 +91,16 @@ class FakeRegistry:
         self.token_requests: list[dict[str, list[str]]] = []
         self.tokens: dict[str, tuple[str, list[str]]] = {}
         self._host = "registry.test"
+        # The account pages of Docker Hub and GitHub (see hub.py).
+        self.hub_users: dict[str, dict[str, Any]] = {
+            USER: {"full_name": "Test User", "date_joined": "2024-01-02T03:04:05Z"}
+        }
+        self.hub_orgs: dict[str, dict[str, Any]] = {}
+        self.hub_repos: dict[str, dict[str, Any]] = {}
+        self.hub_token_ok = True
+        self.github_login = USER
+        self.github_scopes: str | None = "read:packages, write:packages"
+        self.hub_requests: list[tuple[str, str]] = []
 
     def repo_blobs(self, repo: str) -> dict[str, bytes]:
         """Return a repository's blobs."""
@@ -124,6 +136,15 @@ class FakeRegistry:
         """Answer one request like a registry."""
         headers = {k.lower(): v for k, v in (headers or {}).items()}
         parts = urlsplit(url)
+        if parts.netloc in HUB_HOSTS:
+            self.hub_requests.append((method, parts.path))
+            for index, (fault_method, status, fault_headers, fault_body) in enumerate(
+                self.faults
+            ):
+                if fault_method == f"HUB {method}":
+                    del self.faults[index]
+                    return _Context(FakeResponse(status, fault_headers, fault_body))
+            return _Context(self._hub(method, parts, headers, data or b""))
         if not parts.netloc.startswith("auth."):
             self._host = parts.netloc
         auth = headers.get("authorization", "")
@@ -136,6 +157,11 @@ class FakeRegistry:
                 del self.faults[index]
                 return _Context(FakeResponse(status, fault_headers, fault_body))
         return _Context(self._handle(method, parts, headers, data or b""))
+
+    def _hub(
+        self, method: str, parts: Any, headers: dict[str, str], data: bytes
+    ) -> FakeResponse:
+        return _hub_dispatch(self, method, parts, headers, data)
 
     def _jwt(self, repo: str, actions: list[str]) -> str:
         payload = {"access": [{"type": "repository", "name": repo, "actions": actions}]}
@@ -307,3 +333,152 @@ class FakeRegistry:
         return FakeResponse(
             200, response_headers, json.dumps({"name": repo, "tags": page}).encode()
         )
+
+
+def _json(status: int, payload: Any, **headers: str) -> FakeResponse:
+    return FakeResponse(status, headers, json.dumps(payload).encode())
+
+
+def _hub_dispatch(
+    registry: FakeRegistry,
+    method: str,
+    parts: Any,
+    headers: dict[str, str],
+    data: bytes,
+) -> FakeResponse:
+    path = unquote(parts.path)
+    body = json.loads(data) if data else {}
+    if parts.netloc == "hub.docker.com":
+        return _docker_hub(registry, method, path, headers, body)
+    return _github(registry, method, path, headers)
+
+
+def _hub_names(registry: FakeRegistry, account: str) -> set[str]:
+    names = {name for name in registry.hub_repos if name.startswith(f"{account}/")}
+    names.update(
+        name
+        for name, tags in registry.manifests.items()
+        if tags and name.startswith(f"{account}/")
+    )
+    return names
+
+
+def _docker_hub(
+    registry: FakeRegistry,
+    method: str,
+    path: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+) -> FakeResponse:
+    if match := re.match(r"^/v2/users/([^/]+)/$", path):
+        if method == "GET":
+            profile = registry.hub_users.get(match.group(1))
+            return _json(200, profile) if profile is not None else FakeResponse(404)
+    if match := re.match(r"^/v2/orgs/([^/]+)/$", path):
+        profile = registry.hub_orgs.get(match.group(1))
+        return _json(200, profile) if profile is not None else FakeResponse(404)
+    if path == "/v2/users/login/" and method == "POST":
+        if (
+            registry.hub_token_ok
+            and body.get("username", "").lower() == USER
+            and body.get("password") == TOKEN
+        ):
+            return _json(200, {"token": HUB_BEARER})
+        return FakeResponse(401)
+    if headers.get("authorization") != f"Bearer {HUB_BEARER}":
+        return FakeResponse(401)
+    if path == "/v2/repositories/" and method == "POST":
+        name = f"{body['namespace']}/{body['name']}"
+        if name in _hub_names(registry, body["namespace"]):
+            return FakeResponse(400)
+        registry.hub_repos[name] = {
+            "is_private": body.get("is_private", False),
+            "description": body.get("description", ""),
+        }
+        return _json(201, {"name": body["name"]})
+    if match := re.match(r"^/v2/repositories/([^/]+)/$", path):
+        account = match.group(1)
+        results = [
+            {
+                "name": name.split("/", 1)[1],
+                "is_private": registry.hub_repos.get(name, {}).get(
+                    "is_private", not registry.public
+                ),
+                "description": registry.hub_repos.get(name, {}).get("description", ""),
+                "last_updated": "2026-12-01T00:00:00Z",
+                "pull_count": 3,
+            }
+            for name in sorted(_hub_names(registry, account))
+        ]
+        return _json(200, {"results": results, "next": None})
+    if match := re.match(r"^/v2/repositories/([^/]+)/([^/]+)/privacy/$", path):
+        name = f"{match.group(1)}/{match.group(2)}"
+        if name not in _hub_names(registry, match.group(1)):
+            return FakeResponse(404)
+        registry.hub_repos.setdefault(name, {})["is_private"] = body["is_private"]
+        return FakeResponse(200)
+    if match := re.match(r"^/v2/repositories/([^/]+)/([^/]+)/$", path):
+        name = f"{match.group(1)}/{match.group(2)}"
+        if name not in _hub_names(registry, match.group(1)):
+            return FakeResponse(404)
+        if method == "PATCH":
+            registry.hub_repos.setdefault(name, {})["description"] = body["description"]
+            return _json(200, {})
+        if method == "DELETE":
+            registry.hub_repos.pop(name, None)
+            registry.manifests.pop(name, None)
+            registry.blobs.pop(name, None)
+            return FakeResponse(202)
+    return FakeResponse(404)
+
+
+def _github(
+    registry: FakeRegistry, method: str, path: str, headers: dict[str, str]
+) -> FakeResponse:
+    if match := re.match(r"^/users/([^/]+)$", path):
+        if match.group(1).lower() == registry.github_login.lower():
+            return _json(
+                200,
+                {
+                    "login": registry.github_login,
+                    "type": "User",
+                    "name": "Test User",
+                    "created_at": "2020-05-06T07:08:09Z",
+                },
+            )
+        return FakeResponse(404)
+    if headers.get("authorization") != f"Bearer {TOKEN}" or not registry.hub_token_ok:
+        return FakeResponse(401)
+    if path == "/user":
+        extra = (
+            {"x-oauth-scopes": registry.github_scopes}
+            if registry.github_scopes is not None
+            else {}
+        )
+        return _json(200, {"login": registry.github_login}, **extra)
+    if path == "/user/packages":
+        account = registry.github_login.lower()
+        return _json(
+            200,
+            [
+                {
+                    "name": name.split("/", 1)[1],
+                    "visibility": "private",
+                    "owner": {"login": registry.github_login},
+                    "updated_at": "2026-12-01T00:00:00Z",
+                    "html_url": f"https://github.com/users/{account}/packages/container/package/{name.split('/', 1)[1]}",
+                }
+                for name in sorted(_hub_names(registry, account))
+            ],
+        )
+    if match := re.match(r"^/user/packages/container/([^/]+)$", path):
+        if method == "DELETE":
+            if "delete:packages" not in (registry.github_scopes or ""):
+                return FakeResponse(403)
+            name = f"{registry.github_login.lower()}/{match.group(1)}"
+            if name not in _hub_names(registry, registry.github_login.lower()):
+                return FakeResponse(404)
+            registry.manifests.pop(name, None)
+            registry.blobs.pop(name, None)
+            return FakeResponse(204)
+    return FakeResponse(404)

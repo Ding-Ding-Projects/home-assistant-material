@@ -26,6 +26,8 @@ CONF_CAMERA_REPOSITORIES: Final = "camera_repositories"
 CONF_BACKUPS_REPOSITORY: Final = "backups_repository"
 CONF_CAMERA: Final = "camera"
 CONF_OLD_PASSWORD: Final = "old_password"
+CONF_DESCRIPTION: Final = "description"
+CONF_PRIVATE: Final = "private"
 
 STORAGE_VERSION: Final = 1
 STORAGE_KEY_PREFIX: Final = "registry_storage"

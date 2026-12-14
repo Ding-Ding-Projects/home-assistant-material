@@ -14,9 +14,19 @@
           "address": "Only for Other. For example registry.example.com. Plain http is accepted only for a registry on your own network."
         }
       },
+      "account": {
+        "title": "Your account",
+        "description": "Type the name of your {registry} account. It is looked up on {registry}'s public pages first, so a typing mistake shows up now and not after the token is made. Nothing is signed in yet.",
+        "data": {
+          "username": "Account name"
+        },
+        "data_description": {
+          "username": "The name you sign in to {registry} with. For an organization, the organization's name."
+        }
+      },
       "sign_in": {
         "title": "Sign in",
-        "description": "Make an access token that can read and write, then paste it here.\n\n1. Open the registry's access token page: {token_page}\n2. Make a token that can read and write.\n3. Paste your account name and the token below.\n\nThe token is kept hidden on this system and used only to talk to {registry}. Your account password is never asked for.",
+        "description": "Make an access token for {account} on {registry_name}, then paste it here. Your account password is never asked for.\n\n1. Open the token page: {token_page}\n2. Name the token {token_name}, so you can find it later.\n3. Give it read and write access. Add delete access too if you want to delete whole repositories from here.\n4. Make it, copy it, and paste it below.\n\nThe token is kept hidden on this system and used only to talk to {registry}. It is checked as soon as you select Submit.",
         "data": {
           "username": "Account name",
           "token": "Access token"
@@ -25,6 +35,10 @@
           "username": "The name of your account on the registry.",
           "token": "The access token you just made. It is not your account password."
         }
+      },
+      "checks": {
+        "title": "What this sign-in can do",
+        "description": "Checked just now with {registry_name} for {account}:\n\n- Token accepted: {accepted}\n- Belongs to this account: {belongs}\n- Can upload: {upload}\n- Can list repositories: {list}\n- Can make repositories: {create}\n- Can delete repositories: {delete}\n\nUploading is all storage needs. The rest only decides what the registry manager can do for you. Select Submit to choose your password."
       },
       "password": {
         "title": "Your password locks everything",
@@ -42,12 +56,16 @@
       },
       "repository": {
         "title": "Repository",
-        "description": "One repository holds everything by default. Any camera, and backups, can have their own later. A repository that does not exist yet is made for you.",
+        "description": "One repository holds everything by default. Any camera, and backups, can have their own later. {count} repositories were found in {account}; choose one or type a new name. A repository that does not exist yet is made for you.",
         "data": {
-          "repository": "Repository"
+          "repository": "Repository",
+          "private": "Only I can read it",
+          "description": "Short description"
         },
         "data_description": {
-          "repository": "In the form account/name, lower case. For example your-account/home-vault."
+          "repository": "In the form account/name, lower case. For example your-account/home-vault.",
+          "private": "For a new repository only. What is stored is locked either way; private also hides that it exists.",
+          "description": "For a new repository only. Shown on the registry's page, up to 100 characters."
         }
       },
       "restore_key": {
@@ -81,7 +99,11 @@
       "password_mismatch": "The two passwords do not match.",
       "password_too_weak": "That password is too short or too easy to guess. Use at least 14 characters, such as a few unrelated words.",
       "understand_required": "Tick the box to continue.",
-      "unknown": "Something unexpected went wrong."
+      "unknown": "Something unexpected went wrong.",
+      "account_not_found": "No account with that name was found on this registry. Check the spelling.",
+      "invalid_account": "That is not an account name this registry accepts.",
+      "other_account": "This token belongs to a different account. Make the token while signed in as the account above.",
+      "fine_grained_token": "This is a fine-grained token, and GitHub only lets classic tokens use packages. Make a classic token with the link above."
     },
     "abort": {
       "already_configured": "This repository is already added.",

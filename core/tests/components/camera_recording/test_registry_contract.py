@@ -14,7 +14,11 @@ from pytest_homeassistant.typing import WebSocketGenerator
 
 from homeassistant.components import registry_storage
 from homeassistant.components.camera_recording.registry_api import REGISTRY_COMMANDS
+from homeassistant.components.registry_storage.websocket import MANAGER_COMMANDS
 from homeassistant.core import HomeAssistant
+
+from .test_registry_place import place, store  # noqa: F401
+
 from tests.components.registry_storage.conftest import (  # noqa: F401
     client,
     fast_kdf,
@@ -23,8 +27,6 @@ from tests.components.registry_storage.conftest import (  # noqa: F401
     sleeps,
     vault_key,
 )
-
-from .test_registry_place import place, store  # noqa: F401
 
 # Command, then the keys the page sends with it (besides id and type).
 CONTRACT: dict[str, list[str]] = {
@@ -86,7 +88,7 @@ CAMERA_KEYS = {"repository", "own_repository"}
 
 
 def _schema_keys(handler: Any) -> set[str]:
-    schema = handler._ws_schema  # noqa: SLF001
+    schema = handler._ws_schema
     if schema is False:
         return set()
     return {str(key) for key in schema.schema} - {"id", "type"}
@@ -94,7 +96,7 @@ def _schema_keys(handler: Any) -> set[str]:
 
 def test_registered_commands_match_the_page() -> None:
     """The server registers exactly the commands the page knows."""
-    names = sorted(handler._ws_command for handler in REGISTRY_COMMANDS)  # noqa: SLF001
+    names = sorted(handler._ws_command for handler in REGISTRY_COMMANDS)
     assert names == sorted(CONTRACT)
 
 
@@ -104,10 +106,10 @@ def test_each_command_accepts_what_the_page_sends(command: str) -> None:
     handler = next(
         h
         for h in REGISTRY_COMMANDS
-        if h._ws_command == command  # noqa: SLF001
+        if h._ws_command == command
     )
     keys = CONTRACT[command]
-    schema = handler._ws_schema  # noqa: SLF001
+    schema = handler._ws_schema
     if schema is False:
         assert keys == []
         return
@@ -119,9 +121,16 @@ def test_no_command_carries_a_password() -> None:
     """Passwords are set and changed only in the integration's own flows."""
     for handler in REGISTRY_COMMANDS:
         assert not any("password" in key for key in _schema_keys(handler))
+    # The registry manager's commands are the only ones in the storage integration,
+    # and none of them carries a password or a token either.
     source = Path(registry_storage.__file__).parent
     for path in source.glob("*.py"):
+        if path.name == "websocket.py":
+            continue
         assert "websocket_command" not in path.read_text(encoding="utf-8"), path
+    for handler in MANAGER_COMMANDS:
+        keys = _schema_keys(handler)
+        assert not any("password" in key or "token" in key for key in keys), keys
 
 
 @pytest.mark.usefixtures("place", "no_ffmpeg")

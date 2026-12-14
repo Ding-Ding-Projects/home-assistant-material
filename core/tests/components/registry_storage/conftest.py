@@ -49,6 +49,10 @@ def patch_session(registry: FakeRegistry) -> Generator[FakeRegistry]:
             "homeassistant.components.registry_storage.config_flow.async_get_clientsession",
             return_value=registry,
         ),
+        patch(
+            "homeassistant.components.registry_storage.websocket.async_get_clientsession",
+            return_value=registry,
+        ),
     ):
         yield registry
 

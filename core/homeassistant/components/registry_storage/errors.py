@@ -33,6 +33,9 @@ class Reason(StrEnum):
     SELF_TEST_FAILED = "self_test_failed"
     INVALID_REQUEST = "invalid_request"
     NOT_READY = "not_ready"
+    NOT_SUPPORTED = "not_supported"
+    IN_USE = "in_use"
+    ACCOUNT_NOT_FOUND = "account_not_found"
 
 
 class RegistryStorageError(HomeAssistantError):

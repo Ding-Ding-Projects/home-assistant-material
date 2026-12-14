@@ -35,10 +35,12 @@ from .const import (
     CONF_BACKUPS_REPOSITORY,
     CONF_CAMERA,
     CONF_CAMERA_REPOSITORIES,
+    CONF_DESCRIPTION,
     CONF_KEY_REF,
     CONF_OLD_PASSWORD,
     CONF_PASSWORD,
     CONF_PASSWORD_CONFIRMATION,
+    CONF_PRIVATE,
     CONF_REGISTRY,
     CONF_REPOSITORY,
     CONF_TOKEN,
@@ -51,6 +53,15 @@ from .const import (
 )
 from .crypto import new_vault_key, unwrap_vault_key, wrap_vault_key
 from .errors import LockError, Reason, RegistryError, RegistryStorageError
+from .hub import (
+    DESCRIPTION_MAX,
+    TOKEN_NAME,
+    AccountInfo,
+    TokenReport,
+    hub_for,
+    token_page,
+    valid_account,
+)
 from .passwords import check_password, require_password
 from .store import KeyStore, async_publish_lock, async_read_lock
 
@@ -80,7 +91,12 @@ _ERROR_KEYS = {
     Reason.UNSUPPORTED_FORMAT: "not_locked",
     Reason.PASSWORD_MISMATCH: "password_mismatch",
     Reason.PASSWORD_TOO_WEAK: "password_too_weak",
+    Reason.ACCOUNT_NOT_FOUND: "account_not_found",
+    Reason.INVALID_REQUEST: "invalid_account",
 }
+
+# What a check line says, by its answer.
+_CHECK_MARK = {True: "yes", False: "no", None: "not known until it is tried"}
 
 
 def error_key(reason: Reason) -> str:
@@ -129,7 +145,7 @@ async def _strength_line(hass: HomeAssistant, password: str) -> str:
 
 
 class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Four guided steps: which registry, sign in, password, repository."""
+    """Guided steps: which registry, account, sign in, checks, password, repository."""
 
     VERSION = 1
 
@@ -145,6 +161,10 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
         self._vault_key = b""
         self._header: dict[str, Any] = {}
         self._reconfigure_entry: ConfigEntry | None = None
+        self._account: AccountInfo | None = None
+        self._report: TokenReport | None = None
+        self._can_push: bool | None = None
+        self._existing: list[str] = []
 
     def _client(self) -> RegistryClient:
         return _flow_client(self.hass, self._address, self._username, self._token)
@@ -170,7 +190,7 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 self._address = REGISTRY_ADDRESSES[self._registry]
             if not errors:
-                return await self.async_step_sign_in()
+                return await self.async_step_account()
         return self.async_show_form(
             step_id="user",
             data_schema=probatio.Schema(
@@ -190,10 +210,76 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _hub(self):
+        return hub_for(
+            self._registry,
+            async_get_clientsession(self.hass),
+            self._username,
+            self._token,
+            timeout=FLOW_REQUEST_TIMEOUT,
+        )
+
+    async def async_step_account(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Step 2: the account name, looked up on the registry's public pages first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            self._username = user_input[CONF_USERNAME].strip()
+            self._account = None
+            if self._registry is not RegistryKind.OTHER:
+                try:
+                    if not valid_account(self._username):
+                        raise RegistryError(Reason.INVALID_REQUEST)
+                    account = await _bounded(
+                        "account", self._hub().async_lookup_account(self._username)
+                    )
+                    self._account = account
+                    if not account.found:
+                        raise RegistryError(Reason.ACCOUNT_NOT_FOUND)
+                except RegistryStorageError as err:
+                    if err.reason in (
+                        Reason.ACCOUNT_NOT_FOUND,
+                        Reason.INVALID_REQUEST,
+                    ):
+                        errors[CONF_USERNAME] = error_key(err.reason)
+                    # Anything else only means the lookup could not be made; the
+                    # sign-in itself still checks the name.
+                    self._account = None
+            if not errors:
+                return await self.async_step_sign_in()
+        return self.async_show_form(
+            step_id="account",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_USERNAME, default=self._username): _TEXT}
+            ),
+            description_placeholders={"registry": self._registry_name()},
+            errors=errors,
+        )
+
+    def _registry_name(self) -> str:
+        if self._registry is RegistryKind.DOCKER_HUB:
+            return "Docker Hub"
+        if self._registry is RegistryKind.GITHUB:
+            return "GitHub"
+        return urlsplit(self._address).netloc
+
+    def _account_line(self) -> str:
+        if self._account is None or not self._account.found:
+            return self._username
+        parts = [self._username]
+        if self._account.display_name:
+            parts.append(self._account.display_name)
+        if self._account.kind == "organization":
+            parts.append("organization")
+        if self._account.joined:
+            parts.append(f"joined {self._account.joined}")
+        return ", ".join(parts)
+
     async def async_step_sign_in(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Step 2: guided sign-in with an access token."""
+        """Step 3: guided sign-in with an access token."""
         errors: dict[str, str] = {}
         if user_input is not None:
             self._username = user_input[CONF_USERNAME].strip()
@@ -204,13 +290,28 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
                 check = await _bounded(
                     "sign_in", self._client().async_check_credentials(probe)
                 )
+                report = await self._check_token()
             except RegistryStorageError as err:
                 errors["base"] = error_key(err.reason)
             else:
-                if check.can_push is False:
+                self._can_push = check.can_push
+                self._report = report
+                if report.accepted is False:
+                    errors["base"] = "invalid_auth"
+                elif report.problem == "other_account":
+                    errors["base"] = "other_account"
+                elif report.problem == "fine_grained":
+                    errors["base"] = "fine_grained_token"
+                elif check.can_push is False or report.problem == "missing_write":
                     errors["base"] = "read_only_token"
                 elif self._reconfigure_entry is not None:
-                    return self.async_update_reload_and_abort(
+                    # A loaded entry reloads itself through its update listener.
+                    finish = (
+                        self.async_update_and_abort
+                        if self._reconfigure_entry.update_listeners
+                        else self.async_update_reload_and_abort
+                    )
+                    return finish(
                         self._reconfigure_entry,
                         data_updates={
                             CONF_USERNAME: self._username,
@@ -219,7 +320,7 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
                         reason="reconfigure_successful",
                     )
                 else:
-                    return await self.async_step_password()
+                    return await self.async_step_checks()
         return self.async_show_form(
             step_id="sign_in",
             data_schema=probatio.Schema(
@@ -229,12 +330,45 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             description_placeholders={
-                "token_page": TOKEN_PAGES.get(
-                    self._registry, urlsplit(self._address).netloc
-                ),
+                "token_page": token_page(self._registry)
+                or TOKEN_PAGES.get(self._registry, urlsplit(self._address).netloc),
                 "registry": self._address,
+                "registry_name": self._registry_name(),
+                "account": self._account_line(),
+                "token_name": TOKEN_NAME,
             },
             errors=errors,
+        )
+
+    async def _check_token(self) -> TokenReport:
+        """Ask the registry's account pages what the token may do. Unreachable is not fatal."""
+        try:
+            return await _bounded("sign_in", self._hub().async_check_token())
+        except RegistryStorageError as err:
+            if err.reason == Reason.AUTH_FAILED:
+                return TokenReport(accepted=False, problem="token_refused")
+            return TokenReport()
+
+    async def async_step_checks(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Step 4: what the sign-in can do, checked one by one."""
+        if user_input is not None:
+            return await self.async_step_password()
+        report = self._report or TokenReport()
+        accepted = report.accepted if report.accepted is not None else True
+        return self.async_show_form(
+            step_id="checks",
+            description_placeholders={
+                "registry_name": self._registry_name(),
+                "account": self._account_line(),
+                "accepted": _CHECK_MARK[accepted],
+                "belongs": _CHECK_MARK[report.belongs_to_account],
+                "upload": _CHECK_MARK[self._can_push],
+                "list": _CHECK_MARK[report.can_list],
+                "create": _CHECK_MARK[report.can_create],
+                "delete": _CHECK_MARK[report.can_delete],
+            },
         )
 
     async def async_step_password(
@@ -270,29 +404,86 @@ class RegistryStorageConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Step 4: the default repository. It is made if missing and its state is read."""
         errors: dict[str, str] = {}
+        if user_input is None and not self._existing:
+            self._existing = await self._list_existing()
         if user_input is not None:
             repository = user_input[CONF_REPOSITORY].strip().lower()
             if not valid_repository(repository):
                 errors[CONF_REPOSITORY] = "invalid_repository"
             else:
                 try:
-                    await self._prepare_repository(repository)
+                    await self._prepare_repository(
+                        repository,
+                        private=user_input.get(CONF_PRIVATE, True),
+                        description=(user_input.get(CONF_DESCRIPTION) or "").strip(),
+                    )
                 except RegistryStorageError as err:
                     errors["base"] = error_key(err.reason)
                 else:
                     return await self.async_step_finish()
         default = self._repository or f"{self._username.lower()}/home-vault"
+        fields: dict[Any, Any] = {
+            probatio.Required(CONF_REPOSITORY, default=default): SelectSelector(
+                SelectSelectorConfig(
+                    options=self._existing or [default],
+                    custom_value=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+            if self._existing
+            else _TEXT
+        }
+        if self._hub().capabilities.set_visibility:
+            fields[probatio.Optional(CONF_PRIVATE, default=True)] = BooleanSelector()
+        if self._hub().capabilities.set_description:
+            fields[probatio.Optional(CONF_DESCRIPTION, default="")] = _TEXT
         return self.async_show_form(
             step_id="repository",
-            data_schema=probatio.Schema(
-                {probatio.Required(CONF_REPOSITORY, default=default): _TEXT}
-            ),
+            data_schema=probatio.Schema(fields),
+            description_placeholders={
+                "count": str(len(self._existing)),
+                "account": self._username.lower(),
+            },
             errors=errors,
         )
 
-    async def _prepare_repository(self, repository: str) -> None:
+    async def _list_existing(self) -> list[str]:
+        """The account's repositories, to choose from. An empty list when it can't be read."""
+        hub = self._hub()
+        if not hub.capabilities.list_repositories:
+            return []
+        try:
+            found = await _bounded("repository", hub.async_list())
+        except RegistryStorageError:
+            return []
+        return sorted(info.name for info in found)
+
+    async def _prepare_repository(
+        self, repository: str, *, private: bool = True, description: str = ""
+    ) -> None:
         client = self._client()
         existing = await _bounded("repository", async_read_lock(client, repository))
+        account, _, name = repository.partition("/")
+        if (
+            existing is None
+            and repository not in self._existing
+            and account == self._username.lower()
+            and self._hub().capabilities.create_repository
+        ):
+            # Make it through the account pages first, so who can read it is chosen
+            # here and not left to the registry's default. An existing one is fine.
+            try:
+                await _bounded(
+                    "repository",
+                    self._hub().async_create(
+                        name,
+                        private=private,
+                        description=description[:DESCRIPTION_MAX] or None,
+                    ),
+                )
+            except RegistryStorageError as err:
+                if err.reason not in (Reason.REJECTED, Reason.DENIED):
+                    raise
         if existing is not None:
             self._vault_key = await self.hass.async_add_executor_job(
                 unwrap_vault_key, existing, self._password

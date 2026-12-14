@@ -15,10 +15,12 @@ from homeassistant.components.registry_storage.const import (
     CONF_BACKUPS_REPOSITORY,
     CONF_CAMERA,
     CONF_CAMERA_REPOSITORIES,
+    CONF_DESCRIPTION,
     CONF_KEY_REF,
     CONF_OLD_PASSWORD,
     CONF_PASSWORD,
     CONF_PASSWORD_CONFIRMATION,
+    CONF_PRIVATE,
     CONF_REGISTRY,
     CONF_REPOSITORY,
     CONF_TOKEN,
@@ -61,12 +63,24 @@ async def _start(
     )
 
 
-async def _to_password(hass: HomeAssistant):
-    result = await _start(hass)
-    assert result["step_id"] == "sign_in"
+async def _to_sign_in(
+    hass: HomeAssistant, registry_choice: str = "docker_hub", **extra: Any
+):
+    result = await _start(hass, registry_choice, **extra)
+    assert result["step_id"] == "account"
     return await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER}
+    )
+
+
+async def _to_password(hass: HomeAssistant):
+    result = await _to_sign_in(hass)
+    assert result["step_id"] == "sign_in"
+    result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: TOKEN}
     )
+    assert result["step_id"] == "checks"
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
 
 async def _to_repository(hass: HomeAssistant, password: str = PASSWORD):
@@ -129,7 +143,7 @@ async def test_private_repository_is_shown_truthfully(
 @pytest.mark.usefixtures("patch_session")
 async def test_github_registry_uses_its_address(hass: HomeAssistant) -> None:
     """GitHub is known by name."""
-    result = await _start(hass, "github")
+    result = await _to_sign_in(hass, "github")
     assert result["step_id"] == "sign_in"
     assert (
         "github.com/settings/tokens" in result["description_placeholders"]["token_page"]
@@ -140,7 +154,7 @@ async def test_github_registry_uses_its_address(hass: HomeAssistant) -> None:
 @pytest.mark.usefixtures("patch_session")
 async def test_other_registry(hass: HomeAssistant) -> None:
     """Another registry is reached at the address given."""
-    result = await _start(hass, "other", address="registry.example.com")
+    result = await _to_sign_in(hass, "other", address="registry.example.com")
     assert result["step_id"] == "sign_in"
     assert (
         result["description_placeholders"]["registry"] == "https://registry.example.com"
@@ -204,7 +218,7 @@ async def test_sign_in_errors(
 ) -> None:
     """A wrong token, and a token that can only read, are explained."""
     registry.can_push = can_push
-    result = await _start(hass)
+    result = await _to_sign_in(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: token}
     )
@@ -214,7 +228,7 @@ async def test_sign_in_errors(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: TOKEN}
     )
-    assert result["step_id"] == "password"
+    assert result["step_id"] == "checks"
 
 
 @pytest.mark.parametrize(
@@ -566,3 +580,133 @@ async def test_options_when_not_loaded(
         )
         assert result["type"] is FlowResultType.ABORT
         assert result["reason"] == "not_loaded"
+
+
+@pytest.mark.usefixtures("patch_session")
+async def test_account_is_looked_up_first(
+    hass: HomeAssistant, registry: FakeRegistry
+) -> None:
+    """A mistyped account name is caught before any token is made."""
+    result = await _start(hass)
+    assert result["step_id"] == "account"
+    assert result["description_placeholders"]["registry"] == "Docker Hub"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: "nobody-here"}
+    )
+    assert result["errors"] == {CONF_USERNAME: "account_not_found"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: "-bad name-"}
+    )
+    assert result["errors"] == {CONF_USERNAME: "invalid_account"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER}
+    )
+    assert result["step_id"] == "sign_in"
+    placeholders = result["description_placeholders"]
+    assert placeholders["account"] == "tester, Test User, joined 2024-01-02"
+    assert placeholders["token_name"] == "home-assistant-storage"
+    assert placeholders["registry_name"] == "Docker Hub"
+
+
+@pytest.mark.usefixtures("patch_session")
+async def test_account_lookup_that_fails_does_not_block(
+    hass: HomeAssistant, registry: FakeRegistry
+) -> None:
+    """When the account pages can't be reached, the sign-in still checks the name."""
+    registry.fail("HUB GET", 503)
+    registry.fail("HUB GET", 503)
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER}
+    )
+    assert result["step_id"] == "sign_in"
+    assert result["description_placeholders"]["account"] == USER
+
+
+@pytest.mark.usefixtures("patch_session")
+async def test_checks_show_what_the_token_can_do(
+    hass: HomeAssistant, registry: FakeRegistry
+) -> None:
+    """After the sign-in, each check is shown with its real answer."""
+    result = await _to_sign_in(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: TOKEN}
+    )
+    assert result["step_id"] == "checks"
+    placeholders = result["description_placeholders"]
+    assert placeholders["accepted"] == "yes"
+    assert placeholders["upload"] == "yes"
+    assert placeholders["list"] == "yes"
+    # Docker Hub does not say what a token may do until it is tried.
+    assert placeholders["create"] == "not known until it is tried"
+
+
+@pytest.mark.parametrize(
+    ("scopes", "login", "error"),
+    [
+        (None, USER, "fine_grained_token"),
+        ("read:packages", USER, "read_only_token"),
+        ("write:packages", "someone-else", "other_account"),
+    ],
+)
+@pytest.mark.usefixtures("patch_session")
+async def test_github_token_problems(
+    hass: HomeAssistant,
+    registry: FakeRegistry,
+    scopes: str | None,
+    login: str,
+    error: str,
+) -> None:
+    """GitHub tokens that can't store packages for this account are explained."""
+    result = await _to_sign_in(hass, "github")
+    registry.github_scopes = scopes
+    registry.github_login = login
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: TOKEN}
+    )
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("patch_session")
+async def test_github_checks_report_delete(
+    hass: HomeAssistant, registry: FakeRegistry
+) -> None:
+    """A classic GitHub token's scopes say exactly what it can do."""
+    registry.github_scopes = "write:packages, delete:packages"
+    result = await _to_sign_in(hass, "github")
+    assert (
+        "description=home-assistant-storage"
+        in (result["description_placeholders"]["token_page"])
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: USER, CONF_TOKEN: TOKEN}
+    )
+    placeholders = result["description_placeholders"]
+    assert placeholders["belongs"] == "yes"
+    assert placeholders["create"] == "yes"
+    assert placeholders["delete"] == "yes"
+
+
+@pytest.mark.usefixtures("patch_session")
+async def test_repository_step_lists_and_makes_private(
+    hass: HomeAssistant, registry: FakeRegistry
+) -> None:
+    """Existing repositories are offered, and a new one is made private on Docker Hub."""
+    registry.hub_repos["tester/old-place"] = {"is_private": False}
+    result = await _to_repository(hass)
+    assert result["step_id"] == "repository"
+    assert result["description_placeholders"]["count"] == "1"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_REPOSITORY: "tester/new-place",
+            CONF_PRIVATE: True,
+            CONF_DESCRIPTION: "Locked recordings",
+        },
+    )
+    assert result["step_id"] == "finish"
+    assert registry.hub_repos["tester/new-place"] == {
+        "is_private": True,
+        "description": "Locked recordings",
+    }
+    assert "lock" in registry.manifests["tester/new-place"]

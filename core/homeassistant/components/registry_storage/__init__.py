@@ -29,6 +29,7 @@ from .const import (
 )
 from .errors import Reason, RegistryError
 from .store import KeyStore, RegistryStore, StorageSettings
+from .websocket import async_register_websocket
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -58,7 +59,8 @@ def settings_from_entry(entry: ConfigEntry) -> StorageSettings:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the integration; it has no YAML."""
+    """Set up the integration; it has no YAML. The manager's commands are registered here."""
+    async_register_websocket(hass)
     return True
 
 
