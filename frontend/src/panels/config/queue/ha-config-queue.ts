@@ -4,6 +4,7 @@ import {
   mdiArrowUp,
   mdiCheck,
   mdiClose,
+  mdiKeyVariant,
   mdiPlay,
   mdiRefresh,
   mdiTrayFull,
@@ -326,8 +327,19 @@ class HaConfigQueue extends LitElement {
                   .item=${item}
                   @click=${this._retryClicked}
                 >
-                  <ha-svg-icon slot="start" .path=${mdiRefresh}></ha-svg-icon>
-                  ${this._l("retry")}
+                  <ha-svg-icon
+                    slot="start"
+                    .path=${
+                      item.paused_because?.kind === "needs_secret"
+                        ? mdiKeyVariant
+                        : mdiRefresh
+                    }
+                  ></ha-svg-icon>
+                  ${
+                    item.paused_because?.kind === "needs_secret"
+                      ? this._l("enter_password")
+                      : this._l("retry")
+                  }
                 </ha-button>
                 <ha-button
                   size="s"
