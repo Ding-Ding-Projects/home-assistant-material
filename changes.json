@@ -1,19 +1,49 @@
 {
  "format": 1,
- "generated": "2026-12-14T19:56:20Z",
+ "generated": "2026-12-15T21:04:39Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 743,
+ "newest_build": 744,
  "releases": [
   {
-   "build": 743,
-   "core": "2026.12.2.743",
-   "supervisor": "2026.12.3.743",
-   "os": "18.5.743",
+   "build": 744,
+   "core": "2026.12.2.744",
+   "supervisor": "2026.12.3.744",
+   "os": "18.5.744",
    "tag": null,
-   "source": "02af29a05",
-   "date": "2026-12-14T17:43:24Z",
+   "source": "7ecb9ce30",
+   "date": "2026-12-15T20:33:14Z",
    "previous_build": 740,
    "changes": [
+    {
+     "sha": "7ecb9ce30",
+     "date": "2026-12-15T20:33:14Z",
+     "title": "Move the version catalogue to the head of its default branch",
+     "areas": [
+      "docs"
+     ],
+     "detail": "Thirty-six upstream commits that only change version numbers and point the Raspberry Pi Imager list at the new Home Assistant Yellow installer. The stable channel now names Core 2026.12.2; the update feed still replaces Core and Supervisor with this project's own builds."
+    },
+    {
+     "sha": "6a5beb4c7",
+     "date": "2026-12-15T20:32:58Z",
+     "title": "Move Buildroot to the newest 2025.02.x-haos commit",
+     "areas": [
+      "docs",
+      "os"
+     ],
+     "detail": "Four upstream commits on the maintained branch move BlueZ from 5.85 to 5.88 and stop installing the deprecated gatttool. BlueZ 5.88 drops the health and SAP plugins, which no board configuration here enables. The difference applied cleanly with a three-way merge. The OS release stays at 18.5."
+    },
+    {
+     "sha": "031a2edf2",
+     "date": "2026-12-15T20:32:45Z",
+     "title": "Move Frontend to 20261125.6",
+     "areas": [
+      "docs",
+      "core",
+      "interface"
+     ],
+     "detail": "The newest Frontend patch release lets the Matter add-device dialog close properly instead of vanishing before its cleanup, centres entity pictures on the map, and stops the tree indicator from making lists scroll. The upstream difference touched four files this project does not change, so it applied cleanly with a three-way merge. Core's three Frontend pins and the generated icon list version now name 20261125.6."
+    },
     {
      "sha": "02af29a05",
      "date": "2026-12-14T17:43:24Z",
