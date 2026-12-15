@@ -695,7 +695,8 @@ test.describe("Weather more-info forecast", () => {
     ).toBeAttached();
     await expect(weather.locator(".forecast-day-header").first()).toBeVisible();
 
-    await dialog.getByRole("button", { name: "History" }).click();
+    // History has its own tab in the dialog, so the header does not repeat it.
+    await dialog.getByRole("tab", { name: "History" }).click();
     await expect(page).toHaveURL(/more-info-view=history/);
 
     await dialog.getByRole("button", { name: "Back" }).click();

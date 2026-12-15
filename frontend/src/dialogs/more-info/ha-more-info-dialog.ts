@@ -961,6 +961,8 @@ export class MoreInfoDialog extends DirtyStateProviderMixin<
     const isDefaultView = this._currView === DEFAULT_VIEW && !this._childView;
     const showCloseIcon =
       isDefaultView && this._parentEntityIds.length === 0 && !this._childView;
+    // A view that has its own tab is not offered again in the header.
+    const shownTabs = this._shownTabs();
 
     const nameParts = stateObj
       ? computeEntityNameParts(stateObj, this.hass)
@@ -1145,7 +1147,8 @@ export class MoreInfoDialog extends DirtyStateProviderMixin<
           isDefaultView
             ? html`
                 ${
-                  this._shouldShowHistory(domain)
+                  this._shouldShowHistory(domain) &&
+                  !shownTabs.includes("history")
                     ? html`
                         <ha-icon-button
                           slot="headerActionItems"
@@ -1161,14 +1164,18 @@ export class MoreInfoDialog extends DirtyStateProviderMixin<
                 ${
                   !__DEMO__ && isAdmin
                     ? html`
-                        <ha-icon-button
-                          slot="headerActionItems"
-                          .label=${this._modeLocalize(
-                            "ui.dialogs.more_info_control.settings"
-                          )}
-                          .path=${mdiCogOutline}
-                          @click=${this._goToSettings}
-                        ></ha-icon-button>
+                        ${
+                          shownTabs.includes("settings")
+                            ? nothing
+                            : html`<ha-icon-button
+                                slot="headerActionItems"
+                                .label=${this._modeLocalize(
+                                  "ui.dialogs.more_info_control.settings"
+                                )}
+                                .path=${mdiCogOutline}
+                                @click=${this._goToSettings}
+                              ></ha-icon-button>`
+                        }
                         <ha-dropdown
                           slot="headerActionItems"
                           @closed=${stopPropagation}
