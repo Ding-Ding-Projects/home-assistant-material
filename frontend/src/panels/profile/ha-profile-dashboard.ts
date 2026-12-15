@@ -196,11 +196,15 @@ class HaProfileDashboard extends LitElement {
             </ha-card>
           </div>
 
-          <ha-card outlined class="more">
+          <ha-card
+            outlined
+            class="more"
+            .header=${this.hass.localize("ui.panel.profile.more_settings")}
+          >
             <ha-config-navigation-list
               .pages=${pages}
               has-secondary
-              .label=${this.hass.localize("panel.profile")}
+              .label=${this.hass.localize("ui.panel.profile.more_settings")}
             ></ha-config-navigation-list>
           </ha-card>
         </div>

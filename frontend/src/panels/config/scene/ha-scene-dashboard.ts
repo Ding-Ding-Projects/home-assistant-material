@@ -466,12 +466,20 @@ class HaSceneDashboard extends SubscribeMixin(LitElement) {
         <div class="page">
           <div class="page-heading">
             <h1>${this._modeLocalize("ui.panel.config.scene.caption")}</h1>
-            <p>
-              ${this._modeLocalize("ui.panel.config.scene.picker.summary", {
-                number: this.scenes.length,
-              })}.
-              ${this._modeLocalize("ui.panel.config.scene.picker.description")}
-            </p>
+            ${
+              // With no scenes the empty card below already explains them.
+              this.scenes.length
+                ? html`<p>
+                    ${this._modeLocalize(
+                      "ui.panel.config.scene.picker.summary",
+                      { number: this.scenes.length }
+                    )}.
+                    ${this._modeLocalize(
+                      "ui.panel.config.scene.picker.description"
+                    )}
+                  </p>`
+                : nothing
+            }
           </div>
           ${
             this.scenes.length

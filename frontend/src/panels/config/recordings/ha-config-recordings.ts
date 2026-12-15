@@ -1137,11 +1137,18 @@ class HaConfigRecordings extends LitElement {
       <div class="timeline-bar">
         ${span}
         <span class="range-summary">
-          ${this._l("timeline.range", {
-            from: this._dayShort(range.days[0].day),
-            to: this._dayShort(range.days[count - 1].day),
-            count,
-          })}
+          ${
+            count === 1
+              ? // One day needs no "Tue to Tue" range.
+                this._l("timeline.range_one", {
+                  day: this._dayShort(range.days[0].day),
+                })
+              : this._l("timeline.range", {
+                  from: this._dayShort(range.days[0].day),
+                  to: this._dayShort(range.days[count - 1].day),
+                  count,
+                })
+          }
         </span>
         <span class="zoom-tools">
           <ha-icon-button
