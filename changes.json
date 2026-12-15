@@ -1,19 +1,28 @@
 {
  "format": 1,
- "generated": "2026-12-15T21:04:39Z",
+ "generated": "2026-12-15T23:00:56Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 744,
+ "newest_build": 746,
  "releases": [
   {
-   "build": 744,
-   "core": "2026.12.2.744",
-   "supervisor": "2026.12.3.744",
-   "os": "18.5.744",
+   "build": 746,
+   "core": "2026.12.2.746",
+   "supervisor": "2026.12.3.746",
+   "os": "18.5.746",
    "tag": null,
-   "source": "7ecb9ce30",
-   "date": "2026-12-15T20:33:14Z",
+   "source": "8dcc6d087",
+   "date": "2026-12-15T20:34:01Z",
    "previous_build": 740,
    "changes": [
+    {
+     "sha": "8dcc6d087",
+     "date": "2026-12-15T20:34:01Z",
+     "title": "Changelog: the Frontend 20261125.6, Buildroot and version catalogue update",
+     "areas": [
+      "docs",
+      "interface"
+     ]
+    },
     {
      "sha": "7ecb9ce30",
      "date": "2026-12-15T20:33:14Z",
