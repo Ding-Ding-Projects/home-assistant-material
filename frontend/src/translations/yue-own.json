@@ -12880,7 +12880,8 @@
       "title": "通知",
       "close": "關閉",
       "dismiss_all": "全部忽略",
-      "count": "{count} 則通知"
+      "count": "{count} 則通知",
+      "open_page": "以頁面打開"
     },
     "status_screens": {
       "error_title": "出咗問題",

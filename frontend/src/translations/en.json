@@ -7130,7 +7130,8 @@
       "title": "Notifications",
       "close": "Close",
       "dismiss_all": "Dismiss all",
-      "count": "{count, plural, one {# notification} other {# notifications}}"
+      "count": "{count, plural, one {# notification} other {# notifications}}",
+      "open_page": "Open as a page"
     },
     "notification_toast": {
       "action_failed": "Failed to perform the action {service}.",

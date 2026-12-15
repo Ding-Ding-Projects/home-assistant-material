@@ -416,6 +416,11 @@ class HuiMapCard extends LitElement implements LovelaceCard {
       this._config.theme_mode || (this._config.dark_mode ? "dark" : "auto");
     // The buttons sit on the map, which a style can make dark on its own
     const buttonsDark = isDarkMapStyle(this._config.map_style, isDarkMode);
+    // The buttons sit on a backing that matches the map, so the bare icons
+    // stay readable over busy streets.
+    const buttonStyle = buttonsDark
+      ? "color:#ffffff;--map-button-background:rgba(32,33,36,0.88)"
+      : "color:#000000;--map-button-background:rgba(255,255,255,0.94)";
 
     return html`
       <ha-card id="card" .header=${this._config.title}>
@@ -468,7 +473,7 @@ class HuiMapCard extends LitElement implements LovelaceCard {
                           ? mdiGoogleCirclesCommunities
                           : mdiDotsHexagon
                       }
-                      style=${buttonsDark ? "color:#ffffff" : "color:#000000"}
+                      style=${buttonStyle}
                       @click=${this._toggleClusterMarkers}
                       tabindex="0"
                     ></ha-icon-button>
@@ -480,7 +485,7 @@ class HuiMapCard extends LitElement implements LovelaceCard {
                 "ui.panel.lovelace.cards.map.reset_focus"
               )}
               .path=${mdiImageFilterCenterFocus}
-              style=${buttonsDark ? "color:#ffffff" : "color:#000000"}
+              style=${buttonStyle}
               @click=${this._resetFocus}
               tabindex="0"
             ></ha-icon-button>
@@ -1132,6 +1137,13 @@ class HuiMapCard extends LitElement implements LovelaceCard {
       left: 3px;
       display: flex;
       flex-direction: column;
+      gap: var(--ha-space-2, 8px);
+    }
+
+    #buttons ha-icon-button {
+      background: var(--map-button-background);
+      border-radius: var(--ha-border-radius-lg, 12px);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
     /* The overview panel covers the start side in panel layout */

@@ -150,7 +150,7 @@ export class HuiNotificationDrawer extends KeyboardShortcutMixin(LitElement) {
             class="open-page"
             href="/config/notifications"
             @click=${this.closeDialog}
-            >${this.hass.localize("ui.panel.config.notifications.open_page")}</a
+            >${this.hass.localize("ui.notification_drawer.open_page")}</a
           >
           <ha-icon-button-prev
             slot="actionItems"
