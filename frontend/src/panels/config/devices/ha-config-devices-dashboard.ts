@@ -711,7 +711,8 @@ export class HaConfigDeviceDashboard extends LitElement {
         minWidth: "150px",
         extraTemplate: (device) => html`
           ${
-            makerLine(device.manufacturer, device.model)
+            makerLine(device.manufacturer, device.model) &&
+            !this._makerInNarrowLine()
               ? html`<div
                   style="color: var(--secondary-text-color); font-size: var(--ha-font-size-s);"
                 >
@@ -791,7 +792,10 @@ export class HaConfigDeviceDashboard extends LitElement {
         title: localize("ui.panel.config.devices.data_table.model"),
         sortable: true,
         filterable: true,
-        minWidth: "120px",
+        // Model names run long ("ZWA005 TriSensor"), so the column takes a
+        // larger share of spare width than the short columns beside it.
+        flex: 1.5,
+        minWidth: "140px",
       },
       firmware_version: {
         title: localize("ui.panel.config.devices.data_table.firmware_version"),
@@ -971,6 +975,19 @@ export class HaConfigDeviceDashboard extends LitElement {
       <ha-dropdown-item value="label_create" .slot=${slot}>
         ${this._modeLocalize("ui.panel.config.labels.add_label")}
       </ha-dropdown-item>`;
+
+  /**
+   * On a phone the row's second line already lists the visible columns, the
+   * maker and model among them, so the maker line under the name would say
+   * the same thing again.
+   */
+  private _makerInNarrowLine(): boolean {
+    if (!this.narrow) {
+      return false;
+    }
+    const hidden = this._activeHiddenColumns ?? [];
+    return !hidden.includes("manufacturer") && !hidden.includes("model");
+  }
 
   /** How many devices there are, and how many have a low battery. */
   private _summary(

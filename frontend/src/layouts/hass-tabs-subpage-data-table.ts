@@ -912,17 +912,22 @@ export class HaTabsSubpageDataTable extends KeyboardShortcutMixin(LitElement) {
       : nothing;
 
     // The page title is shown once, in the page header. The count line sits
-    // right under it, in the header's `subtitle` slot.
+    // right under it, in the header's `subtitle` slot. A page with a numbers
+    // strip says its counts there instead, so they are not said twice.
+    const hasStatistics = Boolean(this.statistics?.length);
+    const summaryText =
+      this.summary ??
+      localize("ui.components.subpage-data-table.summary", {
+        count: this.data.length,
+      });
     const summaryRow =
-      this._pageTitle && !this.narrow && !(this.empty && !this.loading)
+      this._pageTitle &&
+      !this.narrow &&
+      !hasStatistics &&
+      !(this.empty && !this.loading)
         ? html`<div class="summary-row" slot="subtitle">
             <p id="list-summary" ?hidden=${this._summaryHidden}>
-              ${
-                this.summary ??
-                localize("ui.components.subpage-data-table.summary", {
-                  count: this.data.length,
-                })
-              }
+              ${summaryText}
             </p>
             <button
               type="button"
@@ -975,6 +980,7 @@ export class HaTabsSubpageDataTable extends KeyboardShortcutMixin(LitElement) {
           .statistics=${statistics}
           .storageKey=${statisticsKey}
           .activeKey=${this.activeStatistic}
+          .lead=${this.summary}
         ></ha-collapsible-statistics>`
       : nothing;
 

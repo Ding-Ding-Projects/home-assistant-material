@@ -52,6 +52,14 @@ export class HaCollapsibleStatistics extends LitElement {
   /** Where the choice is remembered. Empty: not remembered. */
   @property({ attribute: "storage-key" }) public storageKey = "";
 
+  /**
+   * The page's own sentence about the list, such as "41 devices. 1 needs
+   * attention." When given, the folded strip shows it in place of the
+   * numbers line, so the page says its counts once; unfolding shows every
+   * number.
+   */
+  @property({ attribute: false }) public lead?: string;
+
   /** The filter key of the item the page is filtering by, if any. */
   @property({ attribute: "active-key" }) public activeKey?: string;
 
@@ -174,7 +182,7 @@ export class HaCollapsibleStatistics extends LitElement {
         ${
           this._collapsed
             ? html`<span class="summary" id="statistics-body"
-                  >${summaryLine(items, language)}</span
+                  >${this.lead || summaryLine(items, language)}</span
                 >${status}`
             : html`<div class="body" id="statistics-body">
                 <div class="items">
