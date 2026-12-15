@@ -121,9 +121,14 @@ export class HaIntegrationCard extends LitElement {
 
     const status = this._computeStatus(entryState, debugLoggingEnabled);
 
+    // The entry list names a domain before the manifests arrive, so an
+    // integration without a translated title is named by its bare domain
+    // there. Prefer the manifest's name over that.
+    const localizedName = this.items[0].localized_domain_name;
     const domainName =
-      this.items[0].localized_domain_name ||
-      domainToName(this._modeLocalize, this.domain, this.manifest);
+      localizedName && localizedName !== this.domain
+        ? localizedName
+        : domainToName(this._modeLocalize, this.domain, this.manifest);
 
     return html`
       <ha-card

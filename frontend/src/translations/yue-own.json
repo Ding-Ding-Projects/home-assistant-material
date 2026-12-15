@@ -1209,7 +1209,7 @@
             "secondary": "建立備份、查看記錄或者重新啟動系統"
           },
           "tools": {
-            "main": "工具",
+            "main": "開發者工具",
             "secondary": "檢查同除錯你嘅系統"
           },
           "about": {
@@ -3265,6 +3265,8 @@
           "check_now": "立即檢查",
           "ready": "{count} 個更新已準備好",
           "ready_hint": "喺下面檢閱，或者用一粒掣按安全次序全部更新。更新一定會一個接一個進行。",
+          "ready_hint_one": "喺下面檢閱，準備好就撳「更新」。如果個更新支援，會先問你要唔要備份。",
+          "ready_hint_rows": "喺下面檢閱，再逐個撳佢自己嘅「更新」掣。更新一定會一個接一個進行。",
           "all_current": "所有嘢都係最新",
           "all_current_hint": "而家冇嘢需要安裝。",
           "auto_title": "自動更新",
@@ -6921,6 +6923,7 @@
           "run_now_text": "佢等緊嘅嘢冇順利完成。照樣即刻做，唔會再等。",
           "remove": "移除",
           "open_queue": "打開排隊",
+          "enter_password": "輸入密碼",
           "password_title": "再輸入密碼",
           "password_label": "備份密碼",
           "action_failed": "排隊做唔到：{error}",

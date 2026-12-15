@@ -1,4 +1,5 @@
 import type { DemoConfig } from "../types";
+import { demoAreasSections } from "./areas";
 import { demoAutomationsSections } from "./automations";
 import { demoEntitiesSections } from "./entities";
 import { demoLovelaceSections } from "./lovelace";
@@ -10,5 +11,6 @@ export const demoSections: DemoConfig = {
   lovelace: demoLovelaceSections,
   entities: demoEntitiesSections,
   automations: demoAutomationsSections,
+  areas: demoAreasSections,
   theme: { theme: "default", dark: false },
 };

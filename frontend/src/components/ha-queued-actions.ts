@@ -24,7 +24,10 @@ import {
   retryQueuedAction,
   subscribeActionQueue,
 } from "../data/action_queue";
-import { showAlertDialog } from "../dialogs/generic/show-dialog-box";
+import {
+  showAlertDialog,
+  showPromptDialog,
+} from "../dialogs/generic/show-dialog-box";
 import type { HomeAssistant } from "../types";
 import "./ha-button";
 import "./ha-spinner";
@@ -163,6 +166,19 @@ export class HaQueuedActions extends LitElement {
             : nothing
         }
         ${
+          item.state === "paused" &&
+          item.paused_because?.kind === "needs_secret"
+            ? html`<ha-button
+                size="s"
+                appearance="filled"
+                ?disabled=${busy}
+                .item=${item}
+                @click=${this._passwordClicked}
+                >${this._l("enter_password")}</ha-button
+              >`
+            : nothing
+        }
+        ${
           item.state !== "running"
             ? html`<ha-button
                 size="s"
@@ -202,6 +218,27 @@ export class HaQueuedActions extends LitElement {
 
   private _retry(item: QueuedAction) {
     this._run(item, () => retryQueuedAction(this.hass, item.id));
+  }
+
+  /** A paused restore waits for its password, which is never kept. */
+  private async _enterPassword(item: QueuedAction) {
+    const secret = await showPromptDialog(this, {
+      title: this._l("password_title"),
+      text: this._l("paused.needs_secret"),
+      inputLabel: this._l("password_label"),
+      inputType: "password",
+      confirmText: this._l("retry"),
+    });
+    if (!secret) {
+      return;
+    }
+    this._run(item, () => retryQueuedAction(this.hass, item.id, secret));
+  }
+
+  private _passwordClicked(ev: Event) {
+    this._enterPassword(
+      (ev.currentTarget as HTMLElement & { item: QueuedAction }).item
+    );
   }
 
   private _openQueue() {

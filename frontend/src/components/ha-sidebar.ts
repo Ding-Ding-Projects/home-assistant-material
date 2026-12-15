@@ -16,6 +16,7 @@ import { css, html, LitElement, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import memoizeOne from "memoize-one";
+import { currentPath } from "../common/url/current-path";
 import { isComponentLoaded } from "../common/config/is_component_loaded";
 import { fireEvent } from "../common/dom/fire_event";
 import { stringCompare } from "../common/string/compare";
@@ -331,6 +332,7 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
     });
     window.addEventListener("location-changed", this._pathChanged);
     window.addEventListener("popstate", this._pathChanged);
+    window.addEventListener("hashchange", this._pathChanged);
     window.addEventListener(IDENTITY_CHANGED_EVENT, this._identityChanged);
     this._hideDeveloperTools = isDeveloperToolsHidden(getPersonalPreferences());
     this._unsubPreferences = subscribePersonalPreferences((preferences) => {
@@ -380,12 +382,13 @@ class HaSidebar extends SubscribeMixin(ScrollableFadeMixin(LitElement)) {
     window.removeEventListener(IDENTITY_CHANGED_EVENT, this._identityChanged);
     window.removeEventListener("location-changed", this._pathChanged);
     window.removeEventListener("popstate", this._pathChanged);
+    window.removeEventListener("hashchange", this._pathChanged);
   }
 
   // The developer tools are pages of the settings panel, so the panel alone
   // does not say which of the two items is open.
   private _pathChanged = () => {
-    this._inTools = /^\/config\/tools(\/|$)/.test(window.location.pathname);
+    this._inTools = /^\/config\/tools(\/|$)/.test(currentPath());
   };
 
   protected render() {

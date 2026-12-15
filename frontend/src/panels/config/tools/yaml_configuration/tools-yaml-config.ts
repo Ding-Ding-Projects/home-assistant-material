@@ -495,16 +495,26 @@ ${this.hass.language}`;
           color: var(--secondary-text-color);
         }
 
+        /* The icon beside the text, and the button under the text, so the
+           text keeps a readable width in a half-width column. */
         .status {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: var(--ha-space-4);
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          align-items: start;
+          column-gap: var(--ha-space-4);
+          row-gap: var(--ha-space-3);
         }
 
         .status-text {
-          flex: 1;
-          min-width: 160px;
+          display: flex;
+          flex-direction: column;
+          gap: var(--ha-space-1);
+          min-width: 0;
+        }
+
+        .status > ha-button {
+          grid-column: 2;
+          justify-self: start;
         }
 
         .status-text p {

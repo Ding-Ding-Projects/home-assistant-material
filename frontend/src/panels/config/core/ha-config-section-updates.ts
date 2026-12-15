@@ -878,9 +878,13 @@ class HaConfigSectionUpdates extends SubscribeMixin(LitElement) {
         </div>
         <p>
           ${
-            readyCount
-              ? localize("ui.panel.config.updates.ready_hint")
-              : localize("ui.panel.config.updates.all_current_hint")
+            !readyCount
+              ? localize("ui.panel.config.updates.all_current_hint")
+              : readyCount === 1
+                ? localize("ui.panel.config.updates.ready_hint_one")
+                : start === nothing
+                  ? localize("ui.panel.config.updates.ready_hint_rows")
+                  : localize("ui.panel.config.updates.ready_hint")
           }
         </p>
         ${start}

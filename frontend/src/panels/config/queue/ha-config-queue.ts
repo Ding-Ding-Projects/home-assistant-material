@@ -523,7 +523,7 @@ class HaConfigQueue extends LitElement {
           margin: 0 0 var(--ha-space-2);
           font-size: var(--ha-font-size-s, 0.8125rem);
           font-weight: 700;
-          letter-spacing: 0.4px;
+          letter-spacing: var(--ha-reading-letter-spacing, 0.4px);
           text-transform: uppercase;
           color: var(--secondary-text-color);
         }
