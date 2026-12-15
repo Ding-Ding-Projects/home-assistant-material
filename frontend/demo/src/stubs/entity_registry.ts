@@ -43,6 +43,29 @@ const displayFields = (entry: EntityRegistryEntry) => ({
   hidden: entry.hidden_by !== null,
 });
 
+// Core names an entity that takes its device's name as "<device> <name>"
+// and keeps "<name>" as the original name. The demo's entries carry no
+// original name, so lists showed only the device name on every entity of a
+// device. Take it back out of the state's name instead.
+const withOriginalName = (
+  entry: EntityRegistryEntry,
+  currentHass: MockHomeAssistant
+): EntityRegistryEntry => {
+  if (!entry.has_entity_name || entry.name || entry.original_name != null) {
+    return entry;
+  }
+  const friendly = currentHass.states[entry.entity_id]?.attributes
+    .friendly_name as string | undefined;
+  const device = entry.device_id
+    ? currentHass.devices?.[entry.device_id]
+    : undefined;
+  const deviceName = device?.name_by_user || device?.name;
+  if (!friendly || !deviceName || !friendly.startsWith(`${deviceName} `)) {
+    return entry;
+  }
+  return { ...entry, original_name: friendly.slice(deviceName.length + 1) };
+};
+
 export const extEntry = (
   entry: EntityRegistryEntry
 ): ExtEntityRegistryEntry => ({
@@ -57,7 +80,11 @@ export const mockEntityRegistry = (
 ) => {
   entries = [...data];
   // A new array, so subscribers see the registry changed after an update
-  hass.mockWS("config/entity_registry/list", () => [...entries]);
+  hass.mockWS(
+    "config/entity_registry/list",
+    (_msg, currentHass: MockHomeAssistant) =>
+      entries.map((entry) => withOriginalName(entry, currentHass))
+  );
   hass.mockWS(
     "config/entity_registry/get",
     (msg: { entity_id: string }): ExtEntityRegistryEntry => {
