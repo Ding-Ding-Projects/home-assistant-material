@@ -7,7 +7,7 @@ single checkout.
 | Subfolder | Upstream repository | Pinned release | Commit |
 | --- | --- | --- | --- |
 | `core/` | https://github.com/home-assistant/core | `2026.12.2` | `9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd` |
-| `frontend/` | https://github.com/home-assistant/frontend | `20261125.5` | `da96e343e71a4b6eebcff664a3e6b1eedcc91d48` |
+| `frontend/` | https://github.com/home-assistant/frontend | `20261125.6` | `048ba8c7e7369839031161fcb7c42347f867dbe3` |
 | `supervisor/` | https://github.com/home-assistant/supervisor | `2026.12.3` | `fdf6e2b0cdc0dcf30803a728899495cff892306c` |
 | `operating-system/` | https://github.com/home-assistant/operating-system | `18.5` | `fc301f556647b53281e853b9ce7f44915b3c7b14` |
 | `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `03654f11c63265942368af57222ad613aea4f801` |
@@ -16,8 +16,8 @@ single checkout.
 
 Notes:
 
-- Upstream Core 2026.12.0 requires Frontend 20261125.4. Here Core's manifest, package
-  constraints and generated requirements pin 20261125.5 so the image keeps the bundled wheel
+- Upstream Core 2026.12.2 requires Frontend 20261125.5. Here Core's manifest, package
+  constraints and generated requirements pin 20261125.6 so the image keeps the bundled wheel
   built from the vendored Frontend patch release.
 - `operating-system/buildroot/` is vendored as plain files, and
   `operating-system/.gitmodules` is removed. Home Assistant OS 18.5 pins Buildroot at
@@ -67,6 +67,15 @@ carries the matching security fix. Each move applied the upstream difference fil
 a three-way merge against the old upstream tree, so this project's own changes stay in place.
 Core needed no hand merge. In `supervisor/`, `tests/conftest.py` needed one: both sides added an
 import. `frontend/` stays at `20261125.5`, the version Core 2026.12.2 asks for.
+
+Moved on 15 December 2026: `frontend/` from `20261125.5` to `20261125.6`, the newest Frontend
+patch release. It lets the Matter add-device dialog close properly (it used to vanish at once,
+skipping its close animation and cleanup), centres entity pictures on the map, and stops the
+tree indicator in lists from making the list scroll. The upstream difference touched four files
+that this project does not change, so it applied cleanly with a three-way merge. Core's three
+Frontend pins and its generated icon list version now name 20261125.6. `core/` (2026.12.2),
+`supervisor/` (2026.12.3), `operating-system/` (18.5) and `landingpage/` were already at the
+newest stable release or default-branch head and did not move.
 
 For a source refresh, merge the exact delta from the old pin to the new pin into each
 vendored directory using the old upstream tree as the common base. Reconcile changes that

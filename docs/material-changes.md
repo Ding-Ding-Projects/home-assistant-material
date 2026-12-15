@@ -210,6 +210,16 @@ sides added an import. The interface is unchanged; Frontend stays at 20261125.5.
 | `core/homeassistant/components/homeassistant_alerts/` (`__init__.py`, `const.py`, `coordinator.py`, `manifest.json`, `strings.json`; `services.py`, `services.yaml`, `icons.json` new), `core/tests/components/homeassistant_alerts/test_services.py` (new) | Show urgent notification, Clear urgent notification and Check for alerts now actions. An urgent notification is a critical, persistent repair plus an `error.`-ranked notification. Alert refreshes only touch ids that do not start with `urgent_`. A published alert about Home Assistant itself with a fixed version is raised as critical with the `urgent_update` text. |
 | `frontend/src/components/action-editors/domains/system.ts`, `frontend/src/components/action-editors/inventory.ts` | Forms for the three actions in the action editor. |
 
+## Notes from the move to Frontend 20261125.6 (15 December 2026)
+
+A Frontend patch release on the same Core 2026.12.2. The upstream difference touched
+`src/components/ha-tree-indicator.ts`, `src/components/map/ha-entity-marker.ts`,
+`src/panels/config/integrations/integration-panels/matter/dialog-matter-add-device.ts` and
+`pyproject.toml`; none of them carries a change of this project, so all four merged without a
+hand merge. Core's manifest, package constraints and generated requirements, and the generated
+icon list version in `core/packages/pylint-home-assistant`, now name 20261125.6 so installation
+resolves the wheel built from this repository.
+
 ## Build-time stamping (not committed)
 
 `scripts/ci/set-versions.py` writes the build number into `core/homeassistant/const.py`,
