@@ -5,7 +5,7 @@ import {
 } from "@mdi/js";
 import type { HassConfig } from "home-assistant-js-websocket";
 import type { PropertyValues } from "lit";
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing, unsafeCSS } from "lit";
 import { customElement, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { styleMap } from "lit/directives/style-map";
@@ -691,7 +691,7 @@ export class HuiMediaControlCard extends LitElement implements LovelaceCard {
       position: absolute;
       right: 0;
       height: 100%;
-      background-image: url("/static/images/card_media_player_bg.png");
+      background-image: url("${unsafeCSS(__STATIC_PATH__)}images/card_media_player_bg.png");
       width: 50%;
       transition:
         opacity 0.8s,

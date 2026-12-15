@@ -78,8 +78,8 @@ export class HuiEmptyStateCardEditor
                   `ui.panel.lovelace.editor.card.empty_state.style_options.${style.value}`
                 ),
                 image: {
-                  src: `/static/images/form/markdown_${style.image}.svg`,
-                  src_dark: `/static/images/form/markdown_${style.image}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/markdown_${style.image}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/markdown_${style.image}_dark.svg`,
                   flip_rtl: true,
                 },
                 value: style.value,

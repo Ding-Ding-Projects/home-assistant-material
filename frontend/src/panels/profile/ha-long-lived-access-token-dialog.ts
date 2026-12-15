@@ -19,7 +19,7 @@ import { showToast } from "../../util/toast";
 import { getWsErrorMessage } from "../../util/ws-error";
 import type { LongLivedAccessTokenDialogParams } from "./show-long-lived-access-token-dialog";
 
-const QR_LOGO_URL = "/static/icons/favicon-192x192.png";
+const QR_LOGO_URL = `${__STATIC_PATH__}icons/favicon-192x192.png`;
 
 @customElement("ha-long-lived-access-token-dialog")
 export class HaLongLivedAccessTokenDialog extends DirtyStateProviderMixin<string>()(

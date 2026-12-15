@@ -40,8 +40,8 @@ export const contentLayoutSchema = (localize: LocalizeFunc) =>
           ),
           value,
           image: {
-            src: `/static/images/form/tile_content_layout_${value}.svg`,
-            src_dark: `/static/images/form/tile_content_layout_${value}_dark.svg`,
+            src: `${__STATIC_PATH__}images/form/tile_content_layout_${value}.svg`,
+            src_dark: `${__STATIC_PATH__}images/form/tile_content_layout_${value}_dark.svg`,
             flip_rtl: true,
           },
         })),

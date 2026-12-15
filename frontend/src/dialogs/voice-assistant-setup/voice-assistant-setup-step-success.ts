@@ -83,7 +83,7 @@ export class HaVoiceAssistantSetupStepSuccess extends LitElement {
 
     return html`<div class="content">
         <img
-          src="/static/images/voice-assistant/heart.png"
+          src="${__STATIC_PATH__}images/voice-assistant/heart.png"
           alt="Casita Home Assistant logo"
         />
         <h1>

@@ -6,7 +6,7 @@
  */
 
 /** Where the bundled articles are served from, loaded on demand. */
-export const HELP_ARTICLES_BASE = "/static/help";
+export const HELP_ARTICLES_BASE = `${__STATIC_PATH__}help`;
 
 /** The documentation website and its preview hosts. */
 const DOCS_HOST = /^(?:(?:www|rc|next)\.)?home-assistant\.io$/i;

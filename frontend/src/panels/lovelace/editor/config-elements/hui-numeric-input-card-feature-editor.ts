@@ -45,8 +45,8 @@ export class HuiNumericInputCardFeatureEditor
                   `ui.panel.lovelace.editor.features.types.numeric-input.style_list.${mode}_description`
                 ),
                 image: {
-                  src: `/static/images/form/feature_style_${mode}.svg`,
-                  src_dark: `/static/images/form/feature_style_${mode}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/feature_style_${mode}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/feature_style_${mode}_dark.svg`,
                   flip_rtl: true,
                 },
               })),

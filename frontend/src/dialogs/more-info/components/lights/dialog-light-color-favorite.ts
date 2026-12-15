@@ -1,5 +1,5 @@
 import type { CSSResultGroup } from "lit";
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { fireEvent } from "../../../../common/dom/fire_event";
@@ -280,7 +280,7 @@ class DialogLightColorFavorite extends DirtyStateProviderMixin<LightColorFavorit
           border-radius: var(--ha-border-radius-xl);
         }
         .wheel.color {
-          background-image: url("/static/images/color_wheel.png");
+          background-image: url("${unsafeCSS(__STATIC_PATH__)}images/color_wheel.png");
           background-size: cover;
         }
         .wheel.color_temp {

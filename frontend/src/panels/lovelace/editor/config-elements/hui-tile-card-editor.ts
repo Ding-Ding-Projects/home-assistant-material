@@ -123,8 +123,8 @@ export class HuiTileCardEditor
                 ),
                 value,
                 image: {
-                  src: `/static/images/form/tile_features_position_${value}.svg`,
-                  src_dark: `/static/images/form/tile_features_position_${value}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/tile_features_position_${value}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/tile_features_position_${value}_dark.svg`,
                   flip_rtl: true,
                 },
                 disabled: vertical && value === "inline",

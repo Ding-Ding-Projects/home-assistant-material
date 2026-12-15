@@ -69,8 +69,8 @@ export class HuiFanSpeedCardFeatureEditor
                   `ui.panel.lovelace.editor.features.types.fan-speed.style_list.${mode}_description`
                 ),
                 image: {
-                  src: `/static/images/form/feature_style_${FAN_SPEED_STYLE_IMAGES[mode]}.svg`,
-                  src_dark: `/static/images/form/feature_style_${FAN_SPEED_STYLE_IMAGES[mode]}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/feature_style_${FAN_SPEED_STYLE_IMAGES[mode]}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/feature_style_${FAN_SPEED_STYLE_IMAGES[mode]}_dark.svg`,
                   flip_rtl: true,
                 },
               })),

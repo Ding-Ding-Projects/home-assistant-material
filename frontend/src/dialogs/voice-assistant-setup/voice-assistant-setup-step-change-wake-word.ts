@@ -23,7 +23,7 @@ export class HaVoiceAssistantSetupStepChangeWakeWord extends LitElement {
   protected override render() {
     return html`<div class="padding content">
         <img
-          src="/static/images/voice-assistant/change-wake-word.png"
+          src="${__STATIC_PATH__}images/voice-assistant/change-wake-word.png"
           alt="Casita Home Assistant logo"
         />
         <h1>

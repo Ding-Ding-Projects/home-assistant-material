@@ -18,7 +18,7 @@ export class HaVoiceAssistantSetupStepArea extends LitElement {
 
     return html`<div class="content">
         <img
-          src="/static/images/voice-assistant/area.png"
+          src="${__STATIC_PATH__}images/voice-assistant/area.png"
           alt="Casita Home Assistant logo"
         />
         <h1>

@@ -100,7 +100,7 @@ export class HaVoiceAssistantSetupStepWakeWord extends LitElement {
         ${
           !this._detected
             ? html`
-          <img src="/static/images/voice-assistant/sleep.png" alt="Casita Home Assistant logo"/>
+          <img src="${__STATIC_PATH__}images/voice-assistant/sleep.png" alt="Casita Home Assistant logo"/>
           <h1>
           ${this.hass.localize(
             "ui.panel.config.voice_assistants.satellite_wizard.wake_word.title",
@@ -112,7 +112,7 @@ export class HaVoiceAssistantSetupStepWakeWord extends LitElement {
           )}</p>
         </div>`
             : html`<img
-                  src="/static/images/voice-assistant/ok-nabu.png"
+                  src="${__STATIC_PATH__}images/voice-assistant/ok-nabu.png"
                   alt="Casita Home Assistant logo"
                 />
                 <h1>

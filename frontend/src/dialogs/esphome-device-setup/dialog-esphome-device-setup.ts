@@ -372,7 +372,7 @@ class DialogESPHomeDeviceSetup extends DialogMixin<ESPHomeDeviceSetupDialogParam
                             alt=${localize(
                               "ui.panel.config.devices.esphome.setup_audio_sendspin"
                             )}
-                            src="/static/images/sendspin-lockup.svg"
+                            src="${__STATIC_PATH__}images/sendspin-lockup.svg"
                           />
                         `
                       : nothing

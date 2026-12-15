@@ -55,8 +55,8 @@ export class HaSelectorAutomationBehavior extends LitElement {
       description: this._localizeOption(behavior, "description"),
       ...(isTrigger && {
         image: {
-          src: `/static/images/form/automation_behavior_trigger_${behavior}.svg`,
-          src_dark: `/static/images/form/automation_behavior_trigger_${behavior}_dark.svg`,
+          src: `${__STATIC_PATH__}images/form/automation_behavior_trigger_${behavior}.svg`,
+          src_dark: `${__STATIC_PATH__}images/form/automation_behavior_trigger_${behavior}_dark.svg`,
         },
       }),
     }));

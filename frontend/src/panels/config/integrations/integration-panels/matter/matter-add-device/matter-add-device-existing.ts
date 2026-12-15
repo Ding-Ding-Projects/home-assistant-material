@@ -26,7 +26,7 @@ class MatterAddDeviceExisting extends LitElement {
       <ha-list-base>
         <ha-list-item-button .step=${"google_home"} @click=${this._onItemClick}>
           <img
-            src="/static/images/logo_google_home.png"
+            src="${__STATIC_PATH__}images/logo_google_home.png"
             alt=""
             class="logo"
             slot="start"
@@ -40,7 +40,7 @@ class MatterAddDeviceExisting extends LitElement {
         </ha-list-item-button>
         <ha-list-item-button .step=${"apple_home"} @click=${this._onItemClick}>
           <img
-            src="/static/images/logo_apple_home.png"
+            src="${__STATIC_PATH__}images/logo_apple_home.png"
             alt=""
             class="logo"
             slot="start"

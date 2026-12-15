@@ -42,7 +42,7 @@ class MatterAddDeviceNew extends LitElement {
           >
             <img
               loading="lazy"
-              src="/static/images/appstore.svg"
+              src="${__STATIC_PATH__}images/appstore.svg"
               alt=${this.hass.localize(
                 "ui.dialogs.matter-add-device.new.appstore"
               )}
@@ -50,7 +50,7 @@ class MatterAddDeviceNew extends LitElement {
             />
             <img
               loading="lazy"
-              src="/static/images/qr-appstore.svg"
+              src="${__STATIC_PATH__}images/qr-appstore.svg"
               alt=${this.hass.localize(
                 "ui.dialogs.matter-add-device.new.appstore"
               )}
@@ -63,7 +63,7 @@ class MatterAddDeviceNew extends LitElement {
           >
             <img
               loading="lazy"
-              src="/static/images/playstore.svg"
+              src="${__STATIC_PATH__}images/playstore.svg"
               alt=${this.hass.localize(
                 "ui.dialogs.matter-add-device.new.playstore"
               )}
@@ -71,7 +71,7 @@ class MatterAddDeviceNew extends LitElement {
             />
             <img
               loading="lazy"
-              src="/static/images/qr-playstore.svg"
+              src="${__STATIC_PATH__}images/qr-playstore.svg"
               alt=${this.hass.localize(
                 "ui.dialogs.matter-add-device.new.playstore"
               )}

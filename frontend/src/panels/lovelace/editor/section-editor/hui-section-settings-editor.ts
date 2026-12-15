@@ -61,8 +61,8 @@ const computeColumnSpanSchemas = (
       value: String(span),
       label: computeColumnSpanLabel(span, maxColumns, localize),
       image: {
-        src: `/static/images/form/section_column_span_${span}_of_${maxColumns}.svg`,
-        src_dark: `/static/images/form/section_column_span_${span}_of_${maxColumns}_dark.svg`,
+        src: `${__STATIC_PATH__}images/form/section_column_span_${span}_of_${maxColumns}.svg`,
+        src_dark: `${__STATIC_PATH__}images/form/section_column_span_${span}_of_${maxColumns}_dark.svg`,
         flip_rtl: true,
       },
     };

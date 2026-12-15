@@ -65,7 +65,7 @@ export class LeafletMapEngine implements MapEngine {
     }
     // eslint-disable-next-line
     const Leaflet = (await import("leaflet")).default as LeafletModuleType;
-    Leaflet.Icon.Default.imagePath = "/static/images/leaflet/images/";
+    Leaflet.Icon.Default.imagePath = `${__STATIC_PATH__}images/leaflet/images/`;
     await import("leaflet.markercluster");
 
     const map = Leaflet.map(container, {
@@ -74,8 +74,8 @@ export class LeafletMapEngine implements MapEngine {
     });
     map.attributionControl.setPrefix("");
     for (const href of [
-      "/static/images/leaflet/leaflet.css",
-      "/static/images/leaflet/MarkerCluster.css",
+      `${__STATIC_PATH__}images/leaflet/leaflet.css`,
+      `${__STATIC_PATH__}images/leaflet/MarkerCluster.css`,
     ]) {
       const style = document.createElement("link");
       style.setAttribute("href", href);

@@ -1,5 +1,5 @@
 import type { PropertyValues } from "lit";
-import { css, html, LitElement, nothing } from "lit";
+import { css, html, LitElement, nothing, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { live } from "lit/directives/live";
@@ -308,8 +308,8 @@ export class HuiImage extends LitElement {
               ? html`
                   <ha-camera-stream
                     muted
-                  tap-to-start
-                  .stateObj=${cameraObj}
+                    tap-to-start
+                    .stateObj=${cameraObj}
                     .fitMode=${this.fitMode}
                     .aspectRatio=${
                       this._ratio ? this._ratio.w / this._ratio.h : undefined
@@ -566,7 +566,8 @@ export class HuiImage extends LitElement {
     }
 
     #brokenImage {
-      background: grey url("/static/images/image-broken.svg") center/36px
+      background: grey
+        url("${unsafeCSS(__STATIC_PATH__)}images/image-broken.svg") center/36px
         no-repeat;
     }
   `;

@@ -29,7 +29,7 @@ export const setupLeafletMap = async (
   }
   // eslint-disable-next-line
   const Leaflet = (await import("leaflet")).default as LeafletModuleType;
-  Leaflet.Icon.Default.imagePath = "/static/images/leaflet/images/";
+  Leaflet.Icon.Default.imagePath = `${__STATIC_PATH__}images/leaflet/images/`;
 
   await import("leaflet.markercluster");
 
@@ -39,14 +39,14 @@ export const setupLeafletMap = async (
   });
   map.attributionControl.setPrefix("");
   const style = document.createElement("link");
-  style.setAttribute("href", "/static/images/leaflet/leaflet.css");
+  style.setAttribute("href", `${__STATIC_PATH__}images/leaflet/leaflet.css`);
   style.setAttribute("rel", "stylesheet");
   mapElement.parentNode.appendChild(style);
 
   const markerClusterStyle = document.createElement("link");
   markerClusterStyle.setAttribute(
     "href",
-    "/static/images/leaflet/MarkerCluster.css"
+    `${__STATIC_PATH__}images/leaflet/MarkerCluster.css`
   );
   markerClusterStyle.setAttribute("rel", "stylesheet");
   mapElement.parentNode.appendChild(markerClusterStyle);

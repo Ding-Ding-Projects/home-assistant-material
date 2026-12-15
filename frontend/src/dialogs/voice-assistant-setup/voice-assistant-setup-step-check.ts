@@ -38,7 +38,7 @@ export class HaVoiceAssistantSetupStepCheck extends LitElement {
       ${
         this._status === "timeout"
           ? html`<img
-                src="/static/images/voice-assistant/error.png"
+                src="${__STATIC_PATH__}images/voice-assistant/error.png"
                 alt="Casita Home Assistant error logo"
               />
               <h1>
@@ -70,7 +70,7 @@ export class HaVoiceAssistantSetupStepCheck extends LitElement {
                 >
               </div>`
           : html`<img
-                src="/static/images/voice-assistant/hi.png"
+                src="${__STATIC_PATH__}images/voice-assistant/hi.png"
                 alt="Casita Home Assistant hi logo"
               />
               <h1>

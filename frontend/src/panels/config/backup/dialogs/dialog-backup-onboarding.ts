@@ -403,7 +403,7 @@ class DialogBackupOnboarding
         return html`
           <div class="welcome">
             <img
-              src="/static/images/voice-assistant/hi.png"
+              src="${__STATIC_PATH__}images/voice-assistant/hi.png"
               alt="Casita Home Assistant logo"
             />
             <h1>

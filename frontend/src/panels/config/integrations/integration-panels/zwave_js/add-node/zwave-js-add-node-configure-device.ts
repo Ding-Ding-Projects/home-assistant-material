@@ -85,9 +85,8 @@ export class ZWaveJsAddNodeConfigureDevice extends LitElement {
                     "ui.panel.config.zwave_js.add_node.configure_device.long_range_description"
                   ),
                   image: {
-                    src: "/static/images/z-wave-add-node/long-range.svg",
-                    src_dark:
-                      "/static/images/z-wave-add-node/long-range_dark.svg",
+                    src: `${__STATIC_PATH__}images/z-wave-add-node/long-range.svg`,
+                    src_dark: `${__STATIC_PATH__}images/z-wave-add-node/long-range_dark.svg`,
                     flip_rtl: true,
                   },
                 },
@@ -100,8 +99,8 @@ export class ZWaveJsAddNodeConfigureDevice extends LitElement {
                     "ui.panel.config.zwave_js.add_node.configure_device.mesh_description"
                   ),
                   image: {
-                    src: "/static/images/z-wave-add-node/mesh.svg",
-                    src_dark: "/static/images/z-wave-add-node/mesh_dark.svg",
+                    src: `${__STATIC_PATH__}images/z-wave-add-node/mesh.svg`,
+                    src_dark: `${__STATIC_PATH__}images/z-wave-add-node/mesh_dark.svg`,
                     flip_rtl: true,
                   },
                 },

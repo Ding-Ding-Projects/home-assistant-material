@@ -8,7 +8,7 @@ import {
   mdiPower,
 } from "@mdi/js";
 import type { CSSResultGroup, PropertyValues } from "lit";
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { consume } from "../../../common/decorators/consume";
 import { consumeLocalize } from "../../../common/decorators/consume-context-entry";
@@ -394,7 +394,7 @@ class MoreInfoLight extends LitElement {
           border-radius: var(--ha-border-radius-circle);
         }
         .wheel.color {
-          background-image: url("/static/images/color_wheel.png");
+          background-image: url("${unsafeCSS(__STATIC_PATH__)}images/color_wheel.png");
           background-size: cover;
         }
         .wheel.color-temp {

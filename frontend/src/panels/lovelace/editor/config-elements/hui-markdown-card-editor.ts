@@ -64,8 +64,8 @@ export class HuiMarkdownCardEditor
                   `ui.panel.lovelace.editor.card.markdown.style_options.${style}`
                 ),
                 image: {
-                  src: `/static/images/form/markdown_${style.replace("-", "_")}.svg`,
-                  src_dark: `/static/images/form/markdown_${style.replace("-", "_")}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/markdown_${style.replace("-", "_")}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/markdown_${style.replace("-", "_")}_dark.svg`,
                   flip_rtl: true,
                 },
                 value: style,

@@ -52,9 +52,8 @@ const STRATEGIES = [
   {
     type: "original-states",
     images: {
-      light:
-        "/static/images/dashboard-options/light/icon-dashboard-overview-legacy.svg",
-      dark: "/static/images/dashboard-options/dark/icon-dashboard-overview-legacy.svg",
+      light: `${__STATIC_PATH__}images/dashboard-options/light/icon-dashboard-overview-legacy.svg`,
+      dark: `${__STATIC_PATH__}images/dashboard-options/dark/icon-dashboard-overview-legacy.svg`,
     },
     name: "ui.panel.config.lovelace.dashboards.dialog_new.strategy.overview-legacy.title",
     description:
@@ -63,8 +62,8 @@ const STRATEGIES = [
   {
     type: "map",
     images: {
-      light: "/static/images/dashboard-options/light/icon-dashboard-map.svg",
-      dark: "/static/images/dashboard-options/dark/icon-dashboard-map.svg",
+      light: `${__STATIC_PATH__}images/dashboard-options/light/icon-dashboard-map.svg`,
+      dark: `${__STATIC_PATH__}images/dashboard-options/dark/icon-dashboard-map.svg`,
     },
     name: "ui.panel.config.lovelace.dashboards.dialog_new.strategy.map.title",
     description:
@@ -73,9 +72,8 @@ const STRATEGIES = [
   {
     type: "iframe",
     images: {
-      light:
-        "/static/images/dashboard-options/light/icon-dashboard-webpage.svg",
-      dark: "/static/images/dashboard-options/dark/icon-dashboard-webpage.svg",
+      light: `${__STATIC_PATH__}images/dashboard-options/light/icon-dashboard-webpage.svg`,
+      dark: `${__STATIC_PATH__}images/dashboard-options/dark/icon-dashboard-webpage.svg`,
     },
     name: "ui.panel.config.lovelace.dashboards.dialog_new.strategy.iframe.title",
     description:
@@ -84,8 +82,8 @@ const STRATEGIES = [
   {
     type: "transit",
     images: {
-      light: "/static/images/dashboard-options/light/icon-dashboard-map.svg",
-      dark: "/static/images/dashboard-options/dark/icon-dashboard-map.svg",
+      light: `${__STATIC_PATH__}images/dashboard-options/light/icon-dashboard-map.svg`,
+      dark: `${__STATIC_PATH__}images/dashboard-options/dark/icon-dashboard-map.svg`,
     },
     name: "ui.panel.config.lovelace.dashboards.dialog_new.strategy.transit.title",
     description:
@@ -225,8 +223,8 @@ class DialogNewDashboard extends LitElement implements HassDialog {
                         )}
                         .img=${
                           this.hass.themes.darkMode
-                            ? "/static/images/dashboard-options/dark/icon-dashboard-new.svg"
-                            : "/static/images/dashboard-options/light/icon-dashboard-new.svg"
+                            ? `${__STATIC_PATH__}images/dashboard-options/dark/icon-dashboard-new.svg`
+                            : `${__STATIC_PATH__}images/dashboard-options/light/icon-dashboard-new.svg`
                         }
                         .alt=${this._modeLocalize(
                           `ui.panel.config.lovelace.dashboards.dialog_new.create_empty`

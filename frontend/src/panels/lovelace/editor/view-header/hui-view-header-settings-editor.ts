@@ -65,8 +65,8 @@ export class HuiViewHeaderSettingsEditor extends LitElement {
                     `ui.panel.lovelace.editor.edit_view_header.settings.layout_options.${value}_description`
                   ),
                   image: {
-                    src: `/static/images/form/view_header_layout_${value}.svg`,
-                    src_dark: `/static/images/form/view_header_layout_${value}_dark.svg`,
+                    src: `${__STATIC_PATH__}images/form/view_header_layout_${value}.svg`,
+                    src_dark: `${__STATIC_PATH__}images/form/view_header_layout_${value}_dark.svg`,
                     flip_rtl: true,
                   },
                 };
@@ -85,8 +85,8 @@ export class HuiViewHeaderSettingsEditor extends LitElement {
                   `ui.panel.lovelace.editor.edit_view_header.settings.badges_position_options.${value}`
                 ),
                 image: {
-                  src: `/static/images/form/view_header_badges_position_${value}.svg`,
-                  src_dark: `/static/images/form/view_header_badges_position_${value}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/view_header_badges_position_${value}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/view_header_badges_position_${value}_dark.svg`,
                   flip_rtl: true,
                 },
               })),
@@ -109,8 +109,8 @@ export class HuiViewHeaderSettingsEditor extends LitElement {
                   ),
                 }),
                 image: {
-                  src: `/static/images/form/view_header_badges_wrap_${value}.svg`,
-                  src_dark: `/static/images/form/view_header_badges_wrap_${value}_dark.svg`,
+                  src: `${__STATIC_PATH__}images/form/view_header_badges_wrap_${value}.svg`,
+                  src_dark: `${__STATIC_PATH__}images/form/view_header_badges_wrap_${value}_dark.svg`,
                   flip_rtl: true,
                 },
               })),

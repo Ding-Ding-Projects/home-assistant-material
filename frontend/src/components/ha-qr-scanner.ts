@@ -30,7 +30,7 @@ prepareZXingModule({
     locateFile: (path: string, prefix: string) => {
       if (path.endsWith(".wasm")) {
         // Versioned, /static is cached for a month and the glue only works with its own wasm
-        return `/static/js/zxing_reader-${ZXING_WASM_VERSION}.wasm`;
+        return `${__STATIC_PATH__}js/zxing_reader-${ZXING_WASM_VERSION}.wasm`;
       }
       return prefix + path;
     },
@@ -208,7 +208,7 @@ class HaQrScanner extends LitElement {
       );
       return;
     }
-    QrScanner.WORKER_PATH = "/static/js/qr-scanner-worker.min.js";
+    QrScanner.WORKER_PATH = `${__STATIC_PATH__}js/qr-scanner-worker.min.js`;
     this._listCameras(QrScanner);
     this._qrScanner = new QrScanner(
       this._video!,

@@ -229,7 +229,7 @@ class DialogChangeBackupEncryptionKey extends LitElement implements HassDialog {
         return html`
           <div class="done">
             <img
-              src="/static/images/voice-assistant/hi.png"
+              src="${__STATIC_PATH__}images/voice-assistant/hi.png"
               alt="Casita Home Assistant logo"
             />
             <h1>
