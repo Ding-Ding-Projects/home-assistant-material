@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sweep polish, phone: dead ends and cramped cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.m3{--ac:#98CBFF;--s:#51606F;--sc:#D5E4F6;--on-sc:#3A4857;--err:#BA1A1A;--errc:#FFDAD6;--on-errc:#93000A;--surf:#EEF1F6;--sl0:#FFFFFF;--sl1:#F7F9FD;--sl2:#F1F4F9;--sl3:#E9EDF3;--sl4:#E1E5EC;--on:#181C20;--onv:#42474E;--out:#72777F;--outv:#C2C7CF;--inv:#2D3135;--on-inv:#EFF1F6;--amber:#6B5200;--amberc:#FFE08B;--green:#1F6A3B;--greenc:#B6F2BE;--scrim:rgba(24,28,32,.42);--e3:0 4px 8px 3px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.2);--p:color-mix(in srgb,var(--ac) 55%,#00131f);--on-p:#FFFFFF;--pc:color-mix(in srgb,var(--ac) 34%,#FFFFFF);--on-pc:color-mix(in srgb,var(--ac) 30%,#000000);font-family:Roboto,system-ui,sans-serif;color:var(--on);background:var(--surf);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.m3.dark{--s:#B9C8DA;--sc:#3A4857;--on-sc:#D5E4F6;--err:#FFB4AB;--errc:#93000A;--on-errc:#FFDAD6;--surf:#0B0F13;--sl0:#14181D;--sl1:#191D22;--sl2:#1D2126;--sl3:#272B31;--sl4:#32363C;--on:#E0E2E8;--onv:#C2C7CF;--out:#8C9199;--outv:#42474E;--inv:#E0E2E8;--on-inv:#2D3135;--amber:#F2C744;--amberc:#514000;--green:#9BD6A4;--greenc:#005227;--scrim:rgba(0,0,0,.62);--e3:0 6px 16px rgba(0,0,0,.6);--p:var(--ac);--on-p:#071019;--pc:color-mix(in srgb,var(--ac) 30%,#12161A);--on-pc:color-mix(in srgb,var(--ac) 30%,#FFFFFF)}
+.m3 *{box-sizing:border-box}
+.m3 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+.m3 input{font:inherit;color:inherit}
+.m3 h1,.m3 h2,.m3 p,.m3 dl,.m3 dd,.m3 ul,.m3 ol{margin:0;padding:0}
+.m3 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.ic.s{width:20px;height:20px}
+.tl{font-size:22px;line-height:28px;font-weight:500}
+.tm{font-size:16px;line-height:24px;font-weight:500}
+.bl{font-size:15px;line-height:20px}
+.sub{font-size:13px;line-height:18px;color:var(--onv)}
+.lm{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.4px;color:var(--onv)}
+.mono{font-family:'Roboto Mono',ui-monospace,Menlo,monospace}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px}
+.c1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.center{text-align:center}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--onv);flex:none;transition:background-color .2s}
+.ib:hover{background:var(--sl3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap;transition:filter .2s,background-color .2s}
+.m3 .btn.fill{background:var(--p);color:var(--on-p)}
+.m3 .btn.tonal{background:var(--sc);color:var(--on-sc)}
+.m3 .btn.text{color:var(--p);padding:0 14px}
+.m3 .btn.text.neutral{color:var(--onv)}
+.m3 .btn.off{background:var(--sl4);color:var(--onv);cursor:not-allowed}
+.m3 .btn.danger{background:var(--errc);color:var(--on-errc)}
+.m3 a.btn{text-decoration:none}
+
+.in{animation:rise .28s cubic-bezier(.2,0,0,1) both}
+.in2{animation:rise .28s .06s cubic-bezier(.2,0,0,1) both}
+.in3{animation:rise .28s .12s cubic-bezier(.2,0,0,1) both}
+.spin{animation:spin 1s linear infinite}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){.m3 *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes shake{20%,80%{transform:translateX(-2px)}40%,60%{transform:translateX(3px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.ph{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.wide{width:1280px;height:800px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surf)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 4px}
+.pg{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:8px 12px 16px}
+.card{border-radius:24px;background:var(--sl1);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px var(--outv)}
+.lead{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc)}
+.lead.warn{background:var(--amberc);color:var(--amber)}
+.lead.bad{background:var(--errc);color:var(--on-errc)}
+.lead.ok{background:var(--greenc);color:var(--green)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn.sm{min-height:40px;padding:0 18px;font-size:13px}
+.search{display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;background:var(--sl3);padding:0 6px 0 16px;color:var(--onv)}
+.search span{flex:1}
+.rx{height:36px;border-radius:18px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--sl4);color:var(--onv)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{height:32px;border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px var(--out);color:var(--onv)}
+.fchip.on{background:var(--sc);color:var(--on-sc);box-shadow:none}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;border-radius:12px;padding:0 10px;font-size:12px;font-weight:600;background:var(--sl3);color:var(--onv);white-space:nowrap}
+.badge .ic{width:14px;height:14px}
+.badge.pub{background:var(--amberc);color:var(--amber)}
+.badge.priv{background:var(--greenc);color:var(--green)}
+.badge.use{background:var(--sc);color:var(--on-sc)}
+.badge.bad{background:var(--errc);color:var(--on-errc)}
+.side{width:420px;flex:none;border-left:1px solid var(--outv);background:var(--sl1);display:flex;flex-direction:column;gap:12px;padding:20px;overflow-y:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:12px 24px 20px;overflow-y:auto}
+.dlg{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:5}
+.dlg.mid{align-items:center;justify-content:center}
+.sheet{width:100%;max-height:94%;overflow-y:auto;border-radius:28px 28px 0 0;background:var(--sl3);padding:22px 20px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--e3)}
+.dlg.mid .sheet{width:560px;border-radius:28px}
+.sheet .acts{justify-content:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12px;font-weight:600;color:var(--onv)}
+.tin{min-height:52px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--out);display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--sl1)}
+.tin.focus{box-shadow:inset 0 0 0 2px var(--p)}
+.tin.err{box-shadow:inset 0 0 0 2px var(--err)}
+.tin .pre{font-family:'Roboto Mono',ui-monospace,monospace;color:var(--onv)}
+.tin .val{font-family:'Roboto Mono',ui-monospace,monospace;flex:1}
+.help{font-size:12px;line-height:16px;color:var(--onv)}
+.help.ok{color:var(--green)}
+.help.bad{color:var(--err)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;box-shadow:inset 0 0 0 1px var(--out);overflow:hidden}
+.seg button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px;color:var(--onv);transition:background-color .2s}
+.seg button.on{background:var(--sc);color:var(--on-sc)}
+.info{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--pc) 40%,var(--sl1))}
+.info.warn{background:color-mix(in srgb,var(--amberc) 35%,var(--sl1))}
+.info.bad{background:color-mix(in srgb,var(--errc) 40%,var(--sl1))}
+.info .grow{gap:4px}
+.ck{list-style:none;display:flex;flex-direction:column;gap:6px}
+.ck li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:16px;background:var(--sl1)}
+.ck .st{width:24px;height:24px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--sl4);color:var(--onv)}
+.ck li.ok .st{background:var(--green);color:var(--greenc)}
+.ck li.warn .st{background:var(--amberc);color:var(--amber)}
+.ck li.bad .st{background:var(--err);color:var(--errc)}
+.ck li.run .st{background:var(--pc);color:var(--on-pc)}
+.ck .st .ic{width:16px;height:16px}
+.ck li.ok .st::after{content:"\2713";font-weight:800;font-size:14px}
+.ck li.warn .st::after{content:"!";font-weight:800}
+.ck li.run .st::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.stepper{display:flex;gap:4px;padding:0 4px}
+.stepper i{flex:1;height:6px;border-radius:3px;background:var(--sl4);transition:background-color .35s}
+.stepper i.done{background:var(--p)}
+.stepper i.now{background:color-mix(in srgb,var(--p) 55%,var(--sl4))}
+.choice{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--sl1);box-shadow:0 0 0 1px var(--outv);transition:box-shadow .2s,transform .2s;text-align:start;width:100%}
+.choice.on{box-shadow:0 0 0 2px var(--p)}
+.choice:hover{transform:translateY(-1px)}
+.num{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:n}
+.num li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:18px;background:var(--sl1);counter-increment:n}
+.num li::before{content:counter(n);width:26px;height:26px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);font-size:13px;font-weight:700}
+.cmd{display:inline-flex;align-items:center;gap:8px;font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:6px 10px;border-radius:10px;background:var(--sl3)}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;padding:14px 16px;border-radius:12px;background:var(--inv);color:var(--on-inv);font-size:14px;box-shadow:var(--e3);z-index:6}
+.wide .toast{left:auto;right:24px;width:420px}
+.big{font-size:28px;line-height:34px;font-weight:700}
+.glow{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--p) 22%,transparent)}}
+
+.qcard{border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 0 1px var(--outv)}
+.qcard.warn{background:color-mix(in srgb,var(--amberc) 45%,var(--sl1));box-shadow:0 0 0 1px color-mix(in srgb,var(--amber) 40%,transparent)}
+.qcard.bad{background:color-mix(in srgb,var(--errc) 45%,var(--sl1));box-shadow:0 0 0 1px color-mix(in srgb,var(--err) 40%,transparent)}
+.qcard .hrow .ic{color:var(--onv)}
+.qcard.bad .hrow .ic{color:var(--err)}
+.pill{margin-left:auto;height:24px;border-radius:12px;padding:0 10px;display:inline-flex;align-items:center;font-size:12px;font-weight:700;background:var(--amberc);color:var(--amber)}
+.field{display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:8px 14px;background:var(--sl1);box-shadow:inset 0 0 0 2px var(--p)}
+.field .sub{font-size:12px;color:var(--p)}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:12px;align-items:start}
+.chk .lead{width:48px;height:48px;border-radius:16px;background:var(--sl3);color:var(--onv)}
+.chk>.btn{grid-column:2;justify-self:start}
+.chk.old{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.chk.old>.btn{grid-column:auto}
+.chk.old .tl{font-size:24px;line-height:30px;font-weight:700}
+.tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--onv)}
+.tag.now{color:var(--green)}
+.tag.was{color:var(--err)}
+.tile{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 14px;background:var(--sl0);box-shadow:0 0 0 1px var(--outv)}
+.tile .lead{width:36px;height:36px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.icard{border-radius:24px;padding:16px;background:var(--sl0);box-shadow:0 0 0 1px var(--outv);display:flex;flex-direction:column;gap:10px}
+.ok{height:24px;border-radius:12px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--greenc);color:var(--green);align-self:flex-start}
+.ok::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.raw{font-family:'Roboto Mono',ui-monospace,Menlo,monospace;color:var(--err)}
+.side{display:flex;flex-direction:column;gap:12px}
+
+</style>
+</helmet>
+<div class="{{shell}}" style="--ac: {{accent}}">
+<div class="ph">
+<div class="top"><button class="ib" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button><span class="tl" style="flex:1">{{pageTitle}}</span></div>
+<main class="pg">
+<sc-if value="{{showQueue}}" hint-placeholder-val="{{ true }}">
+<span class="{{tagClass}}">{{tagText}}</span>
+<div class="qcard warn in"><div class="hrow"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="bl" style="font-weight:500">Backup with automatic settings</span><span class="pill">Number 3 in line</span></div><span class="sub">Runs after Restart Node-RED · Queued at 22:37</span><div class="acts"><button class="btn text sm">Cancel</button><button class="btn text sm">Open queue</button></div></div>
+<div class="qcard bad in2"><div class="hrow"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span class="bl" style="font-weight:500">Restore Automatic backup</span></div><span class="sub">Home Assistant restarted, and passwords are never kept. Enter the password again to run it.</span>
+<div class="acts"><sc-if value="{{fixed}}" hint-placeholder-val="{{ true }}"><button class="btn fill sm" onClick="{{ openPw }}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Enter password</button></sc-if><button class="btn text sm">Cancel</button><button class="btn text sm">Open queue</button></div></div>
+</sc-if>
+<sc-if value="{{showYaml}}" hint-placeholder-val="{{ false }}">
+<span class="{{tagClass}}">{{tagText}}</span>
+<div class="card in"><div class="{{chkClass}}"><span class="lead"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10,19H13V22H10V19M12,2C17.35,2.22 19.68,7.62 16.5,11.67C15.67,12.67 14.33,13.33 13.67,14.17C13,15 13,16 13,17H10C10,15.33 10,13.92 10.67,12.92C11.33,11.92 12.67,11.33 13.5,10.67C15.92,8.43 15.32,5.26 12,5A3,3 0 0,0 9,8H6A6,6 0 0,1 12,2Z"></path></svg></span><div class="grow" style="gap:6px"><span class="tl">The configuration has not been checked yet</span><span class="sub">A basic check runs on its own before every restart. It finds YAML errors that would stop Home Assistant or an integration from starting. You can also run only the check, without restarting.</span></div><button class="btn tonal sm">Check configuration</button></div></div>
+</sc-if>
+<sc-if value="{{showUpdates}}" hint-placeholder-val="{{ false }}">
+<span class="{{tagClass}}">{{tagText}}</span>
+<div class="card in"><span class="lm">Updates</span><span class="tl">1 update is ready</span><span class="sub">{{hint}}</span></div>
+<div class="tile in2"><span class="lead"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"></path></svg></span><div class="grow"><span class="bl">Home Assistant Core</span><span class="sub">2026.12.1 to 2026.12.2</span></div><button class="btn fill sm">Update</button></div>
+</sc-if>
+</main>
+<sc-if value="{{showPw}}" hint-placeholder-val="{{ false }}">
+<div class="dlg mid"><div class="sheet in" style="width:340px;border-radius:28px">
+<span class="tl">Enter the password again</span><span class="sub">Home Assistant restarted, and passwords are never kept. Enter the password again to run it.</span>
+<div class="field"><span class="sub">Backup password</span><span class="bl">••••••••••••</span></div>
+<div class="acts"><button class="btn text sm" onClick="{{ closePw }}">Cancel</button><button class="btn fill sm" onClick="{{ closePw }}">Try again</button></div>
+</div></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#98CBFF", "options": ["#98CBFF", "#7DD3A8", "#FFB874", "#D0BCFF"]}, "motion": {"editor": "boolean", "default": true}, "theme": {"editor": "enum", "options": ["dark", "light"], "default": "light"}, "stage": {"editor": "enum", "options": ["queue_after", "queue_before", "password", "yaml_after", "yaml_before", "updates_after", "updates_before"], "default": "queue_after"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { n: 0 }; this._p = null; }
+  bump() { this.setState({ n: this.state.n + 1 }); }
+  mode() { const p = this.props.stage ?? 'queue_after'; if (p !== this._p) { this._p = p; this.m = p; } return this.m; }
+  go(m) { this.m = m; this.bump(); }
+  renderVals() {
+    const accent = this.props.accent ?? '#98CBFF';
+    const motion = this.props.motion ?? true;
+    const theme = this.props.theme ?? 'light';
+    const m = this.mode();
+    const shell = 'm3 ' + (theme === 'dark' ? 'dark ' : '') + (motion ? '' : 'still');
+    const before = m.endsWith('_before');
+    const area = m === 'password' ? 'queue' : m.split('_')[0];
+    return {
+      shell, accent,
+      pageTitle: area === 'queue' ? 'Backups' : area === 'yaml' ? 'Developer tools' : 'Updates',
+      tagClass: 'tag ' + (before ? 'was' : 'now'),
+      tagText: before ? 'Before: confusing' : 'After',
+      showQueue: area === 'queue', showYaml: area === 'yaml', showUpdates: area === 'updates',
+      fixed: !before, showPw: m === 'password',
+      chkClass: 'chk' + (before ? ' old' : ''),
+      hint: before
+        ? 'Review them below, or update everything in a safe order with one button. Updates always run one at a time.'
+        : 'Review it below and press Update when you are ready. A backup is offered first where the update supports one.',
+      openPw: () => this.go('password'), closePw: () => this.go('queue_after')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1173,6 +1173,13 @@ export class HaConfigLogs extends LitElement {
           color: var(--secondary-text-color);
           margin-inline-end: var(--ha-space-1);
         }
+        /* On a phone the source picker goes under the title so the source
+           name has room instead of being cut short. */
+        @media all and (max-width: 600px) {
+          .titles {
+            flex-basis: 100%;
+          }
+        }
         .level-chips {
           display: flex;
           flex-wrap: wrap;

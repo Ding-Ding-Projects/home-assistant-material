@@ -9719,7 +9719,7 @@
             "have_rest": "The rest of this build, such as the operating system images, is still being made. There is nothing to install and nothing to do.",
             "have_done": "This build is finished and you already have it. There is nothing to install.",
             "have_quiet": "There is nothing to install.",
-            "ring_jobs": "{done} of {total} jobs",
+            "ring_jobs": "{done} of {total} jobs done",
             "ring_valuetext": "{percent} percent, {done} of {total} jobs done, {running} running",
             "ring_valuetext_failed": "Stopped at {done} of {total} jobs, {failed} failed",
             "ring_valuetext_none": "Waiting for a build to start",
@@ -14784,7 +14784,7 @@
             }
           },
           "caption": "Camera recording",
-          "description": "Cameras recorded around the clock, where their recordings go, and what is waiting to be copied there. Recordings play from the timeline under each camera.",
+          "description": "Cameras recorded around the clock, where their recordings go, and what is waiting to be copied there.",
           "none": "No camera is recorded yet.",
           "set_up": "Set up recording",
           "add_another": "Record to another place",
