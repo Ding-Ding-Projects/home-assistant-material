@@ -6,6 +6,15 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-15
+
+- Source update: Frontend 20261125.6. The Matter add-device dialog now closes properly instead of
+  vanishing before it tidies up, entity pictures on the map are centred, and the tree lines in area,
+  floor and device lists no longer make the list scroll. Buildroot moved on its maintained
+  2025.02.x-haos branch, which brings BlueZ 5.88 to the operating system, and the upstream version
+  catalogue was refreshed. Home Assistant Core 2026.12.2, Supervisor 2026.12.3 and Home Assistant OS
+  18.5 were already the newest releases.
+
 ## 2026-12-14
 
 - Container registry storage has a manager in Settings, System, Container registries. Each account

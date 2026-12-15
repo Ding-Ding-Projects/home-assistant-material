@@ -653,6 +653,14 @@ sides added an import. The interface is unchanged; Frontend stays at 20261125.5.
 <td>Forms for the three actions in the action editor.</td>
 </tr>
 </tbody></table>
+<h2 id="notes-from-the-move-to-frontend-202611256-15-december-2026">Notes from the move to Frontend 20261125.6 (15 December 2026)</h2>
+<p>A Frontend patch release on the same Core 2026.12.2. The upstream difference touched
+<code>src/components/ha-tree-indicator.ts</code>, <code>src/components/map/ha-entity-marker.ts</code>,
+<code>src/panels/config/integrations/integration-panels/matter/dialog-matter-add-device.ts</code> and
+<code>pyproject.toml</code>; none of them carries a change of this project, so all four merged without a
+hand merge. Core's manifest, package constraints and generated requirements, and the generated
+icon list version in <code>core/packages/pylint-home-assistant</code>, now name 20261125.6 so installation
+resolves the wheel built from this repository.</p>
 <h2 id="build-time-stamping-not-committed">Build-time stamping (not committed)</h2>
 <p><code>scripts/ci/set-versions.py</code> writes the build number into <code>core/homeassistant/const.py</code>,
 <code>core/pyproject.toml</code> and <code>operating-system/buildroot-external/meta</code> inside the build
