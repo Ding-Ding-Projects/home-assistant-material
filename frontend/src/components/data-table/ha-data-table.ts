@@ -2533,6 +2533,9 @@ export class HaDataTable extends LitElement {
           background: none;
           font: inherit;
           letter-spacing: inherit;
+          /* A button does not take the header's small capitals by itself, so
+             sortable and plain column names looked different side by side. */
+          text-transform: inherit;
           color: inherit;
           text-align: inherit;
           white-space: nowrap;
