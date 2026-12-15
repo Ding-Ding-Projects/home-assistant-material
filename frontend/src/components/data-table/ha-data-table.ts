@@ -143,6 +143,11 @@ export interface DataTableColumnData<T = any> extends DataTableSortColumnData {
   // just after it and is placed like `narrowWrap`, so the name keeps the
   // first line beside the checkbox (see `narrowRowEntries`).
   narrowSelectAfterName?: boolean;
+  // The key of another column that holds the same value in a longer form,
+  // such as a device's name and its name with the area. When the table is
+  // grouped by that column, the phone's line under a row's name leaves this
+  // one out too, because the group header above the row already says it.
+  sameValueAs?: string;
 }
 
 export type ClonedDataTableColumnData = Omit<DataTableColumnData, "title"> & {
@@ -1433,7 +1438,9 @@ export class HaDataTable extends LitElement {
     if (
       column.main ||
       column.showNarrow ||
-      (!this.autoHeight && key === this.groupColumn)
+      (!this.autoHeight &&
+        this.groupColumn !== undefined &&
+        (key === this.groupColumn || column.sameValueAs === this.groupColumn))
     ) {
       return false;
     }

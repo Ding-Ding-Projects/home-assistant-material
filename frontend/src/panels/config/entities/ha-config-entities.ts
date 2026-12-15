@@ -547,6 +547,7 @@ export class HaConfigEntities extends LitElement {
         title: localize("ui.panel.config.entities.picker.headers.device"),
         sortable: true,
         template: (entry) => entry.device || "—",
+        sameValueAs: "device_full",
       },
       device_full: {
         title: localize("ui.panel.config.entities.picker.headers.device"),
