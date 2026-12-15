@@ -12,7 +12,7 @@ single checkout.
 | `operating-system/` | https://github.com/home-assistant/operating-system | `18.5` | `fc301f556647b53281e853b9ce7f44915b3c7b14` |
 | `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `b6835e9409f8d1cfbcf5ddfbeabbd47a59f17fd9` |
 | `landingpage/` | https://github.com/home-assistant/landingpage | default branch | `8c7183f7befdf9279dbf2a4fb1230fbb9615da25` |
-| `version/` | https://github.com/home-assistant/version | default branch | `227bf3f8ab31a53a5eb1fdf14481c1137861584a` |
+| `version/` | https://github.com/home-assistant/version | default branch | `d6e995decd9d13c1664c66ea8395935ded1d1ca6` |
 
 Notes:
 
@@ -77,9 +77,12 @@ Frontend pins and its generated icon list version now name 20261125.6.
 `operating-system/buildroot/` moved from `03654f11c632` to `b6835e9409f8` on its maintained
 `2025.02.x-haos` branch: four commits that move BlueZ from 5.85 to 5.88 and stop installing the
 deprecated `gatttool`. BlueZ 5.88 drops the health and SAP plugins; no board configuration here
-enables either, so nothing else changes. `core/` (2026.12.2), `supervisor/` (2026.12.3),
-`operating-system/` (18.5) and `landingpage/` were already at the newest stable release or
-default-branch head and did not move.
+enables either, so nothing else changes. `version/` moved to the head of its default branch: 36
+upstream commits that only change version numbers (stable now names Core 2026.12.2 and
+Supervisor 2026.12.2, which this project's update feed replaces with its own builds) and point
+the Raspberry Pi Imager list at the new Home Assistant Yellow installer. `core/` (2026.12.2),
+`supervisor/` (2026.12.3), `operating-system/` (18.5) and `landingpage/` were already at the
+newest stable release or default-branch head and did not move.
 
 For a source refresh, merge the exact delta from the old pin to the new pin into each
 vendored directory using the old upstream tree as the common base. Reconcile changes that
