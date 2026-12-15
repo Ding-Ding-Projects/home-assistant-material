@@ -1255,6 +1255,12 @@ export class HaConfigLogs extends LitElement {
             white-space: nowrap;
           }
         }
+        /* Under the title on a phone, the picker can use the whole line. */
+        @media all and (max-width: 600px) {
+          ha-generic-picker {
+            max-width: 100%;
+          }
+        }
       `,
     ];
   }
