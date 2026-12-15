@@ -10,7 +10,7 @@ single checkout.
 | `frontend/` | https://github.com/home-assistant/frontend | `20261125.6` | `048ba8c7e7369839031161fcb7c42347f867dbe3` |
 | `supervisor/` | https://github.com/home-assistant/supervisor | `2026.12.3` | `fdf6e2b0cdc0dcf30803a728899495cff892306c` |
 | `operating-system/` | https://github.com/home-assistant/operating-system | `18.5` | `fc301f556647b53281e853b9ce7f44915b3c7b14` |
-| `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `03654f11c63265942368af57222ad613aea4f801` |
+| `operating-system/buildroot/` | https://github.com/home-assistant/buildroot | branch `2025.02.x-haos` | `b6835e9409f8d1cfbcf5ddfbeabbd47a59f17fd9` |
 | `landingpage/` | https://github.com/home-assistant/landingpage | default branch | `8c7183f7befdf9279dbf2a4fb1230fbb9615da25` |
 | `version/` | https://github.com/home-assistant/version | default branch | `227bf3f8ab31a53a5eb1fdf14481c1137861584a` |
 
@@ -22,7 +22,7 @@ Notes:
 - `operating-system/buildroot/` is vendored as plain files, and
   `operating-system/.gitmodules` is removed. Home Assistant OS 18.5 pins Buildroot at
   `5c344b3789e3f6d620cf11ffab60e522a875cc79`. The table records this project's
-  newer pin on the same maintained branch. It advances the original pin by 220 commits, including
+  newer pin on the same maintained branch. It advances the original pin by 224 commits, including
   package security fixes. The OS release remains 18.5.
 - Every subfolder keeps its upstream licence file. Home Assistant projects are Apache-2.0;
   Buildroot is GPL-2.0-or-later. See `NOTICE.md`.
@@ -73,9 +73,13 @@ patch release. It lets the Matter add-device dialog close properly (it used to v
 skipping its close animation and cleanup), centres entity pictures on the map, and stops the
 tree indicator in lists from making the list scroll. The upstream difference touched four files
 that this project does not change, so it applied cleanly with a three-way merge. Core's three
-Frontend pins and its generated icon list version now name 20261125.6. `core/` (2026.12.2),
-`supervisor/` (2026.12.3), `operating-system/` (18.5) and `landingpage/` were already at the
-newest stable release or default-branch head and did not move.
+Frontend pins and its generated icon list version now name 20261125.6.
+`operating-system/buildroot/` moved from `03654f11c632` to `b6835e9409f8` on its maintained
+`2025.02.x-haos` branch: four commits that move BlueZ from 5.85 to 5.88 and stop installing the
+deprecated `gatttool`. BlueZ 5.88 drops the health and SAP plugins; no board configuration here
+enables either, so nothing else changes. `core/` (2026.12.2), `supervisor/` (2026.12.3),
+`operating-system/` (18.5) and `landingpage/` were already at the newest stable release or
+default-branch head and did not move.
 
 For a source refresh, merge the exact delta from the old pin to the new pin into each
 vendored directory using the old upstream tree as the common base. Reconcile changes that

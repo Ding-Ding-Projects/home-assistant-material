@@ -50,15 +50,13 @@ config BR2_PACKAGE_BLUEZ5_UTILS_TOOLS
 
 config BR2_PACKAGE_BLUEZ5_UTILS_DEPRECATED
 	bool "install deprecated tools"
-	depends on BR2_PACKAGE_BLUEZ5_UTILS_CLIENT || BR2_PACKAGE_BLUEZ5_UTILS_TOOLS
+	depends on BR2_PACKAGE_BLUEZ5_UTILS_TOOLS
 	help
 	  Build deprecated tools.
 
 	  When "build tools" is selected these tools are installed:
 	  hciattach, hciconfig, hcitool, hcidump, rfcomm, sdptool,
 	  ciptool.
-
-	  When CLI client is enabled "gatttool" is installed.
 
 config BR2_PACKAGE_BLUEZ5_UTILS_EXPERIMENTAL
 	bool "build experimental tools"
@@ -71,11 +69,6 @@ config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_AUDIO
 	bool "build audio plugins (a2dp and avrcp)"
 	help
 	  Build plugins for audio profiles (for A2DP and AVRCP).
-
-config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_HEALTH
-	bool "build health plugin"
-	help
-	  Build plugin for health profiles.
 
 config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_HID
 	bool "build hid plugin"
@@ -125,11 +118,6 @@ config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_NFC
 	bool "build nfc plugin"
 	help
 	  Build plugin for NFC pairing.
-
-config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_SAP
-	bool "build sap plugin"
-	help
-	  Build plugin for SAP profile.
 
 config BR2_PACKAGE_BLUEZ5_UTILS_PLUGINS_SIXAXIS
 	bool "build sixaxis plugin"
