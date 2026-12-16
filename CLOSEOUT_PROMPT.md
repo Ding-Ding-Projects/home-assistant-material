@@ -14,7 +14,7 @@ keep every feature, merge to main often, then start a release.
 
 ## Current source state
 
-Main is `838c9004a` before this prompt. The sweep landed in five commits on main:
+Main was `838c9004a` before the first version of this prompt. The sweep landed in five commits on main:
 
 - `00168657d` Paused restore gets an Enter password button; demo shows readable states,
   integration names, trigger names and its four areas; the Developer tools title, Settings row
@@ -31,17 +31,51 @@ Each change was checked in the published demo at wide and phone widths. The full
 run passed (10914 tests). The only type error is an older one in
 `test/components/ha-sortable.test.ts`.
 
+## Second pass (15 and 16 December 2026)
+
+The owner asked to carry on until every screen was swept. These landed on main, each checked in
+the published demo at wide and phone widths unless noted:
+
+- `134aca0c3` Bundled pictures and map tiles load from the configured static path, so the Map
+  shows its tiles, zones, people and zoom buttons again in the demo.
+- `54f16191b` A one-day Recordings range names its day once; Scenes leaves out the page heading
+  when the empty card already explains scenes; the last Profile card has a More settings heading.
+- `914ef2128` Demo data: grouped entities on the grow light devices get their own names, so rows
+  read Growth stage and Last watered instead of repeating the device name.
+- `edf2226ff` Map buttons sit on a solid backing with a gap; the notifications drawer link reads
+  Open as a page instead of being blank.
+- `c24f5699e` The queue card for a restore that needs its password says Enter password.
+- `3ecbabbda` The details dialog offers History and Settings once, as tabs, not again in its
+  header. The end-to-end test now clicks the History tab.
+- `3caf582ca` Sortable column names in tables use the same small capitals as the others.
+- `5a1a28664` Entities on a phone, grouped by device, stop naming the device on every row. A table
+  column can say it holds the same value as another column with `sameValueAs`.
+- `fad4b210c` Design canvas 66 has two more boards (RepeatsPhone, MapNamesWide) with before and
+  after stages.
+
+The full unit test run passed (10914 tests). It also reports 7 unhandled errors from
+`test/panels/config/tags/tag-card-details.test.ts` (ResizeObserver is not defined in
+`ha-skeleton`); they were there before this pass. The only type error is the older one in
+`test/components/ha-sortable.test.ts`.
+
+## Not in the demo
+
+Logbook, To-do, Calendar, Media and History are not demo panels, so they could not be checked
+live. Their routes redirect to the home page in the demo.
+
+## Left as is
+
+- A phone page sometimes shows a thin horizontal scrollbar at the bottom (Scenes, Profile).
+- Profile settings show a heading and a field label with the same words, as upstream does.
+- The Basement sensor rows keep the device name, because its entity names do not start with it.
+
 ## Release
 
-A release run was dispatched on main after the polish. It waits behind the earlier dispatched
-run for `8dcc6d087`. Read its result before starting another.
-
-## Not swept yet
-
-Map, Logbook, To-do, Calendar, Media, Recordings, Entities, Scenes, Queue, Notifications,
-Profile and the dialogs. The phone tab strip scrolls with an edge fade by design.
+A release run of release.yml is started from main by hand right after this file is pushed,
+as the last step of the pass. It is the newest workflow_dispatch run in the list and waits
+behind any run already in progress.
 
 ## Next step
 
-Read the release run's result. If it fails, read the failing job and fix it on main. Then
-continue the sweep with the screens listed above.
+Read the release run's result. If it fails, read the failing job and fix it on main. The tag card
+test's ResizeObserver errors are the next small cleanup.
