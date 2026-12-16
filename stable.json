@@ -27,10 +27,10 @@
     "odroid-xu": "2025.11.3"
   },
   "hassos": {
-    "ova": "18.5.746",
-    "rpi3-64": "18.5.746",
-    "rpi4-64": "18.5.746",
-    "rpi5-64": "18.5.746",
+    "ova": "18.5.766",
+    "rpi3-64": "18.5.766",
+    "rpi4-64": "18.5.766",
+    "rpi5-64": "18.5.766",
     "yellow": "18.5",
     "green": "18.4",
     "odroid-c2": "18.4",
@@ -57,7 +57,7 @@
     "4": "4.20",
     "3": "3.13"
   },
-  "ota": "https://github.com/Ding-Ding-Projects/home-assistant-material/releases/download/v2026.12.2.746/{os_name}_{board}-{version}.raucb",
+  "ota": "https://github.com/Ding-Ding-Projects/home-assistant-material/releases/download/v2026.12.2.766/{os_name}_{board}-{version}.raucb",
   "cli": "2026.10.1",
   "dns": "2026.10.0",
   "audio": "2026.10.0",
@@ -74,6 +74,6 @@
   },
   "material": {
     "build": 766,
-    "os_build": 746
+    "os_build": 766
   }
 }
