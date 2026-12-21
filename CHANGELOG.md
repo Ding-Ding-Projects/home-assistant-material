@@ -6,6 +6,17 @@ Every release is also listed, with its build results, on the
 Each day lists what changed that day, newest first. A release is made for every push, so a
 day can hold several releases. The interface shows this list under Settings, About, What changed.
 
+## 2026-12-21
+
+- Source update: Home Assistant Core 2026.12.3, Frontend 20261125.7 and Supervisor 2026.12.4.
+  Core brings integration fixes, among them Shelly, Plex, CalDAV, the generic thermostat presets,
+  ESPHome RF and camera streams offered to Alexa and Google Assistant. Frontend fixes cut-off row
+  buttons on the device page and the device filter with numeric device names. Supervisor keeps the
+  Wi-Fi password when importing a network profile, refuses backups while a Supervisor update runs
+  and reports a missing operating system update as an unknown version. Buildroot moved on its
+  maintained 2025.02.x-haos branch with package security updates, and the upstream version
+  catalogue was refreshed. Home Assistant OS 18.5 was already the newest release.
+
 ## 2026-12-15
 
 - Source update: Frontend 20261125.6. The Matter add-device dialog now closes properly instead of

@@ -193,7 +193,7 @@ observer images are unchanged upstream images.
 | Frontend selectors and automation editors | Preserve regular-expression filtering, clearable empty states, language-mode labels and editor layouts while adopting upstream typed list selection and structured validation. |
 | Frontend Energy and cover controls | Keep the Energy overview, color preferences and section links. Carry the local presentation and accessible copy into the new linked editors and cover controls. |
 | Frontend restore and dashboard dialogs | Preserve local restore and dashboard-copy flows. Copying a dashboard also rewrites links to its new path. |
-| Frontend distribution requirements | Use 20261125.5 in the three Core constraints so installation resolves the wheel built from this repository. |
+| Frontend distribution requirements | None since Core 2026.12.3: upstream asks for Frontend 20261125.7, the vendored release, so installation resolves the wheel built from this repository without a local pin. |
 | Buildroot Go downloads | Use the upstream configurable proxy. Its default keeps this project's previous official mirror and direct fallback. |
 
 The original OS 18.5 Buildroot pin and this project's later maintenance-branch pin are recorded
@@ -219,6 +219,15 @@ A Frontend patch release on the same Core 2026.12.2. The upstream difference tou
 hand merge. Core's manifest, package constraints and generated requirements, and the generated
 icon list version in `core/packages/pylint-home-assistant`, now name 20261125.6 so installation
 resolves the wheel built from this repository.
+
+## Notes from the move to Core 2026.12.3, Frontend 20261125.7 and Supervisor 2026.12.4 (21 December 2026)
+
+Patch releases. Core's four Frontend pins took the upstream value 20261125.7, so this project no
+longer carries a Frontend pin of its own. Frontend's difference touched files this project does
+not change and merged cleanly. Supervisor 2026.12.4 reports a missing OS update bundle as an
+unknown version; upstream does this by passing the version into the bundle download, which this
+project calls from `update()` because it also installs bundles from a drive, so the version is
+passed there. `tests/api/test_os.py` keeps both sides' imports.
 
 ## Build-time stamping (not committed)
 

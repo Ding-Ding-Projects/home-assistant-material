@@ -33,6 +33,7 @@ from ..exceptions import (
     HassOSUpdateError,
     HassOSUpdateInProgressError,
     HassOSUpdatePendingRebootError,
+    HassOSUpdateVersionNotFoundError,
     HostError,
 )
 from ..host.const import HostFeature
@@ -257,12 +258,18 @@ class OSManager(JobGroup):
             version=str(version), board=update_board, os_name=update_os_name
         )
 
-    async def _download_raucb(self, url: str, raucb: Path) -> None:
+    async def _download_raucb(
+        self, url: str, raucb: Path, version: AwesomeVersion
+    ) -> None:
         """Download rauc bundle (OTA) from URL."""
         _LOGGER.info("Fetch OTA update from %s", url)
         try:
             timeout = aiohttp.ClientTimeout(total=60 * 60, connect=180)
             async with self.sys_websession.get(url, timeout=timeout) as request:
+                if request.status == 404:
+                    raise HassOSUpdateVersionNotFoundError(
+                        _LOGGER.warning, version=str(version), board=str(self.board)
+                    )
                 if request.status != 200:
                     raise HassOSUpdateError(
                         f"Error raised from OTA Webserver: {request.status}",
@@ -435,7 +442,7 @@ class OSManager(JobGroup):
 
         async with self._exclusive_update():
             try:
-                await self._download_raucb(ota_url, int_ota)
+                await self._download_raucb(ota_url, int_ota, version)
                 await self._install_bundle(ext_ota, version)
             finally:
                 # Also removes a partial bundle left behind by a failed download
