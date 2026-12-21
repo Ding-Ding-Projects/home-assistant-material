@@ -1,15 +1,65 @@
 {
  "format": 1,
- "generated": "2026-12-16T02:08:17Z",
+ "generated": "2026-12-21T18:26:13Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 766,
+ "newest_build": 767,
  "releases": [
+  {
+   "build": 767,
+   "core": "2026.12.3.767",
+   "supervisor": "2026.12.4.767",
+   "os": "18.5.767",
+   "tag": null,
+   "source": "b9211d6ad",
+   "date": "2026-12-21T13:03:16-05:00",
+   "previous_build": 766,
+   "changes": [
+    {
+     "sha": "b9211d6ad",
+     "date": "2026-12-21T13:03:16-05:00",
+     "title": "Move to Core 2026.12.3, Frontend 20261125.7 and Supervisor 2026.12.4",
+     "areas": [
+      "docs",
+      "core",
+      "interface",
+      "os",
+      "supervisor"
+     ],
+     "detail": "Upstream shipped three patch releases and the vendored copies were left sulking at last week's versions. Each upstream difference was applied with a three-way merge against the old upstream tree, so local changes stay put.\n\n- core 2026.12.2 -> 2026.12.3. The four Frontend pins take upstream's 20261125.7, which is exactly what frontend/ now carries, so the local Frontend pin retires with honours. - frontend 20261125.6 -> 20261125.7: device page row buttons stop getting cut off, and numeric device names no longer break the device filter. - supervisor 2026.12.3 -> 2026.12.4. Hand merge in os/manager.py: upstream passes the version into the bundle download so a 404 becomes \"no such version\"; this project downloads in update(), so the version goes there. tests/api/test_os.py keeps both sides' imports. - operating-system/buildroot: 101 commits on 2025.02.x-haos, mostly package security updates (OpenSSH, Dropbear, glibc, expat, Go, Node.js, Qt 5). - version/: refreshed to the head of its default branch. - versions.json, UPSTREAM.md, docs/material-changes.md and CHANGELOG.md record the new pins.\n\nNo upstream beta was newer than these stable releases. OS 18.5 and the landing page were alrea",
+     "detail_yue": "上游出咗三個小修版本，我哋嘅拷貝仲停喺上個禮拜，終於追返上嚟。 每個上游差異都用三方合併套落去，本地改動一個都冇甩。\n\n- core 升到 2026.12.3。四個 Frontend 版本釘直接跟上游 20261125.7， 啱啱好就係 frontend/ 而家嗰版，所以本地釘可以光榮退休。 - frontend 升到 20261125.7：裝置頁嘅行按鈕唔再被切走，數字裝置名 唔會再搞冧裝置篩選。 - supervisor 升到 2026.12.4。os/manager.py 要人手合併：上游將版本傳 入下載，404 就話「冇呢個版本」；我哋喺 update() 先下載，所以版本 喺嗰度傳入去。tests/api/test_os.py 兩邊嘅 import 都保留。 - operating-system/buildroot：2025.02.x-haos 上面 101 個提交，大部分係 套件安全更新（OpenSSH、Dropbear、glibc、expat、Go、Node.js、Qt 5）。 - version/ 更新到預設分支最新。 - versions.json、UPSTREAM.md、docs/material-changes.md 同 CHANGELOG.md 記低新嘅版本釘。\n\n上游冇比呢啲穩定版更新嘅 beta。OS 18.5 同 landing page 本身已經係最新。"
+    },
+    {
+     "sha": "50462bf63",
+     "date": "2026-12-21T17:58:59Z",
+     "title": "Add one licence condition per feature [skip ci]",
+     "areas": [
+      "docs"
+     ]
+    },
+    {
+     "sha": "4fb284870",
+     "date": "2026-12-21T05:37:40Z",
+     "title": "Note the Dim Sum condition in the README [skip ci]",
+     "areas": [
+      "docs"
+     ]
+    },
+    {
+     "sha": "461bef014",
+     "date": "2026-12-21T05:37:40Z",
+     "title": "Add Dim Sum condition to the licence [skip ci]",
+     "areas": [
+      "build"
+     ]
+    }
+   ]
+  },
   {
    "build": 766,
    "core": "2026.12.2.766",
    "supervisor": "2026.12.3.766",
    "os": "18.5.766",
-   "tag": null,
+   "tag": "v2026.12.2.766",
    "source": "976fcd11d",
    "date": "2026-12-16T00:04:29Z",
    "previous_build": 746,
@@ -3518,30 +3568,6 @@
      ],
      "detail": "The build 532 browser check found one more thing: the super confirmation listened for Escape on itself while focus was still out on the page, so the key was pressed and politely ignored until someone pressed Tab.\n\n- Super confirmation: focus moves to the first key when it opens, and Escape is heard on the window for as long as it is open. - Page names in the top strip and the phone bar now follow the language mode. The strings were all there; the strip built its names from the plain English lookup and never asked which mode was on. The default order still sorts by the English name, so nothing moves between modes. - A bilingual page title breaks at its separator on narrow screens instead of in the middle of a word. - Saving space: while the backup list is still loading, the list shows a loading state rather than the pointer row alone, which read as \"you have no whole backups\". Showing local backups at once needs the pointer info command to carry their names and sizes; not done here. - ROADMAP: a section for what was seen in a browser on builds 531 and 532, and what is still open, including the update run's \"N of M\" line that only the browser which started the run can show.\n\nFrontend",
      "detail_yue": "超級確認一開就聽到 Escape，頁面名跟返語言模式。\n\n超級確認：一開焦點就落喺第一條鑰匙，Escape 喺成個視窗都聽到。 頂部頁籤同手機底欄嘅頁面名之前淨係攞英文，冇問過而家係咩模式； 字串其實一早齊晒。預設次序照舊跟英文名排，轉模式唔會亂。 雙語標題喺窄螢幕會喺分隔號度斷行，唔會斷開一個字。 慳位頁：備份清單未載入完會顯示載入中，唔再得一行指標喺度嚇人。 ROADMAP 加咗 531 同 532 版喺瀏覽器睇過嘅項目，同埋仲未做嘅嘢。 呢批改動仲未喺瀏覽器睇過。"
-    }
-   ]
-  },
-  {
-   "build": 532,
-   "core": "2026.11.2.532",
-   "supervisor": "2026.11.0.532",
-   "os": "18.5.532",
-   "tag": "v2026.11.2.532",
-   "source": "9c1c5a66b",
-   "date": "2026-11-20T00:35:37-05:00",
-   "previous_build": 531,
-   "changes": [
-    {
-     "sha": "9c1c5a66b",
-     "date": "2026-11-20T00:35:37-05:00",
-     "title": "Repairs from the build 531 browser check, and a name-hiding gap in the problem log [skip ci]",
-     "areas": [
-      "docs",
-      "core",
-      "interface"
-     ],
-     "detail": "A browser pass over build 531 came back with nine complaints and none of them could hurt data, which is the polite kind of bug report. Two more turned up when the newest problem log tests finally got run.\n\nSaving space page: - A pointer whose registry simply did not answer was announced as \"missing\", with the Bring back button taken away for good measure. It is now \"could not reach the registry\", and Bring back stays. - The listing waits 10 seconds for a silent registry instead of spinning for the better part of a minute. - A successful bring back now says so on the page. - The registry entry's setup check is bounded to 30 seconds, so one attempt can no longer sit in \"Initialising\" for about four minutes. The retry backoff itself is upstream's and is unchanged.\n\nGoing back: - Four in a row fits all seven columns at 360 px. Column 7 had been living outside the board, invisible and untappable. - Focus stays inside whack-a-mole and four in a row after Start and after a drop. Disabled buttons were throwing focus to the page. - The super confirmation has a Cancel button and listens to Escape.\n\nIntegrations export and import: - The group chips in \"Import a list\" wrap on narrow screens. -",
-     "detail_yue": "修好 531 版瀏覽器檢查搵到嘅九樣嘢，另外補返問題記錄一個遮名漏洞。\n\n慳位頁：登記處冇回應唔再話「唔見咗」，「攞返」掣留喺度；清單最多等 十秒；成功攞返會喺頁面講聲。登記處設定檢查限三十秒。 返舊版：四子棋喺 360 px 七行齊晒；打地鼠同四子棋開始之後焦點唔再 走佬；超級確認有「取消」，撳 Escape 都得。 整合匯出匯入：窄螢幕分組標籤識轉行；冇登入資料嘅整合，個開關會停用。 問題記錄：「Front door」呢類名因為「door」同內置整合撞名而冇遮到， 而家先遮名、後抽起程式字眼；用字指令嘅欄位改咗名，除錯記錄會遮住。 文件：HANDOFF.md 有 Python 測試做法，pointers.md 有攞返失敗原因。 視覺修正未喺瀏覽器睇過。"
     }
    ]
   }
