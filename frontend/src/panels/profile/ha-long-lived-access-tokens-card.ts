@@ -1,3 +1,4 @@
+import "./ha-security-list";
 import { mdiDelete } from "@mdi/js";
 import type { CSSResultGroup, TemplateResult } from "lit";
 import { css, html, LitElement, nothing } from "lit";
@@ -10,7 +11,7 @@ import type { HASSDomCurrentTargetEvent } from "../../common/dom/fire_event";
 import "../../components/ha-button";
 import "../../components/ha-icon-button";
 import type { HaIconButton } from "../../components/ha-icon-button";
-import "../../components/ha-settings-row";
+
 import type { RefreshToken } from "../../data/refresh_token";
 import {
   showAlertDialog,
@@ -53,46 +54,13 @@ class HaLongLivedTokens extends LitElement {
                   "ui.panel.profile.long_lived_access_tokens.empty_state"
                 )}
               </p>`
-            : accessTokens.map(
-                (token) =>
-                  html`<ha-settings-row two-line>
-                    <span slot="heading">${token.client_name}</span>
-                    <div slot="description">
-                      ${this.hass.localize(
-                        "ui.panel.profile.long_lived_access_tokens.created",
-                        {
-                          date: relativeTime(
-                            new Date(token.created_at),
-                            this.hass.locale
-                          ),
-                        }
-                      )}
-                    </div>
-                    ${
-                      this._hasBeenUsed(token)
-                        ? html`<div slot="description">
-                            ${this.hass.localize(
-                              "ui.panel.profile.long_lived_access_tokens.last_used",
-                              {
-                                date: relativeTime(
-                                  new Date(token.last_used_at),
-                                  this.hass.locale
-                                ),
-                                location: token.last_used_ip,
-                              }
-                            )}
-                          </div>`
-                        : nothing
-                    }
-                    <ha-icon-button
-                      .token=${token}
-                      .disabled=${token.is_current}
-                      .label=${this.hass.localize("ui.common.delete")}
-                      .path=${mdiDelete}
-                      @click=${this._deleteToken}
-                    ></ha-icon-button>
-                  </ha-settings-row>`
-              )
+            : html`<ha-security-list
+                kind="long_lived_access_token"
+                .hass=${this.hass}
+                .records=${accessTokens}
+                .recordName=${this._recordName}
+                .renderRow=${this._renderRow}
+              ></ha-security-list>`
         }
         <ha-button slot="footer" @click=${this._createToken}>
           ${this.hass.localize(
@@ -102,6 +70,47 @@ class HaLongLivedTokens extends LitElement {
       </hac-card>
     `;
   }
+
+  private _recordName = (token: RefreshToken) =>
+    token.client_name || token.created_at;
+
+  private _renderRow = (token: RefreshToken, busy: boolean) =>
+    html`<div class="row">
+      <div>
+        <strong>${this._recordName(token)}</strong>
+        <div class="meta">
+          ${this.hass.localize(
+            "ui.panel.profile.long_lived_access_tokens.created",
+            {
+              date: relativeTime(new Date(token.created_at), this.hass.locale),
+            }
+          )}
+        </div>
+        ${
+          this._hasBeenUsed(token)
+            ? html`<div class="meta">
+                ${this.hass.localize(
+                  "ui.panel.profile.long_lived_access_tokens.last_used",
+                  {
+                    date: relativeTime(
+                      new Date(token.last_used_at),
+                      this.hass.locale
+                    ),
+                    location: token.last_used_ip,
+                  }
+                )}
+              </div>`
+            : nothing
+        }
+      </div>
+      <ha-icon-button
+        .token=${token}
+        .disabled=${busy || token.is_current}
+        .label=${this.hass.localize("ui.common.delete")}
+        .path=${mdiDelete}
+        @click=${this._deleteToken}
+      ></ha-icon-button>
+    </div>`;
 
   // Creating a token sets last_used_at without an IP, so only a set IP means it was used
   private _hasBeenUsed(
@@ -121,9 +130,9 @@ class HaLongLivedTokens extends LitElement {
     });
   }
 
-  private async _deleteToken(
+  private _deleteToken = async (
     ev: HASSDomCurrentTargetEvent<HaIconButton & { token: RefreshToken }>
-  ): Promise<void> {
+  ): Promise<void> => {
     const token = ev.currentTarget.token;
     if (
       !(await showConfirmationDialog(this, {
@@ -154,7 +163,7 @@ class HaLongLivedTokens extends LitElement {
         text: err.message,
       });
     }
-  }
+  };
 
   static get styles(): CSSResultGroup {
     return [
@@ -162,15 +171,6 @@ class HaLongLivedTokens extends LitElement {
       css`
         hac-card::part(footer) {
           justify-content: flex-end;
-        }
-        ha-settings-row {
-          padding: 0;
-        }
-        a {
-          color: var(--primary-color);
-        }
-        ha-icon-button {
-          color: var(--primary-text-color);
         }
         .header {
           margin: 0;

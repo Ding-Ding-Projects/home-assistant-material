@@ -35,6 +35,12 @@ const GRAPH = "components/chart/ha-network-graph.ts";
 
 export const SEARCH_SURFACES: SearchSurface[] = [
   {
+    file: "panels/profile/ha-security-list.ts",
+    searches:
+      "Signed-in sessions and long-lived access tokens by name, client, IP or date",
+    matcher: "panels/profile/security-list.ts",
+  },
+  {
     file: "panels/config/recordings/ha-config-recordings.ts",
     searches:
       "Every recording on the Recordings page (camera name, entity ID, time, kind, place, file name)",

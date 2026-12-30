@@ -28343,6 +28343,26 @@
           "title": "Display entity IDs in picker",
           "description": "Shows the full entity IDs when selecting entities from a menu list."
         },
+        "security_list": {
+          "search_sessions": "Search sessions",
+          "search_scripts": "Search access tokens",
+          "select": "Select results",
+          "clear": "Clear selection",
+          "count": "{shown} of {total} · {selected} selected",
+          "empty": "No matches",
+          "logout_selected": "Log out selected",
+          "logout_others": "Log out all others",
+          "logout_all": "Log out all",
+          "revoke_selected": "Revoke selected",
+          "revoke_all": "Revoke all",
+          "sessions": "End {count} sessions? Devices will need to sign in again.",
+          "scripts": "Permanently revoke {count} access tokens? Scripts using them will stop working.",
+          "unfiltered": "This action ignores the search filter.",
+          "this_device": "This browser will sign out last.",
+          "busy": "Please wait…",
+          "done": "Removed {done}.",
+          "partial": "Removed {done}. Could not remove {failed}. They remain selected for retry."
+        },
         "refresh_tokens": {
           "header": "Where you are signed in",
           "description": "Each refresh token represents a login session. Refresh tokens will be automatically deleted when you log out. Unused refresh tokens will be automatically deleted after 90 days. The following refresh tokens are currently active for your account.",

@@ -1,5 +1,9 @@
 # Handoff
 
+## Profile security lists, 2026-12-29
+
+The two cards share a scrollable checkbox list and pattern search. See [behavior and retry scope](docs/features/access/session-lists.md). The focused component, language and search inventory suites passed 103 tests. No live account was changed. Verify server-side logout with disposable sessions before relying on it in production.
+
 ## Current status, 10 December 2026
 
 This section supersedes the dated progress snapshots below. The backup implementation, Postman documentation, and current handoff records are integrated on main at 151612b31b750e4de4af4ec35a7463d9d01afe0a, read back from GitHub. Backup candidate dff17d5fd8ea98a50c5b89ded99362353407a719 and Postman documentation candidate afea54057003239093c8290021de3f9ae8d9c59d remain on the Git remote.

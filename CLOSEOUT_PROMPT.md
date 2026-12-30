@@ -1,5 +1,9 @@
 # Continuation prompt
 
+## Profile security, 2026-12-29
+
+The session and script access lists now share search, regular expressions and confirmed batch removal. The focused suites passed 103 tests using synthetic data. Keep the two scopes separate and verify a disposable account before any live acceptance claim. Earlier work follows below.
+
 ## Objective
 
 Confusion and polish sweep of Home Assistant Material, requested by the owner on 15 December

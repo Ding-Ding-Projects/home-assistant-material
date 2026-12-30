@@ -7348,6 +7348,26 @@
           "mfa_note": "用通行密鑰登入唔會再問第二重驗證，因為通行密鑰已經用你嘅裝置確認咗係你本人。",
           "persistence_note": "你登出其他工作階段或者撤銷權杖之後，通行密鑰仍然有效。想佢失效，就喺呢度移除。"
         },
+        "security_list": {
+          "search_sessions": "搜尋登入紀錄",
+          "search_scripts": "搜尋存取權杖",
+          "select": "揀晒搜尋結果",
+          "clear": "清除選取",
+          "count": "顯示 {shown}／{total}，已揀 {selected} 項",
+          "empty": "搵唔到結果",
+          "logout_selected": "登出已揀嘅裝置",
+          "logout_others": "登出其他所有裝置",
+          "logout_all": "全部登出",
+          "revoke_selected": "撤銷已揀嘅權杖",
+          "revoke_all": "全部撤銷",
+          "sessions": "要結束 {count} 個登入階段？啲裝置要重新登入。",
+          "scripts": "要永久撤銷 {count} 個存取權杖？用緊呢啲權杖嘅指令碼會停止運作。",
+          "unfiltered": "呢個操作會忽略搜尋條件。",
+          "this_device": "呢個瀏覽器會最後登出。",
+          "busy": "請稍等…",
+          "done": "已移除 {done} 項。",
+          "partial": "已移除 {done} 項。其餘 {failed} 項移除唔到，已經幫你揀返，可以再試。"
+        },
         "refresh_tokens": {
           "header": "你登入咗嘅地方"
         },

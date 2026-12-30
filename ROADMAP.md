@@ -1,5 +1,10 @@
 # Roadmap
 
+## Profile security
+
+- [x] Exercise search, cancellation, selection and partial revocation in component tests.
+- [ ] Verify device sign-out and script revocation with disposable accounts on a running server.
+
 The goal is fixed: **every board in `design/canvases/` built into the product, 616 boards on 40
 canvases (counted from the board files ending `.dc.html` and the canvas folders on 18 November
 2026; canvases 16 to 20 are the Deploy Assistant), and the running product matching its board.**

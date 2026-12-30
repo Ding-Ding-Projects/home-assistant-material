@@ -4,6 +4,8 @@ Welcome to the home-assistant-material wiki!
 
 ## Start here
 
+- [Sign out devices or revoke script access](../features/access/session-lists.md).
+
 - [Every feature article](../features/README.md), each with how to try it and what was checked.
 - [The articles as one phone-sized PDF](https://ding-ding-projects.github.io/home-assistant-material/home-assistant-material-docs.pdf),
   with contents and working links.

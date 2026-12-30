@@ -1,3 +1,4 @@
+import "./ha-security-list";
 import {
   mdiAndroid,
   mdiApple,
@@ -8,7 +9,7 @@ import {
   mdiWeb,
 } from "@mdi/js";
 import type { CSSResultGroup, TemplateResult } from "lit";
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html } from "lit";
 import { customElement, property } from "lit/decorators";
 import memoizeOne from "memoize-one";
 import { relativeTime } from "../../common/datetime/relative_time";
@@ -20,9 +21,6 @@ import "../../components/ha-dropdown";
 import type { HaDropdownSelectEvent } from "../../components/ha-dropdown";
 import "../../components/ha-dropdown-item";
 import "../../components/ha-icon-button";
-import "../../components/item/ha-list-item-base";
-import "../../components/list/ha-list-base";
-import { deleteAllRefreshTokens } from "../../data/auth";
 import type { RefreshToken } from "../../data/refresh_token";
 import {
   showAlertDialog,
@@ -71,173 +69,139 @@ class HaRefreshTokens extends LitElement {
     if (token.client_id === androidClientId) {
       return this.hass.localize("ui.panel.profile.refresh_tokens.android_app");
     }
-    return token.client_name || token.client_id || "";
+    return token.client_name || token.client_id || token.created_at;
   };
 
   protected render(): TemplateResult {
     const refreshTokens = this.refreshTokens
       ? this._refreshTokens(this.refreshTokens)
       : [];
-    return html`
-      <ha-card
-        .header=${this._lang.text(
-          this.hass.localize,
-          "ui.panel.profile.refresh_tokens.header"
-        )}
-      >
-        <div class="card-content">
-          ${this.hass.localize("ui.panel.profile.refresh_tokens.description")}
-          <ha-list-base>
-            ${
-              refreshTokens.length
-                ? refreshTokens.map(
-                    (token) => html`
-                      <ha-list-item-base>
-                        <ha-svg-icon
-                          slot="start"
-                          .path=${
-                            token.client_id === iOSclientId
-                              ? mdiApple
-                              : token.client_id === androidClientId
-                                ? mdiAndroid
-                                : mdiWeb
-                          }
-                        ></ha-svg-icon>
-                        <span slot="headline" class="primary">
-                          ${this._formatTokenName(token)}
-                        </span>
-                        <div slot="supporting-text">
-                          ${this.hass.localize(
-                            "ui.panel.profile.refresh_tokens.created_at",
-                            {
-                              date: relativeTime(
-                                new Date(token.created_at),
-                                this.hass.locale
-                              ),
-                            }
-                          )}
-                        </div>
-                        <div slot="supporting-text">
-                          ${
-                            token.is_current
-                              ? html`
-                                  <span class="current-session">
-                                    <span class="dot"></span>
-                                    ${this.hass.localize(
-                                      "ui.panel.profile.refresh_tokens.current_session"
-                                    )}
-                                  </span>
-                                `
-                              : token.last_used_at
-                                ? this.hass.localize(
-                                    "ui.panel.profile.refresh_tokens.last_used",
-                                    {
-                                      date: relativeTime(
-                                        new Date(token.last_used_at),
-                                        this.hass.locale
-                                      ),
-                                      location: token.last_used_ip,
-                                    }
-                                  )
-                                : this.hass.localize(
-                                    "ui.panel.profile.refresh_tokens.not_used"
-                                  )
-                          }
-                        </div>
-                        <div slot="supporting-text">
-                          ${
-                            token.expire_at
-                              ? this.hass.localize(
-                                  "ui.panel.profile.refresh_tokens.expires_in",
-                                  {
-                                    date: relativeTime(
-                                      new Date(token.expire_at),
-                                      this.hass.locale
-                                    ),
-                                  }
-                                )
-                              : this.hass.localize(
-                                  "ui.panel.profile.refresh_tokens.never_expires"
-                                )
-                          }
-                        </div>
-                        <ha-dropdown
-                          slot="end"
-                          @wa-select=${this._handleDropdownSelect}
-                        >
-                          <ha-icon-button
-                            slot="trigger"
-                            .label=${this.hass.localize("ui.common.menu")}
-                            .path=${mdiDotsVertical}
-                          ></ha-icon-button>
-                          <ha-dropdown-item
-                            .token=${token}
-                            .action=${"toggle_expiration"}
-                          >
-                            <ha-svg-icon
-                              slot="icon"
-                              .path=${
-                                token.expire_at
-                                  ? mdiClockRemoveOutline
-                                  : mdiClockCheckOutline
-                              }
-                            ></ha-svg-icon>
-                            ${
-                              token.expire_at
-                                ? this.hass.localize(
-                                    "ui.panel.profile.refresh_tokens.disable_token_expiration"
-                                  )
-                                : this.hass.localize(
-                                    "ui.panel.profile.refresh_tokens.enable_token_expiration"
-                                  )
-                            }
-                          </ha-dropdown-item>
-                          <ha-dropdown-item
-                            .token=${token}
-                            .action=${"delete_token"}
-                            variant="danger"
-                            .disabled=${token.is_current}
-                          >
-                            <ha-svg-icon
-                              slot="icon"
-                              .path=${mdiDelete}
-                            ></ha-svg-icon>
-                            ${this.hass.localize("ui.common.delete")}
-                          </ha-dropdown-item>
-                        </ha-dropdown>
-                      </ha-list-item-base>
-                    `
-                  )
-                : nothing
-            }
-          </ha-list-base>
-        </div>
-        <div class="card-actions">
-          <ha-button
-            variant="danger"
-            appearance="filled"
-            @click=${this._deleteAllTokens}
-          >
-            ${this.hass.localize(
-              "ui.panel.profile.refresh_tokens.delete_all_tokens"
-            )}
-          </ha-button>
-        </div>
-      </ha-card>
-    `;
+    return html` <ha-card
+      .header=${this._lang.text(
+        this.hass.localize,
+        "ui.panel.profile.refresh_tokens.header"
+      )}
+    >
+      <div class="card-content">
+        ${this.hass.localize("ui.panel.profile.refresh_tokens.description")}
+        <ha-security-list
+          kind="normal"
+          .hass=${this.hass}
+          .records=${refreshTokens}
+          .recordName=${this._formatTokenName}
+          .renderRow=${this._renderRow}
+        ></ha-security-list></div
+    ></ha-card>`;
   }
 
-  private _handleDropdownSelect(
+  private _renderRow = (token: RefreshToken, busy: boolean) =>
+    html`<div class="row">
+      <div>
+        <ha-svg-icon
+          class="device"
+          .path=${
+            token.client_id === iOSclientId
+              ? mdiApple
+              : token.client_id === androidClientId
+                ? mdiAndroid
+                : mdiWeb
+          }
+        ></ha-svg-icon>
+        <strong> ${this._formatTokenName(token)} </strong>
+        <div class="meta">
+          ${this.hass.localize("ui.panel.profile.refresh_tokens.created_at", {
+            date: relativeTime(new Date(token.created_at), this.hass.locale),
+          })}
+        </div>
+        <div class="meta">
+          ${
+            token.is_current
+              ? html`
+                  <span class="current-session">
+                    ${this.hass.localize(
+                      "ui.panel.profile.refresh_tokens.current_session"
+                    )}
+                  </span>
+                `
+              : token.last_used_at
+                ? this.hass.localize(
+                    "ui.panel.profile.refresh_tokens.last_used",
+                    {
+                      date: relativeTime(
+                        new Date(token.last_used_at),
+                        this.hass.locale
+                      ),
+                      location: token.last_used_ip,
+                    }
+                  )
+                : this.hass.localize("ui.panel.profile.refresh_tokens.not_used")
+          }
+        </div>
+        <div class="meta">
+          ${
+            token.expire_at
+              ? this.hass.localize(
+                  "ui.panel.profile.refresh_tokens.expires_in",
+                  {
+                    date: relativeTime(
+                      new Date(token.expire_at),
+                      this.hass.locale
+                    ),
+                  }
+                )
+              : this.hass.localize(
+                  "ui.panel.profile.refresh_tokens.never_expires"
+                )
+          }
+        </div>
+      </div>
+      <ha-dropdown @wa-select=${this._handleDropdownSelect}>
+        <ha-icon-button
+          slot="trigger"
+          .disabled=${busy}
+          .label=${this.hass.localize("ui.common.menu")}
+          .path=${mdiDotsVertical}
+        ></ha-icon-button>
+        <ha-dropdown-item .token=${token} .action=${"toggle_expiration"}>
+          <ha-svg-icon
+            slot="icon"
+            .path=${
+              token.expire_at ? mdiClockRemoveOutline : mdiClockCheckOutline
+            }
+          ></ha-svg-icon>
+          ${
+            token.expire_at
+              ? this.hass.localize(
+                  "ui.panel.profile.refresh_tokens.disable_token_expiration"
+                )
+              : this.hass.localize(
+                  "ui.panel.profile.refresh_tokens.enable_token_expiration"
+                )
+          }
+        </ha-dropdown-item>
+        <ha-dropdown-item
+          .token=${token}
+          .action=${"delete_token"}
+          variant="danger"
+          .disabled=${token.is_current}
+        >
+          <ha-svg-icon slot="icon" .path=${mdiDelete}></ha-svg-icon>
+          ${this.hass.localize("ui.common.delete")}
+        </ha-dropdown-item>
+      </ha-dropdown>
+    </div>`;
+
+  private _handleDropdownSelect = (
     ev: HaDropdownSelectEvent<string> & {
       detail: { item: { action: string; token: RefreshToken } };
     }
-  ) {
+  ) => {
     if (ev.detail.item.action === "toggle_expiration") {
       this._toggleTokenExpiration(ev.detail.item.token);
     } else if (ev.detail.item.action === "delete_token") {
       this._deleteToken(ev.detail.item.token);
     }
-  }
+  };
 
   private async _toggleTokenExpiration(token: RefreshToken): Promise<void> {
     const enable = !token.expire_at;
@@ -312,82 +276,12 @@ class HaRefreshTokens extends LitElement {
     }
   }
 
-  private async _deleteAllTokens(): Promise<void> {
-    if (
-      !(await showConfirmationDialog(this, {
-        title: this.hass.localize(
-          "ui.panel.profile.refresh_tokens.confirm_delete_all_title"
-        ),
-        text: this.hass.localize(
-          "ui.panel.profile.refresh_tokens.confirm_delete_all"
-        ),
-        confirmText: this.hass.localize("ui.common.delete_all"),
-        destructive: true,
-      }))
-    ) {
-      return;
-    }
-    try {
-      await deleteAllRefreshTokens(this.hass, "normal", false);
-      fireEvent(this, "hass-refresh-tokens");
-    } catch (err: any) {
-      await showAlertDialog(this, {
-        title: this.hass.localize(
-          "ui.panel.profile.refresh_tokens.delete_failed"
-        ),
-        text: err.message,
-      });
-    }
-  }
-
   static get styles(): CSSResultGroup {
     return [
       haStyle,
       css`
-        ha-list-item-base {
-          --ha-row-item-padding-inline: 0;
-        }
-        [slot="supporting-text"] {
-          white-space: normal;
-        }
-        ha-icon-button {
-          color: var(--primary-text-color);
-        }
-        ha-list-item-base .dot {
-          display: inline-block;
-          width: 8px;
-          height: 8px;
-          background-color: var(--success-color);
-          border-radius: var(--ha-border-radius-circle);
-          margin-right: 6px;
-        }
-        .card-actions {
-          display: flex;
-          justify-content: flex-end;
-        }
-        /* The device icon sits on a tinted tile, the current session is a pill. */
-        ha-list-item-base ha-svg-icon[slot="start"] {
-          box-sizing: content-box;
-          padding: var(--ha-space-2);
-          border-radius: var(--ha-border-radius-lg);
-          background: color-mix(
-            in srgb,
-            var(--primary-color) 16%,
-            var(--card-background-color)
-          );
-          color: var(--primary-text-color);
-        }
-        .current-session {
-          display: inline-flex;
-          align-items: center;
-          padding: 0 var(--ha-space-3);
-          border-radius: var(--ha-border-radius-pill);
-          background: color-mix(
-            in srgb,
-            var(--success-color) 24%,
-            var(--card-background-color)
-          );
-          color: var(--primary-text-color);
+        ha-card {
+          min-width: 0;
         }
       `,
     ];

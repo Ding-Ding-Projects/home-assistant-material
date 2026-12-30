@@ -4,6 +4,17 @@ Home Assistant with a Material Design 3 interface, built from one repository: th
 core, the supervisor and the operating system, with releases for Raspberry Pi, VirtualBox and
 Docker.
 
+[Manage signed-in devices and script access](docs/features/access/session-lists.md) from **Profile → Security**.
+
+<details>
+<summary>See the two lists with sample data</summary>
+
+![Filtered sessions with five selected devices](docs/screenshots/profile-security/sessions.png)
+![Script access on a narrow screen](docs/screenshots/profile-security/scripts.png)
+
+[Browser verification and limitations](design/profile-security-lists.md)
+</details>
+
 **Status: early.** The build and update pipeline works and publishes real images. The redesigned
 interface exists as a complete design (616 board files on 40 canvas folders in [`design/`](design/), counted from the folders). A large
 part of it is now written: the shell, many settings and tools pages, passkey sign-in, Google setup,

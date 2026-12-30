@@ -301,6 +301,7 @@ export const YUE_PREFIXES = [
   "ui.panel.config.guided_setup.show_more",
   "ui.panel.profile.passkeys.",
   "ui.panel.profile.refresh_tokens.header",
+  "ui.panel.profile.security_list.",
   "ui.page_tools.footer.",
   // The settings pages: the shared table, status screens and tips, then each
   // page's own blocks. Single keys where the rest of an upstream block is
