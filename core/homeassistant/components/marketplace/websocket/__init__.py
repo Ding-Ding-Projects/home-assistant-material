@@ -17,7 +17,9 @@ from .decorators import marketplace_command
 from .packages import (
     marketplace_packages_auto_update,
     marketplace_packages_check,
+    marketplace_packages_install_link,
     marketplace_packages_list,
+    marketplace_packages_resolve,
     marketplace_packages_update,
 )
 from .repositories import (
@@ -57,6 +59,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, marketplace_repository_uninstall)
 
     websocket_api.async_register_command(hass, marketplace_packages_list)
+    websocket_api.async_register_command(hass, marketplace_packages_resolve)
+    websocket_api.async_register_command(hass, marketplace_packages_install_link)
     websocket_api.async_register_command(hass, marketplace_packages_auto_update)
     websocket_api.async_register_command(hass, marketplace_packages_check)
     websocket_api.async_register_command(hass, marketplace_packages_update)

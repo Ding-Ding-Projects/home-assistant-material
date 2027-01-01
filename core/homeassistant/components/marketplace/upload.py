@@ -50,6 +50,7 @@ from homeassistant.util.yaml import load_yaml, load_yaml_dict
 
 from .base import MarketplaceManager
 from .const import DASHBOARD_RESOURCE_BASE, DOMAIN, RESTART_ISSUE_PREFIX
+from .github_packages import GitHubPackage
 from .upload_archive import (
     INSTALLABLE_KINDS,
     MAX_UPLOAD_SIZE,
@@ -270,6 +271,7 @@ def _prepare(
     marketplace: MarketplaceManager,
     config_path: Path,
     installed: InstalledPackage | None,
+    offer: GitHubPackage | None = None,
 ) -> _Plan:
     """Check the archive, find the chosen item again and stage its files.
 
@@ -290,11 +292,22 @@ def _prepare(
             return read_marker(archive, by_name[path]) if path in by_name else None
 
         package = read_manifest(archive, by_name)
-        if package is None and installed is not None:
+        if package is None and (installed is not None or offer is not None):
             raise UploadError("upload_package_required")
         if package is not None:
             if package.update_url is not None:
                 check_update_url(package.update_url)
+            if offer is not None and (
+                package.kind != "integration"
+                or package.name != offer.name
+                or package.version != offer.version
+                or package.update_url != offer.index_url
+                or (
+                    package.source is not None
+                    and package.source.repository.lower() != offer.repository.lower()
+                )
+            ):
+                raise UploadError("package_link_mismatch")
             _check_package(archive, by_name, package, installed)
 
         items = detect([info.filename for info in infos], read, archive_name)
@@ -311,6 +324,9 @@ def _prepare(
         if package is not None:
             check_kind(package, item.kind, item.domain)
 
+        if offer is not None and item.version != offer.version:
+            raise UploadError("package_link_mismatch")
+
         if item.kind not in INSTALLABLE_KINDS:
             raise UploadError("upload_not_supported", name=item.name)
 
@@ -323,8 +339,40 @@ def _prepare(
         plan = _stage(archive, by_name, item, stage, marketplace, config_path)
         plan.package = package
         plan.auto_update = installed.auto_update if installed else True
+        if offer is not None and plan.replaces_upload:
+            _check_link_target(plan, offer)
+        elif offer is not None and installed is not None:
+            raise UploadError("package_link_conflict")
         _write_marker(plan)
         return plan
+
+
+def _check_link_target(plan: _Plan, offer: GitHubPackage) -> None:
+    """Read the live marker under the upload lock before replacing any files."""
+    marker = plan.target / UPLOAD_MARKER
+    if marker.is_symlink():
+        raise UploadError("package_link_conflict")
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+        package = data["package"]
+        source = package.get("source")
+        if (
+            data["source"] != "upload"
+            or data["kind"] != "integration"
+            or package["name"] != offer.name
+            or package["update_url"] != offer.index_url
+            or (
+                source is not None
+                and source["repository"].lower() != offer.repository.lower()
+            )
+            or not isinstance(package["auto_update"], bool)
+        ):
+            raise UploadError("package_link_conflict")
+        if AwesomeVersion(offer.version) < AwesomeVersion(package["version"]):
+            raise UploadError("package_link_conflict")
+        plan.auto_update = package["auto_update"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise UploadError("package_link_conflict") from error
 
 
 def _is_chosen(item: Item, source: str | None, package: Package | None) -> bool:
@@ -704,12 +752,12 @@ async def install_package_file(
     hass: HomeAssistant,
     marketplace: MarketplaceManager,
     archive_path: Path,
-    installed: InstalledPackage,
+    installed: InstalledPackage | None,
+    offer: GitHubPackage | None = None,
 ) -> _Result:
-    """Install a downloaded package over the one that is installed.
-
-    The same checks and steps as a dropped package, chosen by what is installed.
-    """
+    """Install a downloaded package using the same checks as a dropped package."""
+    if installed is None and offer is None:
+        raise UploadError("upload_package_required")
     config_path = Path(hass.config.path())
     staging = Path(
         await hass.async_add_executor_job(
@@ -723,12 +771,13 @@ async def install_package_file(
                 _prepare,
                 archive_path,
                 archive_path.name,
-                installed.kind,
+                installed.kind if installed else "integration",
                 None,
                 staging / "stage",
                 marketplace,
                 config_path,
                 installed,
+                offer,
             )
             return await _install(hass, marketplace, plan, config_path)
     finally:
