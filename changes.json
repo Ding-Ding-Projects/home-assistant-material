@@ -1,19 +1,66 @@
 {
  "format": 1,
- "generated": "2026-12-30T00:40:02Z",
+ "generated": "2027-01-01T23:22:03Z",
  "repository": "Ding-Ding-Projects/home-assistant-material",
- "newest_build": 770,
+ "newest_build": 771,
  "releases": [
   {
-   "build": 770,
-   "core": "2026.12.3.770",
-   "supervisor": "2026.12.4.770",
-   "os": "18.5.770",
+   "build": 771,
+   "core": "2026.12.3.771",
+   "supervisor": "2026.12.4.771",
+   "os": "18.5.771",
    "tag": null,
-   "source": "7bda967f0",
-   "date": "2026-12-29T19:16:45-05:00",
+   "source": "724b41b8c",
+   "date": "2027-01-01T17:58:11-05:00",
    "previous_build": 769,
    "changes": [
+    {
+     "sha": "724b41b8c",
+     "date": "2027-01-01T17:58:11-05:00",
+     "title": "Verify package wiring, use binary downloads and document installation",
+     "areas": [
+      "docs",
+      "core"
+     ],
+     "detail_yue": "The archive stays binary and every new command joins the registry. 壓縮檔照原樣送到，指令名單逐項核實。"
+    },
+    {
+     "sha": "01ab8cdd7",
+     "date": "2027-01-01T17:50:55-05:00",
+     "title": "Support least-privilege repository access for private packages",
+     "areas": [
+      "core",
+      "interface"
+     ],
+     "detail_yue": "Match one repository before reading its package. 對清楚儲存庫先開門，唔使成條街都派鎖匙。"
+    },
+    {
+     "sha": "9ae624c47",
+     "date": "2027-01-01T17:42:49-05:00",
+     "title": "Narrow Marketplace error labels to translated keys",
+     "areas": [
+      "interface"
+     ],
+     "detail_yue": "The compiler prefers a guest list. 翻譯有名單，唔使估字。"
+    },
+    {
+     "sha": "48b54e187",
+     "date": "2027-01-01T17:42:48-05:00",
+     "title": "Resolve and update verified integration packages from GitHub",
+     "areas": [
+      "core"
+     ],
+     "detail_yue": "Pin the reviewed version before unpacking. 揀好版本先拆包，送到門口再核對一次。"
+    },
+    {
+     "sha": "1097a78b4",
+     "date": "2027-01-01T17:40:29-05:00",
+     "title": "Preview and install Marketplace packages from a repository link",
+     "areas": [
+      "interface"
+     ],
+     "detail_yue": "Check the address before packing the bags. 先睇清楚地址，確認版本先安裝。"
+    },
     {
      "sha": "7bda967f0",
      "date": "2026-12-29T19:16:45-05:00",
