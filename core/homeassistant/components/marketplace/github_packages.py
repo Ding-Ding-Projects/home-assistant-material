@@ -3,11 +3,15 @@
 from dataclasses import dataclass
 from http import HTTPStatus
 import json
+from pathlib import Path
 import re
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import ClientError, ClientResponse, ClientTimeout
+import annotatedyaml
 from awesomeversion import AwesomeVersion
+
+from homeassistant.util.yaml import Secrets
 
 from .profiles import GITHUB
 from .upload_archive import VALID_DOMAIN, UploadError
@@ -129,6 +133,23 @@ def _parse_index(repository: str, document: Any) -> dict[str, GitHubPackage]:
     return packages
 
 
+def _repository_token(directory: str, repository: str) -> str | None:
+    """Look up just the repository-specific read credential, off the event loop."""
+    config = Path(directory)
+    try:
+        value = Secrets(config).get(
+            str(config / "configuration.yaml"),
+            f"marketplace_github_read:{repository.lower()}",
+        )
+    except annotatedyaml.YAMLException:
+        return None
+    except (OSError, UnicodeError):
+        raise UploadError("package_link_unavailable") from None
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,512}", value):
+        raise UploadError("package_link_unavailable")
+    return value
+
+
 async def async_get_contents(
     marketplace: MarketplaceManager, repository: str, url: str
 ) -> ClientResponse:
@@ -139,8 +160,13 @@ async def async_get_contents(
         _validate_asset(repository, url)
     headers = {"Accept": "application/vnd.github.raw+json"}
     configuration = marketplace.configuration
-    if configuration.profile == GITHUB and configuration.token:
-        headers["Authorization"] = f"Bearer {configuration.token}"
+    if configuration.profile == GITHUB:
+        credential = await marketplace.hass.async_add_executor_job(
+            _repository_token, marketplace.hass.config.config_dir, repository
+        )
+        credential = credential or configuration.token
+        if credential:
+            headers["Authorization"] = f"Bearer {credential}"
     try:
         response = await marketplace.session.get(
             url,
@@ -148,8 +174,8 @@ async def async_get_contents(
             allow_redirects=False,
             timeout=ClientTimeout(total=REQUEST_TIMEOUT),
         )
-    except (ClientError, TimeoutError, ValueError) as error:
-        raise UploadError("package_link_unavailable") from error
+    except (ClientError, TimeoutError, ValueError):
+        raise UploadError("package_link_unavailable") from None
     if response.status != HTTPStatus.OK:
         response.release()
         raise UploadError("package_link_unavailable")

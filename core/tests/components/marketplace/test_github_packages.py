@@ -332,3 +332,23 @@ async def test_asset_digest_changed(
     result = await client.receive_json()
     assert result["error"]["code"] == "upload_package_download_checksum"
     assert not (config_dir / SOURCE).exists()
+
+def test_repository_secret_scope(tmp_path: Path) -> None:
+    """Look up only the exact repository, preserving punctuation and ignoring case."""
+    from homeassistant.components.marketplace.github_packages import (  # noqa: PLC0415
+        _repository_token,
+    )
+
+    source = tmp_path / "secrets.yaml"
+    source.write_text(
+        '"marketplace_github_read:example/demo-a": fixture\n', encoding="utf-8"
+    )
+    assert _repository_token(str(tmp_path), "Example/Demo-A") == "fixture"
+    assert _repository_token(str(tmp_path), "example/demo_a") is None
+    assert _repository_token(str(tmp_path), "other/demo-a") is None
+    source.write_text(
+        '"marketplace_github_read:example/demo-a": "not a valid value"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(UploadError, match="package_link_unavailable"):
+        _repository_token(str(tmp_path), "example/demo-a")

@@ -29367,7 +29367,7 @@
         "package_link": {
           "action": "Install from GitHub",
           "mode": "Package",
-          "intro": "Paste a GitHub repository URL or owner/repository. Private repositories need read access through your connected GitHub account. Never include a password or access token.",
+          "intro": "Paste a GitHub repository URL or owner/repository. Private repositories need read access through your account or a repository-specific server secret. Never include a password or access token.",
           "label": "GitHub repository",
           "review": "Find packages",
           "checking": "Checking the package index…",
@@ -29383,7 +29383,7 @@
           "manage": "Manage automatic updates under Installed.",
           "invalid": "Use https://github.com/owner/repository or owner/repository with no extra path or parameters.",
           "index": "No supported package index was found. For a regular repository, select From a link.",
-          "access": "Check the repository address and package index. For private repositories, check the connected GitHub account’s read access. GitHub may also be limiting requests.",
+          "access": "Check the repository address and package index. For private repositories, check account or server access. GitHub may also be limiting requests.",
           "changed": "The release changed or the checksum didn’t match. Review the latest package before trying again.",
           "conflict": "This package conflicts with an existing installation. Check Installed before continuing.",
           "warning": "Accept the Marketplace warning and confirm the installation before proceeding.",

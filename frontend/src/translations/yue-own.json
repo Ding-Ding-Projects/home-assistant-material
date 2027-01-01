@@ -550,7 +550,7 @@
         "package_link": {
           "action": "從 GitHub 安裝",
           "mode": "套件",
-          "intro": "貼上 GitHub 儲存庫網址或 owner/repository。私人儲存庫要用已連接而有讀取權限嘅 GitHub 帳戶。請勿加入密碼或存取權杖。",
+          "intro": "貼上 GitHub 儲存庫網址或 owner/repository。私人儲存庫要用有讀取權限嘅帳戶或伺服器專用設定。請勿加入密碼或存取權杖。",
           "label": "GitHub 儲存庫",
           "review": "搵套件",
           "checking": "檢查緊套件索引…",
@@ -566,7 +566,7 @@
           "manage": "可喺「已安裝」管理自動更新。",
           "invalid": "請用 https://github.com/owner/repository 或 owner/repository，唔好加其他路徑或參數。",
           "index": "搵唔到支援嘅套件索引。一般儲存庫請揀「從連結」。",
-          "access": "請檢查儲存庫網址同套件索引。私人儲存庫需要已連接嘅 GitHub 帳戶有讀取權限。GitHub 亦可能限制咗請求次數。",
+          "access": "請檢查儲存庫網址同套件索引。私人儲存庫請檢查帳戶或伺服器嘅讀取權限。GitHub 亦可能限制咗請求次數。",
           "changed": "版本有變或者校驗碼唔一致。請重新檢閱最新套件。",
           "conflict": "呢個套件同已安裝嘅項目有衝突。請先檢查「已安裝」。",
           "warning": "請先接受市集警告，再確認安裝。",
