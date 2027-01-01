@@ -61,7 +61,17 @@ export class HaMarketplaceInstalledPackages extends LitElement {
   public connectedCallback(): void {
     super.connectedCallback();
     this._load();
+    window.addEventListener("marketplace-package-installed", this._refresh);
   }
+
+  public disconnectedCallback(): void {
+    window.removeEventListener("marketplace-package-installed", this._refresh);
+    super.disconnectedCallback();
+  }
+
+  private _refresh = () => {
+    this._load();
+  };
 
   private async _load() {
     try {

@@ -5,6 +5,7 @@ export interface MarketplaceCustomRepositoriesDialogParams {
   marketplace: MarketplaceData;
   // A package or ZIP file that was dropped or picked, looked through at once
   file?: File;
+  packageLink?: boolean;
 }
 
 const loadMarketplaceCustomRepositoriesDialog = () =>

@@ -17,7 +17,8 @@ export const showMarketplaceAddFromLink = (
   element: HTMLElement,
   localize: LocalizeFunc,
   marketplace: MarketplaceData,
-  file?: File
+  file?: File,
+  packageLink = false
 ) => {
   const disabledReason = marketplace.info.disabled_reason;
 
@@ -34,5 +35,9 @@ export const showMarketplaceAddFromLink = (
     return;
   }
 
-  showMarketplaceCustomRepositoriesDialog(element, { marketplace, file });
+  showMarketplaceCustomRepositoriesDialog(element, {
+    marketplace,
+    file,
+    packageLink,
+  });
 };

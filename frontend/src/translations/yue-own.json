@@ -546,6 +546,46 @@
       "subpage_tabs": "頁面"
     },
     "panel": {
+      "marketplace": {
+        "package_link": {
+          "action": "從 GitHub 安裝",
+          "mode": "套件",
+          "intro": "貼上 GitHub 儲存庫網址或 owner/repository。私人儲存庫要用已連接而有讀取權限嘅 GitHub 帳戶。請勿加入密碼或存取權杖。",
+          "label": "GitHub 儲存庫",
+          "review": "搵套件",
+          "checking": "檢查緊套件索引…",
+          "choose": "揀一個套件",
+          "install": "檢閱安裝詳情",
+          "confirm": "允許執行呢段程式碼？",
+          "trust": "只應安裝你信任嘅程式碼。佢可以存取 Home Assistant 資料。自動更新預設開啟，可能毋須再確認就安裝新程式碼。Home Assistant 唔會自動重新啟動。",
+          "accept": "信任並安裝",
+          "confirming": "等緊確認…",
+          "installing": "下載、驗證同安裝緊…",
+          "installed": "已安裝 {name} {version}。",
+          "restart": "準備好就重新啟動 Home Assistant 去使用呢個版本。",
+          "manage": "可喺「已安裝」管理自動更新。",
+          "invalid": "請用 https://github.com/owner/repository 或 owner/repository，唔好加其他路徑或參數。",
+          "index": "搵唔到支援嘅套件索引。一般儲存庫請揀「從連結」。",
+          "access": "請檢查儲存庫網址同套件索引。私人儲存庫需要已連接嘅 GitHub 帳戶有讀取權限。GitHub 亦可能限制咗請求次數。",
+          "changed": "版本有變或者校驗碼唔一致。請重新檢閱最新套件。",
+          "conflict": "呢個套件同已安裝嘅項目有衝突。請先檢查「已安裝」。",
+          "warning": "請先接受市集警告，再確認安裝。",
+          "large": "套件超出安裝大小限制。",
+          "failed": "未能確認安裝狀態。請先檢查「已安裝」再試。"
+        },
+        "package_drop": {
+          "card_title": "安裝套件",
+          "card_text": "貼上 GitHub 連結、揀檔案或者拖放 .hapkg 或 .zip 到呢度。安裝前可以檢閱內容。",
+          "card_button": "從檔案安裝"
+        },
+        "installed_packages": {
+          "title": "已安裝嘅套件"
+        },
+        "dialog_custom_repositories": {
+          "mode_link": "從連結",
+          "mode_file": "從檔案"
+        }
+      },
       "media-browser": {
         "tabs": {
           "mine": "我嘅媒體",

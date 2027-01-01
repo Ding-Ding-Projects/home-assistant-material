@@ -73,6 +73,7 @@ const discoverSections = (
 declare global {
   interface HASSDomEvents {
     "install-package-file": undefined;
+    "install-package-link": undefined;
   }
 }
 
@@ -132,6 +133,9 @@ export class HaMarketplaceDiscover extends LitElement {
                   </p>
                 </div>
               </div>
+              <ha-button id="install-package-link" appearance="accent" @click=${this._installLink}>
+                ${localize("ui.panel.marketplace.package_link.action")}
+              </ha-button>
               <ha-button @click=${this._installPackage}>
                 ${localize("ui.panel.marketplace.package_drop.card_button")}
               </ha-button>
@@ -157,6 +161,10 @@ export class HaMarketplaceDiscover extends LitElement {
           </section>`
       )}
     </div>`;
+  }
+
+  private _installLink() {
+    fireEvent(this, "install-package-link");
   }
 
   private _installPackage() {

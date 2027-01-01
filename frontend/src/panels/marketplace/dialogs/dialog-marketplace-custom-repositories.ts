@@ -50,7 +50,9 @@ import "../components/ha-marketplace-archive-found";
 import { showConnectGitHubFlow } from "../tools/connect-github";
 import type { MarketplaceCustomRepositoriesDialogParams } from "./show-dialog-marketplace-custom-repositories";
 
-type Mode = "link" | "file";
+import "../components/ha-marketplace-package-link";
+
+type Mode = "link" | "file" | "package";
 
 const DIALOG = "ui.panel.marketplace.dialog_custom_repositories";
 const FILE = `${DIALOG}.file`;
@@ -96,6 +98,8 @@ export class DialogMarketplaceCustomRepositories extends DialogMixin<Marketplace
 
   @state() private _selected: string[] = [];
 
+  @state() private _linkBusy = false;
+
   @state() private _uploading = false;
 
   @state() private _outcome?: FileOutcome;
@@ -107,6 +111,9 @@ export class DialogMarketplaceCustomRepositories extends DialogMixin<Marketplace
     }
 
     this._githubConnected = this.params.marketplace.info.github_connected;
+    if (this.params.packageLink) {
+      this._mode = "package";
+    }
     if (this.params.file && !this._file) {
       this._mode = "file";
       this._filePicked({
@@ -116,7 +123,9 @@ export class DialogMarketplaceCustomRepositories extends DialogMixin<Marketplace
   }
 
   private get _busy(): boolean {
-    return !!this._waiting || this._reading || this._uploading;
+    return (
+      !!this._waiting || this._reading || this._uploading || this._linkBusy
+    );
   }
 
   protected render() {
@@ -138,15 +147,31 @@ export class DialogMarketplaceCustomRepositories extends DialogMixin<Marketplace
                   @value-changed=${this._modeChanged}
                 ></ha-button-toggle-group>`
           }
-          ${this._mode === "link" ? this._renderLink() : this._renderFile()}
+          ${
+            this._mode === "package"
+              ? html`<ha-marketplace-package-link
+                  @package-busy=${this._linkBusyChanged}
+                  @package-close=${this.closeDialog}
+                ></ha-marketplace-package-link>`
+              : this._mode === "link"
+                ? this._renderLink()
+                : this._renderFile()
+          }
         </div>
-        ${this._mode === "link" ? this._renderLinkFooter() : this._renderFileFooter()}
+        ${this._mode === "package" ? nothing : this._mode === "link" ? this._renderLinkFooter() : this._renderFileFooter()}
       </ha-dialog>
     `;
   }
 
+  private _linkBusyChanged(ev: CustomEvent<boolean>) {
+    this._linkBusy = ev.detail;
+  }
+
   private _title(): string {
     const localize = this._i18n.localize;
+    if (this._mode === "package") {
+      return localize("ui.panel.marketplace.package_link.action");
+    }
     if (this._mode === "link") {
       return localize(`${DIALOG}.title`);
     }
@@ -168,6 +193,10 @@ export class DialogMarketplaceCustomRepositories extends DialogMixin<Marketplace
 
   private _modeButtons = memoizeOne((localize: LocalizeFunc) => [
     { label: localize(`${DIALOG}.mode_link`), value: "link" },
+    {
+      label: localize("ui.panel.marketplace.package_link.mode"),
+      value: "package",
+    },
     { label: localize(`${DIALOG}.mode_file`), value: "file" },
   ]);
 

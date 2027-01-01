@@ -380,6 +380,7 @@ export class HaMarketplaceDashboard extends LitElement {
         <ha-marketplace-discover
           .marketplace=${this.marketplace}
           .canInstallPackage=${!!this._user?.is_admin}
+          @install-package-link=${this._installLink}
           @install-package-file=${this._pickPackageFile}
         ></ha-marketplace-discover>
       </hass-tabs-subpage>`;
@@ -1076,6 +1077,16 @@ export class HaMarketplaceDashboard extends LitElement {
 
   private _addFromLink() {
     showMarketplaceAddFromLink(this, this._i18n.localize, this.marketplace);
+  }
+
+  private _installLink() {
+    showMarketplaceAddFromLink(
+      this,
+      this._i18n.localize,
+      this.marketplace,
+      undefined,
+      true
+    );
   }
 
   private _pickPackageFile() {
