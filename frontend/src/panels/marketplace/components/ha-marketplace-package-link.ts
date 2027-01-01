@@ -33,7 +33,7 @@ export class HaMarketplacePackageLink extends LitElement {
 
   @state() private _input = "";
   @state() private _busy?: "checking" | "confirming" | "installing";
-  @state() private _error?: string;
+  @state() private _error?: ReturnType<typeof packageLinkError>;
   @state() private _packages: PackagePreview[] = [];
   @state() private _selection = 0;
   @state() private _receipt?: PackageReceipt;
