@@ -17,7 +17,7 @@ import shutil
 import tempfile
 from typing import TYPE_CHECKING, Any
 
-from aiohttp import ClientError, ClientTimeout
+from aiohttp import ClientError, ClientResponse, ClientTimeout
 from awesomeversion import AwesomeVersion
 
 from homeassistant.core import callback
@@ -30,17 +30,24 @@ from homeassistant.helpers.issue_registry import (
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_PACKAGES_CHANGED
+from .github_packages import (
+    MAX_INDEX_BYTES,
+    REQUEST_TIMEOUT,
+    GitHubPackage,
+    async_get_contents,
+    async_resolve,
+    index_repository,
+)
 from .upload_archive import MAX_UPLOAD_SIZE, UploadError
 from .upload_package import check_update_url
 from .utils.logger import LOGGER
 
 if TYPE_CHECKING:
     from .base import MarketplaceManager
+    from .upload import _Result
 
 UPLOAD_MARKER = ".marketplace-upload.json"
 ISSUE_PREFIX = "package_update_failed_"
-MAX_INDEX_BYTES = 1024 * 1024
-REQUEST_TIMEOUT = 60
 CHUNK = 64 * 1024
 _SHA256_LENGTH = 64
 
@@ -66,6 +73,7 @@ class PackageRecord:
     download_url: str | None = None
     sha256: str | None = None
     notes: str | None = None
+    offer: GitHubPackage | None = None
     state: str = STATE_IDLE
     error: str | None = None
     # When the index was last read for this package, kept until a restart
@@ -175,12 +183,13 @@ class PackageUpdates:
         self.records = {}
         for record in found:
             if (old := previous.get(record.key)) is not None and (
-                old.version == record.version
+                old.version == record.version and old.update_url == record.update_url
             ):
                 record.latest_version = old.latest_version
                 record.download_url = old.download_url
                 record.sha256 = old.sha256
                 record.notes = old.notes
+                record.offer = old.offer
                 record.state = old.state
                 record.error = old.error
             if old is not None:
@@ -191,11 +200,15 @@ class PackageUpdates:
 
     async def async_set_auto_update(self, key: str, value: bool) -> None:
         """Remember the choice of the person."""
-        record = self.records[key]
-        await self.marketplace.hass.async_add_executor_job(
-            _write_auto_update, record.directory, value
-        )
-        record.auto_update = value
+        from .upload import UPLOAD_LOCK  # noqa: PLC0415
+
+        hass = self.marketplace.hass
+        async with hass.data.setdefault(UPLOAD_LOCK, asyncio.Lock()):
+            record = self.records[key]
+            await hass.async_add_executor_job(
+                _write_auto_update, record.directory, value
+            )
+            record.auto_update = value
         self._changed(record)
 
     async def async_check_all(self, _: datetime | None = None) -> None:
@@ -225,6 +238,21 @@ class PackageUpdates:
             await self.async_install(key)
 
     async def _async_read_index(self, record: PackageRecord) -> None:
+        if (repository := index_repository(record.update_url)) is not None:
+            packages = await async_resolve(self.marketplace, repository)
+            record.offer = packages.get(record.name)
+            if record.offer is not None and record.kind == "integration":
+                record.latest_version = record.offer.version
+                record.sha256 = record.offer.sha256
+                record.download_url = record.offer.url
+                record.notes = record.offer.notes
+                return
+            record.offer = None
+            record.latest_version = None
+            record.sha256 = None
+            record.download_url = None
+            record.notes = None
+            return
         document = await self._async_get_json(record.update_url)
         for entry in _entries(document):
             name = entry.get("domain", entry.get("name"))
@@ -268,7 +296,7 @@ class PackageUpdates:
 
     async def async_install(self, key: str) -> None:
         """Download the offered version and install it, a failure changes nothing."""
-        from .upload import InstalledPackage, error_message, install_package_file  # noqa: PLC0415
+        from .upload import error_message  # noqa: PLC0415
 
         record = self.records[key]
         lock = self._locks.setdefault(key, asyncio.Lock())
@@ -285,29 +313,17 @@ class PackageUpdates:
             record.error = None
             self._changed(record)
             hass = self.marketplace.hass
-            staging: Path | None = None
             try:
-                staging = Path(
-                    await hass.async_add_executor_job(
-                        lambda: tempfile.mkdtemp(
-                            prefix=".marketplace_upload_", dir=hass.config.path()
-                        )
-                    )
-                )
-                package_file = staging / f"{record.name}.hapkg"
-                await self._async_download(record, package_file)
-                result = await install_package_file(
-                    hass,
-                    self.marketplace,
-                    package_file,
-                    InstalledPackage(
-                        record.kind, record.name, record.version, record.auto_update
-                    ),
-                )
+                result = await self._async_install_file(record, record.offer)
             except UploadError as error:
                 self._failed(record, error_message(error))
             except (ClientError, TimeoutError, OSError) as error:
-                self._failed(record, str(error) or type(error).__name__)
+                self._failed(
+                    record,
+                    error_message(UploadError("package_link_install_failed"))
+                    if record.offer
+                    else str(error) or type(error).__name__,
+                )
             else:
                 # Installing scanned the packages again, this is the new record
                 record = self.records.get(key, record)
@@ -320,10 +336,65 @@ class PackageUpdates:
                 )
                 async_delete_issue(hass, DOMAIN, f"{ISSUE_PREFIX}{record.name}")
                 LOGGER.info("Updated %s to %s", record.name, record.version)
-            finally:
-                if staging is not None:
-                    await hass.async_add_executor_job(shutil.rmtree, staging, True)
             self._changed(record)
+
+    async def async_install_link(self, offer: GitHubPackage) -> dict[str, Any]:
+        """Install a confirmed offer, sharing the updater's per-package lock."""
+        key = f"integration:{offer.name}"
+        async with self._locks.setdefault(key, asyncio.Lock()):
+            result = await self._async_install_file(None, offer)
+            record = self.records[key]
+            record.state = STATE_RESTART
+            self._changed(record)
+            return {
+                "restart_required": result.restart_required,
+                "name": offer.name,
+                "version": offer.version,
+            }
+
+    async def _async_install_file(
+        self, record: PackageRecord | None, offer: GitHubPackage | None
+    ) -> _Result:
+        from .upload import InstalledPackage, install_package_file  # noqa: PLC0415
+
+        hass = self.marketplace.hass
+        staging = Path(
+            await hass.async_add_executor_job(
+                lambda: tempfile.mkdtemp(
+                    prefix=".marketplace_upload_", dir=hass.config.path()
+                )
+            )
+        )
+        try:
+            package_file = staging / "download.hapkg"
+            if offer is not None:
+                response = await async_get_contents(
+                    self.marketplace, offer.repository, offer.url
+                )
+                digest = offer.sha256
+            else:
+                assert record is not None and record.download_url is not None
+                response = await self.marketplace.session.get(
+                    record.download_url, timeout=ClientTimeout(total=REQUEST_TIMEOUT)
+                )
+                digest = record.sha256
+            async with response:
+                response.raise_for_status()
+                if response.url.scheme != "https":
+                    raise UploadError("upload_package_update_url")
+                await self._async_download(response, package_file, digest)
+            installed = (
+                InstalledPackage(
+                    record.kind, record.name, record.version, record.auto_update
+                )
+                if record
+                else None
+            )
+            return await install_package_file(
+                hass, self.marketplace, package_file, installed, offer
+            )
+        finally:
+            await hass.async_add_executor_job(shutil.rmtree, staging, True)
 
     def _failed(self, record: PackageRecord, reason: str) -> None:
         record.state = STATE_FAILED
@@ -344,26 +415,19 @@ class PackageUpdates:
             },
         )
 
-    async def _async_download(self, record: PackageRecord, destination: Path) -> None:
+    async def _async_download(
+        self, response: ClientResponse, destination: Path, digest: str | None
+    ) -> None:
         """Download the package over https, check its digest and size."""
         sha = hashlib.sha256()
         size = 0
         hass = self.marketplace.hass
-        assert record.download_url is not None
-        async with self.marketplace.session.get(
-            record.download_url, timeout=ClientTimeout(total=REQUEST_TIMEOUT)
-        ) as response:
-            response.raise_for_status()
-            if response.url.scheme != "https":
-                raise UploadError("upload_package_update_url")
-            with destination.open("xb") as handle:
-                async for chunk in response.content.iter_chunked(CHUNK):
-                    size += len(chunk)
-                    if size > MAX_UPLOAD_SIZE:
-                        raise UploadError(
-                            "upload_too_large", limit=str(MAX_UPLOAD_SIZE)
-                        )
-                    sha.update(chunk)
-                    await hass.async_add_executor_job(handle.write, chunk)
-        if sha.hexdigest() != record.sha256:
+        with destination.open("xb") as handle:
+            async for chunk in response.content.iter_chunked(CHUNK):
+                size += len(chunk)
+                if size > MAX_UPLOAD_SIZE:
+                    raise UploadError("upload_too_large", limit=str(MAX_UPLOAD_SIZE))
+                sha.update(chunk)
+                await hass.async_add_executor_job(handle.write, chunk)
+        if sha.hexdigest() != digest:
             raise UploadError("upload_package_download_checksum")

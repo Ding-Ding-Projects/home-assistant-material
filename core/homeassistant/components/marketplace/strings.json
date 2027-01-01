@@ -348,6 +348,14 @@
     "upload_not_zip": {
       "message": "The file is not a ZIP archive."
     },
+    "package_link_confirmation_required": "Confirm the package installation before continuing.",
+    "package_link_conflict": "An existing installation has a different source or a newer version. Its files were left in place.",
+    "package_link_install_failed": "The package could not be installed. Check the package and the configuration directory.",
+    "package_link_invalid": "Enter a GitHub repository as owner/repository or https://github.com/owner/repository.",
+    "package_link_invalid_index": "The repository does not have a valid hapkg-index.json with integration packages from this repository.",
+    "package_link_mismatch": "The package does not match the selected repository, version or checksum. Review the repository again.",
+    "package_link_unavailable": "GitHub could not provide the requested file. Check the repository, your account access and the connection.",
+    "package_link_warning_required": "Read and accept the Marketplace warning before using a repository link.",
     "upload_package_checksum": "The file {path} does not match the checksum in the package manifest. The package is damaged or was changed.",
     "upload_package_downgrade": "Version {version} is older than the installed version {installed}, going back to an older version is not done by an update.",
     "upload_package_download_checksum": "The downloaded package does not match the checksum the update index gives for it.",
