@@ -156,9 +156,11 @@ async def async_get_contents(
     """Fetch only a validated contents path, never following a redirect."""
     if repository_from_link(repository) != repository:
         raise UploadError("package_link_invalid")
-    if url != f"{API_PREFIX}{repository}{INDEX_PATH}":
+    if url == f"{API_PREFIX}{repository}{INDEX_PATH}":
+        headers = {"Accept": "application/vnd.github.raw+json"}
+    else:
         _validate_asset(repository, url)
-    headers = {"Accept": "application/vnd.github.raw+json"}
+        headers = {"Accept": "application/vnd.github.raw"}
     configuration = marketplace.configuration
     if configuration.profile == GITHUB:
         credential = await marketplace.hass.async_add_executor_job(

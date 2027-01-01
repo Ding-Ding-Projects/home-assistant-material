@@ -1,5 +1,10 @@
 # Handoff
 
+## Marketplace package links
+
+The new [installation guide](docs/features/marketplace/install-from-github.md) covers repository resolution, confirmation, server-side read permissions and automatic updates. Keep the package index and code on the same repository. Never enter credentials in the URL. See the Marketplace tests under core and frontend for verification.
+
+
 ## Profile security lists, 2026-12-29
 
 The two cards share a scrollable checkbox list and pattern search. See [behavior and retry scope](docs/features/access/session-lists.md). The focused component, language and search inventory suites passed 103 tests. No live account was changed. Verify server-side logout with disposable sessions before relying on it in production.

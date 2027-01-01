@@ -1,5 +1,10 @@
 # Continuation prompt
 
+## Marketplace links
+
+Read [the package guide](docs/features/marketplace/install-from-github.md). The link path uses a checked repository index, one explicit trust decision and the existing package updater. Server access stays outside the browser. The isolated installation, digest rejection, disabled update and synthetic upgrade were exercised. Before release, verify a signed-in end-to-end installation. The frontend type check still reports an unrelated conversion in test/components/ha-sortable.test.ts.
+
+
 ## Profile security, 2026-12-29
 
 The session and script access lists now share search, regular expressions and confirmed batch removal. The focused suites passed 103 tests using synthetic data. Keep the two scopes separate and verify a disposable account before any live acceptance claim. Earlier work follows below.

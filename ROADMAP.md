@@ -1,5 +1,11 @@
 # Roadmap
 
+## Marketplace package links
+
+- [x] Resolve integration packages, confirm the selected version and verify scheduled replacement in an isolated instance.
+- [ ] Verify the combined flow with a signed-in user on a released frontend.
+
+
 ## Profile security
 
 - [x] Exercise search, cancellation, selection and partial revocation in component tests.

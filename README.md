@@ -423,3 +423,9 @@ without written permission. See `LICENSE`.
 
 Each feature the software ships is protected by its own condition in `LICENSE`. No one may modify,
 remove, disable or bypass a protected feature without written permission.
+
+## Install a packaged integration
+
+Open **Marketplace → Discover → Install from GitHub** and paste the repository address. [Read the installation and update guide](docs/features/marketplace/install-from-github.md).
+
+![Package preview with fictional data](docs/features/marketplace/link-preview.png)
